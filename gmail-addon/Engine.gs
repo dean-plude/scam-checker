@@ -228,6 +228,8 @@ const ES = {
  freemail:a=>({t:'Dice ser una compañía o una agencia, pero usa un correo gratuito',y:'Quien lo envía usa una dirección personal de '+a.r+'. Las compañías y las oficinas del gobierno de verdad mandan correos desde su propio dominio.'}),
 };
 function check(text,lang){
+ // Phones type curly quotes (’ “ ”) and no-break spaces; match them like plain ones. Same length, so highlights still line up.
+ text=String(text==null?'':text).replace(/[\u2018\u2019\u201B\u02BC\u2032]/g,"'").replace(/[\u201C\u201D\u201E\u2033]/g,'"').replace(/[\u00A0\u202F]/g,' ');
  const fired=[],args={};const add=(id,w,t,y,spans,a)=>{const f=fired.find(x=>x.id===id);if(f){f.spans.push(...spans);return}fired.push({id,w,t,y,spans:[...spans]});if(a)args[id]=a;};
  const ft=fold(text);
  for(const r of RULES){

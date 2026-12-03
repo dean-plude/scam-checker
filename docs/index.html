@@ -109,6 +109,8 @@ a{color:var(--ink);text-underline-offset:3px}
 .big svg{flex:none}.headbtns{display:flex;flex-wrap:wrap;gap:10px;margin-left:auto}.headbtns .lang{margin-left:0}
 :root[data-big] main,:root[data-big] footer{zoom:1.22}
 .paid .card a,.todo a{color:inherit}
+.quiz .slip{margin-top:10px}.quiz .row .go,.quiz .row .plain{min-height:48px}.qres{margin-top:12px;padding:12px 16px;border-radius:10px;border:2px solid var(--line)}.qres.right{border-color:var(--green)}.qres.wrong{border-color:var(--red)}.qres b{display:block;font-size:20px}.qprog{color:var(--soft);font-size:16px}
+.rsteps{margin-top:14px}.rsteps ol{display:grid;gap:8px;padding-left:1.2em}.chips[role=group] .chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .qrhost{font-weight:700;overflow-wrap:anywhere}
 .shot{margin-top:14px}.shot button{display:inline-flex;gap:8px;align-items:center}.shot .note{margin-top:6px}
 footer.band{font-size:16px;color:var(--soft);border-top:1px solid var(--line)}
@@ -136,6 +138,7 @@ footer p{max-width:56em}
         <textarea id="msg" spellcheck="false" placeholder="Long-press or right-click in this box and choose Paste."></textarea>
         <div class="row">
           <button class="go" type="submit" data-t="check">Check this message</button>
+          <button class="plain" type="button" id="paste" data-t="paste" hidden>Paste</button>
           <button class="plain" type="button" id="clear" data-t="clear">Clear</button>
         </div>
       </form>
@@ -215,6 +218,28 @@ footer p{max-width:56em}
     <div class="card"><h3>Police, IRS, Social Security or jury duty</h3><ol><li>Hang up. Agencies mail letters first.</li><li>Look up the office’s number on its .gov website.</li><li>Call and ask if they contacted you.</li></ol><p class="tell">No agency takes gift cards, crypto or payment apps, or threatens arrest by phone.</p></div>
     <div class="card"><h3>A stranger who wants to be friends</h3><ol><li>Don’t move to WhatsApp or Telegram.</li><li>Ask for a live video call. Excuses are a warning.</li><li>Never invest on an app or website they suggest.</li></ol><p class="tell">“Wrong number” chats that turn to crypto are almost always scams.</p></div>
     <div class="card"><h3>A pop-up saying your computer is infected</h3><ol><li>Don’t call the number on the screen.</li><li>Close the browser. If it won’t close, restart the computer.</li><li>Never let anyone you didn’t call first connect to your computer.</li></ol><p class="tell">Microsoft and Apple don’t put phone numbers in warnings.</p></div>
+  </div>
+</div></section>
+
+<section class="band" id="practice"><div class="wrap">
+  <h2 data-t="quizh">Practice: scam or not?</h2>
+  <p class="fact" data-t="quizfact">Ten short made-up messages. Guess, then see what gives each one away. It’s a good way to practice with a parent or grandparent.</p>
+  <div class="quiz" id="quiz" aria-live="polite"></div>
+</div></section>
+
+<section class="band todo" id="report"><div class="wrap">
+  <h2 data-t="rguideh">Report it, step by step</h2>
+  <p class="fact" data-t="rguidefact">Reporting helps the FTC and police warn others and catch scammers. Pick what happened.</p>
+  <div class="chips" role="group" id="rpick"></div>
+  <div class="rsteps" id="rsteps"></div>
+  <div class="row"><button type="button" class="plain" id="rcopy" data-t="rcopy">Copy the message for my report</button><span class="note" id="rcopied" role="status"></span></div>
+</div></section>
+
+<section class="band" id="phone"><div class="wrap">
+  <h2 data-t="phoneh">Put it on your phone</h2>
+  <div class="verify" data-t="phonecards">
+    <div class="card"><h3>Android</h3><ol><li>Open <a href="https://dean-plude.github.io/scam-checker/">dean-plude.github.io/scam-checker</a> in Chrome.</li><li>Tap the menu, then <b>Install app</b> or <b>Add to Home screen</b>.</li><li>Now, in Messages or Gmail, press and hold a message, tap <b>Share</b>, and pick <b>Scam check</b>.</li></ol></div>
+    <div class="card"><h3>iPhone</h3><ol><li>Open <a href="https://dean-plude.github.io/scam-checker/">dean-plude.github.io/scam-checker</a> in Safari.</li><li>Tap <b>Share</b>, then <b>Add to Home Screen</b>.</li><li>To check a text, press and hold it, tap <b>Copy</b>, open Scam check and tap <b>Paste</b>.</li></ol></div>
   </div>
 </div></section>
 
@@ -480,6 +505,8 @@ const ES = {
  freemail:a=>({t:'Dice ser una compañía o una agencia, pero usa un correo gratuito',y:'Quien lo envía usa una dirección personal de '+a.r+'. Las compañías y las oficinas del gobierno de verdad mandan correos desde su propio dominio.'}),
 };
 function check(text,lang){
+ // Phones type curly quotes (’ “ ”) and no-break spaces; match them like plain ones. Same length, so highlights still line up.
+ text=String(text==null?'':text).replace(/[\u2018\u2019\u201B\u02BC\u2032]/g,"'").replace(/[\u201C\u201D\u201E\u2033]/g,'"').replace(/[\u00A0\u202F]/g,' ');
  const fired=[],args={};const add=(id,w,t,y,spans,a)=>{const f=fired.find(x=>x.id===id);if(f){f.spans.push(...spans);return}fired.push({id,w,t,y,spans:[...spans]});if(a)args[id]=a;};
  const ft=fold(text);
  for(const r of RULES){
@@ -685,7 +712,16 @@ const GUIDE={en:[
  ['Premios, ayudas y reembolsos','Usted ganó algo, califica para una ayuda o le pagaron de más, y tiene que pagar una tarifa o devolver dinero.','Una tarifa para recibir dinero.']
 ]};
 // interface words; static sections are swapped by their data-t key
-const UI={en:{bigOn:'Bigger text',bigLabel:'Make the text bigger',qrFound:'This QR code opens: ',qrText:'This QR code contains text, shown below.',qrAdvice:' Only pay or sign in there if that is the real website of the city, store or company. If you aren’t sure, pay at the meter or counter, or in an app you already use.',qrPrefix:'QR code link: ',shotread:'Reading the picture…',shotload:'Getting the text reader ready…',shotfail:'Couldn’t read this picture here. On an iPhone, open the screenshot in Photos, press and hold on the words, tap Select All, then Copy, and paste it in the box. On Android, open it in Google Photos or Lens and use “Text” or “Select text”.',shotnone:'No words found in this picture. Try a clearer screenshot, or copy and paste the text.',shotdone:'Text read from your picture. Check it below; the reader can make small mistakes.',
+const UI={en:{paste:'Paste',pasteFail:'Press and hold in the box, then choose Paste.',ask:'Ask family',askHead:'Can you take a look at this message I got? The scam checker says: ',askMsg:'The message:',askCopied:'Copied. Paste it into a text or email to someone you trust.',
+ quizStart:'Start practice',quizScam:'Scam',quizReal:'Looks real',quizNext:'Next message',quizAgain:'Practice again',quizRight:'Right!',quizWrong:'Not quite.',quizIsScam:'This one is a scam.',quizIsReal:'This one looks real.',quizOf:(i,n)=>'Message '+i+' of '+n,quizScore:(a,n)=>'You got '+a+' of '+n+' right.',quizEnd:'Scammers change their tricks, but the giveaways stay the same: pressure, secrecy, strange links and odd ways to pay.',
+ rOpts:['I got a scam message','I lost money','Someone has my personal information'],
+ rSteps:[
+  ['<b>Report it where it came in.</b> For a text, forward it to <b class="nowrap">7726</b>, then tap “Report junk”. For an email, use “Report phishing” or “Junk” in your email app.','<b>Tell the FTC</b> at <a href="https://reportfraud.ftc.gov">reportfraud.ftc.gov</a>. Have ready who it came from (number, email or website), the date and the message.','<b>Block the sender and delete it.</b>'],
+  ['<b>First, try to stop the money.</b> Call your bank or the payment company right away. See “Already paid, tapped or shared?” above.','<b>Tell the FTC</b> at <a href="https://reportfraud.ftc.gov">reportfraud.ftc.gov</a>, and the FBI at <a href="https://www.ic3.gov">ic3.gov</a> if it happened online. Have ready how much, how you paid, the date, any receipts and everything you know about who you paid.','<b>Your local police can take a report too.</b> Some banks ask for one.'],
+  ['<b>Go to <a href="https://www.identitytheft.gov">identitytheft.gov</a>.</b> It gives you a step-by-step recovery plan.','<b>Freeze your credit for free</b> with Equifax, Experian and TransUnion, so no one can open accounts in your name.','<b>Change any password you shared</b> and turn on two-step sign-in.']
+ ],
+ rCopied:'Copied. Paste it into the report form.',rNothing:'Paste the message in the box at the top first.',
+ bigOn:'Bigger text',bigLabel:'Make the text bigger',qrFound:'This QR code opens: ',qrText:'This QR code contains text, shown below.',qrAdvice:' Only pay or sign in there if that is the real website of the city, store or company. If you aren’t sure, pay at the meter or counter, or in an app you already use.',qrPrefix:'QR code link: ',shotread:'Reading the picture…',shotload:'Getting the text reader ready…',shotfail:'Couldn’t read this picture here. On an iPhone, open the screenshot in Photos, press and hold on the words, tap Select All, then Copy, and paste it in the box. On Android, open it in Google Photos or Lens and use “Text” or “Select text”.',shotnone:'No words found in this picture. Try a clearer screenshot, or copy and paste the text.',shotdone:'Text read from your picture. Check it below; the reader can make small mistakes.',
 
  title:'Is This a Scam?',langBtn:'Español',langLabel:'Español: ver esta página en español',langAttr:'es',placeholder:'Long-press or right-click in this box and choose Paste.',
  giveaway:'The giveaway:',emptyH:'Your result will appear here',emptyP:'Paste a message on the left, or try one of the examples, and press <b>Check this message</b>.',
@@ -693,7 +729,16 @@ const UI={en:{bigOn:'Bigger text',bigLabel:'Make the text bigger',qrFound:'This 
  none:'We looked for requests for money, gift cards, crypto, codes or passwords, threats, rushing, prizes, job offers, family emergencies, fake tickets and tolls, fake company names, fake sender addresses and tricky links.',
  say:'Read the result out loud',stop:'Stop reading',signWord:'Sign',copy:'Copy this result to send to family',copied:'Copied.',copyFail:'Copy didn’t work here. Select the text and copy it instead.',
  sumHead:'Scam check: ',sumNone:'No common warning signs found.',sumFoot:'This is a helper, not a verdict. Check with the sender another way before you act.',voice:'en-US'
-},es:{bigOn:'Letra más grande',bigLabel:'Agrandar la letra',qrFound:'Este código QR abre: ',qrText:'Este código QR contiene texto, que se muestra abajo.',qrAdvice:' Solo pague o inicie sesión ahí si es el sitio web verdadero de la ciudad, la tienda o la empresa. Si no está seguro, pague en el parquímetro o en el mostrador, o en una app que ya use.',qrPrefix:'Enlace del código QR: ',shotread:'Leyendo la imagen…',shotload:'Preparando el lector de texto…',shotfail:'No pudimos leer esta imagen aquí. En un iPhone, abra la captura en Fotos, mantenga presionado sobre las palabras, toque Seleccionar todo y luego Copiar, y péguelo en el cuadro. En Android, ábrala en Google Fotos o Lens y use “Texto” o “Seleccionar texto”.',shotnone:'No encontramos palabras en esta imagen. Pruebe con una captura más clara, o copie y pegue el texto.',shotdone:'Texto leído de su imagen. Revíselo abajo; el lector puede cometer pequeños errores.',
+},es:{paste:'Pegar',pasteFail:'Mantenga presionado dentro del cuadro y elija Pegar.',ask:'Preguntar a la familia',askHead:'¿Puedes mirar este mensaje que recibí? La revisión de estafas dice: ',askMsg:'El mensaje:',askCopied:'Copiado. Péguelo en un mensaje de texto o correo a alguien de confianza.',
+ quizStart:'Empezar a practicar',quizScam:'Estafa',quizReal:'Parece real',quizNext:'Siguiente mensaje',quizAgain:'Practicar de nuevo',quizRight:'¡Correcto!',quizWrong:'No exactamente.',quizIsScam:'Este es una estafa.',quizIsReal:'Este parece real.',quizOf:(i,n)=>'Mensaje '+i+' de '+n,quizScore:(a,n)=>'Acertó '+a+' de '+n+'.',quizEnd:'Los estafadores cambian sus trucos, pero las señales son las mismas: presión, secretos, enlaces raros y formas extrañas de pagar.',
+ rOpts:['Recibí un mensaje de estafa','Perdí dinero','Alguien tiene mis datos personales'],
+ rSteps:[
+  ['<b>Repórtelo donde llegó.</b> Si es un mensaje de texto, reenvíelo al <b class="nowrap">7726</b> y toque “Reportar como no deseado”. Si es un correo, use “Reportar phishing” o “No deseado” en su app de correo.','<b>Avísele a la FTC</b> en <a href="https://reportefraude.ftc.gov">reportefraude.ftc.gov</a>. Tenga a mano quién lo envió (número, correo o sitio web), la fecha y el mensaje.','<b>Bloquee a quien lo envió y bórrelo.</b>'],
+  ['<b>Primero, intente detener el dinero.</b> Llame de inmediato a su banco o a la empresa de pagos. Vea “¿Ya pagó, tocó o compartió algo?” más arriba.','<b>Avísele a la FTC</b> en <a href="https://reportefraude.ftc.gov">reportefraude.ftc.gov</a>, y al FBI en <a href="https://www.ic3.gov">ic3.gov</a> si pasó por internet. Tenga a mano cuánto pagó, cómo, la fecha, los recibos y todo lo que sepa de a quién le pagó.','<b>La policía local también puede tomar un reporte.</b> Algunos bancos lo piden.'],
+  ['<b>Visite <a href="https://www.robodeidentidad.gov">robodeidentidad.gov</a>.</b> Le da un plan de recuperación paso a paso.','<b>Congele su crédito gratis</b> con Equifax, Experian y TransUnion, para que nadie pueda abrir cuentas a su nombre.','<b>Cambie cualquier contraseña que haya dado</b> y active la verificación en dos pasos.']
+ ],
+ rCopied:'Copiado. Péguelo en el formulario del reporte.',rNothing:'Primero pegue el mensaje en el cuadro de arriba.',
+ bigOn:'Letra más grande',bigLabel:'Agrandar la letra',qrFound:'Este código QR abre: ',qrText:'Este código QR contiene texto, que se muestra abajo.',qrAdvice:' Solo pague o inicie sesión ahí si es el sitio web verdadero de la ciudad, la tienda o la empresa. Si no está seguro, pague en el parquímetro o en el mostrador, o en una app que ya use.',qrPrefix:'Enlace del código QR: ',shotread:'Leyendo la imagen…',shotload:'Preparando el lector de texto…',shotfail:'No pudimos leer esta imagen aquí. En un iPhone, abra la captura en Fotos, mantenga presionado sobre las palabras, toque Seleccionar todo y luego Copiar, y péguelo en el cuadro. En Android, ábrala en Google Fotos o Lens y use “Texto” o “Seleccionar texto”.',shotnone:'No encontramos palabras en esta imagen. Pruebe con una captura más clara, o copie y pegue el texto.',shotdone:'Texto leído de su imagen. Revíselo abajo; el lector puede cometer pequeños errores.',
 
  title:'¿Es una estafa?',langBtn:'English',langLabel:'English: view this page in English',langAttr:'en',placeholder:'Mantenga el dedo presionado o haga clic derecho en este cuadro y elija Pegar.',
  giveaway:'La señal clave:',emptyH:'Su resultado aparecerá aquí',emptyP:'Pegue un mensaje en el cuadro, o pruebe uno de los ejemplos, y presione <b>Revisar este mensaje</b>.',
@@ -702,7 +747,11 @@ const UI={en:{bigOn:'Bigger text',bigLabel:'Make the text bigger',qrFound:'This 
  say:'Leer el resultado en voz alta',stop:'Dejar de leer',signWord:'Señal',copy:'Copiar este resultado para mandarlo a la familia',copied:'Copiado.',copyFail:'No se pudo copiar aquí. Seleccione el texto y cópielo usted.',
  sumHead:'Revisión de estafa: ',sumNone:'No se encontraron señales de alerta comunes.',sumFoot:'Esto es una ayuda, no un veredicto. Confirme con quien lo envió por otro medio antes de actuar.',voice:'es-US'
 }};
-const ES_HTML={shotbtn:'Revisar una captura de pantalla o un código QR',shotnote:'Elija una captura de pantalla o una foto de un código QR. La imagen se lee en su aparato y nunca se sube a internet. La primera vez, se descarga un lector gratuito (unos 5 MB).',
+const ES_HTML={paste:'Pegar',quizh:'Práctica: ¿estafa o no?',quizfact:'Diez mensajes cortos inventados. Adivine y luego vea qué delata a cada uno. Es una buena forma de practicar con sus padres o abuelos.',
+ rguideh:'Repórtelo paso a paso',rguidefact:'Reportar ayuda a la FTC y a la policía a advertir a otros y atrapar a los estafadores. Elija lo que pasó.',rcopy:'Copiar el mensaje para mi reporte',
+ phoneh:'Póngalo en su teléfono',
+ phonecards:'<div class="card"><h3>Android</h3><ol><li>Abra <a href="https://dean-plude.github.io/scam-checker/">dean-plude.github.io/scam-checker</a> en Chrome.</li><li>Toque el menú y luego <b>Instalar app</b> o <b>Agregar a la pantalla principal</b>.</li><li>Ahora, en Mensajes o Gmail, mantenga presionado un mensaje, toque <b>Compartir</b> y elija <b>Scam check</b>.</li></ol></div><div class="card"><h3>iPhone</h3><ol><li>Abra <a href="https://dean-plude.github.io/scam-checker/">dean-plude.github.io/scam-checker</a> en Safari.</li><li>Toque <b>Compartir</b> y luego <b>Agregar a pantalla de inicio</b>.</li><li>Para revisar un mensaje, manténgalo presionado, toque <b>Copiar</b>, abra Scam check y toque <b>Pegar</b>.</li></ol></div>',
+ shotbtn:'Revisar una captura de pantalla o un código QR',shotnote:'Elija una captura de pantalla o una foto de un código QR. La imagen se lee en su aparato y nunca se sube a internet. La primera vez, se descarga un lector gratuito (unos 5 MB).',
  paidlink:'<b>¿Ya pagó, tocó el enlace o compartió algo?</b> <a href="#paid">Esto es lo que debe hacer de inmediato.</a>',
  paidh:'¿Ya pagó, tocó o compartió algo?',
  paidfact:'Actúe rápido. Mientras antes llame, más posibilidades hay de detener el dinero. Use el número de su tarjeta o estado de cuenta, o la app o el sitio web de la empresa, nunca un número del mensaje de la estafa.',
@@ -758,13 +807,17 @@ function render(){
  }else{
   h+='<p class="note">'+U.none+'</p>';
  }
- h+='<div class="row copy">'+('speechSynthesis' in window?'<button type="button" class="plain" id="say">'+U.say+'</button>':'')+'<button type="button" class="plain" id="copy">'+U.copy+'</button><span id="copied" class="note" role="status"></span></div>';
+ h+='<div class="row copy">'+('speechSynthesis' in window?'<button type="button" class="plain" id="say">'+U.say+'</button>':'')+(navigator.share?'<button type="button" class="plain" id="ask">'+U.ask+'</button>':'')+'<button type="button" class="plain" id="copy">'+U.copy+'</button><span id="copied" class="note" role="status"></span></div>';
  try{if('speechSynthesis' in window&&speechSynthesis.speaking)speechSynthesis.cancel()}catch(e){}
  box.innerHTML=h;
  if(text!==last){box.classList.remove('flash');void box.offsetWidth;box.classList.add('flash');last=text;}
  const tips=r.level>0?r.signs.map(s=>TIPS[lang][s.id]).filter(Boolean):[];
  $('#extra').innerHTML=tips.slice(0,3).map(t=>'<p class="extra">'+esc(t)+'</p>').join('');
  const sb=$('#say');if(sb)sb.onclick=()=>{try{const ss=speechSynthesis;if(ss.speaking){ss.cancel();sb.textContent=U.say;return}const u=new SpeechSynthesisUtterance(L.h+'. '+L.p+' '+r.signs.map((s,i)=>U.signWord+' '+(i+1)+'. '+s.t+'. '+s.y).join(' '));u.lang=U.voice;u.rate=.92;u.onend=()=>{sb.textContent=U.say};ss.speak(u);sb.textContent=U.stop}catch(e){sb.hidden=true}};
+ const ab=$('#ask');if(ab)ab.onclick=async()=>{
+  const sum=U.askHead+L.h+'.\n'+(r.signs.length?r.signs.map((s,i)=>(i+1)+'. '+s.t).join('\n')+'\n':'')+'\n'+U.askMsg+'\n'+text;
+  try{await navigator.share({text:sum})}catch(e){if(e&&e.name==='AbortError')return;try{await navigator.clipboard.writeText(sum);$('#copied').textContent=U.askCopied}catch(e2){$('#copied').textContent=U.copyFail}}
+ };
  $('#copy').onclick=async()=>{
   const sum=U.sumHead+L.h+'.\n'+(r.signs.length?r.signs.map((s,i)=>(i+1)+'. '+s.t).join('\n'):U.sumNone)+'\n'+U.sumFoot;
   try{await navigator.clipboard.writeText(sum);$('#copied').textContent=U.copied}catch(e){$('#copied').textContent=U.copyFail}
@@ -783,6 +836,7 @@ function applyLang(){
  const lb=$('#lang');$('#langtxt').textContent=U.langBtn;lb.setAttribute('lang',U.langAttr);lb.setAttribute('aria-label',U.langLabel);
  $('#guide').innerHTML=GUIDE[lang].map(g=>'<div class="card"><h3>'+esc(g[0])+'</h3><p>'+esc(g[1])+'</p><p class="tell">'+U.giveaway+' <mark>'+esc(g[2])+'</mark></p></div>').join('');
  setChips();
+ try{quizRender();reportRender()}catch(e){}
 }
 let t;
 $('#msg').addEventListener('input',()=>{clearTimeout(t);t=setTimeout(render,350);pressed=-1;document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed','false'));});
@@ -844,6 +898,54 @@ $('#lang').addEventListener('click',()=>{
  const i=EX[old].findIndex(x=>x[1]===$('#msg').value);if(i>=0){$('#msg').value=EX[lang][i][1];if(pressed>=0)pressed=i;}
  applyLang();clearTimeout(t);render();
 });
+// Practice quiz. Every message is made up; links and numbers are fake.
+const QUIZ={en:[
+ ['USPS: Your package could not be delivered due to an incomplete address. Update it within 24 hours: https://usps-redeliver.top/track',1,'USPS doesn’t text links to fix an address. The odd website and the 24-hour rush give it away.'],
+ ['Your prescription is ready for pickup at your usual pharmacy. Reply STOP to opt out.',0,'No link, no money, no rush. If you’re unsure, call the pharmacy on the number you already have.'],
+ ['Hi Grandma, it’s me. I’m in trouble and need $2,000 for bail. Please don’t tell Mom. I’ll explain later.',1,'An urgent money request plus a secret. Call your grandchild on the number you already have.'],
+ ['Reminder: your appointment with Dr. Patel is Tuesday at 10:30 AM. To reschedule, call the office number on your appointment card.',0,'It asks for nothing and points you to a number you already have.'],
+ ['Amazon: A charge of $1,249.99 for an iPhone was placed on your account. If you did not authorize this, call 1-888-555-0143 now.',1,'A scary charge plus a number to call. Check your orders in the Amazon app instead.'],
+ ['Congratulations! You were selected for a remote job: like videos and earn $50 to $300 a day. Message our recruiter on WhatsApp to start.',1,'Easy money for simple online tasks, and a move to WhatsApp. Real jobs don’t hire this way.'],
+ ['Your verification code is 482913. Don’t share this code with anyone. We will never call to ask for it.',0,'A code you asked for. It only becomes a scam if someone calls or texts asking you to read it back.'],
+ ['Microsoft Security Alert: Your computer is infected. Do not turn it off. Call Microsoft Support at 1-800-555-0199 immediately.',1,'Microsoft doesn’t put phone numbers in warnings. Close the browser or restart the computer.'],
+ ['City Parking: your vehicle has an unpaid citation. Pay $35 today to avoid a $90 late fee: https://city-parking-pay.xyz',1,'Fines come by mail first. Look up your city’s own website yourself instead of using the link.'],
+ ['Hey, it’s Sam from soccer. Practice moved to 6 PM Thursday because of the rain. See you there!',0,'Someone you know, about plans, asking for nothing.']
+],es:[
+ ['USPS: Su paquete no pudo ser entregado porque la dirección está incompleta. Actualícela en 24 horas: https://usps-redeliver.top/track',1,'USPS no manda enlaces por mensaje de texto para corregir una dirección. El sitio raro y la prisa de 24 horas lo delatan.'],
+ ['Su receta está lista para recoger en su farmacia de siempre. Responda STOP para no recibir más mensajes.',0,'No hay enlace, ni dinero, ni prisa. Si tiene dudas, llame a la farmacia al número que ya tiene.'],
+ ['Hola abuela, soy yo. Estoy en problemas y necesito $2,000 para la fianza. Por favor no le digas a mamá. Luego te explico.',1,'Un pedido urgente de dinero más un secreto. Llame a su nieto al número que ya tiene.'],
+ ['Recordatorio: su cita con la Dra. Patel es el martes a las 10:30 a. m. Para cambiarla, llame al número del consultorio que está en su tarjeta de citas.',0,'No pide nada y le indica un número que usted ya tiene.'],
+ ['Amazon: Se hizo un cargo de $1,249.99 por un iPhone en su cuenta. Si no lo autorizó, llame ahora al 1-888-555-0143.',1,'Un cargo que asusta y un número para llamar. Revise sus pedidos en la app de Amazon.'],
+ ['¡Felicidades! Fue seleccionado para un trabajo desde casa: dé “me gusta” a videos y gane de $50 a $300 al día. Escriba a nuestro reclutador por WhatsApp para empezar.',1,'Dinero fácil por tareas sencillas y un cambio a WhatsApp. Los trabajos de verdad no contratan así.'],
+ ['Su código de verificación es 482913. No comparta este código con nadie. Nunca le llamaremos para pedírselo.',0,'Un código que usted pidió. Solo es estafa si alguien llama o escribe para que se lo lea.'],
+ ['Alerta de seguridad de Microsoft: Su computadora está infectada. No la apague. Llame de inmediato a Soporte de Microsoft al 1-800-555-0199.',1,'Microsoft no pone números de teléfono en sus avisos. Cierre el navegador o reinicie la computadora.'],
+ ['Estacionamiento municipal: su vehículo tiene una multa sin pagar. Pague $35 hoy para evitar un recargo de $90: https://city-parking-pay.xyz',1,'Las multas llegan primero por correo. Busque usted mismo el sitio web de su ciudad en vez de usar el enlace.'],
+ ['Hola, soy Sam del fútbol. La práctica se cambió al jueves a las 6 p. m. por la lluvia. ¡Nos vemos!',0,'Alguien que usted conoce, hablando de planes, sin pedir nada.']
+]};
+let qz={i:-1,right:0,order:[]};
+function quizRender(){
+ const U=UI[lang],Q=QUIZ[lang],box=$('#quiz');if(!box)return;
+ if(qz.i<0){box.innerHTML='<div class="row"><button type="button" class="go" id="qstart">'+U.quizStart+'</button></div>';$('#qstart').onclick=()=>{qz={i:0,right:0,order:Q.map((_,k)=>k).sort(()=>Math.random()-.5),ans:null};quizRender()};return}
+ if(qz.i>=Q.length){box.innerHTML='<div class="qres"><b>'+U.quizScore(qz.right,Q.length)+'</b><p>'+U.quizEnd+'</p></div><div class="row"><button type="button" class="go" id="qagain">'+U.quizAgain+'</button></div>';$('#qagain').onclick=()=>{qz={i:0,right:0,order:Q.map((_,k)=>k).sort(()=>Math.random()-.5),ans:null};quizRender()};return}
+ const q=Q[qz.order[qz.i]];
+ let h='<p class="qprog">'+U.quizOf(qz.i+1,Q.length)+'</p><div class="slip">'+esc(q[0])+'</div>';
+ if(qz.ans==null)h+='<div class="row"><button type="button" class="plain" data-a="1">'+U.quizScam+'</button><button type="button" class="plain" data-a="0">'+U.quizReal+'</button></div>';
+ else{const ok=qz.ans===q[1];h+='<div class="qres '+(ok?'right':'wrong')+'"><b>'+(ok?U.quizRight:U.quizWrong)+' '+(q[1]?U.quizIsScam:U.quizIsReal)+'</b><p>'+esc(q[2])+'</p></div><div class="row"><button type="button" class="go" id="qnext">'+U.quizNext+'</button></div>'}
+ box.innerHTML=h;
+ box.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{qz.ans=+b.dataset.a;if(qz.ans===q[1])qz.right++;quizRender();const nb=$('#qnext');if(nb)nb.focus()});
+ const nb=$('#qnext');if(nb)nb.onclick=()=>{qz.i++;qz.ans=null;quizRender();const f=box.querySelector('[data-a],#qagain');if(f)f.focus()};
+}
+// Report guide
+let rp=0;
+function reportRender(){
+ const U=UI[lang];
+ $('#rpick').innerHTML=U.rOpts.map((o,i)=>'<button type="button" class="chip" data-r="'+i+'" aria-pressed="'+(i===rp)+'">'+esc(o)+'</button>').join('');
+ $('#rsteps').innerHTML='<ol>'+U.rSteps[rp].map(x=>'<li>'+x+'</li>').join('')+'</ol>';
+}
+$('#rpick').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;rp=+b.dataset.r;reportRender()});
+$('#rcopy').addEventListener('click',async()=>{const U=UI[lang],m=$('#msg').value.trim(),o=$('#rcopied');if(!m){o.textContent=U.rNothing;return}try{await navigator.clipboard.writeText(m);o.textContent=U.rCopied}catch(e){o.textContent=U.copyFail}});
+// One-tap paste where the browser allows reading the clipboard
+(function(){const pb=$('#paste');if(!pb||!(navigator.clipboard&&navigator.clipboard.readText))return;pb.hidden=false;pb.onclick=async()=>{try{const x=await navigator.clipboard.readText();if(x&&x.trim()){const ta=$('#msg');ta.value=x;ta.dispatchEvent(new Event('input',{bubbles:true}));$('#f').requestSubmit?$('#f').requestSubmit():render()}else throw 0}catch(e){$('#msg').focus();$('#shotstat').textContent=UI[lang].pasteFail}}})();
 // Bigger text, remembered on this device
 (function(){
  const b=$('#big');if(!b)return;
