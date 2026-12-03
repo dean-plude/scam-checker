@@ -1,0 +1,25 @@
+# Is this a scam?
+
+A free checker for suspicious texts and emails. It explains the warning signs in plain English or Spanish. Everything runs on your own device: nothing you paste is sent anywhere. (Reading a screenshot downloads the free Tesseract.js reader the first time; the picture itself stays on your device.)
+
+## Use it
+- **Phone app:** open https://dean-plude.github.io/scam-checker/ on your phone.
+  - Android (Chrome): menu, then "Install app" or "Add to Home screen". "Scam check" then shows up in the share menu, so you can share a text straight into it.
+  - iPhone (Safari): Share, then "Add to Home Screen". iPhone doesn't let web apps receive shared text, so copy and paste.
+- **Outlook:** in Outlook on the web or the new Outlook, Get Add-ins, My add-ins, Add a custom add-in, Add from URL, and enter `https://dean-plude.github.io/scam-checker/outlook/manifest.xml`. An "Is this a scam?" button appears when you read an email.
+- **Gmail:** see the steps below. It runs under your own Google account, with no website needed.
+
+## Gmail add-on (`gmail-addon/`)
+1. Go to script.google.com, New project. Name it "Is this a scam?".
+2. Project Settings: tick "Show appsscript.json manifest file in editor".
+3. Replace appsscript.json and Code.gs with the files here. Add a script file named Engine and paste Engine.gs.
+4. Deploy, Test deployments, Install. Refresh Gmail, open an email, and click the add-on's icon in the side panel.
+
+Test installs work only for you and people with edit access to the script in the same Google domain. Anyone else needs a Google Workspace Marketplace listing.
+
+## What's here
+- `docs/`: the website (phone app at the root, Outlook add-in under `outlook/`), served by GitHub Pages.
+- `gmail-addon/`: Apps Script files for Gmail.
+- `src/`: the checking rules (`engine.js`) and the page (`page.html`) everything is built from.
+
+This is a set of warning signs, not a guarantee. When in doubt, contact the company or person using a number or website you already trust.

@@ -1,0 +1,468 @@
+<title>Is This a Scam?</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, calm and kind, for older and non-technical readers
+   IDEA a careful friend marking up the message with a highlighter and red pen
+   PICTURE the pasted message as a paper slip, warning phrases highlighted and numbered, under a four-step verdict scale
+   COLOUR white paper, near-black ink, highlighter yellow, red pen; orange and green for the scale
+   TYPE Atkinson Hyperlegible (made for low-vision readers) for everything
+   LAYOUT laptop: paste box left, marked-up result right; phone: title, paste box, result */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141618);--ink:light-dark(#141414,#f1f1ee);--soft:light-dark(#4a4a48,#b9bab5);--line:light-dark(#d6d6d0,#3a3d40);--panel:light-dark(#f5f4ef,#1d2023);--paper:light-dark(#fffef8,#202326);--hi:light-dark(#ffe14d,#f2d43a);--hiink:#141414;--red:light-dark(#c4161c,#ff6b6b);--orange:light-dark(#c25200,#ff9a4a);--amber:light-dark(#8a6a00,#e8c547);--green:light-dark(#1b7a3a,#5ccf86);--btn:light-dark(#141414,#f1f1ee);--btnink:light-dark(#ffffff,#141414)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:18px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(36px,5vw,52px);line-height:1.05;letter-spacing:-.02em;margin:0 0 10px}
+h2{font-size:clamp(26px,3vw,32px);line-height:1.15;letter-spacing:-.01em;margin:0 0 16px}
+h3{font-size:20px;line-height:1.25;margin:0 0 4px}
+p{margin:0 0 12px}
+.head{display:flex;flex-wrap:wrap-reverse;align-items:center;justify-content:space-between;gap:10px 20px}
+.head h1{margin-bottom:0}
+.lang{display:inline-flex;align-items:center;gap:8px;margin-left:auto;font-weight:700;font-size:18px;padding:8px 16px;border-color:var(--ink)}
+.lang svg{flex:none}
+.lede{margin-top:10px;font-size:20px;color:var(--soft);max-width:44em;margin-bottom:6px}
+.private{display:flex;gap:10px;align-items:center;font-size:17px;margin-top:10px}
+.private svg{flex:none}
+.top{display:grid;gap:28px;margin-top:24px}
+@media(min-width:880px){.top{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:start}.result{position:sticky;top:16px}}
+label.big{display:block;font-weight:700;font-size:20px;margin-bottom:8px}
+textarea{width:100%;min-height:210px;font:inherit;font-size:18px;line-height:1.5;color:var(--ink);background:var(--paper);border:2px solid var(--ink);border-radius:10px;padding:14px;resize:vertical}
+textarea:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center}
+button{font:inherit;cursor:pointer;border-radius:10px;min-height:48px}
+.go{background:var(--btn);color:var(--btnink);border:2px solid var(--btn);font-weight:700;font-size:20px;padding:10px 24px}
+.go:hover{opacity:.88}
+.plain{background:transparent;color:var(--ink);border:2px solid var(--line);padding:8px 18px}
+.plain:hover{border-color:var(--ink)}
+.ex{margin-top:22px}
+.ex p{font-weight:700;margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--panel);color:var(--ink);border:1px solid var(--line);padding:6px 14px;min-height:44px;font-size:16px}
+.chip:hover{border-color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.result{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,2.4vw,26px)}
+.verdict{display:flex;gap:14px;align-items:flex-start}
+.verdict svg{flex:none;width:52px;height:52px}
+.verdict h2{margin:2px 0 4px;font-size:clamp(26px,3vw,34px)}
+.verdict p{margin:0;color:var(--soft)}
+.scale{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:18px 0 4px}
+.scale i{height:14px;border-radius:4px;background:var(--line);display:block}
+.scale.l1 i:nth-child(-n+2),.scale.l2 i:nth-child(-n+3),.scale.l3 i{background:var(--c)}
+.scale.l0 i:first-child{background:var(--green)}
+.scalelab{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;font-size:14px;color:var(--soft)}
+.slip{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:16px 18px;margin-top:18px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:18px;box-shadow:0 1px 0 var(--line),0 3px 0 -1px var(--paper),0 4px 0 -1px var(--line)}
+.slip mark{background:var(--hi);color:var(--hiink);border-radius:3px;padding:0 2px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.slip sup,.signs .n{font-weight:700;color:#fff;background:var(--red);border-radius:999px;display:inline-grid;place-items:center;font-size:13px;line-height:1;min-width:22px;height:22px;padding:0 5px;vertical-align:super;margin-left:2px}
+:root .slip sup,:root .signs .n{color:light-dark(#fff,#141414)}
+.slipcap{font-size:15px;color:var(--soft);margin-top:8px}
+.signs{list-style:none;padding:0;margin:20px 0 0;display:grid;gap:14px}
+.signs li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start}
+.signs .n{vertical-align:baseline;margin:2px 0 0;min-width:28px;height:28px;font-size:15px}
+.signs p{margin:0;color:var(--soft)}
+.copy{margin-top:18px}
+.note{font-size:15px;color:var(--soft);margin-top:10px}
+.empty{color:var(--soft);font-size:18px}
+.todo{background:var(--panel);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.cols{display:grid;gap:28px}
+@media(min-width:760px){.cols{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.steps{margin:0;padding-left:1.3em;display:grid;gap:10px}
+.steps li::marker{font-weight:700}
+.extra{border-left:4px solid var(--hi);padding:4px 0 4px 14px;margin:0 0 14px}
+.report{display:grid;gap:12px;margin:0;padding:0;list-style:none}
+.report li{display:grid;gap:2px}
+.report b{font-size:18px}
+a{color:var(--ink);text-underline-offset:3px}
+.nowrap{white-space:nowrap}
+.guide{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.card{border:1px solid var(--line);border-radius:12px;padding:16px 18px;background:var(--bg)}
+.card p{margin:0;color:var(--soft);font-size:17px}
+.card .tell{color:var(--ink);margin-top:8px}
+.card .tell mark{background:var(--hi);color:var(--hiink);padding:0 3px;border-radius:3px}
+.fact{font-size:17px;color:var(--soft);max-width:52em}
+.verify{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));margin-top:6px}
+.verify .card h3{margin-bottom:8px}
+.verify ol{margin:0;padding-left:1.2em;display:grid;gap:6px;font-size:17px}
+.fcard{border:3px solid var(--ink);border-radius:16px;padding:clamp(18px,3vw,30px);background:var(--paper);max-width:760px}
+.fcard h3{font-size:clamp(24px,3vw,30px);margin-bottom:6px}
+.fcard .sub{color:var(--soft);margin-bottom:14px}
+.fcard ul{margin:0 0 14px;padding-left:1.2em;display:grid;gap:6px}
+.fcard .never{border-top:2px solid var(--line);padding-top:12px;margin-top:6px}
+.fcard .phones{display:grid;gap:4px;grid-template-columns:minmax(0,1fr);margin-top:10px}
+.fcard .blank{display:inline-block;min-width:12em;border-bottom:2px solid var(--ink);height:1.1em}
+@media print{body{background:#fff;color:#000;font-size:15pt}body>*:not(main),main>*:not(.printme){display:none!important}main>.printme{display:block;padding:0;background:#fff;border:0}.printme .wrap>*:not(.fcard){display:none!important}.fcard{border-color:#000;max-width:none;background:#fff}.fcard .blank{border-color:#000}}
+.shot{margin-top:14px}.shot button{display:inline-flex;gap:8px;align-items:center}.shot .note{margin-top:6px}
+footer.band{font-size:16px;color:var(--soft);border-top:1px solid var(--line)}
+footer p{max-width:56em}
+@media(max-width:600px){body{font-size:17px}.lede{font-size:18px}.verdict svg{width:44px;height:44px}.go{width:100%}}
+@media(prefers-reduced-motion:no-preference){.result.flash{animation:f .5s ease}@keyframes f{from{transform:translateY(4px);opacity:.6}to{transform:none;opacity:1}}}
+</style>
+
+<main>
+<section class="band"><div class="wrap">
+  <div class="head">
+    <h1 data-t="h1">Is this a scam?</h1>
+    <button type="button" class="plain lang" id="lang"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2.5 12h19M12 2.5c2.6 2.8 3.8 6 3.8 9.5s-1.2 6.7-3.8 9.5c-2.6-2.8-3.8-6-3.8-9.5s1.2-6.7 3.8-9.5z" fill="none" stroke="currentColor" stroke-width="2"/></svg><span id="langtxt">Español</span></button>
+  </div>
+  <p class="lede" data-t="lede">Paste a text message, email or social media message you aren’t sure about. This page points out common warning signs in plain words and tells you what to do next.</p>
+  <p class="private"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg><span data-t="private"><b>Private.</b> Your message is checked right here on your device. Nothing you paste is sent or saved anywhere.</span></p>
+
+  <div class="top">
+    <div>
+      <form id="f">
+        <label class="big" for="msg" data-t="label">Paste the message here</label>
+        <textarea id="msg" spellcheck="false" placeholder="Long-press or right-click in this box and choose Paste."></textarea>
+        <div class="row">
+          <button class="go" type="submit" data-t="check">Check this message</button>
+          <button class="plain" type="button" id="clear" data-t="clear">Clear</button>
+        </div>
+      </form>
+      <div class="shot">
+        <button class="plain" type="button" id="shotbtn"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3.2"/><path d="M8 5l1.5-2h5L16 5"/></svg> <span data-t="shotbtn">Check a screenshot instead</span></button>
+        <input type="file" id="shotin" accept="image/*" hidden>
+        <p class="note" data-t="shotnote">The picture is read on your device and never uploaded. The first time, it downloads a free text reader (about 5 MB).</p>
+        <p class="note" id="shotstat" aria-live="polite"></p>
+      </div>
+      <div class="ex">
+        <p data-t="tryex">Or try an example</p>
+        <div class="chips" id="chips"></div>
+        <p class="note" data-t="exnote">Examples are made up. Their links and phone numbers are fake.</p>
+      </div>
+    </div>
+
+    <section class="result" id="result" aria-live="polite"></section>
+  </div>
+</div></section>
+
+<section class="band todo"><div class="wrap cols">
+  <div>
+    <h2 data-t="todo">What to do now</h2>
+    <div id="extra"></div>
+    <ol class="steps" data-t="steps">
+      <li><b>Don’t tap links or call numbers in the message.</b> Don’t reply, not even “STOP”.</li>
+      <li><b>Check it another way.</b> Open the company’s app, type its website yourself, or call the number on your card, bill or statement.</li>
+      <li><b>Never send money, gift cards, crypto or codes</b> to someone who contacted you out of the blue.</li>
+      <li><b>Talk to someone you trust</b> before you act. Scammers count on you being alone and rushed.</li>
+      <li><b>Report it, then block and delete it.</b></li>
+    </ol>
+  </div>
+  <div>
+    <h2 data-t="reporth">Where to report it (US)</h2>
+    <ul class="report" data-t="report">
+      <li><b>Scam text:</b> <span>Forward it to <b class="nowrap">7726</b> (spells SPAM), then use your phone’s “Report junk”.</span></li>
+      <li><b>Any scam:</b> <span>Federal Trade Commission, <a href="https://reportfraud.ftc.gov">reportfraud.ftc.gov</a></span></li>
+      <li><b>Lost money online:</b> <span>FBI Internet Crime Complaint Center, <a href="https://www.ic3.gov">ic3.gov</a></span></li>
+      <li><b>Gave out your Social Security number or passwords:</b> <span><a href="https://www.identitytheft.gov">identitytheft.gov</a>, and change those passwords</span></li>
+      <li><b>Already paid?</b> <span>Call your bank or card company right away, using the number on your card. For gift cards, call the company on the back of the card with your receipt.</span></li>
+      <li><b>Want to talk to someone?</b> <span>AARP Fraud Watch Network Helpline, free for anyone: <b class="nowrap">877-908-3360</b></span></li>
+    </ul>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2 data-t="guideh">Scams going around now</h2>
+  <p class="fact" data-t="guidefact">People told the FTC they lost about $16 billion to fraud in 2025, a record. These are the kinds of messages behind much of it.</p>
+  <div class="guide" id="guide"></div>
+</div></section>
+<section class="band"><div class="wrap">
+  <h2 data-t="verifyh">How to check if it’s real</h2>
+  <p class="fact" data-t="verifyfact">Scammers can fake a caller ID, a sender name and a familiar voice. These checks work because you start the contact yourself.</p>
+  <div class="verify" data-t="verify">
+    <div class="card"><h3>A call or text from “your bank”</h3><ol><li>Hang up or don’t reply.</li><li>Call the number on the back of your card, or open your bank’s app.</li><li>Ask: “Is there a problem with my account?”</li></ol><p class="tell">Your bank will never ask you to move money, read back a code, or keep a secret.</p></div>
+    <div class="card"><h3>A family member in trouble</h3><ol><li>Hang up and call them on the number you already have.</li><li>If they don’t answer, call another relative who would know.</li><li>Ask something only the real person knows, or use a family code word.</li></ol><p class="tell">Voices can be copied with AI from a short clip online.</p></div>
+    <div class="card"><h3>A bill, ticket, toll or package</h3><ol><li>Don’t tap the link.</li><li>Type the agency’s or company’s website yourself, or use its app.</li><li>Look up your account or tracking number there.</li></ol><p class="tell">If it’s real, it will show up on the real site.</p></div>
+    <div class="card"><h3>Police, IRS, Social Security or jury duty</h3><ol><li>Hang up. Agencies mail letters first.</li><li>Look up the office’s number on its .gov website.</li><li>Call and ask if they contacted you.</li></ol><p class="tell">No agency takes gift cards, crypto or payment apps, or threatens arrest by phone.</p></div>
+    <div class="card"><h3>A stranger who wants to be friends</h3><ol><li>Don’t move to WhatsApp or Telegram.</li><li>Ask for a live video call. Excuses are a warning.</li><li>Never invest on an app or website they suggest.</li></ol><p class="tell">“Wrong number” chats that turn to crypto are almost always scams.</p></div>
+    <div class="card"><h3>A pop-up saying your computer is infected</h3><ol><li>Don’t call the number on the screen.</li><li>Close the browser. If it won’t close, restart the computer.</li><li>Never let anyone you didn’t call first connect to your computer.</li></ol><p class="tell">Microsoft and Apple don’t put phone numbers in warnings.</p></div>
+  </div>
+</div></section>
+
+<section class="band todo printme"><div class="wrap">
+  <h2 data-t="fridgeh">A card for the fridge</h2>
+  <p class="fact" data-t="fridgefact">Print this and keep it by the phone, or give it to a parent or grandparent. It fits on one page.</p>
+  <div class="fcard" id="fcard" data-t="fcard">
+    <h3>Stop. Is this a scam?</h3>
+    <p class="sub">If a call, text or email does any of these, it’s almost always a scam.</p>
+    <ul>
+      <li>Asks you to pay with <b>gift cards, crypto, a Bitcoin machine, Zelle, Cash App, a wire or cash by courier</b>.</li>
+      <li>Asks for a <b>code</b> sent to your phone, or your <b>password, PIN or Social Security number</b>.</li>
+      <li>Tells you to <b>move your money</b> to keep it safe.</li>
+      <li>Says a family member is in <b>trouble</b> and asks you to keep it secret.</li>
+      <li>Rushes you: <b>arrest, fines, shut-off or a locked account</b> unless you act now.</li>
+      <li>Says your computer has a <b>virus</b> and asks to connect to it.</li>
+      <li>Says you <b>won</b> something, or offers easy money for simple online tasks.</li>
+    </ul>
+    <p class="never"><b>What to do:</b> hang up or don’t reply. Call the company or the person back on a number you already know. Talk to someone you trust before you send anything.</p>
+    <div class="phones">
+      <span><b>My bank:</b> <span class="blank"></span></span>
+      <span><b>Someone I trust:</b> <span class="blank"></span></span>
+      <span><b>Free help, AARP Fraud Watch:</b> 877-908-3360</span>
+      <span><b>Report it:</b> reportfraud.ftc.gov &nbsp;·&nbsp; forward scam texts to 7726</span>
+    </div>
+  </div>
+  <div class="row"><button type="button" class="go" id="printcard" data-t="print">Print this card</button></div>
+</div></section>
+</main>
+
+<footer class="band"><div class="wrap">
+  <p data-t="footer"><b>This is a helper, not a verdict.</b> It looks for patterns found in common scams, using public advice from the FTC, the FBI and AARP. It can miss new tricks, and a real message can sometimes trip a warning. It can’t check who really sent a message or whether a link is safe. When in doubt, check with the company directly, using a number or website you already trust.</p>
+</footer>
+
+<script>
+/*ENGINE*/
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const EX={en:[
+ ['Toll text',"Massachusetts EZDriveMA: Your vehicle has an unpaid toll balance of $6.99. To avoid a late fee of $50, pay within 12 hours: https://ezdrivema-tolls.top/pay"],
+ ['Package text',"USPS: Your package is on hold due to an incomplete address. Please update within 12 hours to avoid return: https://usps.redelivery-help.info/track"],
+ ['Bank alert',"Chase Fraud Alert: A $1,249.00 purchase at Best Buy was flagged as suspicious activity. If this wasn't you, call our fraud department at 555-201-8890 immediately. Do not tell anyone the code we send you."],
+ ['Grandchild',"Grandma it's me, I lost my phone so this is my new number. I'm in trouble and need $2,000 for bail tonight. Please don't tell mom. Can you buy Target gift cards and send me pictures of the backs?"],
+ ['Job offer',"Hi, I'm Lisa from the HR team at Brightpath. We have a remote part-time job: like videos and rate products, earn $300 per day, no experience needed. Contact me on WhatsApp to start."],
+ ['Computer virus',"This is Microsoft Support. Your computer is infected. Please download AnyDesk so our technician can fix it. Call 555-310-7788 now."],
+ ['Ticket text',"Mississippi DMV Final Notice: You have an outstanding traffic ticket. If not paid by Dec 5, your driving privileges will be suspended and a 35% service fee added. Pay: https://ms-dmv-gov.icu/pay"],
+ ['Marketplace buyer',"Hi, is the couch still available? I'll pay you more than the asking price. My mover will come pick it up. Before I pay I need to make sure you're real, I'm sending a code to your phone, please send it back to me."],
+ ['Friend’s text',"Hey! Running about 10 minutes late. Save me a seat and I'll grab coffee on the way. Venmo you for lunch later?"],
+ ['Real login code',"Your Google verification code is 482913. Don't share this code with anyone. Google will never ask for it."]
+],es:[
+ ['Mensaje de peaje',"Aviso de peaje: Su vehículo tiene un saldo de peaje pendiente de $6.99. Para evitar un recargo de $50, pague en las próximas 12 horas: https://peaje-txtag.top/pagar"],
+ ['Mensaje de paquete',"USPS: Su paquete está retenido por una dirección incompleta. Actualice su dirección en las próximas 24 horas o será devuelto: https://usps-entrega.info/rastreo"],
+ ['Alerta del banco',"Alerta de fraude de Chase: Detectamos actividad sospechosa, un cargo no autorizado de $1,249.00 en Best Buy. Si no fue usted, llame de inmediato al 555-201-8890. No le diga a nadie el código que le enviaremos."],
+ ['Nieto en apuros',"Abuela, soy yo, perdí mi teléfono y este es mi número nuevo. Estoy en problemas y necesito $2,000 para la fianza esta noche. Por favor no le digas a mamá. ¿Puedes comprar tarjetas de regalo de Target y mandarme fotos de la parte de atrás?"],
+ ['Oferta de trabajo',"Hola, soy Lisa del equipo de Recursos Humanos. Tenemos un trabajo desde casa a medio tiempo: dar me gusta a videos y calificar productos, gane $300 al día, no se necesita experiencia. Escríbame por WhatsApp para empezar."],
+ ['Virus en la computadora',"Le habla el soporte técnico de Microsoft. Su computadora tiene un virus. Descargue AnyDesk para que nuestro técnico la repare. Llame ya al 555-310-7788."],
+ ['Multa de tránsito',"Aviso final del DMV de Mississippi: Tiene una multa de tránsito sin pagar. Si no paga antes del 5 de diciembre, su licencia será suspendida y se añadirá un recargo del 35%. Pague aquí: https://ms-dmv-gov.icu/pagar"],
+ ['Comprador de Marketplace',"Hola, ¿todavía está disponible el sofá? Le pago más de lo que pide. Mi transportista pasará a recogerlo. Antes de pagar necesito saber que usted es real, le voy a mandar un código a su teléfono, por favor envíemelo."],
+ ['Mensaje de un amigo',"¡Hola! Voy como 10 minutos tarde. Guárdame un asiento y paso por café. ¿Te hago un Zelle por el almuerzo después?"],
+ ['Código real de acceso',"Su código de verificación de Google es 482913. No comparta este código con nadie. Google nunca se lo pedirá."]
+]};
+const LEVELS={en:[
+ {h:'No common warning signs found',p:'That’s a good sign, but this checker can’t catch everything. If it asks for money or private information, check with the sender another way first.',c:'var(--green)'},
+ {h:'A little caution',p:'One small thing stands out. On its own it’s often harmless, so look at it below and check before you act.',c:'var(--amber)'},
+ {h:'Warning signs found',p:'Slow down. Don’t reply, tap links or pay until you’ve checked with the company or person another way.',c:'var(--orange)'},
+ {h:'Strong signs of a scam',p:'This looks like a scam. Don’t reply, tap links, call numbers in it or send money.',c:'var(--red)'}
+],es:[
+ {h:'No se encontraron señales de alerta comunes',p:'Es buena señal, pero esta herramienta no lo detecta todo. Si le piden dinero o información privada, confirme primero con quien lo envió por otro medio.',c:'var(--green)'},
+ {h:'Un poco de precaución',p:'Hay una cosa pequeña que llama la atención. Por sí sola muchas veces no es nada, así que revísela abajo y confirme antes de actuar.',c:'var(--amber)'},
+ {h:'Se encontraron señales de alerta',p:'Vaya despacio. No responda, no toque enlaces y no pague hasta confirmar con la compañía o la persona por otro medio.',c:'var(--orange)'},
+ {h:'Señales fuertes de estafa',p:'Esto parece una estafa. No responda, no toque enlaces, no llame a los números que trae y no mande dinero.',c:'var(--red)'}
+]};
+const ICON=[
+ '<svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24" fill="var(--green)"/><path d="M15 27l7 7 15-16" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ '<svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24" fill="var(--amber)"/><rect x="23" y="12" width="6" height="18" rx="3" fill="#fff"/><circle cx="26" cy="38" r="3.5" fill="#fff"/></svg>',
+ '<svg viewBox="0 0 52 52" aria-hidden="true"><path d="M26 3L50 47H2Z" fill="var(--orange)" stroke-linejoin="round"/><rect x="23" y="17" width="6" height="16" rx="3" fill="#fff"/><circle cx="26" cy="40" r="3.5" fill="#fff"/></svg>',
+ '<svg viewBox="0 0 52 52" aria-hidden="true"><path d="M16 2h20l14 14v20L36 50H16L2 36V16Z" fill="var(--red)"/><path d="M17 17l18 18M35 17L17 35" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg>'
+];
+const TIPS={en:{
+ family:'Hang up or stop replying, then call your family member on the number you already have for them. Ask a question only they would know.',
+ sext:'Don’t pay and don’t reply. Change the password it mentions if it’s one you still use. These threats are almost always empty.',
+ remote:'If you already let someone into your computer, turn off its internet connection, then have someone you trust or a local repair shop check it.',
+ delivery:'Track your package in the carrier’s own app, or type usps.com, ups.com or fedex.com yourself.',
+ toll:'Look up your toll account by typing your toll agency’s website yourself, or call the number on your toll statement.',
+ fraud:'Call the number on the back of your card. If the charge is real, your bank will see it there too.',
+ job:'A real employer never asks you to pay money to start work or to get your earnings.',
+ invest:'Stop sending money. Anyone who promises you can’t lose is lying.',
+ gift:'If you already bought gift cards, call the company on the back of the card right away and keep the receipt.',
+ crypto:'If you already sent crypto, report it at ic3.gov as soon as you can.',
+ safeacct:'Hang up and call your bank using the number on your card. Your money is safest where it is.',
+ ticket:'Look up any ticket by typing your state DMV or court website yourself, or call them using a number you already know.',
+ upgrade:'Open your payment app directly and check your balance. Never send money to “unlock” a payment.',
+ buyer:'Meet buyers in a public place and take cash, or use the site’s own checkout. Never send a code from your phone to a buyer.',
+ taxref:'Check a refund on irs.gov or your state tax site by typing the address yourself.',
+ boss:'Call or walk over to the person using the number you already have before buying anything.',
+ utility:'Call the number printed on your bill. Utilities don’t take gift cards or payment app transfers.',
+ medicare:'Call 1-800-MEDICARE (1-800-633-4227) or check medicare.gov yourself. Never give your Medicare number to a caller.',
+ invoice:'Don’t call the number. Sign in to the company’s real website or check your bank or card statement for the charge.',
+ payroll:'Check with HR or your manager in person, or by a phone number you already have, before changing any pay details.',
+ charity:'Give through a charity you already know, on its own website. You can look one up at give.org or charitynavigator.org.',
+ rental:'Search the home’s address online. If the same photos show up in another listing, or the owner can’t meet you inside, walk away.',
+ pet:'Ask for a live video call with the animal, or meet in person. Never pay “shipping” or “crate” fees by app or gift card.',
+ overpay:'Don’t send money back. Tell the person to ask their bank or app to reverse it, and check your own balance in the real app.',
+ recovery:'Real agencies don’t charge to get your money back. Report the first scam at ic3.gov or reportfraud.ftc.gov for free.',
+ sext:'Don’t reply and don’t pay. Block the account, save the messages, and report it at ic3.gov. Paying usually leads to more demands.',
+ newnum:'Text or call the person at the number you already have to check it’s really them.',
+ secret:'If you already shared a code or password, change that account’s password now and call the company.'
+},es:{
+ family:'Cuelgue o deje de responder, y luego llame a su familiar al número que usted ya tiene. Hágale una pregunta que solo esa persona sabría.',
+ remote:'Si ya dejó que alguien entrara a su computadora, desconéctela de internet y pida a alguien de confianza o a un taller de reparación de su zona que la revise.',
+ delivery:'Rastree su paquete en la aplicación de la compañía de envíos, o escriba usted mismo usps.com, ups.com o fedex.com.',
+ toll:'Busque su cuenta de peaje escribiendo usted mismo el sitio web de su agencia de peajes, o llame al número que aparece en su estado de cuenta de peajes.',
+ fraud:'Llame al número que está detrás de su tarjeta. Si el cargo es real, su banco también lo verá allí.',
+ job:'Un empleador de verdad nunca le pide pagar para empezar a trabajar ni para recibir sus ganancias.',
+ invest:'Deje de mandar dinero. Quien le promete que no puede perder le está mintiendo.',
+ gift:'Si ya compró tarjetas de regalo, llame de inmediato a la compañía que aparece detrás de la tarjeta y guarde el recibo.',
+ crypto:'Si ya mandó criptomonedas, repórtelo en ic3.gov lo antes posible.',
+ safeacct:'Cuelgue y llame a su banco al número que está en su tarjeta. Su dinero está más seguro donde está.',
+ ticket:'Busque cualquier multa escribiendo usted mismo el sitio web del DMV o de la corte de su estado, o llámeles a un número que ya conozca.',
+ upgrade:'Abra directamente su aplicación de pagos y revise su saldo. Nunca mande dinero para “desbloquear” un pago.',
+ buyer:'Véase con los compradores en un lugar público y acepte efectivo, o use el sistema de pago del mismo sitio. Nunca le pase a un comprador un código que le llegue a su teléfono.',
+ taxref:'Revise cualquier reembolso en irs.gov o en el sitio de impuestos de su estado, escribiendo la dirección usted mismo.',
+ boss:'Llame o vaya a hablar con esa persona, usando el número que ya tiene, antes de comprar nada.',
+ utility:'Llame al número impreso en su factura. Las compañías de servicios no aceptan tarjetas de regalo ni transferencias por aplicaciones de pago.',
+ medicare:'Llame al 1-800-MEDICARE (1-800-633-4227) o visite medicare.gov usted mismo. Nunca le dé su número de Medicare a alguien que le llama.',
+ invoice:'No llame al número. Entre al sitio web verdadero de la compañía o revise el estado de cuenta de su banco o tarjeta para ver el cargo.',
+ payroll:'Confirme con Recursos Humanos o con su supervisor en persona, o a un número que ya tiene, antes de cambiar cualquier dato de pago.',
+ charity:'Done por medio de una organización benéfica que ya conozca, en su propio sitio web. Puede buscar una en give.org o charitynavigator.org.',
+ rental:'Busque la dirección de la casa en internet. Si las mismas fotos aparecen en otro anuncio, o el dueño no puede enseñarle la casa por dentro, no siga.',
+ pet:'Pida una videollamada en vivo con el animal, o véalo en persona. Nunca pague cargos de “envío” o de “jaula” por aplicación ni con tarjetas de regalo.',
+ overpay:'No devuelva el dinero. Dígale a la persona que le pida a su banco o aplicación que reverse el pago, y revise su propio saldo en la aplicación verdadera.',
+ recovery:'Las agencias de verdad no cobran por recuperar su dinero. Reporte gratis la primera estafa en ic3.gov o reportefraude.ftc.gov.',
+ sext:'No responda y no pague. Bloquee la cuenta, guarde los mensajes y repórtelo en ic3.gov. Pagar casi siempre trae más exigencias.',
+ newnum:'Mande un mensaje o llame a la persona al número que usted ya tiene, para confirmar que de verdad es ella.',
+ secret:'Si ya compartió un código o una contraseña, cambie ahora mismo la contraseña de esa cuenta y llame a la compañía.'
+}};
+const GUIDE={en:[
+ ['Tolls, tickets and packages','A text says you owe a small toll, traffic ticket or delivery fee, with a link to pay.','Small amount, tight deadline, odd link.'],
+ ['Marketplace buyers','A buyer offers extra, sends a mover, pays by Zelle, or asks for a code to “prove you’re real”.','A code request or a fake “payment on hold” email.'],
+ ['Fake fraud alerts','A “bank” or “Amazon” warns of a suspicious charge, then asks you to call or move money to “keep it safe”.','Being told to move your money.'],
+ ['Family emergency','A grandchild or relative with a “new number” needs bail or hospital money.','“Don’t tell anyone.”'],
+ ['Job and task offers','Easy pay for liking videos or rating products, then you must pay to unlock earnings.','Paying to get paid.'],
+ ['“Wrong number” friends','A stranger texts by mistake, becomes friendly, then shares a can’t-lose investment.','A new friend who talks about crypto.'],
+ ['Computer and account “support”','A pop-up, call or bill says you have a virus or were charged for a renewal.','Asking to control your computer.'],
+ ['Government impersonators','The IRS, Social Security or police say you owe money or face arrest.','Threats plus gift cards or crypto.'],
+ ['Prizes, grants and refunds','You won, qualify for a grant, or were overpaid, and must pay a fee or send money back.','A fee to receive money.']
+],es:[
+ ['Peajes, multas y paquetes','Un mensaje dice que usted debe un peaje pequeño, una multa de tránsito o un cargo de entrega, con un enlace para pagar.','Cantidad pequeña, plazo muy corto, enlace raro.'],
+ ['Compradores en Marketplace','Un comprador ofrece más dinero, manda a alguien a recoger, paga por Zelle o pide un código para “comprobar que usted es real”.','Que le pidan un código, o un correo falso de “pago retenido”.'],
+ ['Alertas falsas de fraude','Un “banco” o “Amazon” le avisa de un cargo sospechoso y luego le pide llamar o mover su dinero para “protegerlo”.','Que le digan que mueva su dinero.'],
+ ['Emergencia familiar','Un nieto u otro familiar con un “número nuevo” necesita dinero para la fianza o el hospital.','“No le digas a nadie.”'],
+ ['Ofertas de trabajo y tareas','Pagan fácil por dar “me gusta” a videos o calificar productos, y luego usted tiene que pagar para desbloquear sus ganancias.','Pagar para que le paguen.'],
+ ['Amigos de “número equivocado”','Un desconocido le escribe “por error”, se hace su amigo y luego le cuenta de una inversión en la que no se puede perder.','Un amigo nuevo que habla de criptomonedas.'],
+ ['“Soporte” de computadoras y cuentas','Una ventana, una llamada o una factura dice que usted tiene un virus o que le cobraron una renovación.','Que pidan controlar su computadora.'],
+ ['Falsos funcionarios del gobierno','El IRS, el Seguro Social, Inmigración o la policía dicen que usted debe dinero o que le van a arrestar o deportar.','Amenazas, junto con tarjetas de regalo o criptomonedas.'],
+ ['Premios, ayudas y reembolsos','Usted ganó algo, califica para una ayuda o le pagaron de más, y tiene que pagar una tarifa o devolver dinero.','Una tarifa para recibir dinero.']
+]};
+// interface words; static sections are swapped by their data-t key
+const UI={en:{shotread:'Reading the picture…',shotload:'Getting the text reader ready…',shotfail:'Couldn’t read this picture here. On an iPhone, open the screenshot in Photos, press and hold on the words, tap Select All, then Copy, and paste it in the box. On Android, open it in Google Photos or Lens and use “Text” or “Select text”.',shotnone:'No words found in this picture. Try a clearer screenshot, or copy and paste the text.',shotdone:'Text read from your picture. Check it below; the reader can make small mistakes.',
+
+ title:'Is This a Scam?',langBtn:'Español',langLabel:'Español: ver esta página en español',langAttr:'es',placeholder:'Long-press or right-click in this box and choose Paste.',
+ giveaway:'The giveaway:',emptyH:'Your result will appear here',emptyP:'Paste a message on the left, or try one of the examples, and press <b>Check this message</b>.',
+ scale:['None','A little','Several','Strong'],slipcap:'Highlighted words match the numbered signs below.',sign:'sign',
+ none:'We looked for requests for money, gift cards, crypto, codes or passwords, threats, rushing, prizes, job offers, family emergencies, fake tickets and tolls, fake company names, fake sender addresses and tricky links.',
+ say:'Read the result out loud',stop:'Stop reading',signWord:'Sign',copy:'Copy this result to send to family',copied:'Copied.',copyFail:'Copy didn’t work here. Select the text and copy it instead.',
+ sumHead:'Scam check: ',sumNone:'No common warning signs found.',sumFoot:'This is a helper, not a verdict. Check with the sender another way before you act.',voice:'en-US'
+},es:{shotread:'Leyendo la imagen…',shotload:'Preparando el lector de texto…',shotfail:'No pudimos leer esta imagen aquí. En un iPhone, abra la captura en Fotos, mantenga presionado sobre las palabras, toque Seleccionar todo y luego Copiar, y péguelo en el cuadro. En Android, ábrala en Google Fotos o Lens y use “Texto” o “Seleccionar texto”.',shotnone:'No encontramos palabras en esta imagen. Pruebe con una captura más clara, o copie y pegue el texto.',shotdone:'Texto leído de su imagen. Revíselo abajo; el lector puede cometer pequeños errores.',
+
+ title:'¿Es una estafa?',langBtn:'English',langLabel:'English: view this page in English',langAttr:'en',placeholder:'Mantenga el dedo presionado o haga clic derecho en este cuadro y elija Pegar.',
+ giveaway:'La señal clave:',emptyH:'Su resultado aparecerá aquí',emptyP:'Pegue un mensaje en el cuadro, o pruebe uno de los ejemplos, y presione <b>Revisar este mensaje</b>.',
+ scale:['Ninguna','Pocas','Varias','Fuertes'],slipcap:'Las palabras resaltadas corresponden a las señales numeradas de abajo.',sign:'señal',
+ none:'Buscamos pedidos de dinero, tarjetas de regalo, criptomonedas, códigos o contraseñas, amenazas, prisas, premios, ofertas de trabajo, emergencias familiares, multas y peajes falsos, nombres de compañías falsos, direcciones de correo falsas y enlaces engañosos.',
+ say:'Leer el resultado en voz alta',stop:'Dejar de leer',signWord:'Señal',copy:'Copiar este resultado para mandarlo a la familia',copied:'Copiado.',copyFail:'No se pudo copiar aquí. Seleccione el texto y cópielo usted.',
+ sumHead:'Revisión de estafa: ',sumNone:'No se encontraron señales de alerta comunes.',sumFoot:'Esto es una ayuda, no un veredicto. Confirme con quien lo envió por otro medio antes de actuar.',voice:'es-US'
+}};
+const ES_HTML={shotbtn:'Revisar una captura de pantalla',shotnote:'La imagen se lee en su aparato y nunca se sube a internet. La primera vez, se descarga un lector de texto gratuito (unos 5 MB).',
+
+ h1:'¿Es esto una estafa?',
+ lede:'Pegue aquí un mensaje de texto, un correo o un mensaje de redes sociales que le haga dudar. Esta página le señala, en palabras sencillas, las señales de alerta más comunes y le dice qué hacer después.',
+ private:'<b>Privado.</b> Su mensaje se revisa aquí mismo, en su aparato. Nada de lo que pegue se envía ni se guarda en ningún lugar.',
+ label:'Pegue el mensaje aquí',check:'Revisar este mensaje',clear:'Borrar',tryex:'O pruebe con un ejemplo',
+ exnote:'Los ejemplos son inventados. Sus enlaces y números de teléfono son falsos.',
+ todo:'Qué hacer ahora',
+ steps:'<li><b>No toque los enlaces ni llame a los números del mensaje.</b> No responda, ni siquiera con “STOP”.</li><li><b>Confírmelo de otra forma.</b> Abra la aplicación de la compañía, escriba su sitio web usted mismo o llame al número de su tarjeta, su factura o su estado de cuenta.</li><li><b>Nunca mande dinero, tarjetas de regalo, criptomonedas ni códigos</b> a alguien que le contactó de sorpresa.</li><li><b>Hable con alguien de confianza</b> antes de hacer nada. Los estafadores cuentan con que usted esté solo y con prisa.</li><li><b>Repórtelo, y después bloquéelo y bórrelo.</b></li>',
+ reporth:'Dónde reportarlo (EE. UU.)',
+ report:'<li><b>Mensaje de texto falso:</b> <span>Reenvíelo al <b class="nowrap">7726</b> (en inglés forma la palabra SPAM) y después use la opción de su teléfono para reportar mensajes no deseados.</span></li><li><b>Cualquier estafa:</b> <span>Comisión Federal de Comercio (FTC), <a href="https://reportefraude.ftc.gov">reportefraude.ftc.gov</a></span></li><li><b>Perdió dinero por internet:</b> <span>Centro de Denuncias de Delitos por Internet del FBI (IC3), <a href="https://www.ic3.gov">ic3.gov</a></span></li><li><b>Dio su número de Seguro Social o sus contraseñas:</b> <span><a href="https://www.robodeidentidad.gov">robodeidentidad.gov</a>, y cambie esas contraseñas</span></li><li><b>¿Ya pagó?</b> <span>Llame de inmediato a su banco o a la compañía de su tarjeta, al número que aparece en la tarjeta. Si pagó con tarjetas de regalo, llame a la compañía que aparece detrás de la tarjeta y tenga a mano su recibo.</span></li><li><b>¿Quiere hablar con alguien?</b> <span>Línea de ayuda de AARP Fraud Watch Network, gratis para cualquier persona: <b class="nowrap">877-908-3360</b></span></li>',
+ guideh:'Estafas que circulan ahora',
+ guidefact:'En 2025, la gente le reportó a la FTC pérdidas de unos 16 mil millones de dólares por fraude, un récord. Estos son los tipos de mensajes que hay detrás de gran parte de ese dinero.',
+ verifyh:'Cómo saber si es de verdad',
+ verifyfact:'Los estafadores pueden falsificar el número que aparece en la llamada, el nombre de quien envía un mensaje y hasta una voz conocida. Estas comprobaciones funcionan porque es usted quien inicia el contacto.',
+ verify:'<div class="card"><h3>Una llamada o un mensaje de “su banco”</h3><ol><li>Cuelgue o no responda.</li><li>Llame al número que está detrás de su tarjeta, o abra la aplicación de su banco.</li><li>Pregunte: “¿Hay algún problema con mi cuenta?”</li></ol><p class="tell">Su banco nunca le pedirá mover dinero, leerle un código ni guardar un secreto.</p></div><div class="card"><h3>Un familiar en problemas</h3><ol><li>Cuelgue y llame a esa persona al número que usted ya tiene.</li><li>Si no contesta, llame a otro familiar que pueda saber.</li><li>Pregunte algo que solo la persona de verdad sabría, o usen una palabra clave familiar.</li></ol><p class="tell">Con inteligencia artificial se puede copiar una voz a partir de una grabación corta de internet.</p></div><div class="card"><h3>Una factura, multa, peaje o paquete</h3><ol><li>No toque el enlace.</li><li>Escriba usted mismo el sitio web de la agencia o la compañía, o use su aplicación.</li><li>Busque allí su cuenta o su número de rastreo.</li></ol><p class="tell">Si es de verdad, aparecerá en el sitio verdadero.</p></div><div class="card"><h3>Policía, IRS, Seguro Social o servicio de jurado</h3><ol><li>Cuelgue. Las agencias mandan cartas primero.</li><li>Busque el número de la oficina en su sitio web .gov.</li><li>Llame y pregunte si le contactaron.</li></ol><p class="tell">Ninguna agencia acepta tarjetas de regalo, criptomonedas ni aplicaciones de pago, ni amenaza con arrestarle por teléfono.</p></div><div class="card"><h3>Un desconocido que quiere ser su amigo</h3><ol><li>No se pase a WhatsApp ni a Telegram.</li><li>Pida una videollamada en vivo. Las excusas son una señal de alerta.</li><li>Nunca invierta en una aplicación o sitio web que esa persona le recomiende.</li></ol><p class="tell">Las conversaciones de “número equivocado” que terminan hablando de criptomonedas casi siempre son estafas.</p></div><div class="card"><h3>Una ventana que dice que su computadora tiene un virus</h3><ol><li>No llame al número de la pantalla.</li><li>Cierre el navegador. Si no se cierra, reinicie la computadora.</li><li>Nunca deje que se conecte a su computadora alguien a quien usted no llamó primero.</li></ol><p class="tell">Microsoft y Apple no ponen números de teléfono en sus avisos.</p></div>',
+ fridgeh:'Una tarjeta para el refrigerador',
+ fridgefact:'Imprímala y téngala junto al teléfono, o désela a sus padres o abuelos. Cabe en una sola página.',
+ fcard:'<h3>Alto. ¿Es una estafa?</h3><p class="sub">Si una llamada, un mensaje o un correo hace cualquiera de estas cosas, casi siempre es una estafa.</p><ul><li>Le pide pagar con <b>tarjetas de regalo, criptomonedas, un cajero de Bitcoin, Zelle, Cash App, un giro o efectivo por mensajero</b>.</li><li>Le pide un <b>código</b> que le llegó al teléfono, o su <b>contraseña, PIN o número de Seguro Social</b>.</li><li>Le dice que <b>mueva su dinero</b> para protegerlo.</li><li>Dice que un familiar está en <b>problemas</b> y le pide guardar el secreto.</li><li>Le apura con <b>arresto, multas, deportación, cortes de servicio o una cuenta bloqueada</b> si no actúa ya.</li><li>Dice que su computadora tiene un <b>virus</b> y pide conectarse a ella.</li><li>Dice que usted <b>ganó</b> algo, o le ofrece dinero fácil por tareas sencillas en internet.</li></ul><p class="never"><b>Qué hacer:</b> cuelgue o no responda. Llame a la compañía o a la persona a un número que usted ya conozca. Hable con alguien de confianza antes de mandar nada.</p><div class="phones"><span><b>Mi banco:</b> <span class="blank"></span></span><span><b>Alguien de confianza:</b> <span class="blank"></span></span><span><b>Ayuda gratis, AARP Fraud Watch:</b> 877-908-3360</span><span><b>Repórtelo:</b> reportefraude.ftc.gov &nbsp;·&nbsp; reenvíe los mensajes falsos al 7726</span></div>',
+ print:'Imprimir esta tarjeta',
+ footer:'<b>Esto es una ayuda, no un veredicto.</b> Busca patrones que se ven en estafas comunes, según los consejos públicos de la FTC, el FBI y AARP. Puede pasar por alto trucos nuevos, y a veces un mensaje verdadero puede activar una advertencia. No puede comprobar quién envió de verdad un mensaje ni si un enlace es seguro. Si tiene dudas, consulte directamente con la compañía, usando un número o un sitio web en el que ya confíe.'
+};
+const EN_HTML={};document.querySelectorAll('[data-t]').forEach(el=>{EN_HTML[el.dataset.t]=el.innerHTML});
+let lang='en';
+try{const s=localStorage.getItem('scamcheck-lang');if(s==='en'||s==='es')lang=s;else if(/^es\b/i.test(navigator.language||''))lang='es';}catch(e){if(/^es\b/i.test(navigator.language||''))lang='es';}
+let pressed=-1;
+
+function marked(text,signs){
+ const sp=[];signs.forEach((s,n)=>s.spans.forEach(([a,b])=>sp.push([a,b,n+1])));
+ sp.sort((x,y)=>x[0]-y[0]||y[1]-x[1]);
+ let out='',at=0;
+ for(const [a,b,n] of sp){if(a<at)continue;out+=esc(text.slice(at,a))+'<mark>'+esc(text.slice(a,b))+'</mark><sup aria-label="'+UI[lang].sign+' '+n+'">'+n+'</sup>';at=b;}
+ return out+esc(text.slice(at));
+}
+let last='';
+function render(){
+ const U=UI[lang];
+ const text=$('#msg').value;
+ const box=$('#result');
+ const r=SC.check(text,lang);
+ if(r.level<0){box.innerHTML='<h2>'+U.emptyH+'</h2><p class="empty">'+U.emptyP+'</p>';$('#extra').innerHTML='';return;}
+ const L=LEVELS[lang][r.level];
+ let h='<div class="verdict">'+ICON[r.level]+'<div><h2>'+L.h+'</h2><p>'+L.p+'</p></div></div>';
+ h+='<div class="scale l'+r.level+'" style="--c:'+L.c+'" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="scalelab" aria-hidden="true">'+U.scale.map(x=>'<span>'+x+'</span>').join('')+'</div>';
+ h+='<div class="slip">'+marked(text,r.signs)+'</div>';
+ if(r.signs.length){
+  h+='<p class="slipcap">'+U.slipcap+'</p><ol class="signs">'+r.signs.map((s,i)=>'<li><span class="n">'+(i+1)+'</span><div><h3>'+esc(s.t)+'</h3><p>'+esc(s.y)+'</p></div></li>').join('')+'</ol>';
+ }else{
+  h+='<p class="note">'+U.none+'</p>';
+ }
+ h+='<div class="row copy">'+('speechSynthesis' in window?'<button type="button" class="plain" id="say">'+U.say+'</button>':'')+'<button type="button" class="plain" id="copy">'+U.copy+'</button><span id="copied" class="note" role="status"></span></div>';
+ try{if('speechSynthesis' in window&&speechSynthesis.speaking)speechSynthesis.cancel()}catch(e){}
+ box.innerHTML=h;
+ if(text!==last){box.classList.remove('flash');void box.offsetWidth;box.classList.add('flash');last=text;}
+ const tips=r.level>0?r.signs.map(s=>TIPS[lang][s.id]).filter(Boolean):[];
+ $('#extra').innerHTML=tips.slice(0,3).map(t=>'<p class="extra">'+esc(t)+'</p>').join('');
+ const sb=$('#say');if(sb)sb.onclick=()=>{try{const ss=speechSynthesis;if(ss.speaking){ss.cancel();sb.textContent=U.say;return}const u=new SpeechSynthesisUtterance(L.h+'. '+L.p+' '+r.signs.map((s,i)=>U.signWord+' '+(i+1)+'. '+s.t+'. '+s.y).join(' '));u.lang=U.voice;u.rate=.92;u.onend=()=>{sb.textContent=U.say};ss.speak(u);sb.textContent=U.stop}catch(e){sb.hidden=true}};
+ $('#copy').onclick=async()=>{
+  const sum=U.sumHead+L.h+'.\n'+(r.signs.length?r.signs.map((s,i)=>(i+1)+'. '+s.t).join('\n'):U.sumNone)+'\n'+U.sumFoot;
+  try{await navigator.clipboard.writeText(sum);$('#copied').textContent=U.copied}catch(e){$('#copied').textContent=U.copyFail}
+ };
+}
+function setChips(){
+ $('#chips').innerHTML=EX[lang].map((e,i)=>'<button type="button" class="chip" data-i="'+i+'" aria-pressed="'+(i===pressed)+'">'+esc(e[0])+'</button>').join('');
+}
+function applyLang(){
+ const U=UI[lang];
+ document.documentElement.lang=lang;
+ document.title=U.title;
+ document.querySelectorAll('[data-t]').forEach(el=>{const k=el.dataset.t;const v=lang==='es'?ES_HTML[k]:EN_HTML[k];if(v!=null)el.innerHTML=v;});
+ $('#msg').placeholder=U.placeholder;
+ const lb=$('#lang');$('#langtxt').textContent=U.langBtn;lb.setAttribute('lang',U.langAttr);lb.setAttribute('aria-label',U.langLabel);
+ $('#guide').innerHTML=GUIDE[lang].map(g=>'<div class="card"><h3>'+esc(g[0])+'</h3><p>'+esc(g[1])+'</p><p class="tell">'+U.giveaway+' <mark>'+esc(g[2])+'</mark></p></div>').join('');
+ setChips();
+}
+let t;
+$('#msg').addEventListener('input',()=>{clearTimeout(t);t=setTimeout(render,350);pressed=-1;document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed','false'));});
+// Screenshot check: the picture is read on this device with Tesseract.js (loaded from jsDelivr only when used).
+(function(){
+ const btn=$('#shotbtn'),inp=$('#shotin'),st=$('#shotstat');if(!btn||!inp)return;
+ let lib=null;const to=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),ms))]);
+ function load(){if(lib)return lib;lib=new Promise((ok,no)=>{if(window.Tesseract)return ok(window.Tesseract);const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/tesseract.min.js';sc.crossOrigin='anonymous';sc.onload=()=>window.Tesseract?ok(window.Tesseract):no(new Error('no lib'));sc.onerror=()=>{lib=null;no(new Error('load'))};document.head.appendChild(sc)});return lib}
+ btn.onclick=()=>{try{inp.value='';inp.click()}catch(e){}};
+ inp.onchange=async()=>{
+  const f=inp.files&&inp.files[0];if(!f)return;const U=UI[lang];btn.disabled=true;st.textContent=U.shotload;
+  let w=null;
+  try{
+   const T=await to(load(),30000);const code=lang==='es'?'spa':'eng';
+   w=await to(T.createWorker(code,1,{langPath:'https://cdn.jsdelivr.net/npm/@tesseract.js-data/'+code+'@1.0.0/4.0.0_best_int',workerPath:'https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/worker.min.js',corePath:'https://cdn.jsdelivr.net/npm/tesseract.js-core@7.0.0',logger:m=>{if(m&&m.status==='recognizing text')st.textContent=U.shotread+' '+Math.round((m.progress||0)*100)+'%'}}),90000);
+   st.textContent=U.shotread;
+   const {data}=await to(w.recognize(f),120000);
+   const txt=(data&&data.text||'').replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim();
+   if(!txt){st.textContent=U.shotnone}else{const ta=$('#msg');ta.value=txt;ta.dispatchEvent(new Event('input',{bubbles:true}));st.textContent=U.shotdone;$('#f').requestSubmit?$('#f').requestSubmit():render();}
+  }catch(e){st.textContent=UI[lang].shotfail}
+  finally{try{if(w)await w.terminate()}catch(e){}btn.disabled=false}
+ };
+})();
+$('#f').addEventListener('submit',e=>{e.preventDefault();render();if(innerWidth<880)$('#result').scrollIntoView({behavior:'smooth',block:'start'});});
+$('#clear').addEventListener('click',()=>{$('#msg').value='';pressed=-1;document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed','false'));render();$('#msg').focus();});
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;pressed=+b.dataset.i;$('#msg').value=EX[lang][pressed][1];document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',String(c===b)));render();});
+$('#lang').addEventListener('click',()=>{
+ const old=lang;lang=lang==='es'?'en':'es';
+ try{localStorage.setItem('scamcheck-lang',lang)}catch(e){}
+ // an untouched example follows the language; anything the person pasted stays as it is
+ const i=EX[old].findIndex(x=>x[1]===$('#msg').value);if(i>=0){$('#msg').value=EX[lang][i][1];if(pressed>=0)pressed=i;}
+ applyLang();clearTimeout(t);render();
+});
+applyLang();
+$('#msg').value=EX[lang][0][1];pressed=0;document.querySelector('.chip').setAttribute('aria-pressed','true');
+render();
+}
+try{const pb=document.getElementById('printcard');if(pb)pb.onclick=()=>{try{window.print()}catch(e){}}}catch(e){}
+</script>
