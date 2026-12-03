@@ -106,6 +106,10 @@ a{color:var(--ink);text-underline-offset:3px}
 .fcard .phones{display:grid;gap:4px;grid-template-columns:minmax(0,1fr);margin-top:10px}
 .fcard .blank{display:inline-block;min-width:12em;border-bottom:2px solid var(--ink);height:1.1em}
 @media print{body{background:#fff;color:#000;font-size:15pt}body>*:not(main),main>*:not(.printme){display:none!important}main>.printme{display:block;padding:0;background:#fff;border:0}.printme .wrap>*:not(.fcard){display:none!important}.fcard{border-color:#000;max-width:none;background:#fff}.fcard .blank{border-color:#000}}
+.big svg{flex:none}.headbtns{display:flex;flex-wrap:wrap;gap:10px;margin-left:auto}.headbtns .lang{margin-left:0}
+:root[data-big] main,:root[data-big] footer{zoom:1.22}
+.paid .card a,.todo a{color:inherit}
+.qrhost{font-weight:700;overflow-wrap:anywhere}
 .shot{margin-top:14px}.shot button{display:inline-flex;gap:8px;align-items:center}.shot .note{margin-top:6px}
 footer.band{font-size:16px;color:var(--soft);border-top:1px solid var(--line)}
 footer p{max-width:56em}
@@ -120,7 +124,7 @@ footer p{max-width:56em}
 <section class="band"><div class="wrap">
   <div class="head">
     <h1 data-t="h1">Is this a scam?</h1>
-    <button type="button" class="plain lang" id="lang"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2.5 12h19M12 2.5c2.6 2.8 3.8 6 3.8 9.5s-1.2 6.7-3.8 9.5c-2.6-2.8-3.8-6-3.8-9.5s1.2-6.7 3.8-9.5z" fill="none" stroke="currentColor" stroke-width="2"/></svg><span id="langtxt">Español</span></button>
+    <div class="headbtns"><button type="button" class="plain lang big" id="big" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19l5-13 5 13M4.8 15h6.4M14 19l3.5-9 3.5 9M15.2 16h4.6"/></svg><span id="bigtxt">Bigger text</span></button><button type="button" class="plain lang" id="lang"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2.5 12h19M12 2.5c2.6 2.8 3.8 6 3.8 9.5s-1.2 6.7-3.8 9.5c-2.6-2.8-3.8-6-3.8-9.5s1.2-6.7 3.8-9.5z" fill="none" stroke="currentColor" stroke-width="2"/></svg><span id="langtxt">Español</span></button></div>
   </div>
   <p class="lede" data-t="lede">Paste a text message, email or social media message you aren’t sure about. This page points out common warning signs in plain words and tells you what to do next.</p>
   <p class="private"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg><span data-t="private"><b>Private.</b> Your message is checked right here on your device. Nothing you paste is sent or saved anywhere.</span></p>
@@ -136,9 +140,9 @@ footer p{max-width:56em}
         </div>
       </form>
       <div class="shot">
-        <button class="plain" type="button" id="shotbtn"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3.2"/><path d="M8 5l1.5-2h5L16 5"/></svg> <span data-t="shotbtn">Check a screenshot instead</span></button>
+        <button class="plain" type="button" id="shotbtn"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3.2"/><path d="M8 5l1.5-2h5L16 5"/></svg> <span data-t="shotbtn">Check a screenshot or QR code</span></button>
         <input type="file" id="shotin" accept="image/*" hidden>
-        <p class="note" data-t="shotnote">The picture is read on your device and never uploaded. The first time, it downloads a free text reader (about 5 MB).</p>
+        <p class="note" data-t="shotnote">Pick a screenshot, or a photo of a QR code. The picture is read on your device and never uploaded. The first time, it downloads a free reader (about 5 MB).</p>
         <p class="note" id="shotstat" aria-live="polite"></p>
       </div>
       <div class="ex">
@@ -174,7 +178,26 @@ footer p{max-width:56em}
       <li><b>Already paid?</b> <span>Call your bank or card company right away, using the number on your card. For gift cards, call the company on the back of the card with your receipt.</span></li>
       <li><b>Want to talk to someone?</b> <span>AARP Fraud Watch Network Helpline, free for anyone: <b class="nowrap">877-908-3360</b></span></li>
     </ul>
+    <p class="fact" data-t="paidlink"><b>Already paid, tapped the link or shared something?</b> <a href="#paid">Here’s what to do right away.</a></p>
   </div>
+</div></section>
+
+<section class="band paid" id="paid"><div class="wrap">
+  <h2 data-t="paidh">Already paid, tapped or shared?</h2>
+  <p class="fact" data-t="paidfact">Act fast. The sooner you call, the better the chance of stopping the money. Use the number on your card or statement, or the company’s own app or website, never a number from the scam message.</p>
+  <div class="verify" data-t="paidcards">
+    <div class="card"><h3>Paid with a credit or debit card</h3><p>Call the number on the back of the card. Say the charge is a scam and ask them to reverse it. Ask for a new card.</p></div>
+    <div class="card"><h3>Sent money by bank transfer, Zelle, Venmo, Cash App or PayPal</h3><p>Call your bank, or report it in the app, right away. Say it was a scam and ask them to reverse the payment.</p><p class="tell">Move fast. These payments are hard to get back once they go through.</p></div>
+    <div class="card"><h3>Paid with gift cards</h3><p>Call the company on the back of the card right away. Say a scammer tricked you into giving the card numbers, and ask for a refund. Keep the cards and the receipt.</p></div>
+    <div class="card"><h3>Wired money (Western Union, MoneyGram)</h3><p>Call the wire company right away. Say a scammer tricked you into sending it, and ask them to stop or refund it.</p></div>
+    <div class="card"><h3>Sent crypto or used a Bitcoin machine</h3><p>Contact the exchange, or the company that runs the machine, right away and ask them to reverse it. Report it at <a href="https://www.ic3.gov">ic3.gov</a>.</p><p class="tell">Anyone who later offers to get your crypto back for a fee is running a second scam.</p></div>
+    <div class="card"><h3>Mailed cash or gave it to a courier</h3><p>For the US mail, call the Postal Inspection Service at <b class="nowrap">1-877-876-2455</b>. For FedEx or UPS, call them right away to try to stop the package.</p></div>
+    <div class="card"><h3>Let someone into your computer</h3><p>Turn off the Wi‑Fi or unplug the internet. Update your security software, run a scan and delete what it finds. Change your passwords and turn on two-step sign-in. A repair shop or someone you trust can help.</p></div>
+    <div class="card"><h3>Typed a password</h3><p>Change it now, on that account and any other that uses the same password. Turn on two-step sign-in. If you can’t get in, use the company’s own website or app to recover the account.</p></div>
+    <div class="card"><h3>Gave your Social Security number</h3><p>Go to <a href="https://www.identitytheft.gov">identitytheft.gov</a> for a recovery plan. You can also freeze your credit for free with Equifax, Experian and TransUnion.</p></div>
+    <div class="card"><h3>Only tapped the link</h3><p>Close the page and don’t type anything into it. If it downloaded a file or app, delete it. If you typed anything, see the cards above.</p></div>
+  </div>
+  <p class="fact" data-t="paidafter">Then report it at <a href="https://reportfraud.ftc.gov">reportfraud.ftc.gov</a>. Real agencies and banks never ask you to move your money to keep it safe, withdraw cash or buy gold.</p>
 </div></section>
 
 <section class="band"><div class="wrap">
@@ -662,7 +685,7 @@ const GUIDE={en:[
  ['Premios, ayudas y reembolsos','Usted ganó algo, califica para una ayuda o le pagaron de más, y tiene que pagar una tarifa o devolver dinero.','Una tarifa para recibir dinero.']
 ]};
 // interface words; static sections are swapped by their data-t key
-const UI={en:{shotread:'Reading the picture…',shotload:'Getting the text reader ready…',shotfail:'Couldn’t read this picture here. On an iPhone, open the screenshot in Photos, press and hold on the words, tap Select All, then Copy, and paste it in the box. On Android, open it in Google Photos or Lens and use “Text” or “Select text”.',shotnone:'No words found in this picture. Try a clearer screenshot, or copy and paste the text.',shotdone:'Text read from your picture. Check it below; the reader can make small mistakes.',
+const UI={en:{bigOn:'Bigger text',bigLabel:'Make the text bigger',qrFound:'This QR code opens: ',qrText:'This QR code contains text, shown below.',qrAdvice:' Only pay or sign in there if that is the real website of the city, store or company. If you aren’t sure, pay at the meter or counter, or in an app you already use.',qrPrefix:'QR code link: ',shotread:'Reading the picture…',shotload:'Getting the text reader ready…',shotfail:'Couldn’t read this picture here. On an iPhone, open the screenshot in Photos, press and hold on the words, tap Select All, then Copy, and paste it in the box. On Android, open it in Google Photos or Lens and use “Text” or “Select text”.',shotnone:'No words found in this picture. Try a clearer screenshot, or copy and paste the text.',shotdone:'Text read from your picture. Check it below; the reader can make small mistakes.',
 
  title:'Is This a Scam?',langBtn:'Español',langLabel:'Español: ver esta página en español',langAttr:'es',placeholder:'Long-press or right-click in this box and choose Paste.',
  giveaway:'The giveaway:',emptyH:'Your result will appear here',emptyP:'Paste a message on the left, or try one of the examples, and press <b>Check this message</b>.',
@@ -670,7 +693,7 @@ const UI={en:{shotread:'Reading the picture…',shotload:'Getting the text reade
  none:'We looked for requests for money, gift cards, crypto, codes or passwords, threats, rushing, prizes, job offers, family emergencies, fake tickets and tolls, fake company names, fake sender addresses and tricky links.',
  say:'Read the result out loud',stop:'Stop reading',signWord:'Sign',copy:'Copy this result to send to family',copied:'Copied.',copyFail:'Copy didn’t work here. Select the text and copy it instead.',
  sumHead:'Scam check: ',sumNone:'No common warning signs found.',sumFoot:'This is a helper, not a verdict. Check with the sender another way before you act.',voice:'en-US'
-},es:{shotread:'Leyendo la imagen…',shotload:'Preparando el lector de texto…',shotfail:'No pudimos leer esta imagen aquí. En un iPhone, abra la captura en Fotos, mantenga presionado sobre las palabras, toque Seleccionar todo y luego Copiar, y péguelo en el cuadro. En Android, ábrala en Google Fotos o Lens y use “Texto” o “Seleccionar texto”.',shotnone:'No encontramos palabras en esta imagen. Pruebe con una captura más clara, o copie y pegue el texto.',shotdone:'Texto leído de su imagen. Revíselo abajo; el lector puede cometer pequeños errores.',
+},es:{bigOn:'Letra más grande',bigLabel:'Agrandar la letra',qrFound:'Este código QR abre: ',qrText:'Este código QR contiene texto, que se muestra abajo.',qrAdvice:' Solo pague o inicie sesión ahí si es el sitio web verdadero de la ciudad, la tienda o la empresa. Si no está seguro, pague en el parquímetro o en el mostrador, o en una app que ya use.',qrPrefix:'Enlace del código QR: ',shotread:'Leyendo la imagen…',shotload:'Preparando el lector de texto…',shotfail:'No pudimos leer esta imagen aquí. En un iPhone, abra la captura en Fotos, mantenga presionado sobre las palabras, toque Seleccionar todo y luego Copiar, y péguelo en el cuadro. En Android, ábrala en Google Fotos o Lens y use “Texto” o “Seleccionar texto”.',shotnone:'No encontramos palabras en esta imagen. Pruebe con una captura más clara, o copie y pegue el texto.',shotdone:'Texto leído de su imagen. Revíselo abajo; el lector puede cometer pequeños errores.',
 
  title:'¿Es una estafa?',langBtn:'English',langLabel:'English: view this page in English',langAttr:'en',placeholder:'Mantenga el dedo presionado o haga clic derecho en este cuadro y elija Pegar.',
  giveaway:'La señal clave:',emptyH:'Su resultado aparecerá aquí',emptyP:'Pegue un mensaje en el cuadro, o pruebe uno de los ejemplos, y presione <b>Revisar este mensaje</b>.',
@@ -679,7 +702,13 @@ const UI={en:{shotread:'Reading the picture…',shotload:'Getting the text reade
  say:'Leer el resultado en voz alta',stop:'Dejar de leer',signWord:'Señal',copy:'Copiar este resultado para mandarlo a la familia',copied:'Copiado.',copyFail:'No se pudo copiar aquí. Seleccione el texto y cópielo usted.',
  sumHead:'Revisión de estafa: ',sumNone:'No se encontraron señales de alerta comunes.',sumFoot:'Esto es una ayuda, no un veredicto. Confirme con quien lo envió por otro medio antes de actuar.',voice:'es-US'
 }};
-const ES_HTML={shotbtn:'Revisar una captura de pantalla',shotnote:'La imagen se lee en su aparato y nunca se sube a internet. La primera vez, se descarga un lector de texto gratuito (unos 5 MB).',
+const ES_HTML={shotbtn:'Revisar una captura de pantalla o un código QR',shotnote:'Elija una captura de pantalla o una foto de un código QR. La imagen se lee en su aparato y nunca se sube a internet. La primera vez, se descarga un lector gratuito (unos 5 MB).',
+ paidlink:'<b>¿Ya pagó, tocó el enlace o compartió algo?</b> <a href="#paid">Esto es lo que debe hacer de inmediato.</a>',
+ paidh:'¿Ya pagó, tocó o compartió algo?',
+ paidfact:'Actúe rápido. Mientras antes llame, más posibilidades hay de detener el dinero. Use el número de su tarjeta o estado de cuenta, o la app o el sitio web de la empresa, nunca un número del mensaje de la estafa.',
+ paidcards:'<div class="card"><h3>Pagó con tarjeta de crédito o débito</h3><p>Llame al número que está detrás de la tarjeta. Diga que el cargo es una estafa y pida que lo reviertan. Pida una tarjeta nueva.</p></div><div class="card"><h3>Envió dinero por transferencia bancaria, Zelle, Venmo, Cash App o PayPal</h3><p>Llame a su banco, o repórtelo en la app, de inmediato. Diga que fue una estafa y pida que reviertan el pago.</p><p class="tell">Actúe rápido. Es difícil recuperar estos pagos una vez que se completan.</p></div><div class="card"><h3>Pagó con tarjetas de regalo</h3><p>Llame de inmediato a la empresa que aparece detrás de la tarjeta. Diga que un estafador lo engañó para que le diera los números y pida un reembolso. Guarde las tarjetas y el recibo.</p></div><div class="card"><h3>Envió dinero por giro (Western Union, MoneyGram)</h3><p>Llame de inmediato a la empresa de giros. Diga que un estafador lo engañó para enviarlo y pida que lo detengan o se lo reembolsen.</p></div><div class="card"><h3>Envió criptomonedas o usó un cajero de Bitcoin</h3><p>Comuníquese de inmediato con la plataforma de intercambio, o con la empresa del cajero, y pida que reviertan la operación. Repórtelo en <a href="https://www.ic3.gov">ic3.gov</a>.</p><p class="tell">Si después alguien le ofrece recuperar sus criptomonedas a cambio de un pago, es una segunda estafa.</p></div><div class="card"><h3>Envió efectivo por correo o se lo dio a un mensajero</h3><p>Si fue por el correo de EE. UU., llame al Servicio de Inspección Postal al <b class="nowrap">1-877-876-2455</b>. Si fue por FedEx o UPS, llámelos de inmediato para intentar detener el paquete.</p></div><div class="card"><h3>Dejó que alguien entrara a su computadora</h3><p>Apague el Wi‑Fi o desconecte el internet. Actualice su programa de seguridad, haga un análisis y borre lo que encuentre. Cambie sus contraseñas y active la verificación en dos pasos. Un taller de reparación o alguien de confianza puede ayudarle.</p></div><div class="card"><h3>Escribió una contraseña</h3><p>Cámbiela ahora, en esa cuenta y en cualquier otra que use la misma contraseña. Active la verificación en dos pasos. Si no puede entrar, use el sitio web o la app de la empresa para recuperar la cuenta.</p></div><div class="card"><h3>Dio su número de Seguro Social</h3><p>Visite <a href="https://www.robodeidentidad.gov">robodeidentidad.gov</a> para obtener un plan de recuperación. También puede congelar su crédito gratis con Equifax, Experian y TransUnion.</p></div><div class="card"><h3>Solo tocó el enlace</h3><p>Cierre la página y no escriba nada en ella. Si se descargó un archivo o una app, bórrelo. Si escribió algo, vea las tarjetas de arriba.</p></div>',
+ paidafter:'Después, repórtelo en <a href="https://reportefraude.ftc.gov">reportefraude.ftc.gov</a>. Las agencias y los bancos de verdad nunca le piden que mueva su dinero para protegerlo, que saque efectivo ni que compre oro.',
+
 
  h1:'¿Es esto una estafa?',
  lede:'Pegue aquí un mensaje de texto, un correo o un mensaje de redes sociales que le haga dudar. Esta página le señala, en palabras sencillas, las señales de alerta más comunes y le dice qué hacer después.',
@@ -750,6 +779,7 @@ function applyLang(){
  document.title=U.title;
  document.querySelectorAll('[data-t]').forEach(el=>{const k=el.dataset.t;const v=lang==='es'?ES_HTML[k]:EN_HTML[k];if(v!=null)el.innerHTML=v;});
  $('#msg').placeholder=U.placeholder;
+ const bt=$('#bigtxt');if(bt){bt.textContent=U.bigOn;$('#big').setAttribute('aria-label',U.bigLabel);}
  const lb=$('#lang');$('#langtxt').textContent=U.langBtn;lb.setAttribute('lang',U.langAttr);lb.setAttribute('aria-label',U.langLabel);
  $('#guide').innerHTML=GUIDE[lang].map(g=>'<div class="card"><h3>'+esc(g[0])+'</h3><p>'+esc(g[1])+'</p><p class="tell">'+U.giveaway+' <mark>'+esc(g[2])+'</mark></p></div>').join('');
  setChips();
@@ -761,11 +791,39 @@ $('#msg').addEventListener('input',()=>{clearTimeout(t);t=setTimeout(render,350)
  const btn=$('#shotbtn'),inp=$('#shotin'),st=$('#shotstat');if(!btn||!inp)return;
  let lib=null;const to=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),ms))]);
  function load(){if(lib)return lib;lib=new Promise((ok,no)=>{if(window.Tesseract)return ok(window.Tesseract);const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/tesseract.min.js';sc.crossOrigin='anonymous';sc.onload=()=>window.Tesseract?ok(window.Tesseract):no(new Error('no lib'));sc.onerror=()=>{lib=null;no(new Error('load'))};document.head.appendChild(sc)});return lib}
+ let qlib=null;
+ function loadQR(){if(qlib)return qlib;qlib=new Promise((ok,no)=>{if(window.jsQR)return ok(window.jsQR);const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js';sc.crossOrigin='anonymous';sc.onload=()=>window.jsQR?ok(window.jsQR):no(new Error('noqr'));sc.onerror=()=>{qlib=null;no(new Error('noqr'))};document.head.appendChild(sc)});return qlib}
+ async function pic(f){
+  if(window.createImageBitmap){try{return await createImageBitmap(f)}catch(e){}}
+  return await new Promise((ok,no)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{ok(im);setTimeout(()=>URL.revokeObjectURL(u),60000)};im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('img'))};im.src=u});
+ }
+ // Looks for a QR code in the picture. Returns its text, or '' when there is none or it can't be read here.
+ async function findQR(f){
+  let img;try{img=await to(pic(f),10000)}catch(e){return ''}
+  try{if('BarcodeDetector' in window){const fm=await BarcodeDetector.getSupportedFormats();if(fm.indexOf('qr_code')>=0){const r=await new BarcodeDetector({formats:['qr_code']}).detect(img);if(r&&r.length&&r[0].rawValue)return r[0].rawValue}}}catch(e){}
+  try{
+   const J=await to(loadQR(),20000);
+   const W=img.width||img.naturalWidth,H=img.height||img.naturalHeight;if(!W||!H)return '';
+   const k=Math.min(1,1600/Math.max(W,H)),w=Math.round(W*k),h=Math.round(H*k);
+   const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(img,0,0,w,h);
+   const d=x.getImageData(0,0,w,h);const q=J(d.data,w,h,{inversionAttempts:'attemptBoth'});
+   return q&&q.data?q.data:'';
+  }catch(e){return ''}
+ }
  btn.onclick=()=>{try{inp.value='';inp.click()}catch(e){}};
  inp.onchange=async()=>{
   const f=inp.files&&inp.files[0];if(!f)return;const U=UI[lang];btn.disabled=true;st.textContent=U.shotload;
   let w=null;
   try{
+   const qr=(await findQR(f)).trim();
+   if(qr){
+    const U2=UI[lang];let host='';try{const u=new URL(qr);if(/^https?:$/.test(u.protocol))host=u.hostname}catch(e){}
+    const ta=$('#msg');ta.value=host?U2.qrPrefix+qr:qr;ta.dispatchEvent(new Event('input',{bubbles:true}));
+    st.textContent='';
+    if(host){st.append(U2.qrFound);const hb=document.createElement('span');hb.className='qrhost';hb.textContent=host;st.append(hb,'.'+U2.qrAdvice)}else st.textContent=U2.qrText;
+    $('#f').requestSubmit?$('#f').requestSubmit():render();
+    return;
+   }
    const T=await to(load(),30000);const code=lang==='es'?'spa':'eng';
    w=await to(T.createWorker(code,1,{langPath:'https://cdn.jsdelivr.net/npm/@tesseract.js-data/'+code+'@1.0.0/4.0.0_best_int',workerPath:'https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/worker.min.js',corePath:'https://cdn.jsdelivr.net/npm/tesseract.js-core@7.0.0',logger:m=>{if(m&&m.status==='recognizing text')st.textContent=U.shotread+' '+Math.round((m.progress||0)*100)+'%'}}),90000);
    st.textContent=U.shotread;
@@ -786,6 +844,14 @@ $('#lang').addEventListener('click',()=>{
  const i=EX[old].findIndex(x=>x[1]===$('#msg').value);if(i>=0){$('#msg').value=EX[lang][i][1];if(pressed>=0)pressed=i;}
  applyLang();clearTimeout(t);render();
 });
+// Bigger text, remembered on this device
+(function(){
+ const b=$('#big');if(!b)return;
+ const set=on=>{if(on)document.documentElement.setAttribute('data-big','');else document.documentElement.removeAttribute('data-big');b.setAttribute('aria-pressed',String(on));};
+ let on=false;try{on=localStorage.getItem('scamcheck-big')==='1'}catch(e){}
+ set(on);
+ b.addEventListener('click',()=>{on=!on;set(on);try{localStorage.setItem('scamcheck-big',on?'1':'0')}catch(e){}});
+})();
 applyLang();
 $('#msg').value=EX[lang][0][1];pressed=0;document.querySelector('.chip').setAttribute('aria-pressed','true');
 render();
