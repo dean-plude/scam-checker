@@ -107,6 +107,7 @@ a{color:var(--ink);text-underline-offset:3px}
 .fcard .blank{display:inline-block;min-width:12em;border-bottom:2px solid var(--ink);height:1.1em}
 @media print{body{background:#fff;color:#000;font-size:15pt}body>*:not(main),main>*:not(.printme){display:none!important}main>.printme{display:block;padding:0;background:#fff;border:0}.printme .wrap>*:not(.fcard){display:none!important}.fcard{border-color:#000;max-width:none;background:#fff}.fcard .blank{border-color:#000}}
 .big svg{flex:none}.headbtns{display:flex;flex-wrap:wrap;gap:10px;margin-left:auto}.headbtns .lang{margin-left:0}
+.langpick{position:relative;border-radius:10px;padding:0 0 0 14px;cursor:pointer}.langpick:focus-within{outline:3px solid var(--ink);outline-offset:2px}#langsel{font:inherit;font-weight:700;color:var(--ink);background:transparent;border:0;min-height:48px;padding:0 14px 0 2px;cursor:pointer}#langsel:focus{outline:none}#langsel option{color:CanvasText;background:Canvas}
 :root[data-big] main,:root[data-big] footer{zoom:1.22}
 .paid .card a,.todo a{color:inherit}
 .quiz .slip{margin-top:10px}.quiz .row .go,.quiz .row .plain{min-height:48px}.qres{margin-top:12px;padding:12px 16px;border-radius:10px;border:2px solid var(--line)}.qres.right{border-color:var(--green)}.qres.wrong{border-color:var(--red)}.qres b{display:block;font-size:20px}.qprog{color:var(--soft);font-size:16px}
@@ -126,7 +127,7 @@ footer p{max-width:56em}
 <section class="band"><div class="wrap">
   <div class="head">
     <h1 data-t="h1">Is this a scam?</h1>
-    <div class="headbtns"><button type="button" class="plain lang big" id="big" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19l5-13 5 13M4.8 15h6.4M14 19l3.5-9 3.5 9M15.2 16h4.6"/></svg><span id="bigtxt">Bigger text</span></button><button type="button" class="plain lang" id="lang"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2.5 12h19M12 2.5c2.6 2.8 3.8 6 3.8 9.5s-1.2 6.7-3.8 9.5c-2.6-2.8-3.8-6-3.8-9.5s1.2-6.7 3.8-9.5z" fill="none" stroke="currentColor" stroke-width="2"/></svg><span id="langtxt">Español</span></button></div>
+    <div class="headbtns"><button type="button" class="plain lang big" id="big" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19l5-13 5 13M4.8 15h6.4M14 19l3.5-9 3.5 9M15.2 16h4.6"/></svg><span id="bigtxt">Bigger text</span></button><label class="plain lang langpick"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2.5 12h19M12 2.5c2.6 2.8 3.8 6 3.8 9.5s-1.2 6.7-3.8 9.5c-2.6-2.8-3.8-6-3.8-9.5s1.2-6.7 3.8-9.5z" fill="none" stroke="currentColor" stroke-width="2"/></svg><select id="langsel" aria-label="Language"><option value="en" lang="en">English</option><option value="es" lang="es">Español</option><option value="vi" lang="vi">Tiếng Việt</option><option value="zh" lang="zh-Hans">中文</option><option value="tl" lang="tl">Tagalog</option></select></label></div>
   </div>
   <p class="lede" data-t="lede">Paste a text message, email or social media message you aren’t sure about. This page points out common warning signs in plain words and tells you what to do next.</p>
   <p class="private"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg><span data-t="private"><b>Private.</b> Your message is checked right here on your device. Nothing you paste is sent or saved anywhere.</span></p>
@@ -320,6 +321,7 @@ const RULES = [
  {id:'secrecy',w:2,t:'It tells you to keep it secret',y:'Scammers tell you not to talk to family or your bank, because they would spot the scam. Talk to someone you trust first.',re:[R("\\b((don'?t|do not|please don'?t|never) (tell|mention (this|it) to|inform|call|contact) (anyone|anybody|mom|mum|dad|your (bank|family|kids|children|husband|wife|son|daughter))|(don'?t|do not) discuss (this|it) with|(don'?t|do not) share (this|it) with (the )?(bank|branch|teller|your (bank|family|kids|children|husband|wife))|keep (this|it) (between us|a secret|secret|confidential|quiet)|gag order)\\b")]},
  {id:'relief',w:2,t:'It offers government money or debt relief',y:'Government agencies don’t text or call to give out grants, and never charge a fee to receive one.',re:[R("\\b(relief (check|payment|funds|program)|stimulus (check|payment)|(government|federal|cash|community|federal community|federal economic|economic relief) grant|(never|doesn'?t|does not|won'?t) (needs? to|have to) be (repaid|paid back)|relief fund|grant (money|program)|(didn'?t|don'?t|never) (have|need) to (pay|repay) (it )?back|you (qualify|are eligible|have been approved|were approved) for (a |an )?(grant|loan|relief|payment|refund|forgiveness|\\$)|(student )?loan forgiveness|eligible for (complete |full |total )?(loan )?forgiveness|debt (relief|forgiveness))\\b")]},
  {id:'romance',w:2,t:'It has signs of a romance scam',y:'Scammers posing as soldiers, doctors or workers overseas build trust, avoid video calls, then need money for fees or travel.',re:[R("\\b((deployed|stationed) (overseas|in)|oil rig|offshore (rig|platform)|peacekeeping|un mission|(customs|clearance|shipping) fee for (the|my|your) (package|gift|parcel|box)|can'?t (video ?call|meet in person|meet you yet)|army general|military doctor|customs (is )?(holding|has|seized|is keeping)|(gold|diamonds?|cash|funds) and (documents|papers)|contract payment)\\b")]},
+ {id:'official',w:3,t:'It claims to be the police, an embassy or a government office',y:'Scammers pose as police, consulates and government agencies, often saying your ID, passport or bank account is tied to a crime. Real officials don’t call or text to demand money or private details. Hang up and look up the office’s number yourself.',re:[]},
  {id:'urgent',w:1,t:'It rushes you',y:'Scammers push you to act fast so you don’t stop and check. Real companies give you time.',re:[R("\\b(urgent(ly)?|immediately|right away|act now|asap|final (notice|warning|reminder)|last (chance|warning|notice)|within (\\d+|twenty[- ]four) ?(hours|hrs|h|minutes|mins)|(today|tonight) only|expires? (today|soon|tonight)|before midnight|time[- ]sensitive|as soon as possible|respond (now|today)|avoid (a |any )?(late fees?|penalt(y|ies)|suspension|additional (fees|charges)|being (charged|fined)))\\b")]},
  {id:'app',w:1,t:'It wants to move the chat to another app',y:'Moving to WhatsApp or Telegram gets you away from the platform that could warn you or block the scammer.',re:[R("\\b(whatsapp|telegram|wechat|signal app)\\b")]},
  {id:'stranger',w:1,t:'It’s a friendly message from a stranger',y:'Some scams start with a “wrong number” or a surprise hello, turn into friendship, then into an investment pitch. It’s safest not to reply.',re:[R("\\b(sorry,? (wrong number|i (think i )?(have|got) the wrong)|is this (still )?[a-z]+'?s? (number|phone)|^\\s*(hi|hello|hey),? is this [a-z]+\\s*\\?|long time no see|do you remember me|nice to (e-)?meet you)")]},
@@ -382,6 +384,159 @@ const ESRE = {
 for (const r of RULES) if (ESRE[r.id]) r.re.push(...ESRE[r.id].map(E));
 const FOLD = {'á':'a','à':'a','â':'a','ä':'a','ã':'a','é':'e','è':'e','ê':'e','ë':'e','í':'i','ì':'i','î':'i','ï':'i','ó':'o','ò':'o','ô':'o','ö':'o','õ':'o','ú':'u','ù':'u','û':'u','ü':'u','ñ':'n','ç':'c'};
 const fold = s => s.replace(/[áàâäãéèêëíìîïóòôöõúùûüñç]/gi, c => { const f = FOLD[c.toLowerCase()]; return c === c.toLowerCase() ? f : f.toUpperCase(); });
+// Vietnamese, Chinese and Tagalog patterns. Each set runs only when the page is in that language or the text looks like it,
+// so English and Spanish results never change. Vietnamese patterns are written without diacritics and run on a folded copy
+// (tones and marks removed, đ→d), so messages typed with or without accents both match. Chinese has no spaces, so its
+// patterns never use \b; they run on a copy where common Traditional characters are swapped for Simplified ones (same length).
+// Tagalog runs on the same folded copy as Spanish. Every gap is bounded ({0,n}) so nothing can backtrack badly.
+const G = '[^.!?\\n]', Z = '[^。！？!?\\n]';
+const XRE = {
+vi:{
+ safeacct:["\\btai khoan (an toan|bao ve|tam giu|cua (chinh phu|cong an|toa an|kho bac))\\b|\\b(chuyen|rut|gui|dua)\\b"+G+"{0,40}\\b(vao|sang|qua) (mot )?(tai khoan|noi) (an toan|bao ve|tam giu)\\b|\\bde (bao ve|giu an toan cho) (so )?tien\\b"],
+ official:["\\b(cong an|canh sat|vien kiem sat|toa an|fbi|so di tru|uscis|so thue|irs|so an sinh xa hoi|dai su quan|lanh su quan)\\b"+G+"{0,60}\\b(rua tien|lien quan (den|toi) (mot )?(vu|duong day)|dieu tra|truy na|lenh bat|truc xuat|bi mao danh|dung ten (quy vi|ban|ong|ba))\\b|\\b(day la|toi la|chung toi la|chung toi tu) (ben )?(cong an|canh sat|vien kiem sat|toa an|so di tru|so thue|lanh su quan|dai su quan)\\b"],
+ secret:["\\b(gui( lai)?|cung cap|doc( lai)?|nhap|chia se|dua|bao|xin|cho (em|toi|anh|chi|minh|chung toi)( xin)?)\\b"+G+"{0,40}\\b(ma (otp|xac (nhan|minh|thuc)|pin|bao mat|kich hoat)|otp|mat khau|so an sinh( xa hoi)?|so the( tin dung| ngan hang)?|so tai khoan|ma cvv|cvv)\\b","\\b(doc|gui|nhan|chuyen) lai (cai )?ma\\b|\\bma (do|vua nhan|vua gui|ay)\\b"+G+"{0,15}\\bcho (em|toi|anh|chi|minh)\\b"],
+ gift:["\\b(mua|gui|tra|thanh toan|nop|cao|chup( hinh| anh)?|doc)\\b"+G+"{0,40}\\bthe (qua tang|google play|itunes|apple|steam|razer|vanilla)\\b|\\bthe qua tang\\b"+G+"{0,40}\\b(so|ma|mat sau|chup|hinh|anh)\\b|\\bbang the (qua tang|google play|itunes|steam)\\b"],
+ crypto:["\\b(may )?atm (bitcoin|btc|tien ao)\\b|\\bmay (bitcoin|btc)\\b|\\b(gui|chuyen|nap|mua|doi|tra|thanh toan|bo)\\b"+G+"{0,40}\\b(bitcoin|btc|tien ao|tien dien tu|tien ma hoa|usdt)\\b|\\bdia chi vi\\b|\\bcum tu (khoi phuc|bi mat)\\b"],
+ wire:["\\b(chuyen tien qua (duong day|wire|western union|moneygram)|gui tien qua (western union|moneygram)|gui tien mat (qua|bang) (buu dien|nguoi giao|fedex|ups)|(nguoi|nhan vien|shipper) (se )?(den|toi) (nha )?(lay|nhan) tien|rut (het )?tien mat)\\b"],
+ threat:["\\b(lenh bat( giu)?|bat giu|truy to|khoi to|kien (ra toa|toa)|trat bat|bi truc xuat|truc xuat|rua tien|tu giam)\\b|\\bbi bat\\b(?! dau)|\\b(tai khoan|so an sinh xa hoi|so an sinh|bang lai|quyen loi|the)\\b"+G+"{0,30}\\b(bi|da bi|se bi) (khoa|tam khoa|dong bang|phong toa|dinh chi|tam ngung|thu hoi|vo hieu hoa)\\b"],
+ delivery:["\\b(buu kien|buu pham|goi hang|don hang|kien hang)\\b"+G+"{0,50}\\b(bi giu|tam giu|khong (the )?giao duoc|giao (hang )?khong thanh cong|giao that bai|bi hoan|hoan tra|tra ve)\\b|\\bdia chi (khong (day du|chinh xac|hop le)|chua (day du|chinh xac)|bi sai)\\b|\\bcap nhat (lai )?dia chi\\b|\\bphi (giao (hang )?lai|luu kho|hai quan|thong quan)\\b|\\bhai quan (dang )?(giu|tam giu|thu giu)\\b"],
+ toll:["\\b(phi (cau duong|qua tram|duong bo)|tram thu phi|ve qua tram)\\b"+G+"{0,40}\\b(chua (thanh toan|tra|dong|nop)|qua han|con no)\\b|\\b(no|con no|chua thanh toan) (tien )?(phi )?(cau duong|qua tram)\\b"],
+ ticket:["\\b(ve phat|giay phat|bien ban phat|tien phat) (giao thong|vi pham giao thong|dau xe|do xe)\\b|\\bvi pham giao thong\\b"+G+"{0,40}\\b(chua (nop|thanh toan|dong)|qua han)\\b|\\b(treo|tuoc|dinh chi) (bang lai|giay phep lai xe)\\b"],
+ prize:["\\btrung (thuong|giai|xo so)\\b|\\b(ban|quy khach|quy vi) (da )?duoc chon\\b"+G+"{0,30}\\b(nhan|giai|thuong|qua)\\b|\\bnhan (giai|giai thuong|phan thuong)\\b"],
+ fee:["\\b(dong|nop|tra|chuyen) (truoc )?(phi|le phi|tien phi|thue)\\b"+G+"{0,30}\\b(xu ly|kich hoat|thu tuc|giai ngan|nhan (giai|thuong|tien)|thong quan|mo khoa|rut tien)\\b|\\bphi (xu ly|kich hoat|giai ngan|thong quan|mo khoa)\\b"],
+ family:["\\b(con|chau|em) (dang )?(gap (chuyen|nan|rac roi|tai nan)|bi (cong an bat|tai nan|giam|tam giam)|dang (o|trong) (tu|dong|benh vien|so canh sat))\\b|\\btien (bao lanh|tai ngoai)\\b|\\b(me|bo|ba|ong|ba noi|ba ngoai|cau|di|co|chu) oi,? (con|chau) (day|ne)\\b|\\b(tai nan|benh vien|cap cuu|bi bat|bi giam)\\b"+G+"{0,80}(\\d[\\d.,]* ?(do|usd)\\b|\\$ ?\\d|\\bvien phi\\b|\\btien (thuoc|coc|bao lanh)\\b)"],
+ newnum:["\\b(day la|do la|nay la) so (dien thoai )?moi\\b|\\bso moi cua (con|chau|em|anh|chi|minh|toi)\\b|\\bdoi so (dien thoai|roi|moi)\\b|\\bluu (lai )?so (nay|moi)\\b|\\b(mat|hu|rot|be|vo) (cai )?dien thoai\\b"],
+ invest:["\\b(loi nhuan|lai|lai suat)\\b"+G+"{0,20}\\d+([.,]\\d+)?\\s?% ?(moi|mot|\\/) ?(ngay|tuan|thang)\\b|\\b(cam ket|dam bao|bao dam|chac chan) (khong lo|loi nhuan|co lai)\\b|\\bchi lai khong lo\\b|\\bnen tang (dau tu|giao dich)\\b|\\b(dau tu|giao dich) (tien ao|tien dien tu|tien ky thuat so|coin|forex)\\b"],
+ job:["\\b(tuyen|can tuyen)\\b"+G+"{0,30}\\b(tai nha|online|ban thoi gian|part ?time|cong tac vien)\\b|\\b(like|tha tim|danh gia|binh luan|xem) (video|san pham|clip|khach san|ung dung|app)\\b"+G+"{0,60}\\b(thu nhap|kiem|hoa hong|luong)\\b|\\b(thu nhap|kiem|luong|hoa hong)\\b"+G+"{0,25}\\d"+G+"{0,12}\\b(moi|mot) (ngay|gio)\\b|\\blam nhiem vu\\b|\\bhoa hong\\b"+G+"{0,20}\\b(moi|mot) (nhiem vu|don)\\b|\\b(moi|mot) (nhiem vu|don)\\b"+G+"{0,20}\\bhoa hong\\b|\\bnap tien (de )?(lam|mo khoa|rut)\\b"],
+ recovery:["\\b(lay lai|thu hoi|doi lai) (so )?tien (da )?(bi )?(mat|lua)\\b"],
+ overpay:["\\b(chuyen|gui|tra) (nham|lon|du|thua|qua tay)\\b|\\b(chuyen|gui|tra) (tra )?lai (giup|cho) (toi|em|anh|chi)\\b"],
+ tech:["\\b(nhiem|dinh) (virus|ma doc|vi rut)\\b|\\b(may tinh|dien thoai|thiet bi) (cua (ban|quy khach|quy vi) )?(da )?bi (nhiem|hack|xam nhap)\\b|\\b(ho tro ky thuat|bo phan ho tro) (cua )?(microsoft|apple|windows)\\b|\\bkhong (duoc )?tat may\\b"],
+ remote:["\\b(ung dung|phan mem) (dieu khien|truy cap) tu xa\\b|\\bdieu khien may tu xa\\b"],
+ p2p:["\\b(gui|chuyen|tra|thanh toan|nap)\\b"+G+"{0,40}\\b(zelle|cash ?app|venmo)\\b"],
+ fraud:["\\bgiao dich (dang ngo|bat thuong|kha nghi|dang nghi|trai phep)\\b|\\bhoat dong (bat thuong|dang ngo|kha nghi)\\b|\\bdang nhap (bat thuong|dang ngo)\\b|\\btruy cap trai phep\\b|\\bneu (do )?khong phai (la )?(quy khach|ban|quy vi)\\b|\\btu choi giao dich\\b|\\bdanh dau (la )?(dang ngo|bat thuong|kha nghi)\\b"],
+ verify:["\\b(xac minh|xac thuc|cap nhat|kich hoat lai|mo khoa)\\b (lai )?(danh tinh|tai khoan|thong tin (ca nhan|tai khoan|the|ngan hang|thanh toan))\\b"],
+ secrecy:["\\b(dung|khong duoc|dung co|khong nen) (noi|ke|bao) (voi |cho )?(ai|bat ky ai|bo|me|ba|ong|gia dinh|nguoi nha|ngan hang|nhan vien ngan hang|con cai|vo|chong)\\b|\\b(dung|khong duoc) (cho|de) (ai|bat ky ai|nguoi nha|gia dinh|bo|me) biet\\b|\\bgiu bi mat\\b"],
+ relief:["\\b(tien|goi) (tro cap|ho tro|kich thich kinh te) (cua )?chinh phu\\b"+G+"{0,40}\\b(khong (phai|can) hoan tra|du dieu kien)\\b|\\bkhong (phai|can) hoan tra\\b|\\bxoa no\\b"],
+ romance:["\\b(dong quan|lam viec) (o|tai) (nuoc ngoai|gian khoan)\\b|\\bkhong (the )?goi video\\b"],
+ utility:["\\b(cat|ngung) (dien|nuoc|ga|dich vu dien)\\b"],
+ taxref:["\\b(tien )?hoan thue\\b"+G+"{0,30}\\b(nhan|bam|link|truy cap)\\b"],
+ loan:["\\b(khoan vay|vay)\\b"+G+"{0,20}\\b(da duoc )?(duyet|phe duyet)\\b"],
+ qr:["\\bquet ma( qr)?\\b"],
+ urgent:["\\b(gap lam|rat gap|khan cap|ngay lap tuc|ngay bay gio|trong vong \\d+ ?(gio|tieng|phut)|trong \\d+ ?(gio|tieng|phut)|chi trong hom nay|lan cuoi|thong bao cuoi( cung)?|canh bao cuoi( cung)?|de tranh (bi )?(phat|khoa|tinh phi|dinh chi|cat)|tranh bi (phat|khoa|tinh phi|hoan tra))\\b"],
+ app:["\\bzalo\\b"],
+ stranger:["\\b(nham so|nhan nham( so)?)\\b|\\bcon nho (em|toi|minh) khong\\b"],
+ generic:["\\b(kinh gui|kinh chao) (quy khach|khach hang)\\b"],
+ click:["\\b(bam|nhan|click|truy cap) (vao )?(duong )?(link|lien ket|duong dan)\\b"],
+ call:["\\b(goi|lien he|lien lac)\\b"+G+"{0,40}(\\+?1[\\s.-]?)?\\(?\\d{3}\\)?[\\s.-]?\\d{3}[\\s.-]?\\d{4}\\b"]
+},
+zh:{
+ safeacct:["安全账户|(转|转移|存|汇)"+Z+"{0,15}(安全|保护|监管|清查|指定)(账户|账号)|资金清查|资产核查"],
+ official:["(大使馆|领事馆|使馆|公安局|警察局|派出所|检察院|法院|移民局|国税局|社安局|社会安全局|医保局|海关|联邦调查局|FBI)"+Z+"{0,40}(涉嫌|违法|犯罪|洗钱|冻结|逮捕|通缉|护照|身份证|按\\s?[0-9]|转人工|文件未领|未领取|包裹)|(这里是|我是|我们是)"+Z+"{0,10}(公安|警察|警官|检察|法院|领事馆|大使馆|移民局|国税局)"],
+ secret:["(告诉|发给|发送|提供|输入|报给|念给|读给|回复|转发|给)(我|我们)?"+Z+"{0,15}(验证码|密码|PIN码?|社安号|社会安全号码?|卡号|安全码|CVV|动态码|校验码)","(验证码|密码|动态码|卡号)"+Z+"{0,8}(告诉|发给|发回给?|传给|报给|念给|读给|转发给|回复给?)(我|我们)"],
+ gift:["(买|购买|发|拍|刮开|提供|付|支付|用)"+Z+"{0,20}(礼品卡|礼物卡|购物卡|充值卡|Google ?Play卡|iTunes卡|Apple卡|Steam卡)|(礼品卡|礼物卡|购物卡)"+Z+"{0,20}(号码|卡号|密码|背面|照片|拍照)"],
+ crypto:["(比特币|加密货币|虚拟货币|数字货币|USDT)"+Z+"{0,6}(ATM|提款机|取款机|自动柜员机)|(转|付|支付|充值|存入?|买|购买|投入?|用|以)"+Z+"{0,15}(比特币|加密货币|虚拟货币|数字货币|泰达币|USDT)|钱包地址|助记词"],
+ wire:["电汇|西联汇款|速汇金|(邮寄|快递)现金|(派人|快递员|专人)"+Z+"{0,10}(取|收)(现金|钱)|取出(所有|全部)?现金"],
+ threat:["逮捕|拘捕|拘留|通缉|起诉|传票|刑事|立案|驱逐出境|遣返|递解|洗钱|(将|已|已经|会|被|遭)(被)?冻结|冻结(您的|你的)?(资产|账户|账号|资金)|(账户|账号|社安号|社会安全号|身份证|护照|医保卡|社安卡)"+Z+"{0,15}(暂停|停用|注销|吊销|违法|被冒用|涉嫌)|移交(公安|警方|司法)"],
+ delivery:["(包裹|快递|邮件|货物)"+Z+"{0,30}(无法(派送|投递|配送|送达)|派送失败|投递失败|地址(不完整|不详|有误|错误|不全)|暂扣|扣留|扣押|滞留|退回)|(更新|补充|核实|确认)(您的)?(收货|派送|配送|收件)?地址|(重新派送|二次派送|仓储|清关)费"],
+ toll:["(过路费|通行费|收费站|过桥费)"+Z+"{0,30}(未缴|未付|欠|逾期|滞纳)|(未缴|未付|拖欠|欠缴)(的)?(过路费|通行费)"],
+ ticket:["(交通罚单|违章|罚单)"+Z+"{0,30}(未缴|未付|逾期|吊销|暂停)|(吊销|暂停|扣押)(您的|你的)?驾照"],
+ prize:["中奖|一等奖|领奖|抽中|(恭喜|恭喜您)"+Z+"{0,20}(获得|获奖|选中)"],
+ fee:["(领奖|领取|提现|解冻|放款|到账|清关)(前|之前)?"+Z+"{0,15}(支付|缴纳|付|交)"+Z+"{0,6}(手续费|保证金|激活费|解冻费|服务费|费用|税)|(先|需要?|请)(支付|缴纳|交|付)"+Z+"{0,6}(手续费|保证金|激活费|解冻费|清关费|处理费|海关费|关税)|(缴纳|支付)清关费"],
+ family:["(爸|妈|爸爸|妈妈|爷爷|奶奶|外婆|外公|姥姥|姥爷|阿姨|叔叔)[，,]?(是)?我(啊|呀)?[，,。！!]|我(出了点事|出事了|出车祸了?|被(警察)?抓了?|被拘留|在(警察局|医院|监狱))|保释金|(车祸|住院|抢救|急诊|被抓|被拘留)"+Z+"{0,40}(急需|押金|医药费|\\d+\\s?美元)"],
+ newnum:["(这是|这个是)(我的)?新(手机)?号码?|换(了)?(手机)?号(码)?了|存一下(这个|我的)?(新)?号|(手机|电话)(丢了|掉了|坏了|被偷了?)"],
+ invest:["稳赚不赔|保本保息|保证(盈利|收益|获利|赚钱)|零风险|稳赚|带单|内幕消息|(每天|每日|日|每周|每月)(收益|回报|利润|利息)"+Z+"{0,6}\\d+(\\.\\d+)?%|\\d+(\\.\\d+)?%"+Z+"{0,4}(日|每天|每日)(收益|回报)|(投资|理财)(平台|项目|群)"],
+ job:["高薪兼职|兼职(招聘|日结|日赚)|招(聘)?兼职|刷单|日赚|躺赚|动动手指|(点赞|好评|评分)"+Z+"{0,30}(赚|佣金|收入|美元)|无需经验|轻松月入|(每单|每个任务|每项任务|做任务)"+Z+"{0,10}佣金|诚聘"+Z+"{0,10}(评价员|点赞员|打字员|兼职)"],
+ recovery:["(追回|挽回|找回)"+Z+"{0,10}(损失|被骗的?(钱|资金|款)|资金)"],
+ overpay:["(多转|多付|多汇|转错|误转|打错)(了)?"+Z+"{0,20}(美元|元|钱|块)|(退还|退回|转回|还给)(给)?我"],
+ tech:["(感染|中了?)(电脑)?病毒|(电脑|手机|设备)(已|已经)?(被)?(感染|入侵|黑客)|(微软|苹果)"+Z+"{0,6}(技术支持|安全警告)|(不要|请勿|切勿)关机"],
+ remote:["远程(控制|协助|修复|操作|连接)|共享屏幕|屏幕共享"],
+ p2p:["(转|付|支付|汇|打)"+Z+"{0,20}(Zelle|Cash ?App|Venmo)|(用|通过)(Zelle|Cash ?App|Venmo)(付|转|支付|缴)(?!给(你|您))"],
+ fraud:["(异常|可疑|未经授权|不明)(的)?(交易|消费|登录|活动|扣款|转账)|账户(出现)?(异常|风险)|如(果)?(不是|非)(您|你)本人"],
+ verify:["(验证|核实|确认|更新|激活|解冻|解锁)(您的|你的)?(身份|账户|账号|个人信息|银行卡|资料)"],
+ secrecy:["(不要|别|千万别|不能|不可以|不准)(告诉|跟|和|对)"+Z+"{0,6}(任何人|别人|家人|爸|妈|叔叔|阿姨|爷爷|奶奶|银行|子女|孩子|老公|老婆|丈夫|妻子)|保密"],
+ relief:["(政府|联邦)(补助|补贴|救济金|津贴)|无需(偿还|归还)|债务(减免|豁免)"],
+ romance:["(海外|国外)(驻军|维和|执行任务|石油平台)|不能视频|驻"+Z+"{0,6}(叙利亚|阿富汗|伊拉克|海外)"+Z+"{0,6}(美军|军官|上尉|少校|中士|将军)"],
+ utility:["(将|会)"+Z+"{0,10}(停电|断电|停水|断水|停气|切断(供电|供水|电|水|煤气|服务))"],
+ taxref:["(您有|有一笔)"+Z+"{0,6}退税"],
+ loan:["(贷款|借款)"+Z+"{0,10}(已)?(获批|批准|审批通过)"],
+ points:["积分"+Z+"{0,10}(过期|到期|清零)"],
+ qr:["扫(描)?(二维码|码)"],
+ urgent:["立即|立刻|尽快|紧急|火速|(\\d+|二十四)(个)?小时内|\\d+分钟内|(今天|今日)(之内|内)?(必须|务必)|最后(通知|警告|期限)|以免|逾期(将|会)|否则(将|会)"],
+ app:["微信|加我(微信|好友)"],
+ stranger:["(发错|打错)(了)?(号码|人)|还记得我吗"],
+ generic:["尊敬的(客户|用户|会员|先生|女士)|亲爱的(客户|用户|会员)"],
+ click:["(点击|点开|打开)"+Z+"{0,4}(链接|网址|以下|下方)"],
+ call:["(拨打|致电|联系|回电|呼叫|打)"+Z+"{0,15}(\\+?1[\\s.-]?)?\\(?\\d{3}\\)?[\\s.-]?\\d{3}[\\s.-]?\\d{4}|请?按\\s?[0-9#*]键?(转|进入|查询|了解)"]
+},
+tl:{
+ safeacct:["\\b(ilipat|i-?transfer|ilagay|ideposito)\\b"+G+"{0,40}\\b(safe|ligtas na) account\\b|\\bpara (ma)?protektahan ang (pera|ipon)\\b"],
+ official:["\\b(ito (ang|ay ang) )[a-z ]{0,25}\\b(consulate|embassy|konsulado|embahada|immigration|pulis|police)\\b"+G+"{0,10}|\\b(pulis|nbi|fbi|irs|uscis|immigration|embahada|konsulado|consulate|embassy|social security)\\b"+G+"{0,60}\\b(money laundering|kaso|kasong|warrant|aarestuhin|ma-?deport|ginamit sa)\\b|\\b(ito ay (mula|galing) sa|ako (po )?(ay )?(mula|galing) sa|tumatawag (po )?(kami|ako) mula sa) (pulis|nbi|fbi|irs|uscis|immigration|embahada|konsulado)\\b"],
+ secret:["\\b(i-?send|isend|ipadala|ibigay|sabihin|i-?text|itext|i-?share|ibahagi|basahin|i-?type|ilagay|paki-?send|i-?forward)\\b"+G+"{0,40}\\b(code|otp|pin|password|social security( number)?|ssn|card number|cvv)\\b","\\b(code|otp|pin)\\b"+G+"{0,40}\\b(pakibalik|ibalik sa akin|ipadala pabalik|i-?send pabalik|i-?send back|send (it )?back)\\b"],
+ gift:["\\b(bumili|bilhin|magbayad|bayaran|gamit ang)\\b"+G+"{0,40}\\bgift ?cards?\\b|\\bgift ?cards?\\b"+G+"{0,40}\\b(numero|code|likod|litrato|picture)\\b"],
+ crypto:["\\b(ideposito|magdeposito|ipadala|magpadala|bumili|i-?convert|magbayad|ilagay)\\b"+G+"{0,40}\\b(bitcoin|btc|crypto|usdt)\\b"],
+ wire:["\\b(i-?wire|magpadala (ng )?pera (sa|sa pamamagitan ng) (western union|moneygram)|i-?withdraw (ito|lahat|ang pera|ang ipon|ang cash)|kukunin ng courier)\\b"],
+ threat:["\\b(aarestuhin|arestuhin|maaaresto|ipapaaresto|huhulihin|ikukulong|makukulong|kakasuhan|kasuhan|warrant of arrest|ma-?deport|ide-?deport|ipapa-?deport|deportasyon|money laundering|kasong? (nakabinbin|isinampa|kriminal))\\b|\\b(na-?lock|naka-?lock|na-?suspend|isinara|na-?freeze|na-?block) (ang )?(iyong |inyong |mong |ninyong )?(account|card|lisensya|benepisyo|social security number)\\b|\\b(account|card|lisensya|benepisyo|social security number)\\b"+G+"{0,30}\\b(na-?lock|naka-?lock|na-?suspend|masususpend|isasara|na-?freeze|na-?block)\\b"],
+ delivery:["\\b(package|parcel|padala|balikbayan box|kahon)\\b"+G+"{0,40}\\b(naka-?hold|na-?hold|hindi (ma|na)?(i)?deliver|hindi maihatid|hindi naihatid|maibalik|ibabalik)\\b|\\b(kulang|mali|hindi kumpleto) ang (address|tirahan)\\b|\\b(i-?update|paki-?update|i-?confirm) (ang )?(address|tirahan)\\b|\\b(clearance|customs|redelivery|re-?delivery) fee\\b|\\bnaka-?hold sa customs\\b"],
+ toll:["\\b(hindi pa nababayarang|hindi pa bayad na|unpaid na) toll\\b|\\btoll\\b"+G+"{0,30}\\b(hindi pa nababayaran|hindi bayad|utang)\\b"],
+ ticket:["\\b(traffic )?(ticket|tiket)\\b"+G+"{0,30}\\b(hindi pa (nababayaran|bayad)|overdue)\\b|\\bma-?suspend (ang )?(lisensya|license)\\b"],
+ prize:["\\b(nanalo (ka|kayo)|panalo ka|ikaw ang (nanalo|napili)|napili (ka|kayo))\\b|\\bpremyo\\b"],
+ fee:["\\b(magbayad|bayaran)\\b"+G+"{0,30}\\bfee\\b"+G+"{0,30}\\b(para|bago)\\b|\\bpara (makuha|mailabas|matanggap|ma-?release|ma-?claim)\\b"+G+"{0,30}\\b(magbayad|bayaran|fee)\\b"],
+ family:["\\b(ma|mama|pa|papa|lola|lolo|tita|tito|nanay|tatay|inay|itay)\\b,? ako (ito|to|po ito)\\b|\\b(nasa (presinto|kulungan|ospital) ako|naaksidente ako|nahuli ako|pang-?piyansa|piyansa)\\b|\\b(naaksidente|nasa ospital|na-?ospital|nahuli ng pulis)\\b"+G+"{0,80}(\\$ ?\\d|\\b(pera|deposit|pambayad)\\b)"],
+ newnum:["\\b(bago (kong|ang) (number|numero)|bagong (number|numero) (ko|ito)|new number ko|nawala ang (phone|cellphone|cp|telepono) ko|nasira ang (phone|cellphone|cp) ko|nagpalit ako ng (number|numero)|i-?save (mo|ninyo) (na lang )?(ang |itong |ito |yung )?(number|numero))\\b"],
+ invest:["\\b(siguradong (kita|tubo|walang talo)|walang talo|garantisadong (kita|tubo))\\b|\\d+(\\.\\d+)?\\s?% (na )?(kita|tubo|interest) (araw-?araw|kada araw|bawat araw|kada linggo)\\b|\\bmag-?invest (sa )?(crypto|bitcoin|forex)\\b"],
+ job:["\\b(part-?time|trabaho sa bahay|online job)\\b"+G+"{0,60}\\b(kikita|kumita|sahod)\\b|\\bmag-?(like|rate|review)\\b"+G+"{0,40}\\b(videos?|products?|kikita)\\b|\\b(kikita|kumita) (ng )?\\$?\\d[\\d,]* (kada|bawat|isang) (araw|oras)\\b|\\bwalang (experience|karanasan) na kailangan\\b|\\b(commission|komisyon)\\b"+G+"{0,20}\\b(bawat|kada) (task|order)\\b|\\b(hotel|product|app) reviewers?\\b"],
+ recovery:["\\b(mabawi|bawiin|maibalik) (ang )?(nawalang|nanakaw na|na-?scam na) pera\\b"],
+ overpay:["\\b(napadala|naipadala|na-?send|nai-?send|na-?transfer)\\b"+G+"{0,40}(\\$ ?\\d|\\b(pera|zelle|cash ?app|venmo)\\b)"+G+"{0,30}\\b(by mistake|nang mali|sa maling)\\b|\\b(pakibalik|ibalik|isauli)\\b"+G+"{0,10}\\bang (pera|sobra)\\b"],
+ tech:["\\bmay virus (ang |sa )?(computer|cellphone|phone|device|laptop)\\b|\\b(computer|phone|device) (mo|ninyo|nyo) (ay )?(may virus|na-?hack)\\b|\\bhuwag (itong |ninyong |mong )?(i-?off|patayin)\\b"],
+ p2p:["\\b(magpadala|ipadala|magbayad|bayaran|i-?send|isend|mag-?send)\\b"+G+"{0,40}\\b(zelle|cash ?app|venmo)\\b"],
+ fraud:["\\b(kahina-?hinalang?|kakaibang|hindi awtorisadong?) (transaksyon|transaction|aktibidad|activity|bili|charge|login|pag-?login)\\b|\\b(kung|kapag) hindi (ikaw|kayo|po kayo) ang (gumawa|bumili|nag-?transact)\\b|\\b(na-?flag|minarkahan) (bilang|na) kahina-?hinala\\b|\\b(kung|kapag) hindi (ikaw|kayo|po kayo) (ito|iyon|iyan)\\b"],
+ verify:["\\b(i-?verify|i-?update|i-?confirm|beripikahin|kumpirmahin|i-?unlock)\\b (ang )?(iyong |inyong |mong |ninyong )?(account|identity|pagkakakilanlan|impormasyon|detalye|card|bank details)\\b"],
+ secrecy:["\\b(huwag|wag)\\b (mo |mong |ninyo |ninyong |nyo |niyo |po |muna |munang |nang |na )*(itong |ito )?(sabihin|ipaalam|ikuwento|banggitin|ipagsabi)\\b|\\b(ilihim|sikreto lang|sa atin lang)\\b"],
+ relief:["\\b(grant|ayuda|tulong) (mula sa|ng) gobyerno\\b"+G+"{0,40}\\b(hindi na (kailangang )?ibalik|qualified)\\b"],
+ romance:["\\b(naka-?destino|nagtatrabaho) sa (ibang bansa|oil rig)\\b"+G+"{0,40}\\b(hindi (maka|puwedeng |pwedeng )?video call)\\b"],
+ utility:["\\b(puputulan|puputulin|mapuputulan|ipuputol)\\b"+G+"{0,20}\\b(kuryente|tubig|gas|serbisyo)\\b"],
+ urgent:["\\b(agad-?agad|ngayon din|kaagad|apurahan|sa loob ng \\d+ ?(oras|minuto)|ngayong araw lang|huling (paalala|babala|pagkakataon)|para maiwasan ang (multa|penalty|suspension|pagputol|late fee)|para hindi (maibalik|ma-?suspend|maputulan))\\b"],
+ stranger:["\\b(maling numero|natatandaan mo pa ba ako)\\b"],
+ generic:["\\bmahal na (customer|kliyente|miyembro)\\b"],
+ click:["\\b(i-?click|pindutin|i-?tap|buksan) (ang )?(link|dito|button)\\b"],
+ call:["\\b(tumawag|tawagan|i-?call|kontakin|i-?dial)\\b"+G+"{0,40}(\\+?1[\\s.-]?)?\\(?\\d{3}\\)?[\\s.-]?\\d{3}[\\s.-]?\\d{4}\\b"]
+}};
+const XL = (s, lg) => { const r = new RegExp(s, 'gi'); r.x = lg; return r; };
+for (const r of RULES) for (const lg of ['vi','zh','tl']) if (XRE[lg][r.id]) r.re.push(...XRE[lg][r.id].map(s => XL(s, lg)));
+// a request for a code right after "don't" / "never" is the safe kind ("Don't share this code")
+const NEGX = {
+ vi:/(\bkhong|\bdung|\bchua|\bnghiem cam|\bkhong bao gio|\bkhong duoc|\btuyet doi khong)\s+((nen|duoc|bao gio|bao gio duoc|tu y|voi ai|ai)\s+)*$/,
+ zh:/(勿|不要|别|切勿|绝不|不会|严禁|不可|不得|不能)[将把向跟对给]?\s*$/,
+ tl:/(\bhuwag|\bwag|\bhindi|\bnever|\bdi|\bbawal)\s+((po|itong|ito|nyo|mo|ninyo|niyo|kailanman|namin|kami)\s+)*$/
+};
+// Vietnamese: strip tones and marks (also from decomposed text), keep a map back to the original positions for highlights
+function vfold(t){
+ let s='',map=[];
+ for(let i=0;i<t.length;i++){
+  const c=t[i];
+  if(c==='đ'||c==='Đ'){s+=c==='đ'?'d':'D';map.push(i);continue}
+  const b=c.normalize('NFD').replace(/[̀-ͯ]/g,'');
+  for(let k=0;k<b.length;k++){s+=b[k];map.push(i)}
+ }
+ return {s,map};
+}
+// Traditional to Simplified for characters the Chinese patterns use (one character each, so positions stay the same)
+const T2S = {}; { const P = '關关遞递郵邮貨货無无達达敗败錯错誤误滯滞補补認认費费倉仓儲储過过繳缴納纳罰罚單单違违銷销駕驾獎奖領领續续證证啟启結结凍冻錢钱帳账賬账號号碼码國国稅税務务館馆檢检聯联調调護护緝缉訴诉傳传驅驱註注驗验發发給给輸输報报讀读覆复轉转禮礼購购買买幣币虛虚擬拟數数記记詞词匯汇電电現现員员專专點点贊赞讚赞評评賺赚傭佣職职經经輕轻鬆松損损騙骗還还腦脑機机設设備备軟软蘋苹術术遠远協协異异權权錄录動动風风險险實实鎖锁資资訊讯銀银別别對对媽妈爺爷禍祸醫医獄狱釋释這这個个換换壞坏穩稳賠赔內内週周潤润項项貼贴濟济償偿債债減减視视頻频執执斷断氣气貸贷審审積积掃扫維维儘尽盡尽緊紧時时鐘钟須须後后則则會会將将擊击開开網网鏈链撥拨繫系係系鍵键進进詢询請请裡里裏里們们戶户親亲愛爱嗎吗處处際际車车輛辆額额為为應应與与該该稱称盜盗價价業业營营臺台聽听說说話话謝谢線线問问題题識识憑凭'; for (let i = 0; i < P.length; i += 2) T2S[P[i]] = P[i + 1]; }
+const zfold = t => t.replace(/[\u3400-\u9fff]/g, c => T2S[c] || c);
+const VIC = /[ăâđêôơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]/i;
+const VIW = /\b(vui long|quy khach|quy vi|tai khoan|cua ban|chung toi|khong|duoc|nguoi|dien thoai|ngan hang|xin chao|cam on|thong bao)\b/gi;
+const TLW = /\b(ang|ng|mga|po|naman|lang|kayo|ninyo|nyo|niyo|ikaw|iyong|inyong|namin|natin|hindi|huwag|wag|opo|kasi|yung|ako|mong|kong|ninyong|akin|sakin|kailangan|pwede|puwede|salamat|paki)\b/gi;
+const distinct = (re, s) => { const m = s.match(re); return m ? new Set(m.map(x => x.toLowerCase())).size : 0; };
+// which extra languages to look for: the page language, plus any language the text itself is written in
+function xlangs(text, lang){
+ const on = {};
+ if (lang === 'zh' || /[㐀-鿿]/.test(text)) on.zh = true;
+ if (lang === 'vi' || VIC.test(text.normalize('NFC')) || distinct(VIW, fold(text)) >= 2) on.vi = true;
+ if (lang === 'tl' || distinct(TLW, text) >= 2) on.tl = true;
+ return on;
+}
+const XFAM = {vi:/\b(me|bo|ong|ba noi|ba ngoai|chau|con day|con ne)\b/i, zh:/(爸|妈|爷爷|奶奶|外婆|外公|姥姥|姥爷)/, tl:/\b(ma|mama|pa|papa|lola|lolo|nanay|tatay|inay|itay|tita|tito)\b/i};
+const XGOV = {vi:/\b(chinh phu|cong an|canh sat|so thue|so di tru|so an sinh|toa an|dmv|lanh su quan|dai su quan)\b/i, zh:/(政府|国税局|移民局|社安局|社会安全局|警察|公安|法院|车管局|大使馆|领事馆)/, tl:/\b(gobyerno|pulis|korte|embahada|konsulado)\b/i};
 const BRANDS = [
  ['MetaMask',/\bmeta ?mask\b/i,['metamask'],['metamask.io']],
  ['Regions',/\bregions (bank|alert|fraud)\b/i,['regions'],['regions.com']],
@@ -419,7 +574,7 @@ const GOV = /\b(city of [a-z]+|county (court|clerk|sheriff|treasurer)|sheriff'?s
 const SHORT = ['bit.ly','tinyurl.com','cutt.ly','is.gd','rb.gy','shorturl.at','tiny.cc','ow.ly','s.id','t.ly','rebrand.ly','bl.ink','v.gd','qr.co','short.gy','lnkd.in','tiny.one'];
 const TLDS = 'top xin xyz icu click live vip shop cc sbs cfd buzz win bond life online site rest cyou lol mom bar monster quest support help ink pw tk ml ga cf gq cn ru work today fun rest asia biz'.split(' ');
 const LINK = /\b((?:https?:\/\/|www\.)[^\s<>"'\])]+|(?:[a-z0-9-]+\.)+(?:com|net|org|gov|us|info|top|xin|xyz|icu|click|live|vip|shop|cc|sbs|cfd|buzz|win|bond|life|online|site|me|co|io|link|app|ly|gd|cn|ru|biz|tk|ml|today|fun|support|help|pw|asia|work|lol|cyou|mom|quest|monster)(?:\/[^\s<>"'\])]*)?)/gi;
-const ASKS = ['invoice','payroll','charity','onlypay','fee','safeacct','ticket','upgrade','taxref','points','loan','utility','notmine','qr','secret','gift','crypto','wire','p2p','delivery','toll','fraud','verify','click','call','prize','threat','urgent','tech','relief'];
+const ASKS = ['official','invoice','payroll','charity','onlypay','fee','safeacct','ticket','upgrade','taxref','points','loan','utility','notmine','qr','secret','gift','crypto','wire','p2p','delivery','toll','fraud','verify','click','call','prize','threat','urgent','tech','relief'];
 const norm = s => s.replace(/0/g,'o').replace(/1/g,'l').replace(/3/g,'e').replace(/5/g,'s').replace(/4/g,'a').replace(/rn/g,'m').replace(/vv/g,'w');
 function reg(host){const p=host.split('.');if(p.length>2&&/^(co|com|org|net|gov|ac)$/.test(p[p.length-2])&&p[p.length-1].length===2)return p.slice(-3).join('.');return p.slice(-2).join('.');}
 function links(text){
@@ -485,6 +640,7 @@ const ES = {
  secrecy:{t:'Le pide que lo mantenga en secreto',y:'Los estafadores le piden no hablar con su familia ni con su banco, porque ellos se darían cuenta de la estafa. Hable primero con alguien de confianza.'},
  relief:{t:'Ofrece dinero del gobierno o alivio de deudas',y:'Las agencias del gobierno no mandan mensajes ni llaman para regalar subvenciones, y nunca cobran una tarifa para recibirlas.'},
  romance:{t:'Tiene señales de una estafa de romance',y:'Los estafadores que dicen ser soldados, médicos o trabajadores en el extranjero se ganan su confianza, evitan las videollamadas y luego necesitan dinero para cargos o viajes.'},
+ official:{t:'Dice ser la policía, una embajada o una oficina del gobierno',y:'Los estafadores se hacen pasar por policías, consulados y agencias del gobierno, y a menudo dicen que su identificación, su pasaporte o su cuenta bancaria está ligada a un delito. Los funcionarios de verdad no llaman ni mandan mensajes para exigir dinero o datos privados. Cuelgue y busque usted mismo el número de la oficina.'},
  urgent:{t:'Le apura',y:'Los estafadores le presionan para que actúe rápido y no se detenga a confirmar. Las compañías de verdad le dan tiempo.'},
  app:{t:'Quiere pasar la conversación a otra aplicación',y:'Pasarse a WhatsApp o Telegram le aleja de la plataforma que podría advertirle o bloquear al estafador.'},
  stranger:{t:'Es un mensaje amistoso de un desconocido',y:'Algunas estafas empiezan con un “número equivocado” o un saludo de sorpresa, se vuelven amistad y luego una propuesta de inversión. Lo más seguro es no responder.'},
@@ -504,17 +660,216 @@ const ES = {
  lookalikesender:a=>({t:'El correo no es realmente '+deN(a.b),y:'Usa el nombre '+deN(a.b)+', pero se envió desde '+a.r+'. '+Cap(nom(a.b))+' manda sus correos desde '+a.real+'.'}),
  freemail:a=>({t:'Dice ser una compañía o una agencia, pero usa un correo gratuito',y:'Quien lo envía usa una dirección personal de '+a.r+'. Las compañías y las oficinas del gobierno de verdad mandan correos desde su propio dominio.'}),
 };
+// Vietnamese sign text
+const VN = b => ({'the IRS':'IRS','Social Security':'Sở An Sinh Xã Hội'})[b] || b;
+const VI = {
+ safeacct:{t:'Bảo quý vị chuyển tiền sang một tài khoản “an toàn”',y:'Không có ngân hàng, cơ quan hay cảnh sát thật nào bảo quý vị chuyển tiền để bảo vệ tiền. Đây luôn là lừa đảo.'},
+ ticket:{t:'Nói quý vị còn nợ tiền phạt giao thông hoặc tiền phạt của DMV',y:'FTC cảnh báo rằng tin nhắn về giấy phạt quá hạn, tiền phạt DMV hay bị treo bằng lái là lừa đảo. Tòa án và DMV không đòi trả tiền qua đường link trong tin nhắn. Hãy hỏi DMV hoặc tòa án của tiểu bang qua số điện thoại quý vị đã biết.'},
+ upgrade:{t:'Nói một khoản tiền bị giữ lại cho đến khi quý vị nâng cấp hoặc trả phí',y:'Email giả mạo “ứng dụng thanh toán” nói tiền bị giữ cho đến khi quý vị nâng cấp lên tài khoản doanh nghiệp hoặc hoàn tiền cho người mua. Zelle, Venmo và Cash App không làm như vậy. Hãy xem số dư trong ứng dụng thật.'},
+ buyer:{t:'Có dấu hiệu của người mua giả',y:'Người mua giả trả nhiều hơn giá quý vị đưa ra, không gặp mặt được, nhờ người khác đến lấy hàng, hoặc xin một mã số để “chứng minh quý vị là người thật”. Hãy gặp mặt và nhận tiền mặt, hoặc dùng cách thanh toán của chính trang web đó.'},
+ taxref:{t:'Nói quý vị có tiền hoàn thuế đang chờ',y:'IRS và sở thuế tiểu bang không gửi link qua tin nhắn hay email để nhận tiền hoàn thuế. Hãy tự gõ địa chỉ irs.gov hoặc trang thuế của tiểu bang để kiểm tra.'},
+ points:{t:'Nói điểm thưởng của quý vị sắp hết hạn',y:'Tin nhắn kèm link về điểm thưởng sắp hết hạn là mánh lừa phổ biến để lấy thông tin. Hãy xem điểm trong ứng dụng của ngân hàng hoặc cửa hàng.'},
+ loan:{t:'Nói quý vị được duyệt một khoản vay mà quý vị không xin',y:'Khoản vay được duyệt bất ngờ thường dẫn đến “phí trả trước”. Bên cho vay thật không thu phí trước khi cho vay.'},
+ utility:{t:'Nói sẽ cắt điện, nước hoặc ga của quý vị',y:'Công ty điện, nước, ga gửi thông báo bằng thư trước và không đòi trả ngay bằng thẻ quà tặng, ứng dụng hay link. Hãy gọi số in trên hóa đơn.'},
+ medicare:{t:'Nói về Medicare hoặc dụng cụ y tế miễn phí',y:'Medicare không gọi điện, nhắn tin hay gửi email để hỏi số Medicare của quý vị hay tặng dụng cụ, xét nghiệm miễn phí. Hãy tự gọi 1-800-MEDICARE hoặc vào medicare.gov.'},
+ boss:{t:'Nhờ một việc lạ, có thể giả làm “sếp” hoặc bạn bè',y:'Kẻ gian giả làm sếp, mục sư hoặc bạn bè đang “bận họp” và cần nhờ gấp, thường là mua thẻ quà tặng. Hãy gọi người đó qua số quý vị đã có để hỏi lại.'},
+ notmine:{t:'Nói quý vị bị tính tiền cho món quý vị không mua',y:'Hóa đơn và biên nhận giả muốn quý vị hoảng sợ rồi gọi số “hỗ trợ” của họ. Hãy kiểm tra tài khoản trong ứng dụng hoặc trang web thật.'},
+ qr:{t:'Bảo quý vị quét mã QR',y:'Mã QR là một đường link bị giấu. Kẻ gian dán mã giả lên máy đỗ xe và gửi trong tin nhắn. Hãy tự gõ địa chỉ trang web.'},
+ newnum:{t:'Từ một số mới, tự nhận là người quen của quý vị',y:'Trước khi trả lời hay gửi gì, hãy hỏi lại người đó qua số điện thoại quý vị đã có.'},
+ rental:{t:'Chủ nhà không cho xem nhà tận nơi',y:'Tin cho thuê nhà giả dùng hình của nhà thật. “Chủ nhà” luôn ở xa và đòi tiền cọc trước khi quý vị vào xem. Chỉ trả tiền sau khi đã vào xem nhà và biết chắc ai là chủ.'},
+ pet:{t:'Bán thú cưng mà quý vị không xem tận mắt được',y:'Lừa đảo bán chó con dùng hình ăn cắp, rồi đòi thêm phí “vận chuyển”, “lồng” hay “bảo hiểm”. Hãy xem con vật tận mắt, hoặc gọi video, trước khi trả bất cứ tiền gì.'},
+ onlypay:{t:'Chỉ nhận cách trả tiền không lấy lại được',y:'Người bán đàng hoàng nhận cách trả tiền bình thường có bảo vệ người mua. Người lạ nói “chỉ nhận Zelle, Cash App hoặc thẻ quà tặng” là dấu hiệu thường gặp của vụ bán hàng giả.'},
+ fee:{t:'Đòi trả phí trước khi quý vị nhận được gì đó',y:'Phải trả phí để nhận giải thưởng, trợ cấp, khoản vay, việc làm hay tiền hoàn lại chính là trò lừa. Thứ thật không bao giờ thu phí để quý vị nhận.'},
+ invoice:{t:'Là hóa đơn hoặc gia hạn bất ngờ, kèm số điện thoại',y:'Hóa đơn giả từ “Norton”, “Geek Squad”, “PayPal” hay “Amazon” muốn quý vị gọi để xin hoàn tiền. Người nghe máy sẽ tìm cách vào máy tính hoặc tài khoản ngân hàng của quý vị. Hãy kiểm tra tài khoản trên trang web thật.'},
+ payroll:{t:'Bảo quý vị đổi thông tin nhận lương',y:'Kẻ gian gửi email giả từ “phòng nhân sự” hoặc “bộ phận lương” để lấy cắp tiền lương. Hãy hỏi phòng nhân sự tận mặt hoặc qua số quý vị đã biết trước khi thay đổi gì.'},
+ charity:{t:'Xin quyên góp qua ứng dụng chuyển tiền',y:'Hội từ thiện thật có trang web riêng và có biên nhận. Lời kêu gọi cứu trợ đòi Cash App, Zelle, thẻ quà tặng hay tiền ảo là lừa đảo thường gặp. Hãy quyên góp qua hội từ thiện quý vị đã biết.'},
+ remote:{t:'Muốn quý vị cài ứng dụng điều khiển máy từ xa',y:'Những ứng dụng như AnyDesk hay TeamViewer cho người lạ điều khiển máy tính và tài khoản ngân hàng của quý vị. Bộ phận hỗ trợ thật không tự liên lạc bất ngờ để đòi việc này.'},
+ sext:{t:'Nói có video đáng xấu hổ của quý vị',y:'Những email tống tiền này được gửi cho hàng triệu người. Họ hầu như không có gì cả. Đừng trả lời và đừng trả tiền.'},
+ crypto:{t:'Đòi tiền ảo hoặc bảo dùng máy ATM Bitcoin',y:'Chỉ kẻ lừa đảo mới bảo quý vị trả bằng tiền ảo hoặc nhét tiền mặt vào máy ATM Bitcoin. Gửi đi rồi là mất luôn.'},
+ gift:{t:'Bảo quý vị trả bằng thẻ quà tặng',y:'Không doanh nghiệp, ngân hàng hay cơ quan chính phủ thật nào nhận tiền bằng thẻ quà tặng. Ai đòi số thẻ quà tặng là kẻ lừa đảo.'},
+ secret:{t:'Đòi thông tin riêng tư',y:'Ngân hàng và công ty thật không hỏi mật khẩu, mã PIN, số An Sinh Xã Hội hay mã số họ nhắn cho quý vị. Ai đòi mã số là đang tìm cách vào tài khoản của quý vị.'},
+ wire:{t:'Bảo quý vị chuyển tiền qua đường dây hoặc gửi tiền mặt',y:'Tiền chuyển qua đường dây và tiền mặt gửi qua người giao hay qua bưu điện gần như không thể lấy lại. Vì vậy kẻ gian mới đòi cách này.'},
+ threat:{t:'Đe dọa quý vị',y:'Nói đến bắt giữ, kiện tụng, trục xuất hay khóa tài khoản là để làm quý vị sợ mà làm vội. Cảnh sát và cơ quan chính phủ không đe dọa người dân qua tin nhắn, email hay điện thoại.'},
+ delivery:{t:'Nói có vấn đề với bưu kiện',y:'Tin nhắn giao hàng giả là một trong những trò lừa phổ biến nhất. Hãng vận chuyển không nhắn link để đòi phí hay sửa địa chỉ. Hãy xem tình trạng gói hàng trong ứng dụng hoặc trang web của chính hãng đó.'},
+ toll:{t:'Nói quý vị còn nợ phí cầu đường',y:'FTC cảnh báo tin nhắn về phí cầu đường hầu như luôn là lừa đảo. Hãy kiểm tra tài khoản bằng cách tự gõ trang web của cơ quan thu phí.'},
+ prize:{t:'Nói quý vị trúng thưởng',y:'Không tham gia thì không thể trúng. Giải thưởng thật không bao giờ đòi trả phí hay cho số tài khoản ngân hàng để nhận.'},
+ family:{t:'Tự nhận là người nhà, có số mới hoặc đang gặp chuyện',y:'Kẻ gian giả làm cháu hoặc người thân đang gặp nạn. Hãy gọi người đó qua số quý vị đã có, hoặc gọi một người thân khác, trước khi gửi bất cứ thứ gì.'},
+ invest:{t:'Hứa kiếm tiền dễ dàng từ đầu tư',y:'Lời hứa lãi chắc chắn hoặc lãi rất cao là dấu hiệu của lừa đảo đầu tư, loại làm mất nhiều tiền nhất. Đầu tư thật không bao giờ hứa là không thể lỗ.'},
+ job:{t:'Mời làm việc đơn giản mà kiếm nhiều tiền',y:'Lời mời làm việc quý vị không nộp đơn, trả nhiều tiền chỉ để thả tim video hay đánh giá sản phẩm, là lừa đảo “làm nhiệm vụ”. Cuối cùng quý vị phải nộp tiền để “mở khóa” tiền công. Đừng bao giờ trả tiền để được trả tiền.'},
+ recovery:{t:'Hứa lấy lại tiền đã mất',y:'Người đã mất tiền vì lừa đảo thường bị nhắm lại bằng dịch vụ “lấy lại tiền” giả. Cơ quan thật không thu phí để trả lại tiền cho quý vị.'},
+ overpay:{t:'Nói chuyển dư tiền cho quý vị và bảo gửi trả lại',y:'Trong trò chuyển dư tiền, khoản tiền đầu tiên sau đó bị hủy, và số tiền quý vị gửi trả là tiền của chính quý vị. Hãy chờ ngân hàng xác nhận trước khi trả lại tiền.'},
+ tech:{t:'Nói máy của quý vị bị nhiễm virus hoặc bị tính tiền',y:'Cảnh báo virus giả và hóa đơn gia hạn giả muốn quý vị gọi “hỗ trợ”. Microsoft, Apple và các cửa hàng không tự liên lạc để sửa máy tính cho quý vị.'},
+ p2p:{t:'Bảo quý vị trả tiền qua ứng dụng chuyển tiền',y:'Chuyển tiền qua Zelle, Cash App hay Venmo giống như đưa tiền mặt, rất khó lấy lại. Chỉ dùng với người quý vị biết rõ.'},
+ fraud:{t:'Là thông báo “giao dịch đáng ngờ”',y:'Ngân hàng thật cũng gửi những thông báo này, nên kẻ gian bắt chước. Đừng dùng số điện thoại hay link nào trong tin nhắn. Hãy gọi số ở mặt sau thẻ của quý vị.'},
+ verify:{t:'Bảo quý vị “xác minh” hoặc “cập nhật” tài khoản',y:'Tin nhắn lừa lấy thông tin bảo quý vị xác nhận chi tiết qua link của họ. Hãy mở ứng dụng của công ty hoặc tự gõ địa chỉ trang web.'},
+ secrecy:{t:'Bảo quý vị giữ bí mật',y:'Kẻ gian bảo quý vị đừng nói với gia đình hay ngân hàng, vì họ sẽ nhận ra trò lừa. Hãy nói với người quý vị tin trước đã.'},
+ relief:{t:'Hứa cho tiền chính phủ hoặc xóa nợ',y:'Cơ quan chính phủ không nhắn tin hay gọi điện để phát tiền trợ cấp, và không bao giờ thu phí để quý vị nhận.'},
+ romance:{t:'Có dấu hiệu lừa đảo tình cảm',y:'Kẻ gian giả làm lính, bác sĩ hay người làm việc ở nước ngoài để lấy lòng tin, tránh gọi video, rồi cần tiền đóng phí hoặc đi lại.'},
+ official:{t:'Tự xưng là công an, lãnh sự quán hoặc cơ quan chính phủ',y:'Kẻ gian giả làm công an, lãnh sự quán và cơ quan nhà nước, thường nói giấy tờ hay tài khoản ngân hàng của quý vị dính đến tội phạm. Người làm việc cho cơ quan thật không gọi điện hay nhắn tin để đòi tiền hay thông tin riêng. Hãy cúp máy và tự tìm số điện thoại của cơ quan đó.'},
+ urgent:{t:'Hối thúc quý vị',y:'Kẻ gian hối thúc để quý vị không kịp dừng lại kiểm tra. Công ty thật cho quý vị thời gian.'},
+ app:{t:'Muốn chuyển cuộc trò chuyện sang ứng dụng khác',y:'Chuyển sang WhatsApp, Telegram hay Zalo khiến quý vị rời khỏi nơi có thể cảnh báo hoặc chặn kẻ gian.'},
+ stranger:{t:'Là tin nhắn thân thiện từ người lạ',y:'Có trò lừa bắt đầu bằng “nhắn nhầm số” hay một lời chào bất ngờ, rồi thành bạn bè, rồi rủ đầu tư. An toàn nhất là không trả lời.'},
+ generic:{t:'Không gọi tên quý vị',y:'Tin nhắn “Kính gửi quý khách” được gửi cho hàng ngàn người cùng lúc. Công ty quý vị giao dịch thường biết tên quý vị.'},
+ click:{t:'Hối thúc quý vị bấm vào đường link',y:'Đừng bấm. Hãy mở ứng dụng của công ty hoặc tự gõ địa chỉ trang web.'},
+ call:{t:'Bảo quý vị gọi một số có trong tin nhắn',y:'Kẻ gian để số của chính họ trong tin nhắn. Hãy tự tìm số trên bảng sao kê, trên thẻ hoặc trang web chính thức.'},
+ ip:{t:'Đường link là một dãy số, không phải tên trang web',y:'Công ty thật dùng tên trang web của họ, không dùng địa chỉ toàn số. Cách này che giấu ai đứng sau đường link.'},
+ puny:{t:'Đường link dùng chữ cái ngụy trang',y:'Địa chỉ web dùng ký tự đặc biệt có thể trông y hệt tên một trang web thật.'},
+ atsign:{t:'Đường link được làm để đánh lừa mắt',y:'Trong một đường link, mọi thứ trước dấu @ đều không tính. Trang web thật là phần phía sau dấu @.'},
+ short:{t:'Đường link bị rút gọn nên không thấy nó dẫn đến đâu',y:'Link rút gọn che giấu địa chỉ thật. Công ty hiếm khi gửi loại link này trong tin nhắn về tài khoản hay thanh toán.'},
+ tld:a=>({t:'Địa chỉ web có đuôi lạ',y:'Những đuôi như .'+a.tld+' rẻ và được kẻ gian ưa dùng. Công ty lớn và cơ quan chính phủ dùng địa chỉ quý vị nhận ra được, như .com hoặc .gov.'}),
+ fakename:a=>({t:'Đường link viết sai tên một công ty',y:'Địa chỉ này bắt chước '+VN(a.b)+' bằng cách đổi chữ hoặc số. Đó là trang giả làm cho giống thật.'}),
+ lookalike:a=>({t:'Đường link giả làm trang web của '+VN(a.b),y:'Nó dùng tên '+VN(a.b)+' nhưng trang web thật ra là '+a.r+'. Trang thật của '+VN(a.b)+' là '+a.real+'.'}),
+ mismatch:a=>({t:'Nói là từ '+VN(a.b)+', nhưng đường link dẫn đến nơi khác',y:'Tin nhắn nhắc đến '+VN(a.b)+' nhưng đường link dẫn đến '+a.r+', không phải '+a.real+'.'}),
+ govlink:a=>({t:'Nói là từ cơ quan chính phủ, nhưng đường link không phải trang .gov',y:'Trang web của chính phủ Mỹ có đuôi .gov. Đường link này dẫn đến '+a.r+'.'}),
+ fakesender:a=>({t:'Địa chỉ email viết sai tên một công ty',y:'Địa chỉ người gửi bắt chước '+VN(a.b)+' bằng cách đổi chữ hoặc số.'}),
+ lookalikesender:a=>({t:'Email này không thật sự từ '+VN(a.b),y:'Nó dùng tên '+VN(a.b)+' nhưng được gửi từ '+a.r+'. '+VN(a.b)+' gửi email từ '+a.real+'.'}),
+ freemail:a=>({t:'Tự nhận là công ty hoặc cơ quan nhưng dùng email miễn phí',y:'Người gửi dùng địa chỉ cá nhân '+a.r+'. Công ty và cơ quan chính phủ thật gửi email từ tên miền riêng của họ.'}),
+};
+// Simplified Chinese sign text
+const ZN = b => ({'the IRS':'国税局（IRS）','Social Security':'社会安全局'})[b] || b;
+const ZH = {
+ safeacct:{t:'要您把钱转到“安全账户”',y:'真正的银行、政府机构或警察绝不会要您转钱来“保护”它。这一定是诈骗。'},
+ ticket:{t:'说您欠交通罚单或车管局（DMV）罚款',y:'FTC提醒：关于逾期罚单、DMV罚款或吊销驾照的短信都是诈骗。法院和DMV不会用短信链接要您付款。请用您已知的电话号码联系您所在州的DMV或法院核实。'},
+ upgrade:{t:'说有一笔钱被扣住，要您升级账户或付费才能领取',y:'假冒“支付App”的邮件说钱被扣住，要您升级为商业账户或先退钱给买家。Zelle、Venmo和Cash App都不是这样运作的。请在真正的App里查看余额。'},
+ buyer:{t:'有假买家的迹象',y:'假买家会出比您要价更高的钱、不能见面、派别人来取货，或要一个验证码来“证明您是真人”。请当面交易收现金，或使用网站自己的付款方式。'},
+ taxref:{t:'说您有一笔退税等着领',y:'国税局和州税务局不会用短信或邮件发链接让您领退税。请自己输入irs.gov或您所在州的税务网站查询。'},
+ points:{t:'说您的积分快要过期',y:'带链接的积分过期短信是常见的钓鱼手法。请在银行或商店自己的App里查看积分。'},
+ loan:{t:'说您没申请的贷款已获批准',y:'突然获批的贷款往往会要求“预付费用”。正规的放贷机构不会在放款前收费。'},
+ utility:{t:'说要停您的电、水或煤气',y:'公用事业公司会先寄书面通知，也不会要求您马上用礼品卡、App或链接付款。请拨打账单上的电话。'},
+ medicare:{t:'与Medicare或免费医疗用品有关',y:'Medicare不会打电话、发短信或邮件来问您的号码，也不会送免费器材或检测。请自己拨打1-800-MEDICARE或访问medicare.gov。'},
+ boss:{t:'是一个奇怪的请求，可能冒充“老板”或朋友',y:'骗子会冒充正在“开会”的老板、牧师或朋友，要您急着帮个忙，通常是买礼品卡。请打对方您已知的号码确认。'},
+ notmine:{t:'说您为没买过的东西被扣了钱',y:'假发票和假收据想让您慌张，然后打他们的“客服”电话。请在真正的App或网站上查看您的账户。'},
+ qr:{t:'要您扫描二维码',y:'二维码就是隐藏的链接。骗子会把假二维码贴在停车收费表上或放在信息里。请自己输入网址。'},
+ newnum:{t:'用新号码发来，说是您认识的人',y:'回复或寄任何东西之前，请先打您已有的号码向本人确认。'},
+ rental:{t:'房东不能带您实地看房',y:'假租房广告使用真房子的照片。“房东”总是在外地，要您看房前先付押金。请先进屋看过、确认房主是谁之后再付钱。'},
+ pet:{t:'出售您无法亲眼看到的宠物',y:'小狗诈骗使用盗来的照片，然后加收“运费”“笼子费”或“保险费”。付任何钱之前，请亲眼看看动物，或视频通话。'},
+ onlypay:{t:'只接受无法撤回的付款方式',y:'诚实的卖家接受有买家保障的普通付款方式。陌生人说“只收Zelle、Cash App或礼品卡”，是假买卖的常见迹象。'},
+ fee:{t:'要您先付费才能拿到东西',y:'要先付费才能领奖品、补助、贷款、工作或退款，这本身就是诈骗。真正的不会向您收费。'},
+ invoice:{t:'是突如其来的账单或续费通知，附有电话号码',y:'冒充“Norton”“Geek Squad”“PayPal”或“Amazon”的假发票想让您打电话要退款。接电话的人会设法进入您的电脑或银行账户。请到真正的网站查看您的账户。'},
+ payroll:{t:'要您更改工资直存或薪资资料',y:'犯罪分子会发假冒“人事部”或“薪资部”的邮件来偷工资。更改任何资料前，请当面或用已知的号码向人事部确认。'},
+ charity:{t:'通过支付App募捐',y:'真正的慈善机构有自己的网站，也会开收据。要求用Cash App、Zelle、礼品卡或加密货币捐款的救灾募捐是常见诈骗。请通过您已了解的慈善机构捐款。'},
+ remote:{t:'要您安装远程控制软件',y:'AnyDesk或TeamViewer这类软件能让陌生人控制您的电脑和银行账户。真正的客服不会突然联系您提出这种要求。'},
+ sext:{t:'声称有您的不雅视频',y:'这种勒索邮件会群发给几百万人，他们几乎什么都没有。不要回复，也不要付钱。'},
+ crypto:{t:'要您付加密货币或使用比特币ATM机',y:'只有骗子才会要您用加密货币付款，或把现金投进比特币ATM机。一旦转出，钱就没了。'},
+ gift:{t:'要您用礼品卡付款',y:'真正的商家、银行或政府机构都不收礼品卡付款。向您要礼品卡号码的人就是骗子。'},
+ secret:{t:'向您索要私人信息',y:'真正的银行和公司不会问您的密码、PIN码、社安号或发给您的验证码。向您要验证码的人是想进入您的账户。'},
+ wire:{t:'要您电汇或寄现金',y:'电汇的钱和交给快递员或邮寄的现金几乎无法追回。骗子正是因此才要这些方式。'},
+ threat:{t:'威胁您',y:'说要逮捕、起诉、遣返或冻结账户，是为了吓您赶快行动。警察和政府机构不会用短信、邮件或电话威胁人。'},
+ delivery:{t:'说您的包裹出了问题',y:'假快递短信是最常见的诈骗之一。快递公司不会发链接要您付费或改地址。请在快递公司自己的App或网站查询物流。'},
+ toll:{t:'说您欠过路费',y:'FTC提醒：这类过路费短信几乎都是诈骗。请自己输入收费机构的网址查看您的账户。'},
+ prize:{t:'说您中奖了',y:'您没有参加，就不可能中奖。真正的奖品绝不会要您付费或提供银行资料才能领取。'},
+ family:{t:'自称是家人，换了新号码或遇到麻烦',y:'骗子会冒充遇到急事的孙子孙女或其他亲人。寄任何东西前，请打您已有的号码给本人，或打给其他亲人确认。'},
+ invest:{t:'承诺轻松赚钱的投资',y:'保证获利或回报极高是投资诈骗的标志，这类诈骗造成的损失最大。真正的投资绝不会保证您不会亏。'},
+ job:{t:'用简单的工作许诺轻松赚钱',y:'您没申请过的工作，给视频点赞或给商品评分就能拿高薪，这是“刷单任务”诈骗。最后会要您付钱“解冻”收入。永远不要为了拿钱而先付钱。'},
+ recovery:{t:'说可以帮您追回损失的钱',y:'被骗过的人常常会再被假冒的“追款服务”盯上。真正的机构不会收费帮您追回钱。'},
+ overpay:{t:'说多付了钱给您，要您退回',y:'在多付款诈骗中，第一笔钱后来会被退回，您退出去的其实是您自己的钱。退钱之前，请等银行确认到账。'},
+ tech:{t:'说您的设备中毒或被扣费',y:'假病毒警告和假续费账单是想让您打“客服”电话。微软、苹果和商店不会主动联系您修电脑。'},
+ p2p:{t:'要您通过支付App付款',y:'用Zelle、Cash App或Venmo付款就像给现金，很难撤回。只和您很熟的人用。'},
+ fraud:{t:'是“可疑交易”提醒',y:'真正的银行也会发这种提醒，所以骗子会模仿。不要用信息里的任何电话或链接。请打您卡背面的电话。'},
+ verify:{t:'要您“验证”或“更新”账户',y:'钓鱼信息会要您通过他们的链接确认资料。请打开公司的App，或自己输入网址。'},
+ secrecy:{t:'要您保密',y:'骗子叫您不要告诉家人或银行，因为他们会看穿骗局。请先和您信任的人商量。'},
+ relief:{t:'提供政府补助或债务减免',y:'政府机构不会发短信或打电话来发放补助，也绝不会收费才让您领取。'},
+ romance:{t:'有感情诈骗的迹象',y:'骗子冒充在海外的军人、医生或工人，取得您的信任，避免视频通话，然后说需要钱付费用或路费。'},
+ official:{t:'自称是警察、使领馆或政府机关',y:'骗子常冒充警察、中国使领馆和政府机关，说您的身份证、护照或银行账户涉及犯罪。真正的官员不会打电话或发信息向您要钱或私人资料。请挂断，自己查找该机关的电话核实。'},
+ urgent:{t:'催促您',y:'骗子催您赶快行动，让您来不及停下来核实。真正的公司会给您时间。'},
+ app:{t:'想把聊天转到别的App',y:'转到WhatsApp、Telegram或微信，会让您离开原本能提醒您或封锁骗子的平台。'},
+ stranger:{t:'是陌生人发来的友好信息',y:'有些诈骗从“发错号码”或突然的问候开始，慢慢变成朋友，最后推荐投资。最安全的做法是不回复。'},
+ generic:{t:'没有称呼您的名字',y:'“尊敬的客户”这类信息是一次群发给成千上万人的。和您有往来的公司通常知道您的名字。'},
+ click:{t:'催您点链接',y:'不要点。请打开公司的App或自己输入网址。'},
+ call:{t:'要您拨打信息里的电话号码',y:'骗子会在信息里放他们自己的电话。请自己从账单、银行卡或官方网站上找号码。'},
+ ip:{t:'链接是一串数字，不是网站名称',y:'真正的公司使用自己的网站名称，不会用纯数字地址。这样做是为了隐藏链接背后的人。'},
+ puny:{t:'链接使用了伪装的字母',y:'这个网址使用了特殊字符，看起来可能和真网站的名字一模一样。'},
+ atsign:{t:'链接是故意做来骗眼睛的',y:'在链接中，@符号前面的部分都不算数。真正的网站是@后面的部分。'},
+ short:{t:'链接被缩短了，看不出会去哪里',y:'短链接会隐藏真实地址。公司很少在账户或付款信息里用短链接。'},
+ tld:a=>({t:'网址结尾不常见',y:'像.'+a.tld+'这样的结尾便宜，很受骗子欢迎。大公司和政府机构用的是您认得的结尾，比如.com或.gov。'}),
+ fakename:a=>({t:'链接拼错了公司的名字',y:'这个网址把字母或数字换掉来模仿'+ZN(a.b)+'。这是做得像真的假网站。'}),
+ lookalike:a=>({t:'链接冒充'+ZN(a.b)+'的网站',y:'它用了'+ZN(a.b)+'的名字，但网站其实是'+a.r+'。'+ZN(a.b)+'真正的网站是'+a.real+'。'}),
+ mismatch:a=>({t:'说是'+ZN(a.b)+'发的，但链接去了别的地方',y:'信息提到'+ZN(a.b)+'，但链接去的是'+a.r+'，不是'+a.real+'。'}),
+ govlink:a=>({t:'说是政府机构发的，但链接不是.gov网站',y:'美国政府网站都以.gov结尾。这个链接去的是'+a.r+'。'}),
+ fakesender:a=>({t:'邮件地址拼错了公司的名字',y:'发件人的地址把字母或数字换掉来模仿'+ZN(a.b)+'。'}),
+ lookalikesender:a=>({t:'这封邮件并不是'+ZN(a.b)+'发的',y:'它用了'+ZN(a.b)+'的名字，但是从'+a.r+'发出的。'+ZN(a.b)+'的邮件来自'+a.real+'。'}),
+ freemail:a=>({t:'自称是公司或机构，却用免费邮箱',y:'发件人用的是个人'+a.r+'邮箱。真正的公司和政府机构会用自己的域名发邮件。'}),
+};
+// Tagalog sign text
+const TN = b => ({'the IRS':'IRS'})[b] || b;
+const TL = {
+ safeacct:{t:'Pinalilipat kayo ng pera sa isang “ligtas” na account',y:'Walang totoong bangko, ahensya o pulis na mag-uutos sa inyong ilipat ang pera para maprotektahan ito. Laging scam ito.'},
+ ticket:{t:'Sinasabing may utang kayong traffic ticket o multa sa DMV',y:'Nagbababala ang FTC na scam ang mga text tungkol sa overdue na ticket, multa sa DMV o suspensyon ng lisensya. Hindi naniningil ang korte at DMV sa pamamagitan ng link sa text. Tumawag sa DMV o korte ng inyong estado gamit ang numerong alam na ninyo.'},
+ upgrade:{t:'Sinasabing naka-hold ang bayad hangga’t hindi kayo nag-a-upgrade o nagbabayad ng fee',y:'Sinasabi ng mga pekeng email ng “payment app” na naka-hold ang pera hanggang mag-upgrade kayo sa business account o mag-refund sa buyer. Hindi ganito gumagana ang Zelle, Venmo at Cash App. Tingnan ang balanse ninyo sa totoong app.'},
+ buyer:{t:'May mga palatandaan ng pekeng buyer',y:'Ang pekeng buyer ay nag-aalok ng higit sa hinihingi ninyo, hindi makipagkita nang personal, nagpapadala ng ibang kukuha, o humihingi ng code para “patunayang totoo kayo”. Makipagkita nang personal at tumanggap ng cash, o gamitin ang sariling checkout ng site.'},
+ taxref:{t:'Sinasabing may tax refund na naghihintay sa inyo',y:'Hindi nagte-text o nag-e-email ng link ang IRS at ang tax office ng estado para kunin ang refund. Tingnan ang refund ninyo sa irs.gov o sa tax website ng inyong estado, na kayo mismo ang nag-type.'},
+ points:{t:'Sinasabing mag-e-expire na ang reward points ninyo',y:'Karaniwang panloloko ang mga text tungkol sa nag-e-expire na points na may kasamang link. Tingnan ang points ninyo sa sariling app ng bangko o tindahan.'},
+ loan:{t:'Sinasabing aprubado kayo sa loan na hindi ninyo inaplayan',y:'Ang biglaang aprubadong loan ay kadalasang humahantong sa “upfront fee”. Hindi naniningil ng fee ang totoong nagpapautang bago ibigay ang loan.'},
+ utility:{t:'Sinasabing puputulan kayo ng kuryente, tubig o gas',y:'Nagpapadala muna ng sulat ang mga utility company at hindi humihingi ng agarang bayad sa gift card, app o link. Tawagan ang numerong nasa bill ninyo.'},
+ medicare:{t:'Tungkol ito sa Medicare o libreng gamit pang-medikal',y:'Hindi tatawag, magte-text o mag-e-email ang Medicare para hingin ang numero ninyo o mag-alok ng libreng gamit o test. Kayo mismo ang tumawag sa 1-800-MEDICARE o pumunta sa medicare.gov.'},
+ boss:{t:'Kakaibang pakiusap, baka mula sa isang “boss” o kaibigan',y:'Nagpapanggap ang mga scammer na boss, pastor o kaibigan na “nasa meeting” at may mabilis na pakiusap, kadalasan gift cards. Tawagan sila sa numerong alam na ninyo para makasiguro.'},
+ notmine:{t:'Sinasabing siningil kayo sa bagay na hindi ninyo binili',y:'Gusto ng mga pekeng invoice at resibo na mataranta kayo at tumawag sa kanilang “support” number. Tingnan na lang ang account ninyo sa totoong app o website.'},
+ qr:{t:'Pinapa-scan kayo ng QR code',y:'Ang QR code ay nakatagong link. Naglalagay ang mga scammer ng peke sa mga parking meter at sa mga mensahe. Kayo na mismo ang mag-type ng website.'},
+ newnum:{t:'Galing sa bagong numero at nagsasabing kakilala ninyo',y:'Bago sumagot o magpadala ng kahit ano, kumpirmahin sa taong iyon gamit ang numerong mayroon na kayo.'},
+ rental:{t:'Hindi maipakita ng may-ari ang bahay nang personal',y:'Gumagamit ng litrato ng totoong bahay ang mga pekeng paupahan. Laging malayo ang “may-ari” at humihingi ng deposito bago ninyo makita ang loob. Magbayad lang kapag nakapasok na kayo at alam na ninyo kung sino ang may-ari.'},
+ pet:{t:'Nagbebenta ng alagang hayop na hindi ninyo makikita nang personal',y:'Gumagamit ng nakaw na litrato ang mga puppy scam, saka magdadagdag ng bayad sa “shipping”, “crate” o “insurance”. Tingnan ang hayop nang personal, o sa video call, bago magbayad ng kahit ano.'},
+ onlypay:{t:'Tumatanggap lang ng bayad na hindi na mababawi',y:'Tumatanggap ng karaniwang bayad na may proteksyon sa buyer ang tapat na nagbebenta. Ang “Zelle, Cash App o gift cards lang” mula sa hindi kakilala ay karaniwang palatandaan ng pekeng benta.'},
+ fee:{t:'Humihingi ng bayad bago kayo makatanggap ng isang bagay',y:'Ang pagbabayad ng fee para makuha ang premyo, grant, loan, trabaho o refund ay mismong ang scam. Hindi naniningil ang totoo para makuha ninyo ito.'},
+ invoice:{t:'Biglaang bill o renewal na may kasamang phone number',y:'Gusto ng mga pekeng invoice mula sa “Norton”, “Geek Squad”, “PayPal” o “Amazon” na tumawag kayo para sa refund. Susubukan ng sasagot na makapasok sa computer o bangko ninyo. Tingnan na lang ang account ninyo sa totoong website.'},
+ payroll:{t:'Pinapapalitan ang direct deposit o payroll details ninyo',y:'Nagpapadala ang mga kriminal ng pekeng email mula sa “HR” o “payroll” para nakawin ang sahod. Kumpirmahin muna sa HR nang personal o sa numerong alam na ninyo bago magpalit ng kahit ano.'},
+ charity:{t:'Humihingi ng donasyon sa payment app',y:'May sariling website at nagbibigay ng resibo ang totoong charity. Karaniwang scam ang mga panawagan para sa sakuna na humihingi ng Cash App, Zelle, gift cards o crypto. Mag-donate sa charity na kilala na ninyo.'},
+ remote:{t:'Gusto nitong mag-install kayo ng remote access app',y:'Ang mga app tulad ng AnyDesk o TeamViewer ay nagpapahintulot sa hindi kakilala na kontrolin ang computer at bank account ninyo. Hindi kayo biglang kokontakin ng totoong support para hingin ito.'},
+ sext:{t:'Sinasabing may nakakahiyang video sila ninyo',y:'Ipinapadala ang mga blackmail email na ito sa milyon-milyong tao. Halos wala talaga silang hawak. Huwag sumagot at huwag magbayad.'},
+ crypto:{t:'Humihingi ng crypto o pinapagamit kayo ng Bitcoin machine',y:'Mga scammer lang ang nagpapabayad sa crypto o nagpapasok ng cash sa Bitcoin ATM. Kapag naipadala na, wala na.'},
+ gift:{t:'Pinababayad kayo gamit ang gift cards',y:'Walang totoong negosyo, bangko o opisina ng gobyerno na tumatanggap ng bayad sa gift cards. Scammer ang sinumang humihingi ng numero ng gift card.'},
+ secret:{t:'Humihingi ng pribadong impormasyon',y:'Hindi hinihingi ng totoong bangko at kompanya ang password, PIN, Social Security number ninyo o ang mga code na tine-text nila sa inyo. Ang humihingi ng code ay sinusubukang pasukin ang account ninyo.'},
+ wire:{t:'Pinapa-wire kayo ng pera o pinapapadala ng cash',y:'Halos imposibleng mabawi ang perang na-wire at ang cash na ipinadala sa courier o koreo. Kaya ito ang hinihingi ng mga scammer.'},
+ threat:{t:'Tinatakot kayo',y:'Ang pagbanggit ng pag-aresto, demanda, deportasyon o pagsasara ng account ay para matakot kayo at kumilos agad. Hindi nananakot ang pulis at mga ahensya ng gobyerno sa text, email o telepono.'},
+ delivery:{t:'Sinasabing may problema sa isang package',y:'Isa sa pinakakaraniwang scam ang pekeng delivery text. Hindi nagte-text ng link ang mga carrier para magbayad ng fee o ayusin ang address. Tingnan ang tracking sa sariling app o website ng carrier.'},
+ toll:{t:'Sinasabing may hindi pa nababayarang toll kayo',y:'Nagbababala ang FTC na halos laging scam ang mga text na ito tungkol sa toll. Tingnan ang toll account ninyo sa website ng toll agency, na kayo mismo ang nag-type.'},
+ prize:{t:'Sinasabing nanalo kayo',y:'Kung hindi kayo sumali, hindi kayo nanalo. Hindi kailanman pinababayad ng fee o hinihingi ang bank details para makuha ang totoong premyo.'},
+ family:{t:'Nagsasabing kapamilya ninyo na may bagong numero o may problema',y:'Nagpapanggap ang mga scammer na apo o ibang kamag-anak na nasa gipit. Tawagan ang taong iyon sa numerong mayroon na kayo, o tumawag sa ibang kamag-anak, bago magpadala ng kahit ano.'},
+ invest:{t:'Nangangako ng madaling kita sa investment',y:'Ang garantisado o napakalaking kita ay tanda ng investment scam, ang pinakamalaki ang nananakaw. Walang totoong investment na nangangakong hindi kayo malulugi.'},
+ job:{t:'Nag-aalok ng madaling pera para sa simpleng trabaho',y:'Ang alok na trabahong hindi ninyo inaplayan, na malaki ang bayad sa pag-like ng videos o pag-rate ng products, ay task scam. Nauuwi ito sa pagbabayad ninyo para “ma-unlock” ang kita. Huwag kailanman magbayad para mabayaran.'},
+ recovery:{t:'Nag-aalok na bawiin ang nawalang pera',y:'Ang mga nawalan ng pera sa scam ay madalas tinatarget ulit ng pekeng “recovery” service. Hindi naniningil ang totoong ahensya para maibalik ang pera ninyo.'},
+ overpay:{t:'Sinasabing nasobrahan ang bayad sa inyo at pinapabalik ang pera',y:'Sa overpayment scam, tatalbog mamaya ang unang bayad, at sarili ninyong pera ang naibalik ninyo. Hintaying makumpirma ng bangko ang bayad bago magbalik ng pera.'},
+ tech:{t:'Sinasabing may virus ang device ninyo o siningil kayo',y:'Gusto ng mga pekeng babala ng virus at pekeng renewal bill na tumawag kayo sa “support”. Hindi kayo kinokontak ng Microsoft, Apple o mga tindahan para ayusin ang computer ninyo.'},
+ p2p:{t:'Pinababayad kayo sa payment app',y:'Parang cash ang bayad sa Zelle, Cash App o Venmo at mahirap bawiin. Gamitin lang ang mga ito sa mga taong kilalang-kilala ninyo.'},
+ fraud:{t:'Isang alerto tungkol sa “kahina-hinalang singil”',y:'Nagpapadala rin nito ang totoong bangko, kaya ginagaya ito ng mga scammer. Huwag gamitin ang anumang numero o link sa mensahe. Tawagan ang numero sa likod ng card ninyo.'},
+ verify:{t:'Pinapa-“verify” o pinapa-“update” ang account ninyo',y:'Pinakukumpirma ng mga phishing na mensahe ang detalye ninyo sa link nila. Buksan na lang ang app ng kompanya o kayo mismo ang mag-type ng website nila.'},
+ secrecy:{t:'Pinalilihim ito sa inyo',y:'Sinasabihan kayo ng mga scammer na huwag sabihin sa pamilya o sa bangko, dahil mahahalata nila ang scam. Kausapin muna ang taong pinagkakatiwalaan ninyo.'},
+ relief:{t:'Nag-aalok ng pera mula sa gobyerno o pag-aalis ng utang',y:'Hindi nagte-text o tumatawag ang mga ahensya ng gobyerno para mamigay ng grant, at hindi kailanman naniningil ng fee para matanggap ito.'},
+ romance:{t:'May mga palatandaan ng romance scam',y:'Ang mga scammer na nagpapanggap na sundalo, doktor o manggagawa sa ibang bansa ay kumukuha ng tiwala, umiiwas sa video call, saka mangangailangan ng pera para sa fees o pamasahe.'},
+ official:{t:'Nagsasabing pulis, embahada o opisina ng gobyerno',y:'Nagpapanggap ang mga scammer na pulis, konsulado at ahensya ng gobyerno, at madalas sinasabing sangkot sa krimen ang ID o bank account ninyo. Hindi tumatawag o nagte-text ang totoong opisyal para humingi ng pera o pribadong impormasyon. Ibaba ang telepono at hanapin ninyo mismo ang numero ng opisina.'},
+ urgent:{t:'Minamadali kayo',y:'Minamadali kayo ng mga scammer para hindi kayo makahinto at makapag-check. Binibigyan kayo ng oras ng totoong kompanya.'},
+ app:{t:'Gusto nitong ilipat ang usapan sa ibang app',y:'Kapag lumipat sa WhatsApp o Telegram, napapalayo kayo sa platform na puwedeng magbabala sa inyo o mag-block sa scammer.'},
+ stranger:{t:'Magiliw na mensahe mula sa hindi kakilala',y:'May mga scam na nagsisimula sa “maling numero” o biglaang pagbati, nagiging pagkakaibigan, saka alok na investment. Pinakaligtas na huwag sumagot.'},
+ generic:{t:'Hindi nito ginagamit ang pangalan ninyo',y:'Sabay-sabay na ipinapadala sa libo-libong tao ang mga mensaheng “Mahal na customer”. Kadalasan alam ng mga kompanyang kinakausap ninyo ang pangalan ninyo.'},
+ click:{t:'Pinipilit kayong i-tap ang link',y:'Huwag i-tap. Buksan ang app ng kompanya o kayo mismo ang mag-type ng website nila.'},
+ call:{t:'Pinapatawag kayo sa numerong nasa mensahe',y:'Inilalagay ng mga scammer ang sarili nilang numero sa mensahe. Hanapin ninyo mismo ang numero sa statement, sa card ninyo o sa opisyal na website.'},
+ ip:{t:'Ang link ay sunud-sunod na numero, hindi pangalan ng website',y:'Ginagamit ng totoong kompanya ang pangalan ng sarili nilang website, hindi address na puro numero. Itinatago nito kung sino ang nasa likod ng link.'},
+ puny:{t:'Gumagamit ang link ng mga nakabalatkayong letra',y:'Gumagamit ang web address ng mga espesyal na character na puwedeng magmukhang kapareho ng pangalan ng totoong site.'},
+ atsign:{t:'Ginawa ang link para linlangin ang mata',y:'Sa isang link, hindi binibilang ang lahat ng nasa unahan ng @. Ang totoong site ay ang bahagi pagkatapos nito.'},
+ short:{t:'Pinaikli ang link kaya hindi makita kung saan ito papunta',y:'Itinatago ng maiikling link ang totoong address. Bihirang gumamit nito ang mga kompanya sa mensahe tungkol sa account o bayad.'},
+ tld:a=>({t:'Kakaiba ang dulo ng web address',y:'Ang mga dulong tulad ng .'+a.tld+' ay mura at gustong-gusto ng mga scammer. Ang malalaking kompanya at ahensya ay gumagamit ng address na makikilala ninyo, gaya ng .com o .gov.'}),
+ fakename:a=>({t:'Mali ang baybay ng pangalan ng kompanya sa link',y:'Ginagaya ng address ang '+TN(a.b)+' sa pagpapalit ng mga letra o numero. Pekeng site ito na ginawang mukhang totoo.'}),
+ lookalike:a=>({t:'Nagpapanggap ang link na website ng '+TN(a.b),y:'Ginagamit nito ang pangalang '+TN(a.b)+' pero ang website ay talagang '+a.r+'. Ang totoong site ng '+TN(a.b)+' ay '+a.real+'.'}),
+ mismatch:a=>({t:'Sinasabing galing sa '+TN(a.b)+', pero iba ang pinupuntahan ng link',y:'Binabanggit ng mensahe ang '+TN(a.b)+' pero papunta ang link sa '+a.r+', hindi sa '+a.real+'.'}),
+ govlink:a=>({t:'Sinasabing galing sa ahensya ng gobyerno, pero hindi .gov site ang link',y:'Nagtatapos sa .gov ang mga website ng gobyerno ng US. Papunta ang link na ito sa '+a.r+'.'}),
+ fakesender:a=>({t:'Mali ang baybay ng pangalan ng kompanya sa email address',y:'Ginagaya ng address ng nagpadala ang '+TN(a.b)+' sa pagpapalit ng mga letra o numero.'}),
+ lookalikesender:a=>({t:'Hindi talaga galing sa '+TN(a.b)+' ang email',y:'Ginagamit nito ang pangalang '+TN(a.b)+' pero ipinadala mula sa '+a.r+'. Ang '+TN(a.b)+' ay nag-e-email mula sa '+a.real+'.'}),
+ freemail:a=>({t:'Nagsasabing kompanya o ahensya pero gumagamit ng libreng email',y:'Personal na '+a.r+' address ang gamit ng nagpadala. Ang totoong kompanya at opisina ng gobyerno ay nag-e-email mula sa sarili nilang domain.'}),
+};
+const TR = {es:ES, vi:VI, zh:ZH, tl:TL};
 function check(text,lang){
  // Phones type curly quotes (’ “ ”) and no-break spaces; match them like plain ones. Same length, so highlights still line up.
  text=String(text==null?'':text).replace(/[\u2018\u2019\u201B\u02BC\u2032]/g,"'").replace(/[\u201C\u201D\u201E\u2033]/g,'"').replace(/[\u00A0\u202F]/g,' ');
  const fired=[],args={};const add=(id,w,t,y,spans,a)=>{const f=fired.find(x=>x.id===id);if(f){f.spans.push(...spans);return}fired.push({id,w,t,y,spans:[...spans]});if(a)args[id]=a;};
  const ft=fold(text);
+ const xon=xlangs(text,lang),vf=xon.vi?vfold(text):null,zt=xon.zh?zfold(text):null;
  for(const r of RULES){
   const spans=[];
-  for(const re of r.re){const src=re.es?ft:text;re.lastIndex=0;let m;while((m=re.exec(src))){if(!m[0].length){re.lastIndex++;continue}
-   if(r.neg&&!re.es){const pre=text.slice(Math.max(0,m.index-14),m.index).toLowerCase();if(/(not|never|n't|no one|nobody|will never)\s*$/.test(pre))continue;if(/wi-?fi|garage|door|gate|locker|alarm|guest network/i.test(m[0]))continue;}
+  for(const re of r.re){if(re.x&&!xon[re.x])continue;const src=re.x==='vi'?vf.s:re.x==='zh'?zt:(re.es||re.x)?ft:text;re.lastIndex=0;let m;while((m=re.exec(src))){if(!m[0].length){re.lastIndex++;continue}
+   if(r.neg&&!re.es&&!re.x){const pre=text.slice(Math.max(0,m.index-14),m.index).toLowerCase();if(/(not|never|n't|no one|nobody|will never)\s*$/.test(pre))continue;if(/wi-?fi|garage|door|gate|locker|alarm|guest network/i.test(m[0]))continue;}
    if(r.neg&&re.es){const pre=ft.slice(Math.max(0,m.index-24),m.index).toLowerCase();if(/(\bno|\bnunca|\bjamas|\bnadie|\bni)\s+((le|les|te|se|lo|la|nos|me|lo|vamos a|va a|debe|debes)\s+)*$/.test(pre))continue;if(/wi-?fi|garaje|puerta|porton|candado|casillero|alarma|red de invitados/i.test(m[0]))continue;}
-   if(!spans.some(x=>x[0]===m.index&&x[1]===m.index+m[0].length))spans.push([m.index,m.index+m[0].length]);}}
+   if(r.neg&&re.x&&NEGX[re.x].test(src.slice(Math.max(0,m.index-24),m.index).toLowerCase()))continue;
+   let a=m.index,b=m.index+m[0].length;if(re.x==='vi'){a=vf.map[a];b=b<vf.s.length?vf.map[b]:text.length;}
+   if(!spans.some(x=>x[0]===a&&x[1]===b))spans.push([a,b]);}}
   if(spans.length)add(r.id,r.w,r.t,r.y,spans);
  }
  const has=id=>fired.some(f=>f.id===id);
@@ -522,6 +877,7 @@ function check(text,lang){
  const brandsInText=BRANDS.filter(b=>b[1].test(text));
  const asks=ASKS.some(has);
  const officialAll=BRANDS.flatMap(b=>b[3]);
+ const xgov=Object.keys(xon).some(lg=>XGOV[lg].test(lg==='vi'?vf.s:lg==='zh'?zt:ft)),gov=GOV.test(text)||xgov;
  for(const l of L){
   const sp=[[l.i,l.e]];
   if(/^\d+\.\d+\.\d+\.\d+$/.test(l.h))add('ip',3,'The link is a string of numbers, not a website name','Real companies use their own website name, not a bare number address. This hides who is behind the link.',sp);
@@ -542,7 +898,7 @@ function check(text,lang){
    const mb=brandsInText.find(b=>!b[3].includes(l.r));
    if(mb&&!brandsInText.some(b=>b[3].includes(l.r)))add('mismatch',3,'It says it’s from '+mb[0]+', but the link goes somewhere else','The message names '+mb[0]+' but the link goes to '+l.r+', not '+mb[3][0]+'.',sp,{b:mb[0],r:l.r,real:mb[3][0]});
   }
-  if(asks&&GOV.test(text)&&!/\.gov$/.test(l.h))add('govlink',3,'It says it’s from a government agency, but the link isn’t a .gov site','US government websites end in .gov. This one goes to '+l.r+'.',sp,{r:l.r});
+  if(asks&&gov&&!/\.gov$/.test(l.h))add('govlink',3,'It says it’s from a government agency, but the link isn’t a .gov site','US government websites end in .gov. This one goes to '+l.r+'.',sp,{r:l.r});
  }
  const FREE=['gmail.com','yahoo.com','hotmail.com','outlook.com','aol.com','icloud.com','proton.me','protonmail.com','mail.com','gmx.com','live.com','msn.com','ymail.com','zoho.com','yandex.com'];
  const EM=/\b[a-z0-9._%+-]+@((?:[a-z0-9-]+\.)+[a-z]{2,})\b/gi;let em;
@@ -561,7 +917,7 @@ function check(text,lang){
   }
   if(FREE.includes(r)){
    const claims=BRANDS.find(b=>b[2].some(k=>local.includes(k)))||(brandsInText.length&&asks?brandsInText[0]:null);
-   if(claims||(GOV.test(text)&&asks))add('freemail',3,'It claims to be a company or agency but uses a free email account','The sender is a personal '+r+' address. Real companies and government offices email from their own domain.',sp,{r});
+   if(claims||(gov&&asks))add('freemail',3,'It claims to be a company or agency but uses a free email account','The sender is a personal '+r+' address. Real companies and government offices email from their own domain.',sp,{r});
   }
  }
  // weights that depend on context
@@ -572,7 +928,7 @@ function check(text,lang){
   if((f.id==='call'||f.id==='click'||f.id==='generic')&&!strong&&!L.length&&f.id!=='generic')f.w=0;
   if(f.id==='qr'&&(asks&&fired.length>1))f.w=2;
   if(f.id==='notmine'&&(/\b(you can|please)( safely)? ignore (this|it)\b|password (won'?t|will not) (change|be changed)/i.test(text)||/\bpuede ignorar (este|el) (mensaje|correo)\b/i.test(ft)))f.w=0;
-  if(f.id==='newnum'&&(has('p2p')||has('gift')||has('wire')||has('crypto')||has('secret')||/\b(mom|mum|mama|dad|papa|grandma|grandpa|granny|nana|auntie?|uncle)\b/i.test(text)||/\b(mami|papi|abuel[oa]|abuelit[oa]|abue|tia|tio)\b/i.test(ft)))f.w=3;
+  if(f.id==='newnum'&&(has('p2p')||has('gift')||has('wire')||has('crypto')||has('secret')||/\b(mom|mum|mama|dad|papa|grandma|grandpa|granny|nana|auntie?|uncle)\b/i.test(text)||/\b(mami|papi|abuel[oa]|abuelit[oa]|abue|tia|tio)\b/i.test(ft)||(xon.vi&&XFAM.vi.test(vf.s))||(xon.zh&&XFAM.zh.test(zt))||(xon.tl&&XFAM.tl.test(ft))))f.w=3;
   if(f.id==='p2p'&&(has('rental')||has('pet')||has('onlypay')||/\b(tickets?|for sale|still available|deposit|puppy|puppies|kitten|rent is)\b/i.test(text)||/\b(boletos?|entradas|se vende|en venta|todavia (esta )?disponible|deposito|cachorros?|perritos?|gatitos?|la renta)\b/i.test(ft))&&!/\b(i('ll| will)|we('ll| will)|i just|i already) (send|pay|venmo|zelle)\b/i.test(text)&&!/\b(ya )?(te|le) (lo |los |las )?(mande|envie|pague|pago|devuelvo|hago)\b/i.test(ft))f.w=3;
   if(f.id==='invoice'&&(/\b(geek ?squad|norton|mcafee|lifelock|avast)\b/i.test(text)||/\b(did ?n'?t|did not|not) (authori[sz]e|order|make|recogni[sz]e)|\b(refund|cancel|dispute)\b/i.test(text)||/\bno (autorizo|reconoce|hizo|realizo)\b|\b(reembolso|cancelar\w*|disputa\w*)\b/i.test(ft))&&(has('call')||/\b\d{3}[-. )]\d{3}[-. ]\d{4}\b|\b1 ?8\d\d ?\d{3} ?\d{4}\b/.test(text)))f.w=3;
   if(f.id==='charity'&&(/(?<![\w$])\$[A-Za-z][A-Za-z0-9]{3,}\b|cash ?app|gift card|bitcoin|crypto/i.test(text)||/tarjetas? de regalo|cripto/i.test(ft)))f.w=3;
@@ -583,10 +939,10 @@ function check(text,lang){
  const score=sig.reduce((a,f)=>a+f.w,0);
  const max=sig.length?sig[0].w:0;
  const level=!text.trim()?-1:(score>=6||max>=4)?3:score>=3?2:score>=1?1:0;
- if(lang==='es')for(const f of sig){const e=ES[f.id];if(!e)continue;const o=typeof e==='function'?e(args[f.id]||{}):e;f.t=o.t;f.y=o.y;}
+ const D=TR[lang];if(D)for(const f of sig){const e=D[f.id];if(!e)continue;const o=typeof e==='function'?e(args[f.id]||{}):e;f.t=o.t;f.y=o.y;}
  return {level,score,signs:sig,links:L,brands:brandsInText.map(b=>b[0])};
 }
-return {check,ES};
+return {check,ES,VI,ZH,TL};
 })();
 
 {
@@ -723,7 +1079,7 @@ const UI={en:{paste:'Paste',pasteFail:'Press and hold in the box, then choose Pa
  rCopied:'Copied. Paste it into the report form.',rNothing:'Paste the message in the box at the top first.',
  bigOn:'Bigger text',bigLabel:'Make the text bigger',qrFound:'This QR code opens: ',qrText:'This QR code contains text, shown below.',qrAdvice:' Only pay or sign in there if that is the real website of the city, store or company. If you aren’t sure, pay at the meter or counter, or in an app you already use.',qrPrefix:'QR code link: ',shotread:'Reading the picture…',shotload:'Getting the text reader ready…',shotfail:'Couldn’t read this picture here. On an iPhone, open the screenshot in Photos, press and hold on the words, tap Select All, then Copy, and paste it in the box. On Android, open it in Google Photos or Lens and use “Text” or “Select text”.',shotnone:'No words found in this picture. Try a clearer screenshot, or copy and paste the text.',shotdone:'Text read from your picture. Check it below; the reader can make small mistakes.',
 
- title:'Is This a Scam?',langBtn:'Español',langLabel:'Español: ver esta página en español',langAttr:'es',placeholder:'Long-press or right-click in this box and choose Paste.',
+ title:'Is This a Scam?',langLabel:'Language',placeholder:'Long-press or right-click in this box and choose Paste.',
  giveaway:'The giveaway:',emptyH:'Your result will appear here',emptyP:'Paste a message on the left, or try one of the examples, and press <b>Check this message</b>.',
  scale:['None','A little','Several','Strong'],slipcap:'Highlighted words match the numbered signs below.',sign:'sign',
  none:'We looked for requests for money, gift cards, crypto, codes or passwords, threats, rushing, prizes, job offers, family emergencies, fake tickets and tolls, fake company names, fake sender addresses and tricky links.',
@@ -740,7 +1096,7 @@ const UI={en:{paste:'Paste',pasteFail:'Press and hold in the box, then choose Pa
  rCopied:'Copiado. Péguelo en el formulario del reporte.',rNothing:'Primero pegue el mensaje en el cuadro de arriba.',
  bigOn:'Letra más grande',bigLabel:'Agrandar la letra',qrFound:'Este código QR abre: ',qrText:'Este código QR contiene texto, que se muestra abajo.',qrAdvice:' Solo pague o inicie sesión ahí si es el sitio web verdadero de la ciudad, la tienda o la empresa. Si no está seguro, pague en el parquímetro o en el mostrador, o en una app que ya use.',qrPrefix:'Enlace del código QR: ',shotread:'Leyendo la imagen…',shotload:'Preparando el lector de texto…',shotfail:'No pudimos leer esta imagen aquí. En un iPhone, abra la captura en Fotos, mantenga presionado sobre las palabras, toque Seleccionar todo y luego Copiar, y péguelo en el cuadro. En Android, ábrala en Google Fotos o Lens y use “Texto” o “Seleccionar texto”.',shotnone:'No encontramos palabras en esta imagen. Pruebe con una captura más clara, o copie y pegue el texto.',shotdone:'Texto leído de su imagen. Revíselo abajo; el lector puede cometer pequeños errores.',
 
- title:'¿Es una estafa?',langBtn:'English',langLabel:'English: view this page in English',langAttr:'en',placeholder:'Mantenga el dedo presionado o haga clic derecho en este cuadro y elija Pegar.',
+ title:'¿Es una estafa?',langLabel:'Idioma',placeholder:'Mantenga el dedo presionado o haga clic derecho en este cuadro y elija Pegar.',
  giveaway:'La señal clave:',emptyH:'Su resultado aparecerá aquí',emptyP:'Pegue un mensaje en el cuadro, o pruebe uno de los ejemplos, y presione <b>Revisar este mensaje</b>.',
  scale:['Ninguna','Pocas','Varias','Fuertes'],slipcap:'Las palabras resaltadas corresponden a las señales numeradas de abajo.',sign:'señal',
  none:'Buscamos pedidos de dinero, tarjetas de regalo, criptomonedas, códigos o contraseñas, amenazas, prisas, premios, ofertas de trabajo, emergencias familiares, multas y peajes falsos, nombres de compañías falsos, direcciones de correo falsas y enlaces engañosos.',
@@ -779,9 +1135,355 @@ const ES_HTML={paste:'Pegar',quizh:'Práctica: ¿estafa o no?',quizfact:'Diez me
  print:'Imprimir esta tarjeta',
  footer:'<b>Esto es una ayuda, no un veredicto.</b> Busca patrones que se ven en estafas comunes, según los consejos públicos de la FTC, el FBI y AARP. Puede pasar por alto trucos nuevos, y a veces un mensaje verdadero puede activar una advertencia. No puede comprobar quién envió de verdad un mensaje ni si un enlace es seguro. Si tiene dudas, consulte directamente con la compañía, usando un número o un sitio web en el que ya confíe.'
 };
+
+// Vietnamese, Simplified Chinese and Tagalog: same keys as English
+const XL={};
+// Vietnamese page text
+XL.vi={
+EX:[
+ ['Tin nhắn phí cầu đường',"Massachusetts EZDriveMA: Xe của quý vị còn nợ phí cầu đường $6.99. Để tránh phí trễ hạn $50, hãy thanh toán trong vòng 12 giờ: https://ezdrivema-tolls.top/pay"],
+ ['Tin nhắn bưu kiện',"USPS: Bưu kiện của quý vị đang bị giữ lại vì địa chỉ không đầy đủ. Vui lòng cập nhật trong vòng 12 giờ để tránh bị trả lại: https://usps.redelivery-help.info/track"],
+ ['Cảnh báo ngân hàng',"Cảnh báo gian lận Chase: Một giao dịch $1,249.00 tại Best Buy bị đánh dấu là đáng ngờ. Nếu không phải quý vị, hãy gọi ngay lập tức cho bộ phận chống gian lận theo số 555-201-8890. Đừng cho ai biết mã số chúng tôi gửi cho quý vị."],
+ ['Cháu cần giúp',"Bà ơi, cháu đây, cháu bị mất điện thoại nên đây là số mới của cháu. Cháu đang gặp chuyện và cần $2,000 tiền bảo lãnh tối nay. Bà đừng nói với mẹ nhé. Bà mua giúp cháu thẻ quà tặng Target rồi chụp mặt sau gửi cháu được không?"],
+ ['Mời làm việc',"Chào anh chị, tôi là Lisa ở phòng nhân sự của Brightpath. Chúng tôi có việc làm bán thời gian tại nhà: thích video và đánh giá sản phẩm, kiếm $300 mỗi ngày, không cần kinh nghiệm. Liên hệ tôi qua WhatsApp để bắt đầu."],
+ ['Vi-rút máy tính',"Đây là bộ phận hỗ trợ của Microsoft. Máy tính của quý vị đã bị nhiễm vi-rút. Vui lòng tải AnyDesk để kỹ thuật viên của chúng tôi sửa giúp. Gọi ngay 555-310-7788."],
+ ['Giấy phạt giao thông',"Thông báo cuối cùng của DMV Mississippi: Quý vị có một giấy phạt giao thông chưa trả. Nếu không trả trước ngày 5 tháng 12, bằng lái của quý vị sẽ bị treo và bị cộng thêm 35% phí dịch vụ. Thanh toán: https://ms-dmv-gov.icu/pay"],
+ ['Người mua trên Marketplace',"Chào anh chị, cái ghế sofa còn không? Tôi sẽ trả cao hơn giá anh chị đưa ra. Người chở hàng của tôi sẽ đến lấy. Trước khi trả tiền, tôi cần biết anh chị là người thật, tôi sẽ gửi một mã số đến điện thoại của anh chị, làm ơn gửi lại mã đó cho tôi."],
+ ['Tin nhắn của bạn',"Ê! Mình đến trễ khoảng 10 phút. Giữ giùm mình một chỗ nhé, mình mua cà phê trên đường tới. Lát nữa mình Venmo trả tiền ăn trưa nha?"],
+ ['Mã đăng nhập thật',"Mã xác minh Google của quý vị là 482913. Đừng chia sẻ mã này với bất kỳ ai. Google sẽ không bao giờ hỏi mã này."]
+],
+LEVELS:[
+ {h:'Không thấy dấu hiệu cảnh báo thường gặp',p:'Đó là dấu hiệu tốt, nhưng công cụ này không bắt được mọi thứ. Nếu tin nhắn đòi tiền hay thông tin riêng tư, hãy hỏi lại người gửi bằng cách khác trước.',c:'var(--green)'},
+ {h:'Cần cẩn thận một chút',p:'Có một điều nhỏ đáng chú ý. Riêng nó thường không có hại gì, nên hãy xem bên dưới và kiểm tra trước khi làm gì.',c:'var(--amber)'},
+ {h:'Có dấu hiệu cảnh báo',p:'Hãy chậm lại. Đừng trả lời, bấm vào link hay trả tiền cho đến khi quý vị đã hỏi lại công ty hoặc người đó bằng cách khác.',c:'var(--orange)'},
+ {h:'Dấu hiệu lừa đảo rõ ràng',p:'Đây có vẻ là lừa đảo. Đừng trả lời, đừng bấm link, đừng gọi các số trong đó và đừng gửi tiền.',c:'var(--red)'}
+],
+TIPS:{
+ family:'Hãy cúp máy hoặc ngừng trả lời, rồi gọi người thân theo số quý vị đã có sẵn. Hỏi một câu mà chỉ người đó mới biết.',
+ sext:'Đừng trả lời và đừng trả tiền. Chặn tài khoản đó, lưu lại tin nhắn và báo cáo tại ic3.gov. Trả tiền thường chỉ dẫn đến bị đòi thêm.',
+ remote:'Nếu quý vị đã lỡ cho ai đó vào máy tính, hãy ngắt kết nối internet, rồi nhờ người quý vị tin tưởng hoặc tiệm sửa máy gần nhà kiểm tra.',
+ delivery:'Hãy theo dõi bưu kiện trong ứng dụng của chính hãng vận chuyển, hoặc tự gõ usps.com, ups.com hay fedex.com.',
+ toll:'Hãy tự gõ trang web của cơ quan thu phí cầu đường để xem tài khoản, hoặc gọi số in trên bảng kê phí cầu đường.',
+ fraud:'Hãy gọi số ở mặt sau thẻ. Nếu giao dịch đó là thật, ngân hàng cũng sẽ thấy nó.',
+ job:'Chủ thuê thật không bao giờ bắt quý vị trả tiền để bắt đầu làm việc hay để nhận tiền công.',
+ invest:'Hãy ngừng gửi tiền. Ai hứa rằng quý vị không thể lỗ là đang nói dối.',
+ gift:'Nếu quý vị đã mua thẻ quà tặng, hãy gọi ngay công ty in ở mặt sau thẻ và giữ lại biên lai.',
+ crypto:'Nếu quý vị đã gửi tiền mã hóa, hãy báo cáo tại ic3.gov càng sớm càng tốt.',
+ safeacct:'Hãy cúp máy và gọi ngân hàng theo số trên thẻ của quý vị. Tiền của quý vị an toàn nhất khi để yên ở chỗ cũ.',
+ ticket:'Hãy tự gõ trang web của DMV hoặc tòa án tiểu bang để tra giấy phạt, hoặc gọi họ theo số quý vị đã biết.',
+ upgrade:'Hãy tự mở ứng dụng thanh toán và xem số dư. Đừng bao giờ gửi tiền để “mở khóa” một khoản thanh toán.',
+ buyer:'Hãy gặp người mua ở nơi công cộng và nhận tiền mặt, hoặc dùng cách thanh toán của chính trang web. Đừng bao giờ gửi mã số trên điện thoại cho người mua.',
+ taxref:'Hãy tự gõ địa chỉ irs.gov hoặc trang thuế của tiểu bang để kiểm tra tiền hoàn thuế.',
+ boss:'Hãy gọi hoặc gặp trực tiếp người đó theo số quý vị đã có trước khi mua bất cứ thứ gì.',
+ utility:'Hãy gọi số in trên hóa đơn. Công ty điện, nước, ga không nhận thẻ quà tặng hay chuyển tiền qua ứng dụng.',
+ medicare:'Hãy gọi 1-800-MEDICARE (1-800-633-4227) hoặc tự vào medicare.gov. Đừng bao giờ đưa số Medicare cho người gọi đến.',
+ invoice:'Đừng gọi số đó. Hãy đăng nhập vào trang web thật của công ty, hoặc xem bảng sao kê ngân hàng hay thẻ để tìm khoản phí.',
+ payroll:'Hãy hỏi phòng nhân sự hoặc người quản lý trực tiếp, hoặc qua số điện thoại quý vị đã có, trước khi thay đổi thông tin nhận lương.',
+ charity:'Hãy quyên góp qua một tổ chức từ thiện quý vị đã biết, trên trang web của chính họ. Quý vị có thể tra cứu tại give.org hoặc charitynavigator.org.',
+ rental:'Hãy tìm địa chỉ căn nhà trên mạng. Nếu cùng hình ảnh đó xuất hiện ở một tin đăng khác, hoặc chủ nhà không thể dẫn quý vị vào xem, hãy bỏ qua.',
+ pet:'Hãy xin gọi video trực tiếp để xem con vật, hoặc gặp mặt. Đừng bao giờ trả phí “vận chuyển” hay “lồng” qua ứng dụng hoặc thẻ quà tặng.',
+ overpay:'Đừng gửi tiền lại. Hãy bảo người đó nhờ ngân hàng hoặc ứng dụng của họ hoàn lại, và tự xem số dư trong ứng dụng thật.',
+ recovery:'Cơ quan thật không thu phí để lấy lại tiền cho quý vị. Hãy báo cáo vụ lừa đầu tiên miễn phí tại ic3.gov hoặc reportfraud.ftc.gov.',
+ newnum:'Hãy nhắn tin hoặc gọi người đó theo số quý vị đã có để chắc chắn đúng là họ.',
+ secret:'Nếu quý vị đã lỡ đưa mã số hay mật khẩu, hãy đổi mật khẩu tài khoản đó ngay và gọi cho công ty.',
+ official:'Hãy cúp máy. Tự tìm số điện thoại chính thức của cơ quan đó và gọi để hỏi.'
+},
+GUIDE:[
+ ['Phí cầu đường, giấy phạt và bưu kiện','Tin nhắn nói quý vị nợ một khoản phí cầu đường nhỏ, tiền phạt giao thông hay phí giao hàng, kèm link để trả.','Số tiền nhỏ, hạn chót gấp, link lạ.'],
+ ['Người mua trên Marketplace','Người mua trả thêm tiền, cho người đến chở hàng, trả qua Zelle, hoặc xin mã số để “chứng minh quý vị là người thật”.','Xin mã số, hoặc email giả nói “tiền đang bị giữ”.'],
+ ['Cảnh báo gian lận giả','“Ngân hàng” hay “Amazon” báo có giao dịch đáng ngờ, rồi bảo quý vị gọi điện hoặc chuyển tiền để “giữ an toàn”.','Bị bảo phải chuyển tiền đi.'],
+ ['Người thân gặp nạn','Cháu hoặc người thân có “số mới” cần tiền bảo lãnh hay tiền viện phí.','“Đừng nói cho ai biết.”'],
+ ['Việc làm và nhiệm vụ trên mạng','Trả tiền dễ dàng để thích video hay đánh giá sản phẩm, rồi quý vị phải trả tiền để “mở khóa” tiền công.','Phải trả tiền mới được nhận tiền.'],
+ ['Bạn mới do “nhắn nhầm số”','Người lạ nhắn nhầm, trở nên thân thiện, rồi giới thiệu một cách đầu tư “không thể lỗ”.','Bạn mới quen mà nói chuyện tiền mã hóa.'],
+ ['“Hỗ trợ” máy tính và tài khoản','Cửa sổ bật lên, cuộc gọi hay hóa đơn nói máy quý vị bị vi-rút hoặc bị tính tiền gia hạn.','Đòi điều khiển máy tính của quý vị.'],
+ ['Giả danh cơ quan nhà nước','Người tự xưng là IRS, Sở An Sinh Xã Hội, cảnh sát hay lãnh sự quán nói quý vị nợ tiền hoặc sắp bị bắt.','Đe dọa, kèm đòi thẻ quà tặng hay tiền mã hóa.'],
+ ['Giải thưởng, trợ cấp và hoàn tiền','Quý vị trúng thưởng, được trợ cấp, hay được trả dư, nhưng phải trả phí hoặc gửi tiền lại.','Phải trả phí để nhận tiền.']
+],
+UI:{paste:'Dán',pasteFail:'Nhấn giữ trong ô, rồi chọn Dán.',ask:'Hỏi người nhà',askHead:'Xem giúp tôi tin nhắn này được không? Công cụ kiểm tra lừa đảo nói: ',askMsg:'Tin nhắn:',askCopied:'Đã chép. Hãy dán vào tin nhắn hoặc email gửi người quý vị tin tưởng.',
+ quizStart:'Bắt đầu luyện tập',quizScam:'Lừa đảo',quizReal:'Có vẻ thật',quizNext:'Tin nhắn tiếp theo',quizAgain:'Luyện tập lại',quizRight:'Đúng rồi!',quizWrong:'Chưa đúng.',quizIsScam:'Tin này là lừa đảo.',quizIsReal:'Tin này có vẻ thật.',quizOf:(i,n)=>'Tin nhắn '+i+' / '+n,quizScore:(a,n)=>'Quý vị trả lời đúng '+a+' / '+n+' tin.',quizEnd:'Kẻ lừa đảo thay đổi mánh khóe, nhưng dấu hiệu vẫn vậy: hối thúc, giữ bí mật, link lạ và cách trả tiền kỳ lạ.',
+ rOpts:['Tôi nhận được tin nhắn lừa đảo','Tôi bị mất tiền','Có người đã lấy thông tin cá nhân của tôi'],
+ rSteps:[
+  ['<b>Báo cáo ngay nơi tin nhắn đến.</b> Với tin nhắn điện thoại, hãy chuyển tiếp đến <b class="nowrap">7726</b>, rồi bấm “Báo cáo tin rác”. Với email, dùng nút “Báo cáo lừa đảo” hoặc “Thư rác” trong ứng dụng email.','<b>Báo cho FTC</b> tại <a href="https://reportfraud.ftc.gov">reportfraud.ftc.gov</a>. Chuẩn bị sẵn: ai gửi (số điện thoại, email hay trang web), ngày nhận và nội dung tin nhắn.','<b>Chặn người gửi và xóa tin nhắn.</b>'],
+  ['<b>Trước hết, hãy cố chặn khoản tiền lại.</b> Gọi ngay ngân hàng hoặc công ty thanh toán. Xem phần “Đã trả tiền, đã bấm link hoặc đã đưa thông tin?” ở trên.','<b>Báo cho FTC</b> tại <a href="https://reportfraud.ftc.gov">reportfraud.ftc.gov</a>, và cho FBI tại <a href="https://www.ic3.gov">ic3.gov</a> nếu việc xảy ra trên mạng. Chuẩn bị sẵn: số tiền, cách trả, ngày, biên lai và mọi điều quý vị biết về người nhận tiền.','<b>Cảnh sát địa phương cũng có thể lập biên bản.</b> Một số ngân hàng yêu cầu có biên bản này.'],
+  ['<b>Vào <a href="https://www.identitytheft.gov">identitytheft.gov</a>.</b> Trang này cho quý vị kế hoạch khôi phục từng bước.','<b>Đóng băng tín dụng miễn phí</b> với Equifax, Experian và TransUnion, để không ai mở được tài khoản đứng tên quý vị.','<b>Đổi mọi mật khẩu quý vị đã đưa ra</b> và bật đăng nhập hai bước.']
+ ],
+ rCopied:'Đã chép. Hãy dán vào mẫu báo cáo.',rNothing:'Trước hết, hãy dán tin nhắn vào ô ở trên cùng.',
+ bigOn:'Chữ to hơn',bigLabel:'Phóng to chữ',qrFound:'Mã QR này mở trang: ',qrText:'Mã QR này chứa chữ, xem bên dưới.',qrAdvice:' Chỉ trả tiền hoặc đăng nhập ở đó nếu đó đúng là trang web thật của thành phố, cửa hàng hay công ty. Nếu không chắc, hãy trả ở máy thu tiền, tại quầy, hoặc trong ứng dụng quý vị đã dùng.',qrPrefix:'Link trong mã QR: ',shotread:'Đang đọc hình…',shotload:'Đang chuẩn bị công cụ đọc chữ…',shotfail:'Không đọc được hình này ở đây. Trên iPhone, mở ảnh chụp màn hình trong ứng dụng Ảnh, nhấn giữ lên chữ, chọn Chọn tất cả, rồi Sao chép, và dán vào ô. Trên Android, mở ảnh trong Google Photos hoặc Lens và dùng “Văn bản” hoặc “Chọn văn bản”.',shotnone:'Không tìm thấy chữ trong hình này. Hãy thử ảnh chụp màn hình rõ hơn, hoặc chép và dán chữ vào.',shotdone:'Đã đọc chữ từ hình của quý vị. Hãy xem lại bên dưới; công cụ đọc có thể sai chút ít.',
+ title:'Có phải lừa đảo không?',langLabel:'Ngôn ngữ',placeholder:'Nhấn giữ hoặc bấm chuột phải vào ô này và chọn Dán.',
+ giveaway:'Dấu hiệu nhận biết:',emptyH:'Kết quả sẽ hiện ở đây',emptyP:'Dán tin nhắn vào ô, hoặc thử một ví dụ, rồi bấm <b>Kiểm tra tin nhắn này</b>.',
+ scale:['Không có','Một chút','Vài dấu hiệu','Rõ ràng'],slipcap:'Những chữ được tô màu ứng với các dấu hiệu đánh số bên dưới.',sign:'dấu hiệu',
+ none:'Chúng tôi đã tìm: đòi tiền, thẻ quà tặng, tiền mã hóa, mã số hay mật khẩu, đe dọa, hối thúc, giải thưởng, mời làm việc, người thân gặp nạn, giấy phạt và phí cầu đường giả, tên công ty giả, địa chỉ người gửi giả và link đánh lừa.',
+ say:'Đọc kết quả thành tiếng',stop:'Ngừng đọc',signWord:'Dấu hiệu',copy:'Chép kết quả này để gửi người nhà',copied:'Đã chép.',copyFail:'Không chép được ở đây. Hãy tự chọn chữ và chép.',
+ sumHead:'Kiểm tra lừa đảo: ',sumNone:'Không thấy dấu hiệu cảnh báo thường gặp.',sumFoot:'Đây là công cụ hỗ trợ, không phải kết luận. Hãy hỏi lại người gửi bằng cách khác trước khi làm gì.',voice:'vi-VN'
+},
+HTML:{
+ h1:'Đây có phải lừa đảo không?',
+ lede:'Hãy dán vào đây một tin nhắn điện thoại, email hay tin nhắn mạng xã hội mà quý vị còn nghi ngờ. Trang này chỉ ra những dấu hiệu cảnh báo thường gặp bằng lời lẽ dễ hiểu, và cho biết nên làm gì tiếp theo.',
+ private:'<b>Riêng tư.</b> Tin nhắn được kiểm tra ngay trên máy của quý vị. Những gì quý vị dán vào không được gửi đi hay lưu lại ở đâu cả.',
+ label:'Dán tin nhắn vào đây',check:'Kiểm tra tin nhắn này',paste:'Dán',clear:'Xóa',
+ shotbtn:'Kiểm tra ảnh chụp màn hình hoặc mã QR',
+ shotnote:'Chọn một ảnh chụp màn hình, hoặc ảnh chụp mã QR. Hình được đọc ngay trên máy của quý vị và không bao giờ được tải lên mạng. Lần đầu tiên, trang sẽ tải về một công cụ đọc chữ miễn phí (vài MB).',
+ tryex:'Hoặc thử một ví dụ',exnote:'Các ví dụ là bịa ra. Link và số điện thoại trong đó đều là giả.',
+ todo:'Bây giờ nên làm gì',
+ steps:'<li><b>Đừng bấm link hay gọi các số trong tin nhắn.</b> Đừng trả lời, kể cả chữ “STOP”.</li><li><b>Kiểm tra bằng cách khác.</b> Mở ứng dụng của công ty, tự gõ địa chỉ trang web, hoặc gọi số in trên thẻ, hóa đơn hay bảng sao kê.</li><li><b>Đừng bao giờ gửi tiền, thẻ quà tặng, tiền mã hóa hay mã số</b> cho người bất ngờ liên lạc với quý vị.</li><li><b>Hãy nói chuyện với người quý vị tin tưởng</b> trước khi làm gì. Kẻ lừa đảo trông chờ lúc quý vị một mình và vội vàng.</li><li><b>Báo cáo, rồi chặn và xóa tin nhắn.</b></li>',
+ reporth:'Báo cáo ở đâu (Hoa Kỳ)',
+ report:'<li><b>Tin nhắn lừa đảo:</b> <span>Chuyển tiếp đến <b class="nowrap">7726</b> (trên bàn phím số là chữ SPAM), rồi dùng chức năng báo cáo tin rác của điện thoại.</span></li><li><b>Mọi loại lừa đảo:</b> <span>Ủy ban Thương mại Liên bang (FTC), <a href="https://reportfraud.ftc.gov">reportfraud.ftc.gov</a></span></li><li><b>Bị mất tiền trên mạng:</b> <span>Trung tâm Khiếu nại Tội phạm Internet của FBI (IC3), <a href="https://www.ic3.gov">ic3.gov</a></span></li><li><b>Đã đưa số An Sinh Xã Hội hoặc mật khẩu:</b> <span><a href="https://www.identitytheft.gov">identitytheft.gov</a>, và đổi các mật khẩu đó</span></li><li><b>Đã trả tiền?</b> <span>Gọi ngay ngân hàng hoặc công ty thẻ theo số in trên thẻ. Nếu trả bằng thẻ quà tặng, hãy gọi công ty in ở mặt sau thẻ và giữ sẵn biên lai.</span></li><li><b>Muốn nói chuyện với ai đó?</b> <span>Đường dây trợ giúp AARP Fraud Watch Network, miễn phí cho mọi người: <b class="nowrap">877-908-3360</b></span></li>',
+ paidlink:'<b>Đã trả tiền, đã bấm link hoặc đã đưa thông tin?</b> <a href="#paid">Đây là việc cần làm ngay.</a>',
+ paidh:'Đã trả tiền, đã bấm link hoặc đã đưa thông tin?',
+ paidfact:'Hãy làm thật nhanh. Gọi càng sớm, càng có cơ hội chặn được tiền. Dùng số in trên thẻ hoặc bảng sao kê, hoặc ứng dụng hay trang web của chính công ty, đừng bao giờ dùng số trong tin nhắn lừa đảo.',
+ paidcards:'<div class="card"><h3>Trả bằng thẻ tín dụng hoặc thẻ ghi nợ</h3><p>Gọi số ở mặt sau thẻ. Nói rằng khoản phí đó là lừa đảo và yêu cầu hoàn lại. Xin cấp thẻ mới.</p></div><div class="card"><h3>Gửi tiền qua chuyển khoản ngân hàng, Zelle, Venmo, Cash App hoặc PayPal</h3><p>Gọi ngân hàng, hoặc báo cáo trong ứng dụng, ngay lập tức. Nói rằng đó là lừa đảo và yêu cầu hủy khoản thanh toán.</p><p class="tell">Hãy làm thật nhanh. Các khoản này rất khó lấy lại sau khi đã chuyển xong.</p></div><div class="card"><h3>Trả bằng thẻ quà tặng</h3><p>Gọi ngay công ty in ở mặt sau thẻ. Nói rằng kẻ lừa đảo đã lừa quý vị đưa số thẻ, và xin hoàn tiền. Giữ lại thẻ và biên lai.</p></div><div class="card"><h3>Gửi tiền qua dịch vụ chuyển tiền (Western Union, MoneyGram)</h3><p>Gọi ngay công ty chuyển tiền. Nói rằng kẻ lừa đảo đã lừa quý vị gửi tiền, và yêu cầu chặn lại hoặc hoàn tiền.</p></div><div class="card"><h3>Gửi tiền mã hóa hoặc dùng máy Bitcoin</h3><p>Liên hệ ngay sàn giao dịch, hoặc công ty quản lý máy đó, và yêu cầu hủy giao dịch. Báo cáo tại <a href="https://www.ic3.gov">ic3.gov</a>.</p><p class="tell">Bất cứ ai sau đó đề nghị lấy lại tiền mã hóa cho quý vị với một khoản phí là đang lừa đảo lần thứ hai.</p></div><div class="card"><h3>Gửi tiền mặt qua bưu điện hoặc đưa cho người đến lấy</h3><p>Nếu gửi qua bưu điện Hoa Kỳ, hãy gọi Sở Thanh tra Bưu chính (Postal Inspection Service) theo số <b class="nowrap">1-877-876-2455</b>. Nếu gửi qua FedEx hoặc UPS, hãy gọi họ ngay để cố chặn gói hàng.</p></div><div class="card"><h3>Đã cho người khác vào máy tính</h3><p>Tắt Wi‑Fi hoặc rút dây mạng. Cập nhật phần mềm bảo mật, chạy quét và xóa những gì nó tìm thấy. Đổi mật khẩu và bật đăng nhập hai bước. Tiệm sửa máy hoặc người quý vị tin tưởng có thể giúp.</p></div><div class="card"><h3>Đã gõ mật khẩu</h3><p>Đổi ngay mật khẩu đó, trên tài khoản đó và mọi tài khoản khác dùng cùng mật khẩu. Bật đăng nhập hai bước. Nếu không vào được, hãy dùng trang web hoặc ứng dụng của chính công ty để lấy lại tài khoản.</p></div><div class="card"><h3>Đã đưa số An Sinh Xã Hội</h3><p>Vào <a href="https://www.identitytheft.gov">identitytheft.gov</a> để có kế hoạch khôi phục. Quý vị cũng có thể đóng băng tín dụng miễn phí với Equifax, Experian và TransUnion.</p></div><div class="card"><h3>Chỉ mới bấm vào link</h3><p>Đóng trang đó và đừng gõ gì vào. Nếu nó đã tải về một tập tin hay ứng dụng, hãy xóa đi. Nếu quý vị đã gõ gì đó, hãy xem các thẻ ở trên.</p></div>',
+ paidafter:'Sau đó, báo cáo tại <a href="https://reportfraud.ftc.gov">reportfraud.ftc.gov</a>. Cơ quan nhà nước và ngân hàng thật không bao giờ bảo quý vị chuyển tiền để giữ an toàn, rút tiền mặt hay mua vàng.',
+ guideh:'Các vụ lừa đảo đang xảy ra hiện nay',
+ guidefact:'Năm 2025, người dân báo với FTC rằng họ đã mất khoảng 16 tỷ đô la vì lừa đảo, mức cao kỷ lục. Đây là những loại tin nhắn đứng sau phần lớn số tiền đó.',
+ verifyh:'Cách kiểm tra xem có thật không',
+ verifyfact:'Kẻ lừa đảo có thể làm giả số người gọi, tên người gửi và cả giọng nói quen thuộc. Những cách kiểm tra này hiệu quả vì chính quý vị là người bắt đầu liên lạc.',
+ verify:'<div class="card"><h3>Cuộc gọi hoặc tin nhắn từ “ngân hàng của quý vị”</h3><ol><li>Cúp máy hoặc đừng trả lời.</li><li>Gọi số ở mặt sau thẻ, hoặc mở ứng dụng ngân hàng.</li><li>Hỏi: “Tài khoản của tôi có vấn đề gì không?”</li></ol><p class="tell">Ngân hàng sẽ không bao giờ bảo quý vị chuyển tiền, đọc mã số, hay giữ bí mật.</p></div><div class="card"><h3>Người thân gặp chuyện</h3><ol><li>Cúp máy và gọi họ theo số quý vị đã có.</li><li>Nếu họ không bắt máy, hãy gọi một người thân khác có thể biết.</li><li>Hỏi điều chỉ người thật mới biết, hoặc dùng một “mật khẩu gia đình”.</li></ol><p class="tell">Giọng nói có thể bị AI sao chép từ một đoạn ghi âm ngắn trên mạng.</p></div><div class="card"><h3>Hóa đơn, giấy phạt, phí cầu đường hoặc bưu kiện</h3><ol><li>Đừng bấm link.</li><li>Tự gõ trang web của cơ quan hay công ty, hoặc dùng ứng dụng của họ.</li><li>Tra tài khoản hoặc mã theo dõi của quý vị ở đó.</li></ol><p class="tell">Nếu là thật, nó sẽ hiện trên trang web thật.</p></div><div class="card"><h3>Cảnh sát, IRS, Sở An Sinh Xã Hội hoặc giấy gọi làm bồi thẩm</h3><ol><li>Cúp máy. Các cơ quan luôn gửi thư trước.</li><li>Tra số điện thoại của văn phòng đó trên trang web .gov của họ.</li><li>Gọi và hỏi xem họ có liên lạc với quý vị không.</li></ol><p class="tell">Không cơ quan nào nhận thẻ quà tặng, tiền mã hóa hay ứng dụng thanh toán, hoặc dọa bắt giữ qua điện thoại.</p></div><div class="card"><h3>Người lạ muốn làm bạn</h3><ol><li>Đừng chuyển sang nói chuyện trên WhatsApp hay Telegram.</li><li>Đề nghị gọi video trực tiếp. Viện cớ từ chối là dấu hiệu cảnh báo.</li><li>Đừng bao giờ đầu tư vào ứng dụng hay trang web họ giới thiệu.</li></ol><p class="tell">Những cuộc trò chuyện “nhắn nhầm số” rồi chuyển sang tiền mã hóa hầu như luôn là lừa đảo.</p></div><div class="card"><h3>Cửa sổ bật lên báo máy tính bị nhiễm vi-rút</h3><ol><li>Đừng gọi số trên màn hình.</li><li>Đóng trình duyệt. Nếu không đóng được, hãy khởi động lại máy.</li><li>Đừng bao giờ để người mà quý vị không tự gọi trước kết nối vào máy tính.</li></ol><p class="tell">Microsoft và Apple không ghi số điện thoại trong cảnh báo.</p></div>',
+ quizh:'Luyện tập: lừa đảo hay không?',
+ quizfact:'Mười tin nhắn ngắn được bịa ra. Hãy đoán, rồi xem điều gì để lộ từng tin. Đây là cách luyện tập hay cùng cha mẹ hoặc ông bà.',
+ rguideh:'Báo cáo từng bước',
+ rguidefact:'Báo cáo giúp FTC và cảnh sát cảnh báo người khác và bắt kẻ lừa đảo. Hãy chọn chuyện đã xảy ra.',
+ rcopy:'Chép tin nhắn để báo cáo',
+ phoneh:'Cài lên điện thoại',
+ phonecards:'<div class="card"><h3>Android</h3><ol><li>Mở <a href="https://dean-plude.github.io/scam-checker/">dean-plude.github.io/scam-checker</a> trong Chrome.</li><li>Bấm vào menu, rồi chọn <b>Cài đặt ứng dụng</b> hoặc <b>Thêm vào màn hình chính</b>.</li><li>Bây giờ, trong Tin nhắn hoặc Gmail, nhấn giữ một tin nhắn, bấm <b>Chia sẻ</b> và chọn <b>Scam check</b>.</li></ol></div><div class="card"><h3>iPhone</h3><ol><li>Mở <a href="https://dean-plude.github.io/scam-checker/">dean-plude.github.io/scam-checker</a> trong Safari.</li><li>Bấm <b>Chia sẻ</b>, rồi <b>Thêm vào MH chính</b>.</li><li>Để kiểm tra một tin nhắn, nhấn giữ tin đó, bấm <b>Sao chép</b>, mở Scam check và bấm <b>Dán</b>.</li></ol></div>',
+ fridgeh:'Tấm thẻ dán tủ lạnh',
+ fridgefact:'In ra và để cạnh điện thoại, hoặc tặng cha mẹ hay ông bà. Vừa đúng một trang.',
+ fcard:'<h3>Dừng lại. Đây có phải lừa đảo?</h3><p class="sub">Nếu một cuộc gọi, tin nhắn hay email làm bất cứ điều nào dưới đây, gần như chắc chắn là lừa đảo.</p><ul><li>Bảo quý vị trả bằng <b>thẻ quà tặng, tiền mã hóa, máy Bitcoin, Zelle, Cash App, chuyển tiền hoặc tiền mặt đưa cho người đến lấy</b>.</li><li>Hỏi <b>mã số</b> gửi đến điện thoại, hoặc <b>mật khẩu, mã PIN hay số An Sinh Xã Hội</b> của quý vị.</li><li>Bảo quý vị <b>chuyển tiền đi</b> để giữ an toàn.</li><li>Nói người thân đang <b>gặp chuyện</b> và bảo quý vị giữ bí mật.</li><li>Hối thúc: <b>bắt giữ, phạt tiền, cắt dịch vụ hay khóa tài khoản</b> nếu không làm ngay.</li><li>Nói máy tính bị <b>vi-rút</b> và đòi kết nối vào máy.</li><li>Nói quý vị <b>trúng</b> thưởng, hoặc mời kiếm tiền dễ dàng bằng việc đơn giản trên mạng.</li></ul><p class="never"><b>Nên làm gì:</b> cúp máy hoặc đừng trả lời. Gọi lại công ty hoặc người đó theo số quý vị đã biết. Nói chuyện với người quý vị tin tưởng trước khi gửi bất cứ thứ gì.</p><div class="phones"><span><b>Ngân hàng của tôi:</b> <span class="blank"></span></span><span><b>Người tôi tin tưởng:</b> <span class="blank"></span></span><span><b>Trợ giúp miễn phí, AARP Fraud Watch:</b> 877-908-3360</span><span><b>Báo cáo:</b> reportfraud.ftc.gov &nbsp;·&nbsp; chuyển tiếp tin nhắn lừa đảo đến 7726</span></div>',
+ print:'In tấm thẻ này',
+ footer:'<b>Đây là công cụ hỗ trợ, không phải kết luận.</b> Nó tìm những dấu hiệu thường thấy trong các vụ lừa đảo phổ biến, dựa trên lời khuyên công khai của FTC, FBI và AARP. Nó có thể bỏ sót mánh mới, và đôi khi một tin nhắn thật cũng bị cảnh báo. Nó không thể kiểm tra ai thật sự gửi tin nhắn hay một link có an toàn không. Khi còn nghi ngờ, hãy hỏi thẳng công ty, bằng số điện thoại hoặc trang web quý vị đã tin tưởng.'
+}};
+// Simplified Chinese page text
+XL.zh={
+EX:[
+ ['过路费短信',"Massachusetts EZDriveMA：您的车辆有$6.99的过路费未付。为避免$50滞纳金，请在12小时内付款：https://ezdrivema-tolls.top/pay"],
+ ['包裹短信',"USPS：由于地址不完整，您的包裹已被扣留。请在12小时内更新地址，以免包裹被退回：https://usps.redelivery-help.info/track"],
+ ['银行警报',"Chase欺诈警报：您在Best Buy的一笔$1,249.00消费被标记为可疑交易。如果不是您本人，请立即拨打我们的反欺诈部门555-201-8890。不要把我们发给您的验证码告诉任何人。"],
+ ['孙子求救',"奶奶，是我，我手机丢了，这是我的新号码。我出事了，今晚需要$2,000保释金。请不要告诉妈妈。你能帮我买Target礼品卡，然后把卡背面拍照发给我吗？"],
+ ['招聘信息',"您好，我是Brightpath人事部的Lisa。我们有一份在家兼职工作：给视频点赞、给商品评分，每天赚$300，无需经验。请加我WhatsApp开始。"],
+ ['电脑病毒',"这里是微软技术支持。您的电脑已经中毒。请下载AnyDesk，让我们的技术人员帮您修复。请立即拨打555-310-7788。"],
+ ['罚单短信',"密西西比州DMV最后通知：您有一张未缴的交通罚单。如果在12月5日前未付款，您的驾驶资格将被暂停，并加收35%的服务费。付款：https://ms-dmv-gov.icu/pay"],
+ ['Marketplace买家',"您好，沙发还在吗？我愿意比您的要价多付一些。我的搬家工人会来取货。付款之前我要确认您是真人，我会发一个验证码到您手机，请把验证码发回给我。"],
+ ['朋友的短信',"嘿！我大概晚到10分钟。帮我留个座位，我路上买咖啡。午饭钱等会儿用Venmo转给你？"],
+ ['真正的登录验证码',"您的Google验证码是482913。请勿与任何人分享此验证码。Google绝不会向您索要。"]
+],
+LEVELS:[
+ {h:'没有发现常见的警示迹象',p:'这是好迹象，但这个工具不能发现所有问题。如果对方要钱或要私人信息，请先用别的方式向发信人核实。',c:'var(--green)'},
+ {h:'稍加小心',p:'有一个小地方值得注意。单独来看它通常没问题，请看下面的说明，行动之前先核实。',c:'var(--amber)'},
+ {h:'发现警示迹象',p:'先慢下来。在用别的方式向公司或本人核实之前，不要回复、不要点链接、不要付款。',c:'var(--orange)'},
+ {h:'诈骗迹象明显',p:'这看起来是诈骗。不要回复、不要点链接、不要拨打里面的号码，也不要汇钱。',c:'var(--red)'}
+],
+TIPS:{
+ family:'挂断电话或停止回复，然后用您已有的号码打给这位家人。问一个只有本人才知道的问题。',
+ sext:'不要回复，也不要付钱。拉黑这个账号，保存好消息，并到ic3.gov举报。付钱通常只会招来更多勒索。',
+ remote:'如果您已经让别人进入了您的电脑，请断开网络，然后请您信任的人或附近的电脑维修店检查。',
+ delivery:'请在快递公司自己的App里查包裹，或自己输入usps.com、ups.com或fedex.com。',
+ toll:'请自己输入收费机构的网址查看您的账户，或拨打您过路费账单上的电话。',
+ fraud:'请拨打银行卡背面的电话。如果这笔消费是真的，银行那边也看得到。',
+ job:'真正的雇主绝不会要您先付钱才能开始工作或领取报酬。',
+ invest:'请停止汇钱。任何保证您不会亏钱的人都在说谎。',
+ gift:'如果您已经买了礼品卡，请马上打给卡背面的公司，并保留收据。',
+ crypto:'如果您已经转出了加密货币，请尽快到ic3.gov举报。',
+ safeacct:'挂断电话，用银行卡上的号码打给银行。您的钱放在原处最安全。',
+ ticket:'请自己输入您所在州DMV或法院的网址查询罚单，或用您已知的号码打给他们。',
+ upgrade:'请直接打开您的支付App查看余额。绝不要为了“解锁”一笔款项而汇钱。',
+ buyer:'请在公共场所和买家见面并收现金，或使用网站自己的付款方式。绝不要把手机收到的验证码发给买家。',
+ taxref:'请自己输入irs.gov或您所在州税务局的网址查询退税。',
+ boss:'在买任何东西之前，请用您已有的号码打给对方，或当面问清楚。',
+ utility:'请拨打账单上印的电话。水电煤气公司不收礼品卡，也不收支付App转账。',
+ medicare:'请拨打1-800-MEDICARE（1-800-633-4227）或自己上medicare.gov查询。绝不要把您的Medicare号码告诉打电话来的人。',
+ invoice:'不要拨打那个号码。请登录该公司的真正网站，或查看您的银行或信用卡账单上有没有这笔费用。',
+ payroll:'在更改任何工资信息之前，请当面或用您已有的电话号码向人事部或主管核实。',
+ charity:'请通过您已经了解的慈善机构、在它自己的网站上捐款。您可以到give.org或charitynavigator.org查询。',
+ rental:'在网上搜索这套房子的地址。如果同样的照片出现在别的广告里，或房东不能带您进去看房，就不要租。',
+ pet:'请要求和宠物进行实时视频通话，或当面看。绝不要用App或礼品卡付“运费”或“笼子费”。',
+ overpay:'不要退钱。请对方找他们的银行或App撤回付款，您自己也在真正的App里查看余额。',
+ recovery:'真正的机构不会收费帮您追回钱。请免费到ic3.gov或reportfraud.ftc.gov举报第一次被骗的经过。',
+ newnum:'请用您原来就有的号码给对方发短信或打电话，确认真的是本人。',
+ secret:'如果您已经给出了验证码或密码，请马上更改那个账户的密码，并打电话给该公司。',
+ official:'挂断电话。自己查到该机构的官方电话号码，再打过去问清楚。'
+},
+GUIDE:[
+ ['过路费、罚单和包裹','短信说您欠一小笔过路费、交通罚款或运费，并附上付款链接。','金额小、期限紧、链接怪。'],
+ ['Marketplace买家','买家多给钱、派搬运工来取货、用Zelle付款，或要验证码来“证明您是真人”。','索要验证码，或假的“款项被冻结”邮件。'],
+ ['假的欺诈警报','“银行”或“亚马逊”警告有可疑消费，然后要您打电话，或把钱转走“保护起来”。','被要求把钱转走。'],
+ ['家人出事','孙子或亲戚用“新号码”联系，说需要保释金或医药费。','“不要告诉任何人。”'],
+ ['工作和刷单任务','给视频点赞或给商品评分就能轻松赚钱，然后要您付钱才能“解冻”收入。','先付钱才能拿到钱。'],
+ ['“发错短信”的新朋友','陌生人“发错”短信，变得很友好，然后介绍稳赚不赔的投资。','新朋友聊起加密货币。'],
+ ['电脑和账户“客服”','弹窗、电话或账单说您的电脑中毒了，或被扣了续费。','要求远程控制您的电脑。'],
+ ['冒充政府人员','自称国税局、社会安全局、警察或领事馆的人说您欠钱或要被逮捕。','威胁，加上要礼品卡或加密货币。'],
+ ['奖品、补助和退款','说您中奖了、符合补助条件或多付了钱，但必须先交费或把钱退回。','领钱之前先交费。']
+],
+UI:{paste:'粘贴',pasteFail:'在框里长按，然后选择“粘贴”。',ask:'问问家人',askHead:'能帮我看看我收到的这条消息吗？诈骗检查工具说：',askMsg:'消息内容：',askCopied:'已复制。请粘贴到短信或邮件里，发给您信任的人。',dot:'。',
+ quizStart:'开始练习',quizScam:'诈骗',quizReal:'看起来是真的',quizNext:'下一条',quizAgain:'再练一次',quizRight:'答对了！',quizWrong:'不太对。',quizIsScam:'这条是诈骗。',quizIsReal:'这条看起来是真的。',quizOf:(i,n)=>'第'+i+'条，共'+n+'条',quizScore:(a,n)=>'您答对了'+a+'条，共'+n+'条。',quizEnd:'骗子会换花样，但破绽始终一样：催促、要求保密、奇怪的链接和奇怪的付款方式。',
+ rOpts:['我收到了诈骗消息','我被骗了钱','有人拿到了我的个人信息'],
+ rSteps:[
+  ['<b>在收到的地方举报。</b>如果是短信，转发到<b class="nowrap">7726</b>，再点“报告垃圾信息”。如果是邮件，在邮件App里用“举报网络钓鱼”或“垃圾邮件”。','<b>向FTC举报</b>：<a href="https://reportfraud.ftc.gov">reportfraud.ftc.gov</a>。请准备好：是谁发来的（号码、邮箱或网站）、日期和消息内容。','<b>拉黑发信人，并删除消息。</b>'],
+  ['<b>首先，设法拦住这笔钱。</b>马上打给您的银行或支付公司。请看上面的“已经付款、点了链接或给了信息？”。','<b>向FTC举报</b>：<a href="https://reportfraud.ftc.gov">reportfraud.ftc.gov</a>；如果是在网上发生的，也向FBI举报：<a href="https://www.ic3.gov">ic3.gov</a>。请准备好：金额、付款方式、日期、收据，以及您知道的收款人的一切信息。','<b>当地警察局也可以报案。</b>有些银行会要求提供报案记录。'],
+  ['<b>请到<a href="https://www.identitytheft.gov">identitytheft.gov</a>。</b>它会给您一份一步一步的恢复计划。','<b>免费冻结您的信用</b>：联系Equifax、Experian和TransUnion，这样别人就不能用您的名字开户。','<b>更改您给出去的所有密码</b>，并开启两步验证。']
+ ],
+ rCopied:'已复制。请粘贴到举报表格里。',rNothing:'请先把消息粘贴到最上面的框里。',
+ bigOn:'放大字体',bigLabel:'把字放大',qrFound:'这个二维码会打开：',qrText:'这个二维码里是文字，显示在下面。',qrAdvice:'只有确定这是市政府、商店或公司的真正网站，才在那里付款或登录。如果不确定，请在缴费机、柜台或您平常用的App里付款。',qrPrefix:'二维码链接：',shotread:'正在读取图片…',shotload:'正在准备文字识别工具…',shotfail:'这里读不出这张图片。在iPhone上，用“照片”打开截图，长按文字，点“全选”，再点“拷贝”，然后粘贴到框里。在Android上，用Google相册或Google智能镜头打开，使用“文字”或“选择文字”。',shotnone:'这张图片里没有找到文字。请换一张更清楚的截图，或直接复制粘贴文字。',shotdone:'已从您的图片中读出文字。请在下面核对一下，识别工具可能会有小错误。',
+ title:'这是诈骗吗？',langLabel:'语言',placeholder:'在框里长按或点击右键，然后选择“粘贴”。',
+ giveaway:'破绽：',emptyH:'结果会显示在这里',emptyP:'把消息粘贴到框里，或试一个例子，然后按<b>检查这条消息</b>。',
+ scale:['没有','一点','几个','明显'],slipcap:'高亮的文字对应下面编号的迹象。',sign:'迹象',
+ none:'我们检查了：索要钱财、礼品卡、加密货币、验证码或密码，威胁，催促，中奖，招聘，家人出事，假罚单和假过路费，假公司名称，假的发件地址和骗人的链接。',
+ say:'朗读结果',stop:'停止朗读',signWord:'迹象',copy:'复制结果发给家人',copied:'已复制。',copyFail:'这里无法复制。请自己选中文字再复制。',
+ sumHead:'诈骗检查：',sumNone:'没有发现常见的警示迹象。',sumFoot:'这只是辅助工具，不是最终结论。行动之前请用别的方式向发信人核实。',voice:'zh-CN'
+},
+HTML:{
+ h1:'这是诈骗吗？',
+ lede:'把您拿不准的短信、邮件或社交媒体消息粘贴到这里。这个网页会用简单的话指出常见的警示迹象，并告诉您接下来该怎么做。',
+ private:'<b>保护隐私。</b>您的消息就在您自己的设备上检查。您粘贴的内容不会被发送或保存到任何地方。',
+ label:'把消息粘贴到这里',check:'检查这条消息',paste:'粘贴',clear:'清除',
+ shotbtn:'检查截图或二维码',
+ shotnote:'选择一张截图，或二维码的照片。图片在您的设备上读取，绝不会上传。第一次使用时，会下载一个免费的识别工具（几MB）。',
+ tryex:'或者试一个例子',exnote:'例子都是编的，里面的链接和电话号码都是假的。',
+ todo:'现在该怎么做',
+ steps:'<li><b>不要点消息里的链接，也不要拨打里面的号码。</b>不要回复，连“STOP”也不要回。</li><li><b>用别的方式核实。</b>打开该公司的App，自己输入它的网址，或拨打您卡上、账单上或对账单上的电话。</li><li><b>绝不要把钱、礼品卡、加密货币或验证码</b>交给突然联系您的人。</li><li><b>先和您信任的人商量</b>再行动。骗子就指望您一个人、心里着急。</li><li><b>举报，然后拉黑并删除。</b></li>',
+ reporth:'在哪里举报（美国）',
+ report:'<li><b>诈骗短信：</b><span>转发到<b class="nowrap">7726</b>（在电话键盘上拼成SPAM），然后用手机的报告垃圾信息功能。</span></li><li><b>任何诈骗：</b><span>联邦贸易委员会（FTC），<a href="https://reportfraud.ftc.gov">reportfraud.ftc.gov</a></span></li><li><b>在网上被骗了钱：</b><span>FBI网络犯罪投诉中心（IC3），<a href="https://www.ic3.gov">ic3.gov</a></span></li><li><b>给出了社会安全号码或密码：</b><span><a href="https://www.identitytheft.gov">identitytheft.gov</a>，并更改那些密码</span></li><li><b>已经付钱了？</b><span>马上用卡上的号码打给您的银行或信用卡公司。如果是礼品卡，带着收据打给卡背面的公司。</span></li><li><b>想找人谈谈？</b><span>AARP Fraud Watch Network求助热线，任何人都可以免费拨打：<b class="nowrap">877-908-3360</b></span></li>',
+ paidlink:'<b>已经付款、点了链接或给了信息？</b><a href="#paid">请马上这样做。</a>',
+ paidh:'已经付款、点了链接或给了信息？',
+ paidfact:'要快。越早打电话，越有机会拦住这笔钱。请用卡上或对账单上的号码，或公司自己的App或网站，绝不要用诈骗消息里的号码。',
+ paidcards:'<div class="card"><h3>用信用卡或借记卡付了款</h3><p>拨打卡背面的电话。说明这笔消费是诈骗，要求撤销，并申请换一张新卡。</p></div><div class="card"><h3>通过银行转账、Zelle、Venmo、Cash App或PayPal汇了钱</h3><p>马上打给银行，或在App里举报。说明这是诈骗，要求撤回付款。</p><p class="tell">要快。这类付款一旦完成就很难追回。</p></div><div class="card"><h3>用礼品卡付了款</h3><p>马上打给卡背面的公司。说明骗子骗您给出了卡号，要求退款。保留好卡和收据。</p></div><div class="card"><h3>电汇了钱（Western Union、MoneyGram）</h3><p>马上打给汇款公司。说明是骗子骗您汇的钱，要求停止汇款或退款。</p></div><div class="card"><h3>转了加密货币或用了比特币机</h3><p>马上联系交易平台，或经营那台机器的公司，要求撤回交易。并到<a href="https://www.ic3.gov">ic3.gov</a>举报。</p><p class="tell">之后如果有人说收费帮您追回加密货币，那是第二次诈骗。</p></div><div class="card"><h3>邮寄了现金或交给了上门取钱的人</h3><p>如果是通过美国邮政寄的，请拨打美国邮政稽查局（Postal Inspection Service）<b class="nowrap">1-877-876-2455</b>。如果是通过FedEx或UPS寄的，马上打给他们，设法拦下包裹。</p></div><div class="card"><h3>让别人进入了您的电脑</h3><p>关掉Wi‑Fi或拔掉网线。更新安全软件，扫描一遍并删除找到的东西。更改密码并开启两步验证。维修店或您信任的人可以帮忙。</p></div><div class="card"><h3>输入了密码</h3><p>马上更改这个密码，包括这个账户和所有用同一个密码的账户。开启两步验证。如果登录不进去，请通过公司自己的网站或App找回账户。</p></div><div class="card"><h3>给出了社会安全号码</h3><p>到<a href="https://www.identitytheft.gov">identitytheft.gov</a>获取恢复计划。您也可以免费向Equifax、Experian和TransUnion冻结您的信用。</p></div><div class="card"><h3>只是点了链接</h3><p>关掉网页，不要在里面输入任何东西。如果下载了文件或App，请删除。如果您输入了什么，请看上面的卡片。</p></div>',
+ paidafter:'然后到<a href="https://reportfraud.ftc.gov">reportfraud.ftc.gov</a>举报。真正的政府机构和银行绝不会要您把钱转走来保护它、提取现金或购买黄金。',
+ guideh:'最近流行的诈骗',
+ guidefact:'2025年，人们向FTC报告因欺诈损失了约160亿美元，创下纪录。下面这些就是背后很多损失的消息类型。',
+ verifyh:'怎样核实是不是真的',
+ verifyfact:'骗子可以伪造来电显示、发信人名字，甚至熟悉的声音。这些核实方法之所以有效，是因为由您自己主动联系。',
+ verify:'<div class="card"><h3>“您的银行”打来的电话或短信</h3><ol><li>挂断电话或不要回复。</li><li>拨打银行卡背面的电话，或打开银行的App。</li><li>问：“我的账户有问题吗？”</li></ol><p class="tell">银行绝不会要您转钱、念验证码或保守秘密。</p></div><div class="card"><h3>家人出了事</h3><ol><li>挂断，用您已有的号码打给他们。</li><li>如果没人接，打给其他可能知道情况的亲人。</li><li>问一个只有本人才知道的问题，或使用家人之间的暗号。</li></ol><p class="tell">AI可以用网上一小段录音模仿声音。</p></div><div class="card"><h3>账单、罚单、过路费或包裹</h3><ol><li>不要点链接。</li><li>自己输入该机构或公司的网址，或使用它的App。</li><li>在那里查您的账户或快递单号。</li></ol><p class="tell">如果是真的，在真正的网站上也查得到。</p></div><div class="card"><h3>警察、国税局、社会安全局或陪审团传召</h3><ol><li>挂断。政府机构会先寄信。</li><li>在它的.gov官方网站上查这个办公室的电话。</li><li>打过去问他们有没有联系过您。</li></ol><p class="tell">没有任何政府机构收礼品卡、加密货币或支付App，也不会在电话里威胁逮捕您。</p></div><div class="card"><h3>想交朋友的陌生人</h3><ol><li>不要转到WhatsApp或Telegram上聊。</li><li>要求视频通话。找借口推脱就是警示。</li><li>绝不要在对方推荐的App或网站上投资。</li></ol><p class="tell">从“发错短信”开始的聊天，最后谈到加密货币，几乎都是诈骗。</p></div><div class="card"><h3>弹窗说您的电脑中毒了</h3><ol><li>不要拨打屏幕上的号码。</li><li>关掉浏览器。如果关不掉，就重启电脑。</li><li>绝不要让不是您先打电话找的人连接您的电脑。</li></ol><p class="tell">微软和苹果不会在警告里放电话号码。</p></div>',
+ quizh:'练习：是不是诈骗？',
+ quizfact:'十条编出来的短消息。先猜一猜，再看每条的破绽在哪里。很适合和父母或祖父母一起练习。',
+ rguideh:'一步一步举报',
+ rguidefact:'举报能帮助FTC和警察提醒其他人、抓住骗子。请选择发生了什么。',
+ rcopy:'复制消息用于举报',
+ phoneh:'放到手机上',
+ phonecards:'<div class="card"><h3>Android</h3><ol><li>用Chrome打开<a href="https://dean-plude.github.io/scam-checker/">dean-plude.github.io/scam-checker</a>。</li><li>点菜单，然后点<b>安装应用</b>或<b>添加到主屏幕</b>。</li><li>以后在“信息”或Gmail里，长按一条消息，点<b>分享</b>，再选<b>Scam check</b>。</li></ol></div><div class="card"><h3>iPhone</h3><ol><li>用Safari打开<a href="https://dean-plude.github.io/scam-checker/">dean-plude.github.io/scam-checker</a>。</li><li>点<b>共享</b>，再点<b>添加到主屏幕</b>。</li><li>要检查一条短信，长按它，点<b>拷贝</b>，打开Scam check，再点<b>粘贴</b>。</li></ol></div>',
+ fridgeh:'贴在冰箱上的提示卡',
+ fridgefact:'打印出来放在电话旁边，或送给父母或祖父母。一页就能打印完。',
+ fcard:'<h3>停一下。这是诈骗吗？</h3><p class="sub">如果电话、短信或邮件有下面任何一种情况，几乎一定是诈骗。</p><ul><li>要您用<b>礼品卡、加密货币、比特币机、Zelle、Cash App、电汇或派人上门取现金</b>付款。</li><li>索要发到您手机上的<b>验证码</b>，或您的<b>密码、PIN码或社会安全号码</b>。</li><li>要您<b>把钱转走</b>来保护它。</li><li>说家人<b>出了事</b>，并要您保密。</li><li>催您：不马上行动就会<b>被逮捕、罚款、停水停电或冻结账户</b>。</li><li>说您的电脑有<b>病毒</b>，要求连接您的电脑。</li><li>说您<b>中奖</b>了，或用简单的网上任务让您轻松赚钱。</li></ul><p class="never"><b>怎么做：</b>挂断电话或不要回复。用您已知的号码打回给公司或本人。在寄出任何东西之前，先和您信任的人商量。</p><div class="phones"><span><b>我的银行：</b><span class="blank"></span></span><span><b>我信任的人：</b><span class="blank"></span></span><span><b>免费求助，AARP Fraud Watch：</b>877-908-3360</span><span><b>举报：</b>reportfraud.ftc.gov &nbsp;·&nbsp; 诈骗短信转发到7726</span></div>',
+ print:'打印这张卡片',
+ footer:'<b>这只是辅助工具，不是最终结论。</b>它根据FTC、FBI和AARP公开发布的建议，查找常见诈骗中的规律。它可能漏掉新花样，真实的消息有时也会触发警告。它无法确认消息到底是谁发的，也无法判断链接是否安全。如有疑问，请用您已经信任的号码或网站直接向公司核实。'
+}};
+// Tagalog page text
+XL.tl={
+EX:[
+ ['Text tungkol sa toll',"Massachusetts EZDriveMA: May hindi pa nababayarang toll ang sasakyan ninyo na $6.99. Para maiwasan ang late fee na $50, magbayad sa loob ng 12 oras: https://ezdrivema-tolls.top/pay"],
+ ['Text tungkol sa package',"USPS: Naka-hold ang package ninyo dahil kulang ang address. Paki-update sa loob ng 12 oras para hindi ito maibalik: https://usps.redelivery-help.info/track"],
+ ['Alerto ng bangko',"Chase Fraud Alert: Isang $1,249.00 na bili sa Best Buy ang na-flag bilang kahina-hinala. Kung hindi kayo ito, tawagan kaagad ang fraud department namin sa 555-201-8890. Huwag sabihin kahit kanino ang code na ipapadala namin."],
+ ['Apong may problema',"Lola, ako ito, nawala ang phone ko kaya ito ang bago kong number. May problema ako at kailangan ko ng $2,000 para sa piyansa ngayong gabi. Huwag mo sanang sabihin kay Mama. Puwede mo ba akong bilhan ng Target gift cards at ipadala sa akin ang litrato ng likod?"],
+ ['Alok na trabaho',"Hi, ako si Lisa mula sa HR team ng Brightpath. May remote part-time job kami: mag-like ng videos at mag-rate ng products, kumita ng $300 kada araw, hindi kailangan ng experience. Kontakin ako sa WhatsApp para magsimula."],
+ ['Virus sa computer',"Ito ang Microsoft Support. May virus ang computer ninyo. Paki-download ang AnyDesk para maayos ito ng aming technician. Tumawag ngayon sa 555-310-7788."],
+ ['Text tungkol sa ticket',"Mississippi DMV Final Notice: May hindi pa nababayarang traffic ticket kayo. Kung hindi mabayaran bago ang Dec 5, masususpinde ang lisensya ninyo at madadagdagan ng 35% service fee. Magbayad: https://ms-dmv-gov.icu/pay"],
+ ['Buyer sa Marketplace',"Hi, available pa ba ang sofa? Babayaran ko kayo nang higit sa hinihingi ninyo. Ang mover ko ang kukuha nito. Bago ako magbayad, kailangan kong masigurong totoo kayo, magpapadala ako ng code sa phone ninyo, pakibalik sa akin."],
+ ['Text ng kaibigan',"Uy! Mga 10 minuto akong male-late. Ireserba mo ako ng upuan, bibili ako ng kape sa daan. I-Venmo na lang kita para sa lunch mamaya?"],
+ ['Totoong login code',"Ang Google verification code ninyo ay 482913. Huwag ibahagi ang code na ito kahit kanino. Hindi ito kailanman hihingin ng Google."]
+],
+LEVELS:[
+ {h:'Walang nakitang karaniwang babala',p:'Magandang senyales iyan, pero hindi lahat ay nahuhuli ng checker na ito. Kung humihingi ito ng pera o pribadong impormasyon, tiyakin muna sa nagpadala sa ibang paraan.',c:'var(--green)'},
+ {h:'Mag-ingat nang kaunti',p:'May isang maliit na bagay na kapansin-pansin. Kadalasan ay wala itong masama kung ito lang, kaya tingnan ito sa ibaba at tiyakin muna bago kumilos.',c:'var(--amber)'},
+ {h:'May nakitang mga babala',p:'Dahan-dahan muna. Huwag sumagot, mag-tap ng link o magbayad hangga’t hindi ninyo natitiyak sa kompanya o tao sa ibang paraan.',c:'var(--orange)'},
+ {h:'Malakas na palatandaan ng scam',p:'Mukhang scam ito. Huwag sumagot, huwag mag-tap ng link, huwag tawagan ang mga numero rito at huwag magpadala ng pera.',c:'var(--red)'}
+],
+TIPS:{
+ family:'Ibaba ang telepono o huwag nang sumagot, saka tawagan ang kapamilya ninyo sa numerong alam na ninyo. Magtanong ng bagay na siya lang ang nakakaalam.',
+ sext:'Huwag sumagot at huwag magbayad. I-block ang account, i-save ang mga mensahe, at i-report sa ic3.gov. Kadalasan, mas marami pang hihingin kapag nagbayad kayo.',
+ remote:'Kung may napapasok na kayo sa computer ninyo, putulin ang internet nito, saka ipasuri sa taong pinagkakatiwalaan ninyo o sa repair shop na malapit.',
+ delivery:'I-track ang package sa sariling app ng courier, o kayo mismo ang mag-type ng usps.com, ups.com o fedex.com.',
+ toll:'Tingnan ang toll account ninyo sa website ng toll agency na kayo mismo ang nag-type, o tawagan ang numero sa toll statement ninyo.',
+ fraud:'Tawagan ang numero sa likod ng card ninyo. Kung totoo ang singil, makikita rin ito ng bangko ninyo.',
+ job:'Ang totoong employer ay hindi kailanman magpapabayad sa inyo para makapagsimula o para makuha ang kita ninyo.',
+ invest:'Tumigil sa pagpapadala ng pera. Nagsisinungaling ang sinumang nangangakong hindi kayo malulugi.',
+ gift:'Kung nakabili na kayo ng gift cards, tawagan agad ang kompanyang nasa likod ng card at itago ang resibo.',
+ crypto:'Kung nakapagpadala na kayo ng crypto, i-report ito sa ic3.gov sa lalong madaling panahon.',
+ safeacct:'Ibaba ang telepono at tawagan ang bangko ninyo gamit ang numero sa card ninyo. Pinakaligtas ang pera ninyo kung nasaan ito ngayon.',
+ ticket:'Tingnan ang anumang ticket sa website ng DMV o korte ng inyong estado na kayo mismo ang nag-type, o tawagan sila sa numerong alam na ninyo.',
+ upgrade:'Buksan mismo ang payment app ninyo at tingnan ang balanse. Huwag kailanman magpadala ng pera para “ma-unlock” ang isang bayad.',
+ buyer:'Makipagkita sa buyer sa pampublikong lugar at tumanggap ng cash, o gamitin ang sariling checkout ng site. Huwag kailanman ibigay sa buyer ang code mula sa phone ninyo.',
+ taxref:'Tingnan ang refund sa irs.gov o sa tax website ng inyong estado, na kayo mismo ang nag-type ng address.',
+ boss:'Tawagan o puntahan mismo ang tao gamit ang numerong alam na ninyo bago bumili ng kahit ano.',
+ utility:'Tawagan ang numerong nakalimbag sa bill ninyo. Hindi tumatanggap ang kompanya ng kuryente, tubig o gas ng gift cards o transfer sa payment app.',
+ medicare:'Tumawag sa 1-800-MEDICARE (1-800-633-4227) o kayo mismo ang pumunta sa medicare.gov. Huwag kailanman ibigay ang Medicare number ninyo sa tumatawag.',
+ invoice:'Huwag tawagan ang numero. Mag-log in sa totoong website ng kompanya o tingnan sa statement ng bangko o card ninyo kung may ganitong singil.',
+ payroll:'Tiyakin muna sa HR o sa manager ninyo nang personal, o sa numerong alam na ninyo, bago baguhin ang anumang detalye ng sahod.',
+ charity:'Mag-donate sa charity na kilala na ninyo, sa sarili nitong website. Puwede kayong maghanap sa give.org o charitynavigator.org.',
+ rental:'Hanapin online ang address ng bahay. Kung lumabas ang parehong mga litrato sa ibang listing, o hindi kayo madadala ng may-ari sa loob, umatras na.',
+ pet:'Humingi ng live video call kasama ang hayop, o makipagkita nang personal. Huwag kailanman magbayad ng “shipping” o “crate” fee sa app o gift card.',
+ overpay:'Huwag magpadala ng pera pabalik. Sabihan ang tao na hilingin sa bangko o app nila na ibalik ito, at tingnan ang sarili ninyong balanse sa totoong app.',
+ recovery:'Hindi naniningil ang totoong ahensya para mabawi ang pera ninyo. I-report nang libre ang unang scam sa ic3.gov o reportfraud.ftc.gov.',
+ newnum:'I-text o tawagan ang tao sa numerong alam na ninyo para matiyak na siya talaga ito.',
+ secret:'Kung naibigay na ninyo ang isang code o password, palitan agad ang password ng account na iyon at tawagan ang kompanya.',
+ official:'Ibaba ang telepono. Kayo mismo ang maghanap ng opisyal na numero ng ahensyang iyon at tumawag para magtanong.'
+},
+GUIDE:[
+ ['Toll, ticket at package','May text na nagsasabing may maliit kayong utang na toll, traffic ticket o delivery fee, may kasamang link para magbayad.','Maliit na halaga, madaliang deadline, kakaibang link.'],
+ ['Mga buyer sa Marketplace','Nag-aalok ng sobra ang buyer, nagpapadala ng mover, nagbabayad sa Zelle, o humihingi ng code para “patunayang totoo kayo”.','Paghingi ng code, o pekeng email na “naka-hold ang bayad”.'],
+ ['Pekeng fraud alert','Isang “bangko” o “Amazon” ang nagbababala tungkol sa kahina-hinalang singil, saka kayo pinatatawag o pinalilipat ng pera para “maging ligtas”.','Pinalilipat kayo ng pera.'],
+ ['Emergency ng pamilya','Isang apo o kamag-anak na may “bagong number” ang nangangailangan ng pera para sa piyansa o ospital.','“Huwag mong sabihin kahit kanino.”'],
+ ['Alok na trabaho at task','Madaling kita sa pag-like ng videos o pag-rate ng products, tapos kailangan ninyong magbayad para ma-unlock ang kita.','Magbabayad para mabayaran.'],
+ ['Mga kaibigan mula sa “wrong number”','Isang estranghero ang nag-text “nang di sinasadya”, naging palakaibigan, saka nag-alok ng investment na “hindi malulugi”.','Bagong kaibigan na nagkukuwento tungkol sa crypto.'],
+ ['“Support” para sa computer at account','Isang pop-up, tawag o bill ang nagsasabing may virus kayo o siningil kayo para sa renewal.','Paghingi ng kontrol sa computer ninyo.'],
+ ['Nagpapanggap na taga-gobyerno','Ang “IRS”, “Social Security”, pulis o konsulado ay nagsasabing may utang kayo o aarestuhin kayo.','Pananakot kasama ang gift cards o crypto.'],
+ ['Premyo, grant at refund','Nanalo raw kayo, kuwalipikado sa grant, o sobra ang naibayad sa inyo, at kailangan ninyong magbayad ng fee o magbalik ng pera.','May fee bago makatanggap ng pera.']
+],
+UI:{paste:'I-paste',pasteFail:'Pindutin nang matagal sa loob ng kahon, saka piliin ang Paste.',ask:'Itanong sa pamilya',askHead:'Puwede mo bang tingnan itong mensaheng natanggap ko? Sabi ng scam checker: ',askMsg:'Ang mensahe:',askCopied:'Nakopya na. I-paste ito sa text o email sa taong pinagkakatiwalaan ninyo.',
+ quizStart:'Simulan ang pagsasanay',quizScam:'Scam',quizReal:'Mukhang totoo',quizNext:'Susunod na mensahe',quizAgain:'Magsanay ulit',quizRight:'Tama!',quizWrong:'Hindi pa tama.',quizIsScam:'Scam ito.',quizIsReal:'Mukhang totoo ito.',quizOf:(i,n)=>'Mensahe '+i+' sa '+n,quizScore:(a,n)=>'Tama ang '+a+' sa '+n+'.',quizEnd:'Nagbabago ang mga trick ng mga scammer, pero pareho pa rin ang mga palatandaan: pagmamadali, paglilihim, kakaibang link at kakaibang paraan ng pagbabayad.',
+ rOpts:['Nakatanggap ako ng scam na mensahe','Nawalan ako ng pera','May nakakuha ng personal kong impormasyon'],
+ rSteps:[
+  ['<b>I-report ito kung saan ito dumating.</b> Kung text, i-forward ito sa <b class="nowrap">7726</b>, saka i-tap ang “Report Junk”. Kung email, gamitin ang “Report phishing” o “Junk” sa email app ninyo.','<b>Sabihan ang FTC</b> sa <a href="https://reportfraud.ftc.gov">reportfraud.ftc.gov</a>. Ihanda kung kanino ito galing (numero, email o website), ang petsa at ang mensahe.','<b>I-block ang nagpadala at burahin ito.</b>'],
+  ['<b>Una, subukang pigilan ang pera.</b> Tawagan agad ang bangko o ang payment company. Tingnan ang “Nakapagbayad na, nakapag-tap o may naibigay na?” sa itaas.','<b>Sabihan ang FTC</b> sa <a href="https://reportfraud.ftc.gov">reportfraud.ftc.gov</a>, at ang FBI sa <a href="https://www.ic3.gov">ic3.gov</a> kung online ito nangyari. Ihanda kung magkano, paano kayo nagbayad, ang petsa, mga resibo at lahat ng alam ninyo tungkol sa binayaran ninyo.','<b>Puwede ring tumanggap ng report ang lokal na pulis.</b> May mga bangkong humihingi nito.'],
+  ['<b>Pumunta sa <a href="https://www.identitytheft.gov">identitytheft.gov</a>.</b> Bibigyan kayo nito ng recovery plan, hakbang-hakbang.','<b>I-freeze nang libre ang credit ninyo</b> sa Equifax, Experian at TransUnion, para walang makapagbukas ng account sa pangalan ninyo.','<b>Palitan ang anumang password na naibigay ninyo</b> at i-on ang two-step verification.']
+ ],
+ rCopied:'Nakopya na. I-paste ito sa report form.',rNothing:'I-paste muna ang mensahe sa kahon sa itaas.',
+ bigOn:'Mas malaking letra',bigLabel:'Palakihin ang letra',qrFound:'Binubuksan ng QR code na ito ang: ',qrText:'May text ang QR code na ito, nasa ibaba.',qrAdvice:' Magbayad o mag-log in lang doon kung iyon talaga ang totoong website ng lungsod, tindahan o kompanya. Kung hindi kayo sigurado, magbayad sa metro o sa counter, o sa app na ginagamit na ninyo.',qrPrefix:'Link ng QR code: ',shotread:'Binabasa ang larawan…',shotload:'Inihahanda ang pambasa ng text…',shotfail:'Hindi mabasa rito ang larawang ito. Sa iPhone, buksan ang screenshot sa Photos, pindutin nang matagal ang mga salita, i-tap ang Select All, saka Copy, at i-paste sa kahon. Sa Android, buksan ito sa Google Photos o Lens at gamitin ang “Text” o “Select text”.',shotnone:'Walang nakitang salita sa larawang ito. Subukan ang mas malinaw na screenshot, o kopyahin at i-paste ang text.',shotdone:'Nabasa na ang text mula sa larawan ninyo. Tingnan ito sa ibaba; puwedeng magkamali nang kaunti ang pambasa.',
+ title:'Scam ba ito?',langLabel:'Wika',placeholder:'Pindutin nang matagal o i-right-click ang kahong ito at piliin ang Paste.',
+ giveaway:'Ang palatandaan:',emptyH:'Lalabas dito ang resulta',emptyP:'Mag-paste ng mensahe sa kahon, o subukan ang isa sa mga halimbawa, at pindutin ang <b>Suriin ang mensaheng ito</b>.',
+ scale:['Wala','Kaunti','Ilan','Malakas'],slipcap:'Ang mga naka-highlight na salita ay tugma sa mga may numerong palatandaan sa ibaba.',sign:'palatandaan',
+ none:'Hinanap namin ang paghingi ng pera, gift cards, crypto, code o password, pananakot, pagmamadali, premyo, alok na trabaho, emergency ng pamilya, pekeng ticket at toll, pekeng pangalan ng kompanya, pekeng address ng nagpadala at mapanlinlang na link.',
+ say:'Basahin nang malakas ang resulta',stop:'Itigil ang pagbasa',signWord:'Palatandaan',copy:'Kopyahin ang resulta para ipadala sa pamilya',copied:'Nakopya na.',copyFail:'Hindi gumana rito ang pagkopya. Piliin ang text at kopyahin ito.',
+ sumHead:'Scam check: ',sumNone:'Walang nakitang karaniwang babala.',sumFoot:'Pantulong lang ito, hindi hatol. Tiyakin muna sa nagpadala sa ibang paraan bago kumilos.',voice:'fil-PH'
+},
+HTML:{
+ h1:'Scam ba ito?',
+ lede:'Mag-paste ng text, email o mensahe sa social media na hindi kayo sigurado. Ituturo ng page na ito ang mga karaniwang babala sa simpleng salita at sasabihin kung ano ang susunod na gagawin.',
+ private:'<b>Pribado.</b> Dito mismo sa device ninyo sinusuri ang mensahe. Walang ipinapadala o sine-save kahit saan sa anumang i-paste ninyo.',
+ label:'I-paste rito ang mensahe',check:'Suriin ang mensaheng ito',paste:'I-paste',clear:'Burahin',
+ shotbtn:'Suriin ang screenshot o QR code',
+ shotnote:'Pumili ng screenshot, o litrato ng QR code. Binabasa ang larawan sa device ninyo at hindi kailanman ina-upload. Sa unang beses, magda-download ito ng libreng pambasa (mga 5 MB).',
+ tryex:'O subukan ang isang halimbawa',exnote:'Gawa-gawa lang ang mga halimbawa. Peke ang mga link at numero ng telepono nila.',
+ todo:'Ano ang gagawin ngayon',
+ steps:'<li><b>Huwag mag-tap ng link o tumawag sa mga numero sa mensahe.</b> Huwag sumagot, kahit “STOP”.</li><li><b>Tiyakin ito sa ibang paraan.</b> Buksan ang app ng kompanya, kayo mismo ang mag-type ng website nila, o tawagan ang numero sa card, bill o statement ninyo.</li><li><b>Huwag kailanman magpadala ng pera, gift cards, crypto o code</b> sa taong biglang kumontak sa inyo.</li><li><b>Kausapin muna ang taong pinagkakatiwalaan ninyo</b> bago kumilos. Umaasa ang mga scammer na nag-iisa kayo at nagmamadali.</li><li><b>I-report ito, saka i-block at burahin.</b></li>',
+ reporth:'Saan ito ire-report (US)',
+ report:'<li><b>Scam na text:</b> <span>I-forward ito sa <b class="nowrap">7726</b> (SPAM sa keypad ng telepono), saka gamitin ang “Report Junk” ng phone ninyo.</span></li><li><b>Anumang scam:</b> <span>Federal Trade Commission, <a href="https://reportfraud.ftc.gov">reportfraud.ftc.gov</a></span></li><li><b>Nawalan ng pera online:</b> <span>FBI Internet Crime Complaint Center, <a href="https://www.ic3.gov">ic3.gov</a></span></li><li><b>Naibigay ang Social Security number o mga password ninyo:</b> <span><a href="https://www.identitytheft.gov">identitytheft.gov</a>, at palitan ang mga password na iyon</span></li><li><b>Nakapagbayad na?</b> <span>Tawagan agad ang bangko o card company ninyo, gamit ang numero sa card. Para sa gift cards, tawagan ang kompanyang nasa likod ng card at ihanda ang resibo.</span></li><li><b>Gusto ninyong may makausap?</b> <span>AARP Fraud Watch Network Helpline, libre para sa lahat: <b class="nowrap">877-908-3360</b></span></li>',
+ paidlink:'<b>Nakapagbayad na, nakapag-tap ng link o may naibigay na?</b> <a href="#paid">Ito ang gagawin ninyo agad.</a>',
+ paidh:'Nakapagbayad na, nakapag-tap o may naibigay na?',
+ paidfact:'Kumilos agad. Habang mas maaga kayong tumawag, mas malaki ang tsansang mapigilan ang pera. Gamitin ang numero sa card o statement ninyo, o ang sariling app o website ng kompanya, hindi kailanman ang numero mula sa scam na mensahe.',
+ paidcards:'<div class="card"><h3>Nagbayad gamit ang credit o debit card</h3><p>Tawagan ang numero sa likod ng card. Sabihing scam ang singil at hilinging ibalik ito. Humingi ng bagong card.</p></div><div class="card"><h3>Nagpadala ng pera sa bank transfer, Zelle, Venmo, Cash App o PayPal</h3><p>Tawagan agad ang bangko ninyo, o i-report ito sa app. Sabihing scam ito at hilinging ibalik ang bayad.</p><p class="tell">Bilisan. Mahirap nang mabawi ang mga bayad na ito kapag natuloy na.</p></div><div class="card"><h3>Nagbayad gamit ang gift cards</h3><p>Tawagan agad ang kompanyang nasa likod ng card. Sabihing nalinlang kayo ng scammer para ibigay ang mga numero ng card, at humingi ng refund. Itago ang mga card at ang resibo.</p></div><div class="card"><h3>Nagpadala ng pera sa wire (Western Union, MoneyGram)</h3><p>Tawagan agad ang wire company. Sabihing nalinlang kayo ng scammer para ipadala ito, at hilinging pigilan o i-refund ito.</p></div><div class="card"><h3>Nagpadala ng crypto o gumamit ng Bitcoin machine</h3><p>Kontakin agad ang exchange, o ang kompanyang may-ari ng machine, at hilinging ibalik ito. I-report ito sa <a href="https://www.ic3.gov">ic3.gov</a>.</p><p class="tell">Ang sinumang mag-aalok mamaya na bawiin ang crypto ninyo kapalit ng bayad ay gumagawa ng ikalawang scam.</p></div><div class="card"><h3>Nagpadala ng cash sa koreo o ibinigay sa courier</h3><p>Para sa US mail, tawagan ang Postal Inspection Service sa <b class="nowrap">1-877-876-2455</b>. Para sa FedEx o UPS, tawagan agad sila para subukang pigilan ang package.</p></div><div class="card"><h3>May pinapasok kayo sa computer ninyo</h3><p>Patayin ang Wi‑Fi o tanggalin ang internet. I-update ang security software, mag-scan at burahin ang anumang makita nito. Palitan ang mga password ninyo at i-on ang two-step verification. Matutulungan kayo ng repair shop o ng taong pinagkakatiwalaan ninyo.</p></div><div class="card"><h3>Nag-type ng password</h3><p>Palitan ito ngayon, sa account na iyon at sa iba pang gumagamit ng parehong password. I-on ang two-step verification. Kung hindi kayo makapasok, gamitin ang sariling website o app ng kompanya para mabawi ang account.</p></div><div class="card"><h3>Naibigay ang Social Security number</h3><p>Pumunta sa <a href="https://www.identitytheft.gov">identitytheft.gov</a> para sa recovery plan. Puwede rin ninyong i-freeze nang libre ang credit ninyo sa Equifax, Experian at TransUnion.</p></div><div class="card"><h3>Nag-tap lang ng link</h3><p>Isara ang page at huwag mag-type ng kahit ano roon. Kung may na-download itong file o app, burahin ito. Kung may na-type kayo, tingnan ang mga card sa itaas.</p></div>',
+ paidafter:'Saka i-report ito sa <a href="https://reportfraud.ftc.gov">reportfraud.ftc.gov</a>. Hindi kailanman kayo uutusan ng totoong ahensya o bangko na ilipat ang pera ninyo para maging ligtas, mag-withdraw ng cash o bumili ng ginto.',
+ guideh:'Mga scam na kumakalat ngayon',
+ guidefact:'Noong 2025, sinabi ng mga tao sa FTC na nawalan sila ng mga $16 bilyon dahil sa panloloko, isang record. Ito ang mga uri ng mensaheng nasa likod ng malaking bahagi nito.',
+ verifyh:'Paano malalaman kung totoo',
+ verifyfact:'Kayang pekein ng mga scammer ang caller ID, ang pangalan ng nagpadala at pati ang pamilyar na boses. Gumagana ang mga pagsusuring ito dahil kayo mismo ang unang kumokontak.',
+ verify:'<div class="card"><h3>Tawag o text mula sa “bangko ninyo”</h3><ol><li>Ibaba ang telepono o huwag sumagot.</li><li>Tawagan ang numero sa likod ng card ninyo, o buksan ang app ng bangko ninyo.</li><li>Itanong: “May problema ba sa account ko?”</li></ol><p class="tell">Hindi kailanman kayo uutusan ng bangko na maglipat ng pera, magbasa ng code, o maglihim.</p></div><div class="card"><h3>Kapamilyang may problema</h3><ol><li>Ibaba ang telepono at tawagan sila sa numerong alam na ninyo.</li><li>Kung hindi sila sumagot, tawagan ang ibang kamag-anak na maaaring nakakaalam.</li><li>Magtanong ng bagay na ang totoong tao lang ang nakakaalam, o gumamit ng code word ng pamilya.</li></ol><p class="tell">Kayang gayahin ng AI ang boses mula sa maikling clip online.</p></div><div class="card"><h3>Bill, ticket, toll o package</h3><ol><li>Huwag i-tap ang link.</li><li>Kayo mismo ang mag-type ng website ng ahensya o kompanya, o gamitin ang app nila.</li><li>Doon hanapin ang account o tracking number ninyo.</li></ol><p class="tell">Kung totoo ito, lalabas ito sa totoong site.</p></div><div class="card"><h3>Pulis, IRS, Social Security o jury duty</h3><ol><li>Ibaba ang telepono. Nagpapadala muna ng sulat ang mga ahensya.</li><li>Hanapin ang numero ng opisina sa .gov website nito.</li><li>Tumawag at itanong kung kinontak nga nila kayo.</li></ol><p class="tell">Walang ahensyang tumatanggap ng gift cards, crypto o payment app, o nananakot ng pag-aresto sa telepono.</p></div><div class="card"><h3>Estrangherong gustong makipagkaibigan</h3><ol><li>Huwag lumipat sa WhatsApp o Telegram.</li><li>Humingi ng live video call. Babala ang pagdadahilan.</li><li>Huwag kailanman mag-invest sa app o website na iminumungkahi nila.</li></ol><p class="tell">Ang mga usapang nagsimula sa “wrong number” na nauuwi sa crypto ay halos laging scam.</p></div><div class="card"><h3>Pop-up na nagsasabing may virus ang computer ninyo</h3><ol><li>Huwag tawagan ang numero sa screen.</li><li>Isara ang browser. Kung ayaw magsara, i-restart ang computer.</li><li>Huwag kailanman hayaang kumonekta sa computer ninyo ang sinumang hindi kayo ang unang tumawag.</li></ol><p class="tell">Hindi naglalagay ng numero ng telepono ang Microsoft at Apple sa mga babala.</p></div>',
+ quizh:'Pagsasanay: scam o hindi?',
+ quizfact:'Sampung maiikling gawa-gawang mensahe. Hulaan, saka tingnan kung ano ang nagbubunyag sa bawat isa. Magandang paraan ito para magsanay kasama ang magulang o lolo’t lola.',
+ rguideh:'I-report ito, hakbang-hakbang',
+ rguidefact:'Nakakatulong ang pag-report para mabalaan ng FTC at ng pulis ang iba at mahuli ang mga scammer. Piliin kung ano ang nangyari.',
+ rcopy:'Kopyahin ang mensahe para sa report ko',
+ phoneh:'Ilagay ito sa phone ninyo',
+ phonecards:'<div class="card"><h3>Android</h3><ol><li>Buksan ang <a href="https://dean-plude.github.io/scam-checker/">dean-plude.github.io/scam-checker</a> sa Chrome.</li><li>I-tap ang menu, saka ang <b>Install app</b> o <b>Add to Home screen</b>.</li><li>Ngayon, sa Messages o Gmail, pindutin nang matagal ang isang mensahe, i-tap ang <b>Share</b>, at piliin ang <b>Scam check</b>.</li></ol></div><div class="card"><h3>iPhone</h3><ol><li>Buksan ang <a href="https://dean-plude.github.io/scam-checker/">dean-plude.github.io/scam-checker</a> sa Safari.</li><li>I-tap ang <b>Share</b>, saka ang <b>Add to Home Screen</b>.</li><li>Para suriin ang isang text, pindutin ito nang matagal, i-tap ang <b>Copy</b>, buksan ang Scam check at i-tap ang <b>I-paste</b>.</li></ol></div>',
+ fridgeh:'Card para sa ref',
+ fridgefact:'I-print ito at itabi sa telepono, o ibigay sa magulang o lolo’t lola. Kasya ito sa isang page.',
+ fcard:'<h3>Teka. Scam ba ito?</h3><p class="sub">Kung ang isang tawag, text o email ay gumagawa ng alinman dito, halos siguradong scam ito.</p><ul><li>Pinababayad kayo gamit ang <b>gift cards, crypto, Bitcoin machine, Zelle, Cash App, wire o cash na ipinapakuha sa courier</b>.</li><li>Humihingi ng <b>code</b> na ipinadala sa phone ninyo, o ng <b>password, PIN o Social Security number</b> ninyo.</li><li>Pinalilipat kayo ng <b>pera</b> para raw maging ligtas.</li><li>Sinasabing may <b>problema</b> ang isang kapamilya at pinalilihim ito sa inyo.</li><li>Minamadali kayo: <b>pag-aresto, multa, pagputol ng serbisyo o naka-lock na account</b> kung hindi kayo kikilos ngayon.</li><li>Sinasabing may <b>virus</b> ang computer ninyo at humihinging kumonekta rito.</li><li>Sinasabing <b>nanalo</b> kayo, o nag-aalok ng madaling pera sa simpleng online tasks.</li></ul><p class="never"><b>Ang gagawin:</b> ibaba ang telepono o huwag sumagot. Tawagan pabalik ang kompanya o tao sa numerong alam na ninyo. Kausapin ang taong pinagkakatiwalaan ninyo bago magpadala ng kahit ano.</p><div class="phones"><span><b>Bangko ko:</b> <span class="blank"></span></span><span><b>Taong pinagkakatiwalaan ko:</b> <span class="blank"></span></span><span><b>Libreng tulong, AARP Fraud Watch:</b> 877-908-3360</span><span><b>I-report:</b> reportfraud.ftc.gov &nbsp;·&nbsp; i-forward ang scam na text sa 7726</span></div>',
+ print:'I-print ang card na ito',
+ footer:'<b>Pantulong lang ito, hindi hatol.</b> Naghahanap ito ng mga pattern na makikita sa mga karaniwang scam, batay sa pampublikong payo ng FTC, FBI at AARP. Puwede itong makalampas sa mga bagong trick, at kung minsan ay may babala kahit totoong mensahe. Hindi nito masusuri kung sino talaga ang nagpadala ng mensahe o kung ligtas ang isang link. Kapag may duda, direktang tiyakin sa kompanya, gamit ang numero o website na pinagkakatiwalaan na ninyo.'
+}};
+for(const k in XL){EX[k]=XL[k].EX;LEVELS[k]=XL[k].LEVELS;TIPS[k]=XL[k].TIPS;GUIDE[k]=XL[k].GUIDE;UI[k]=XL[k].UI;}
+const LANGS=['en','es','vi','zh','tl'],HTMLLANG={en:'en',es:'es',vi:'vi',zh:'zh-Hans',tl:'tl'},OCR={en:'eng',es:'spa',vi:'vie',zh:'chi_sim',tl:'eng'};
 const EN_HTML={};document.querySelectorAll('[data-t]').forEach(el=>{EN_HTML[el.dataset.t]=el.innerHTML});
+const HTML={en:EN_HTML,es:ES_HTML,vi:XL.vi.HTML,zh:XL.zh.HTML,tl:XL.tl.HTML};
 let lang='en';
-try{const s=localStorage.getItem('scamcheck-lang');if(s==='en'||s==='es')lang=s;else if(/^es\b/i.test(navigator.language||''))lang='es';}catch(e){if(/^es\b/i.test(navigator.language||''))lang='es';}
+const navLang=()=>{const m=/^(es|vi|zh|tl|fil)\b/i.exec(navigator.language||'');return m?(m[1].toLowerCase()==='fil'?'tl':m[1].toLowerCase()):'en'};
+try{const s=localStorage.getItem('scamcheck-lang');lang=LANGS.indexOf(s)>=0?s:navLang();}catch(e){lang=navLang();}
 let pressed=-1;
 
 function marked(text,signs){
@@ -815,11 +1517,11 @@ function render(){
  $('#extra').innerHTML=tips.slice(0,3).map(t=>'<p class="extra">'+esc(t)+'</p>').join('');
  const sb=$('#say');if(sb)sb.onclick=()=>{try{const ss=speechSynthesis;if(ss.speaking){ss.cancel();sb.textContent=U.say;return}const u=new SpeechSynthesisUtterance(L.h+'. '+L.p+' '+r.signs.map((s,i)=>U.signWord+' '+(i+1)+'. '+s.t+'. '+s.y).join(' '));u.lang=U.voice;u.rate=.92;u.onend=()=>{sb.textContent=U.say};ss.speak(u);sb.textContent=U.stop}catch(e){sb.hidden=true}};
  const ab=$('#ask');if(ab)ab.onclick=async()=>{
-  const sum=U.askHead+L.h+'.\n'+(r.signs.length?r.signs.map((s,i)=>(i+1)+'. '+s.t).join('\n')+'\n':'')+'\n'+U.askMsg+'\n'+text;
+  const sum=U.askHead+L.h+(U.dot||'.')+'\n'+(r.signs.length?r.signs.map((s,i)=>(i+1)+'. '+s.t).join('\n')+'\n':'')+'\n'+U.askMsg+'\n'+text;
   try{await navigator.share({text:sum})}catch(e){if(e&&e.name==='AbortError')return;try{await navigator.clipboard.writeText(sum);$('#copied').textContent=U.askCopied}catch(e2){$('#copied').textContent=U.copyFail}}
  };
  $('#copy').onclick=async()=>{
-  const sum=U.sumHead+L.h+'.\n'+(r.signs.length?r.signs.map((s,i)=>(i+1)+'. '+s.t).join('\n'):U.sumNone)+'\n'+U.sumFoot;
+  const sum=U.sumHead+L.h+(U.dot||'.')+'\n'+(r.signs.length?r.signs.map((s,i)=>(i+1)+'. '+s.t).join('\n'):U.sumNone)+'\n'+U.sumFoot;
   try{await navigator.clipboard.writeText(sum);$('#copied').textContent=U.copied}catch(e){$('#copied').textContent=U.copyFail}
  };
 }
@@ -828,12 +1530,12 @@ function setChips(){
 }
 function applyLang(){
  const U=UI[lang];
- document.documentElement.lang=lang;
+ document.documentElement.lang=HTMLLANG[lang];
  document.title=U.title;
- document.querySelectorAll('[data-t]').forEach(el=>{const k=el.dataset.t;const v=lang==='es'?ES_HTML[k]:EN_HTML[k];if(v!=null)el.innerHTML=v;});
+ document.querySelectorAll('[data-t]').forEach(el=>{const k=el.dataset.t;const v=HTML[lang][k];el.innerHTML=v!=null?v:EN_HTML[k];});
  $('#msg').placeholder=U.placeholder;
  const bt=$('#bigtxt');if(bt){bt.textContent=U.bigOn;$('#big').setAttribute('aria-label',U.bigLabel);}
- const lb=$('#lang');$('#langtxt').textContent=U.langBtn;lb.setAttribute('lang',U.langAttr);lb.setAttribute('aria-label',U.langLabel);
+ const ls=$('#langsel');ls.value=lang;ls.setAttribute('aria-label',U.langLabel);
  $('#guide').innerHTML=GUIDE[lang].map(g=>'<div class="card"><h3>'+esc(g[0])+'</h3><p>'+esc(g[1])+'</p><p class="tell">'+U.giveaway+' <mark>'+esc(g[2])+'</mark></p></div>').join('');
  setChips();
  try{quizRender();reportRender()}catch(e){}
@@ -874,11 +1576,11 @@ $('#msg').addEventListener('input',()=>{clearTimeout(t);t=setTimeout(render,350)
     const U2=UI[lang];let host='';try{const u=new URL(qr);if(/^https?:$/.test(u.protocol))host=u.hostname}catch(e){}
     const ta=$('#msg');ta.value=host?U2.qrPrefix+qr:qr;ta.dispatchEvent(new Event('input',{bubbles:true}));
     st.textContent='';
-    if(host){st.append(U2.qrFound);const hb=document.createElement('span');hb.className='qrhost';hb.textContent=host;st.append(hb,'.'+U2.qrAdvice)}else st.textContent=U2.qrText;
+    if(host){st.append(U2.qrFound);const hb=document.createElement('span');hb.className='qrhost';hb.textContent=host;st.append(hb,(U2.dot||'.')+U2.qrAdvice)}else st.textContent=U2.qrText;
     $('#f').requestSubmit?$('#f').requestSubmit():render();
     return;
    }
-   const T=await to(load(),30000);const code=lang==='es'?'spa':'eng';
+   const T=await to(load(),30000);const code=OCR[lang]||'eng';
    w=await to(T.createWorker(code,1,{langPath:'https://cdn.jsdelivr.net/npm/@tesseract.js-data/'+code+'@1.0.0/4.0.0_best_int',workerPath:'https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/worker.min.js',corePath:'https://cdn.jsdelivr.net/npm/tesseract.js-core@7.0.0',logger:m=>{if(m&&m.status==='recognizing text')st.textContent=U.shotread+' '+Math.round((m.progress||0)*100)+'%'}}),90000);
    st.textContent=U.shotread;
    const {data}=await to(w.recognize(f),120000);
@@ -891,8 +1593,8 @@ $('#msg').addEventListener('input',()=>{clearTimeout(t);t=setTimeout(render,350)
 $('#f').addEventListener('submit',e=>{e.preventDefault();render();if(innerWidth<880)$('#result').scrollIntoView({behavior:'smooth',block:'start'});});
 $('#clear').addEventListener('click',()=>{$('#msg').value='';pressed=-1;document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed','false'));render();$('#msg').focus();});
 $('#chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;pressed=+b.dataset.i;$('#msg').value=EX[lang][pressed][1];document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',String(c===b)));render();});
-$('#lang').addEventListener('click',()=>{
- const old=lang;lang=lang==='es'?'en':'es';
+$('#langsel').addEventListener('change',e=>{
+ const old=lang,nl=e.target.value;if(LANGS.indexOf(nl)<0||nl===old)return;lang=nl;
  try{localStorage.setItem('scamcheck-lang',lang)}catch(e){}
  // an untouched example follows the language; anything the person pasted stays as it is
  const i=EX[old].findIndex(x=>x[1]===$('#msg').value);if(i>=0){$('#msg').value=EX[lang][i][1];if(pressed>=0)pressed=i;}
@@ -921,6 +1623,39 @@ const QUIZ={en:[
  ['Alerta de seguridad de Microsoft: Su computadora está infectada. No la apague. Llame de inmediato a Soporte de Microsoft al 1-800-555-0199.',1,'Microsoft no pone números de teléfono en sus avisos. Cierre el navegador o reinicie la computadora.'],
  ['Estacionamiento municipal: su vehículo tiene una multa sin pagar. Pague $35 hoy para evitar un recargo de $90: https://city-parking-pay.xyz',1,'Las multas llegan primero por correo. Busque usted mismo el sitio web de su ciudad en vez de usar el enlace.'],
  ['Hola, soy Sam del fútbol. La práctica se cambió al jueves a las 6 p. m. por la lluvia. ¡Nos vemos!',0,'Alguien que usted conoce, hablando de planes, sin pedir nada.']
+],vi:[
+ ['USPS: Không thể giao bưu kiện của quý vị vì địa chỉ không đầy đủ. Hãy cập nhật trong vòng 24 giờ: https://usps-redeliver.top/track',1,'USPS không nhắn tin kèm link để sửa địa chỉ. Trang web lạ và hạn chót 24 giờ để lộ ra điều đó.'],
+ ['Thuốc theo toa của quý vị đã sẵn sàng tại nhà thuốc quen. Trả lời STOP để ngừng nhận tin.',0,'Không link, không đòi tiền, không hối thúc. Nếu không chắc, hãy gọi nhà thuốc theo số quý vị đã có.'],
+ ['Bà ơi, cháu đây. Cháu đang gặp chuyện và cần $2,000 tiền bảo lãnh. Bà đừng nói với mẹ nhé. Cháu sẽ giải thích sau.',1,'Đòi tiền gấp, lại bảo giữ bí mật. Hãy gọi cháu theo số quý vị đã có.'],
+ ['Nhắc hẹn: quý vị có hẹn với bác sĩ Patel vào thứ Ba lúc 10:30 sáng. Muốn đổi lịch, hãy gọi số văn phòng in trên thẻ hẹn.',0,'Không đòi gì cả, và chỉ quý vị đến số điện thoại quý vị đã có.'],
+ ['Amazon: Tài khoản của quý vị vừa bị tính $1,249.99 cho một chiếc iPhone. Nếu quý vị không cho phép, hãy gọi ngay 1-888-555-0143.',1,'Một khoản phí đáng sợ cộng với một số điện thoại để gọi. Hãy xem đơn hàng trong ứng dụng Amazon.'],
+ ['Chúc mừng! Quý vị được chọn cho một công việc tại nhà: thích video và kiếm $50 đến $300 mỗi ngày. Nhắn cho người tuyển dụng của chúng tôi qua WhatsApp để bắt đầu.',1,'Tiền dễ kiếm cho việc đơn giản trên mạng, lại chuyển sang WhatsApp. Việc làm thật không tuyển người như vậy.'],
+ ['Mã xác minh của quý vị là 482913. Đừng chia sẻ mã này với ai. Chúng tôi sẽ không bao giờ gọi để hỏi mã.',0,'Đây là mã quý vị đã yêu cầu. Nó chỉ thành lừa đảo nếu có ai gọi hoặc nhắn tin bảo quý vị đọc lại mã.'],
+ ['Cảnh báo bảo mật của Microsoft: Máy tính của quý vị đã bị nhiễm vi-rút. Đừng tắt máy. Gọi ngay Hỗ trợ Microsoft theo số 1-800-555-0199.',1,'Microsoft không ghi số điện thoại trong cảnh báo. Hãy đóng trình duyệt hoặc khởi động lại máy.'],
+ ['Bãi đậu xe thành phố: xe của quý vị có một giấy phạt chưa trả. Trả $35 hôm nay để tránh phí trễ hạn $90: https://city-parking-pay.xyz',1,'Giấy phạt được gửi bằng thư trước. Hãy tự tìm trang web của thành phố thay vì dùng link.'],
+ ['Chào, Sam ở đội bóng đây. Buổi tập dời sang 6 giờ chiều thứ Năm vì trời mưa. Gặp lại nhé!',0,'Người quen, nói về lịch hẹn, không đòi gì cả.']
+],zh:[
+ ['USPS：由于地址不完整，您的包裹无法投递。请在24小时内更新：https://usps-redeliver.top/track',1,'USPS不会发短信让您点链接改地址。奇怪的网址和24小时的催促暴露了它。'],
+ ['您的处方药已可在您常去的药房领取。回复STOP退订。',0,'没有链接、不要钱、不催促。如果不放心，用您已有的号码打给药房。'],
+ ['奶奶，是我。我出事了，需要$2,000保释金。请不要告诉妈妈。我以后再跟你解释。',1,'紧急要钱，还要保密。请用您已有的号码打给孙子或孙女。'],
+ ['提醒：您与Patel医生的预约在星期二上午10:30。如需改期，请拨打预约卡上的诊所电话。',0,'它什么也不要，只让您打您已有的号码。'],
+ ['Amazon：您的账户有一笔$1,249.99的iPhone消费。如果不是您本人授权，请立即拨打1-888-555-0143。',1,'吓人的消费加上一个让您打的号码。请到Amazon的App里查看订单。'],
+ ['恭喜！您被选中做一份在家工作：给视频点赞，每天赚$50到$300。请通过WhatsApp联系我们的招聘人员开始。',1,'简单的网上任务就能轻松赚钱，还要转到WhatsApp。真正的工作不是这样招人的。'],
+ ['您的验证码是482913。请勿与任何人分享此验证码。我们绝不会打电话向您索要。',0,'这是您自己要的验证码。只有当有人打电话或发短信要您念给他听时，才是诈骗。'],
+ ['微软安全警报：您的电脑已被感染。请勿关机。请立即拨打微软技术支持1-800-555-0199。',1,'微软不会在警告里放电话号码。请关掉浏览器或重启电脑。'],
+ ['市停车管理处：您的车辆有一张未缴的罚单。今天缴纳$35，以免被加收$90滞纳金：https://city-parking-pay.xyz',1,'罚单会先寄信通知。请自己查找本市的官方网站，不要用这个链接。'],
+ ['嘿，我是足球队的Sam。因为下雨，训练改到星期四下午6点。到时见！',0,'认识的人，说的是安排，什么也没要。']
+],tl:[
+ ['USPS: Hindi maihatid ang package ninyo dahil kulang ang address. I-update ito sa loob ng 24 oras: https://usps-redeliver.top/track',1,'Hindi nagte-text ang USPS ng link para ayusin ang address. Ang kakaibang website at ang 24 oras na pagmamadali ang nagbubunyag dito.'],
+ ['Handa nang kunin ang reseta ninyo sa dati ninyong botika. Mag-reply ng STOP para huminto.',0,'Walang link, walang pera, walang pagmamadali. Kung hindi kayo sigurado, tawagan ang botika sa numerong alam na ninyo.'],
+ ['Lola, ako ito. May problema ako at kailangan ko ng $2,000 para sa piyansa. Huwag mo sanang sabihin kay Mama. Ipapaliwanag ko mamaya.',1,'Madaliang paghingi ng pera at paglilihim. Tawagan ang apo ninyo sa numerong alam na ninyo.'],
+ ['Paalala: ang appointment ninyo kay Dr. Patel ay sa Martes, 10:30 AM. Para magpalit ng schedule, tawagan ang numero ng opisina sa appointment card ninyo.',0,'Wala itong hinihingi at itinuturo kayo sa numerong mayroon na kayo.'],
+ ['Amazon: May singil na $1,249.99 para sa isang iPhone sa account ninyo. Kung hindi kayo ang nag-authorize nito, tumawag ngayon sa 1-888-555-0143.',1,'Nakakatakot na singil at numerong tatawagan. Tingnan na lang ang mga order ninyo sa Amazon app.'],
+ ['Binabati namin kayo! Napili kayo para sa isang remote job: mag-like ng videos at kumita ng $50 hanggang $300 kada araw. Kontakin ang recruiter namin sa WhatsApp para magsimula.',1,'Madaling pera sa simpleng online tasks, at paglipat sa WhatsApp. Hindi ganito nagha-hire ang totoong trabaho.'],
+ ['Ang verification code ninyo ay 482913. Huwag itong ibahagi kahit kanino. Hindi kami kailanman tatawag para hingin ito.',0,'Code ito na kayo mismo ang humingi. Nagiging scam lang ito kapag may tumawag o nag-text para ipabasa ito sa inyo.'],
+ ['Microsoft Security Alert: May virus ang computer ninyo. Huwag itong patayin. Tumawag agad sa Microsoft Support sa 1-800-555-0199.',1,'Hindi naglalagay ng numero ng telepono ang Microsoft sa mga babala. Isara ang browser o i-restart ang computer.'],
+ ['City Parking: may hindi pa nababayarang tiket ang sasakyan ninyo. Magbayad ng $35 ngayon para maiwasan ang $90 na late fee: https://city-parking-pay.xyz',1,'Sa koreo muna dumarating ang mga multa. Kayo mismo ang maghanap ng website ng lungsod ninyo sa halip na gamitin ang link.'],
+ ['Uy, si Sam ito mula sa soccer. Inilipat ang practice sa 6 PM ng Huwebes dahil sa ulan. Kita tayo roon!',0,'Kakilala ninyo, tungkol sa plano, walang hinihingi.']
 ]};
 let qz={i:-1,right:0,order:[]};
 function quizRender(){

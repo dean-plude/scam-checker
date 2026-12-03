@@ -8,8 +8,16 @@ var TX = {
   en: { signs: 'What we noticed', todo: 'What to do now', steps: 'Don’t click links or call numbers in this email.\nCheck it another way: open the company’s app, type its website yourself, or call the number on your card or bill.\nNever send money, gift cards, crypto or codes to someone who contacted you out of the blue.', none: 'This doesn’t prove it’s safe. If it asks for money, codes or passwords, check another way first.', report: 'Report it to the FTC', helper: 'This is a helper, not a verdict.', home: 'Open an email to check it.' },
   es: { signs: 'Lo que notamos', todo: 'Qué hacer ahora', steps: 'No haga clic en enlaces ni llame a los números de este correo.\nVerifique de otra forma: abra la aplicación de la empresa, escriba usted mismo su sitio web o llame al número de su tarjeta o factura.\nNunca envíe dinero, tarjetas de regalo, criptomonedas ni códigos a alguien que lo contactó sin esperarlo.', none: 'Esto no prueba que sea seguro. Si le pide dinero, códigos o contraseñas, verifique de otra forma primero.', report: 'Reportarlo a la FTC', helper: 'Esta es una ayuda, no un veredicto.', home: 'Abra un correo para revisarlo.' }
 };
+
+// Vietnamese, Chinese (Simplified) and Tagalog
+LV.vi = ["Không thấy dấu hiệu cảnh báo thường gặp","Cần cẩn thận một chút","Có dấu hiệu cảnh báo","Dấu hiệu lừa đảo rõ ràng"];
+TX.vi = {"signs":"Những gì chúng tôi thấy","todo":"Việc nên làm bây giờ","steps":"Đừng bấm link hay gọi số điện thoại trong email này.\nKiểm tra bằng cách khác: mở ứng dụng của công ty, tự gõ địa chỉ trang web, hoặc gọi số in trên thẻ hay hóa đơn của bạn.\nĐừng bao giờ gửi tiền, thẻ quà tặng, tiền mã hóa hay mã số cho người bất ngờ liên lạc với bạn.","none":"Như vậy chưa chắc là an toàn. Nếu email đòi tiền, mã số hay mật khẩu, hãy kiểm tra bằng cách khác trước.","report":"Báo cáo cho FTC (tiếng Anh)","helper":"Đây là công cụ hỗ trợ, không phải kết luận.","home":"Mở một email để kiểm tra."};
+LV.zh = ["没有发现常见的警示迹象","稍加小心","发现警示迹象","诈骗迹象明显"];
+TX.zh = {"signs":"我们注意到的","todo":"现在该怎么做","steps":"不要点这封邮件里的链接，也不要拨打里面的电话。\n用别的方式核实：打开该公司的应用，自己输入它的网址，或拨打您卡上或账单上的电话。\n对突然联系您的人，绝不要汇钱，也不要给礼品卡、加密货币或验证码。","none":"这并不能证明它安全。如果它要钱、验证码或密码，请先用别的方式核实。","report":"向 FTC 举报（英文网站）","helper":"这只是辅助工具，不是最终结论。","home":"打开一封邮件来检查。"};
+LV.tl = ["Walang nakitang karaniwang babala","Mag-ingat nang kaunti","May nakitang mga babala","Malakas na palatandaan ng scam"];
+TX.tl = {"signs":"Ang napansin namin","todo":"Ano ang gagawin ngayon","steps":"Huwag i-click ang mga link o tawagan ang mga numero sa email na ito.\nTiyakin sa ibang paraan: buksan ang app ng kompanya, i-type mismo ang website nila, o tawagan ang numero sa iyong card o bill.\nHuwag kailanman magpadala ng pera, gift card, crypto o code sa taong biglang kumontak sa iyo.","none":"Hindi nito napapatunayan na ligtas ito. Kung humihingi ito ng pera, code o password, tiyakin muna sa ibang paraan.","report":"I-report sa FTC (Ingles)","helper":"Pantulong lang ito, hindi hatol.","home":"Magbukas ng email para suriin ito."};
 function lang_() {
-  try { var l = Session.getActiveUserLocale() || ''; return /^es/i.test(l) ? 'es' : 'en'; } catch (e) { return 'en'; }
+  try { var L = Session.getActiveUserLocale() || ''; return /^es/i.test(L)?'es':/^vi/i.test(L)?'vi':/^zh/i.test(L)?'zh':/^(tl|fil)/i.test(L)?'tl':'en'; } catch (e) { return 'en'; }
 }
 function linksFromHtml_(html) {
   var out = [], seen = {}, re = /href\s*=\s*["']([^"']+)["']/gi, m;
