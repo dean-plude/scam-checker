@@ -21,7 +21,7 @@
    COLOUR white paper, near-black ink, highlighter yellow, red pen; orange and green for the scale
    TYPE Atkinson Hyperlegible (made for low-vision readers) for everything
    LAYOUT laptop: paste box left, marked-up result right; phone: title, paste box, result */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141618);--ink:light-dark(#141414,#f1f1ee);--soft:light-dark(#4a4a48,#b9bab5);--line:light-dark(#d6d6d0,#3a3d40);--panel:light-dark(#f5f4ef,#1d2023);--paper:light-dark(#fffef8,#202326);--hi:light-dark(#ffe14d,#f2d43a);--hiink:#141414;--red:light-dark(#c4161c,#ff6b6b);--orange:light-dark(#c25200,#ff9a4a);--amber:light-dark(#8a6a00,#e8c547);--green:light-dark(#1b7a3a,#5ccf86);--btn:light-dark(#141414,#f1f1ee);--btnink:light-dark(#ffffff,#141414)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141618);--ink:light-dark(#141414,#f1f1ee);--soft:light-dark(#4a4a48,#b9bab5);--line:light-dark(#d6d6d0,#3a3d40);--panel:light-dark(#f5f4ef,#1d2023);--paper:light-dark(#fffef8,#202326);--hi:light-dark(#ffe14d,#f2d43a);--hiink:#141414;--red:light-dark(#c4161c,#ff6b6b);--orange:light-dark(#b34c00,#ff9a4a);--amber:light-dark(#8a6a00,#e8c547);--green:light-dark(#1b7a3a,#5ccf86);--btn:light-dark(#141414,#f1f1ee);--btnink:light-dark(#ffffff,#141414);--ctl:light-dark(#767670,#8d9094)}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -43,17 +43,17 @@ p{margin:0 0 12px}
 @media(min-width:880px){.top{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:start}.result{position:sticky;top:16px}}
 label.big{display:block;font-weight:700;font-size:20px;margin-bottom:8px}
 textarea{width:100%;min-height:210px;font:inherit;font-size:18px;line-height:1.5;color:var(--ink);background:var(--paper);border:2px solid var(--ink);border-radius:10px;padding:14px;resize:vertical}
-textarea:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+textarea:focus-visible,button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center}
 button{font:inherit;cursor:pointer;border-radius:10px;min-height:48px}
 .go{background:var(--btn);color:var(--btnink);border:2px solid var(--btn);font-weight:700;font-size:20px;padding:10px 24px}
 .go:hover{opacity:.88}
-.plain{background:transparent;color:var(--ink);border:2px solid var(--line);padding:8px 18px}
+.plain{background:transparent;color:var(--ink);border:2px solid var(--ctl);padding:8px 18px}
 .plain:hover{border-color:var(--ink)}
 .ex{margin-top:22px}
 .ex p{font-weight:700;margin-bottom:8px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{background:var(--panel);color:var(--ink);border:1px solid var(--line);padding:6px 14px;min-height:44px;font-size:16px}
+.chip{background:var(--panel);color:var(--ink);border:1px solid var(--ctl);padding:6px 14px;min-height:44px;font-size:16px}
 .chip:hover{border-color:var(--ink)}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .result{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,2.4vw,26px)}
@@ -105,7 +105,7 @@ a{color:var(--ink);text-underline-offset:3px}
 .fcard .never{border-top:2px solid var(--line);padding-top:12px;margin-top:6px}
 .fcard .phones{display:grid;gap:4px;grid-template-columns:minmax(0,1fr);margin-top:10px}
 .fcard .blank{display:inline-block;min-width:12em;border-bottom:2px solid var(--ink);height:1.1em}
-@media print{body{background:#fff;color:#000;font-size:15pt}body>*:not(main),main>*:not(.printme){display:none!important}main>.printme{display:block;padding:0;background:#fff;border:0}.printme .wrap>*:not(.fcard){display:none!important}.fcard{border-color:#000;max-width:none;background:#fff}.fcard .blank{border-color:#000}}
+@media print{body{background:#fff;color:#000;font-size:15pt}body>*:not(main),main>*:not(.printme){display:none!important}main>.printme{display:block;padding:0;background:#fff;border:0}.printme .wrap>*:not(.fcard):not(.pguide){display:none!important}.fcard{border-color:#000;max-width:none;background:#fff}.fcard .blank{border-color:#000}}
 .big svg{flex:none}.headbtns{display:flex;flex-wrap:wrap;gap:10px;margin-left:auto}.headbtns .lang{margin-left:0}
 .langpick{position:relative;border-radius:10px;padding:0 0 0 14px;cursor:pointer}.langpick:focus-within{outline:3px solid var(--ink);outline-offset:2px}#langsel{font:inherit;font-weight:700;color:var(--ink);background:transparent;border:0;min-height:48px;padding:0 14px 0 2px;cursor:pointer}#langsel:focus{outline:none}#langsel option{color:CanvasText;background:Canvas}
 :root[data-big] main,:root[data-big] footer{zoom:1.22}
@@ -114,15 +114,34 @@ a{color:var(--ink);text-underline-offset:3px}
 .rsteps{margin-top:14px}.rsteps ol{display:grid;gap:8px;padding-left:1.2em}.chips[role=group] .chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .qrhost{font-weight:700;overflow-wrap:anywhere}
 .shot{margin-top:14px}.shot button{display:inline-flex;gap:8px;align-items:center}.shot .note{margin-top:6px}
+#callcheck .pform{max-width:34em;margin-top:14px}#callcheck input[type=tel]{width:100%;max-width:16em;font:inherit;font-size:22px;letter-spacing:.02em;color:var(--ink);background:var(--paper);border:2px solid var(--ink);border-radius:10px;padding:10px 14px;min-height:52px}#callcheck input[type=tel]:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+#callcheck .row{margin-top:0}.pres:empty{display:none}.pres{margin-top:18px;max-width:46em;background:var(--panel);border:1px solid var(--line);border-left:6px solid var(--line);border-radius:12px;padding:clamp(14px,2.2vw,22px)}.pres.k-caribbean,.pres.k-intl222{border-left-color:var(--red)}.pres.k-intl{border-left-color:var(--amber)}.pres h3{font-size:22px;margin:0 0 6px}.pres h4{font-size:18px;margin:16px 0 6px}.pres ol{margin:0;padding-left:1.3em;display:grid;gap:8px}.pres .pnum{font-weight:700;overflow-wrap:anywhere;margin:0 0 8px}
 footer.band{font-size:16px;color:var(--soft);border-top:1px solid var(--line)}
 footer p{max-width:56em}
 @media(max-width:600px){body{font-size:17px}.lede{font-size:18px}.verdict svg{width:44px;height:44px}.go{width:100%}}
 @media(prefers-reduced-motion:no-preference){.result.flash{animation:f .5s ease}@keyframes f{from{transform:translateY(4px);opacity:.6}to{transform:none;opacity:1}}}
+/* r6b: screen-reader-only text, skip link, hidden-details help, mild signs, one-page family guide, reduced motion */
+.sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}
+.skip{position:absolute;left:12px;top:-200px;z-index:10;display:inline-flex;align-items:center;min-height:48px;padding:10px 18px;border-radius:10px;background:var(--btn);color:var(--btnink);font-weight:700;text-decoration:none}
+.skip:focus{top:12px}
+textarea::placeholder,input::placeholder{color:var(--soft);opacity:1}
+.hhelp{margin-top:14px;border:1px solid var(--ctl);border-radius:10px;background:var(--panel)}
+.hhelp summary{cursor:pointer;font-weight:700;min-height:48px;padding:11px 16px;border-radius:9px}
+.hhelp .hbody{padding:0 16px 14px}
+.hhelp .hbody p{font-size:17px}
+.hhelp ul{margin:0 0 10px;padding-left:1.2em;display:grid;gap:8px;font-size:17px}
+.signs li.mild .n{background:var(--soft)}
+.pguide{display:none}
+@media print{:root[data-big] main,:root[data-big] footer{zoom:1}:root.pg .printme .fcard{display:none!important}:root.pg .printme .pguide{display:block!important}
+ .pguide{font-size:12pt;line-height:1.35;color:#000;background:#fff}.pguide *{color:#000!important}.pguide h3{font-size:21pt;line-height:1.15;margin:0 0 4pt}.pguide h4{font-size:14pt;margin:10pt 0 3pt}.pguide .sub{margin:0 0 6pt}.pguide ul{margin:0;padding-left:1.2em}.pguide li{margin:0 0 2pt}.pguide p{margin:0 0 4pt}
+ .pguide .trust{border:2pt solid #000;border-radius:8pt;padding:6pt 12pt;margin-top:10pt;break-inside:avoid}.pguide .trust p{margin:8pt 0}.pguide .blank{display:inline-block;width:72%;border-bottom:1.5pt solid #000;height:1.1em;vertical-align:bottom}.pguide .site{margin-top:10pt;font-size:13pt}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 
 
 </head>
 <body>
+<a class="skip" href="#msg" data-t="skip">Skip to the message checker</a>
 <main>
 <section class="band"><div class="wrap">
   <div class="head">
@@ -143,6 +162,7 @@ footer p{max-width:56em}
           <button class="plain" type="button" id="clear" data-t="clear">Clear</button>
         </div>
       </form>
+      <details class="hhelp" data-t="hdrhelp"><summary>How do I get the hidden details?</summary><div class="hbody"><p>An email has hidden details that show where it really came from. On a computer, copy them and paste them in the box above. The checker then also looks at whether the email passed the sender checks, whether replies would go somewhere else, and whether the sender’s name matches the address.</p><ul><li><b>Gmail:</b> open the email, click the three dots (More) next to Reply, and choose <b>Show original</b>. Then click <b>Copy to clipboard</b>.</li><li><b>Outlook:</b> open the email, click the three dots (More actions), then <b>View</b>, then <b>View message details</b>. Some versions call it <b>View message source</b>.</li><li><b>Apple Mail:</b> open the email, then in the menu bar choose <b>View</b> › <b>Message</b> › <b>All Headers</b>. Select all of the email and copy it.</li></ul><p class="note">The details stay on your device, like everything else you paste here.</p></div></details>
       <div class="shot">
         <button class="plain" type="button" id="shotbtn"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3.2"/><path d="M8 5l1.5-2h5L16 5"/></svg> <span data-t="shotbtn">Check a screenshot or QR code</span></button>
         <input type="file" id="shotin" accept="image/*" hidden>
@@ -150,14 +170,25 @@ footer p{max-width:56em}
         <p class="note" id="shotstat" aria-live="polite"></p>
       </div>
       <div class="ex">
-        <p data-t="tryex">Or try an example</p>
-        <div class="chips" id="chips"></div>
+        <p data-t="tryex" id="tryex">Or try an example</p>
+        <div class="chips" id="chips" role="group" aria-labelledby="tryex"></div>
         <p class="note" data-t="exnote">Examples are made up. Their links and phone numbers are fake.</p>
       </div>
     </div>
 
-    <section class="result" id="result" aria-live="polite"></section>
+    <section class="result" id="result"></section>
+    <p class="sr" id="resultsr" role="status"></p>
   </div>
+</div></section>
+
+<section class="band" id="callcheck" aria-labelledby="ph-h"><div class="wrap">
+  <h2 id="ph-h">Got a call or missed call from a number you don’t know?</h2>
+  <p class="fact" id="ph-fact">Type the number to see if its area code is one the FTC and FCC warn about. The number is checked on your device and isn’t sent anywhere.</p>
+  <form id="ph-f" class="pform" novalidate>
+    <label class="big" for="ph-num" id="ph-label">Phone number</label>
+    <div class="row"><input id="ph-num" name="ph-num" type="tel" inputmode="tel" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40"><button class="go" type="submit" id="ph-go">Check this number</button></div>
+  </form>
+  <div class="pres" id="ph-res" aria-live="polite"></div>
 </div></section>
 
 <section class="band todo"><div class="wrap cols">
@@ -225,13 +256,14 @@ footer p{max-width:56em}
 <section class="band" id="practice"><div class="wrap">
   <h2 data-t="quizh">Practice: scam or not?</h2>
   <p class="fact" data-t="quizfact">Ten short made-up messages. Guess, then see what gives each one away. It’s a good way to practice with a parent or grandparent.</p>
-  <div class="quiz" id="quiz" aria-live="polite"></div>
+  <div class="quiz" id="quiz"></div>
+  <p class="sr" id="qlive" role="status"></p>
 </div></section>
 
 <section class="band todo" id="report"><div class="wrap">
-  <h2 data-t="rguideh">Report it, step by step</h2>
+  <h2 data-t="rguideh" id="rguideh">Report it, step by step</h2>
   <p class="fact" data-t="rguidefact">Reporting helps the FTC and police warn others and catch scammers. Pick what happened.</p>
-  <div class="chips" role="group" id="rpick"></div>
+  <div class="chips" role="group" id="rpick" aria-labelledby="rguideh"></div>
   <div class="rsteps" id="rsteps"></div>
   <div class="row"><button type="button" class="plain" id="rcopy" data-t="rcopy">Copy the message for my report</button><span class="note" id="rcopied" role="status"></span></div>
 </div></section>
@@ -267,7 +299,8 @@ footer p{max-width:56em}
       <span><b>Report it:</b> reportfraud.ftc.gov &nbsp;·&nbsp; forward scam texts to 7726</span>
     </div>
   </div>
-  <div class="row"><button type="button" class="go" id="printcard" data-t="print">Print this card</button></div>
+  <div class="pguide" id="pguide" data-t="pguide"><h3>Is this a scam? A guide for the whole family</h3><p class="sub">If a call, text or email does any of these, it’s almost always a scam.</p><ul><li>Asks you to pay with <b>gift cards, crypto, a Bitcoin machine, Zelle, Cash App, a wire or cash by courier</b>.</li><li>Asks for a <b>code</b> sent to your phone, or your <b>password, PIN or Social Security number</b>.</li><li>Tells you to <b>move your money</b> to keep it safe.</li><li>Says a family member is in <b>trouble</b> and asks you to keep it secret.</li><li>Rushes you: <b>arrest, fines, shut-off or a locked account</b> unless you act now.</li><li>Says your computer has a <b>virus</b> and asks to connect to it.</li><li>Says you <b>won</b> something, or offers easy money for simple online tasks.</li><li>Says there’s a problem with a <b>package, toll or ticket</b>, and sends a link to pay.</li><li>Comes from a <b>new number</b> and says it’s someone you know.</li></ul><h4>Never send these to someone who contacted you</h4><ul class="nev"><li><b>Gift cards</b> or gift card numbers.</li><li><b>Crypto</b>, or cash through a Bitcoin machine.</li><li>A <b>code</b> sent to your phone.</li><li>Money by <b>wire</b>, or cash.</li></ul><h4>Hang up and call back</h4><p>Hang up, or don’t reply. Then call back using the number on your card or statement, or on the company’s official website that you type in yourself. Never use a number or link from the message. Talk to someone you trust before you send anything.</p><div class="trust"><p><b>Someone I trust</b></p><p>Name: <span class="blank"></span></p><p>Phone: <span class="blank"></span></p></div><p class="site"><b>Check a message for free:</b> https://dean-plude.github.io/scam-checker/</p></div>
+  <div class="row"><button type="button" class="go" id="printcard" data-t="print">Print this card</button><button type="button" class="plain" id="printguide" data-t="printguide">Print a one-page guide</button></div>
 </div></section>
 </main>
 
@@ -855,10 +888,257 @@ const TL = {
  lookalikesender:a=>({t:'Hindi talaga galing sa '+TN(a.b)+' ang email',y:'Ginagamit nito ang pangalang '+TN(a.b)+' pero ipinadala mula sa '+a.r+'. Ang '+TN(a.b)+' ay nag-e-email mula sa '+a.real+'.'}),
  freemail:a=>({t:'Nagsasabing kompanya o ahensya pero gumagamit ng libreng email',y:'Personal na '+a.r+' address ang gamit ng nagpadala. Ang totoong kompanya at opisina ng gobyerno ay nag-e-email mula sa sarili nilang domain.'}),
 };
+// Phone numbers. Area codes from the FTC's "one-ring" scam warning: they look like U.S. numbers but are
+// international, often in the Caribbean. Places are their standard North American Numbering Plan assignments.
+// The FCC also warns about late-night calls from the +222 (West African) country code.
+// Names per language: [en, es, vi, zh, tl]. PLIN adds the article a sentence needs ("in the Dominican Republic").
+const PLACES = {
+ '268':['Antigua and Barbuda','Antigua y Barbuda','Antigua và Barbuda','安提瓜和巴布达','Antigua at Barbuda'],
+ '284':['British Virgin Islands','Islas Vírgenes Británicas','Quần đảo Virgin thuộc Anh','英属维尔京群岛','British Virgin Islands'],
+ '473':['Grenada','Granada','Grenada','格林纳达','Grenada'],
+ '649':['Turks and Caicos Islands','Islas Turcas y Caicos','Quần đảo Turks và Caicos','特克斯和凯科斯群岛','Turks at Caicos Islands'],
+ '664':['Montserrat','Montserrat','Montserrat','蒙特塞拉特','Montserrat'],
+ '767':['Dominica','Dominica','Dominica','多米尼克','Dominica'],
+ '809':['Dominican Republic','República Dominicana','Cộng hòa Dominica','多米尼加共和国','Dominican Republic'],
+ '829':['Dominican Republic','República Dominicana','Cộng hòa Dominica','多米尼加共和国','Dominican Republic'],
+ '849':['Dominican Republic','República Dominicana','Cộng hòa Dominica','多米尼加共和国','Dominican Republic'],
+ '876':['Jamaica','Jamaica','Jamaica','牙买加','Jamaica']
+};
+const PLX = {en:0, es:1, vi:2, zh:3, tl:4};
+const THE_EN = ['284','649','809','829','849'], ART_ES = {'284':'las ','649':'las ','809':'la ','829':'la ','849':'la '};
+function place(code, lang, withArticle){
+ const p = PLACES[code]; if (!p) return null;
+ const l = PLX[lang] == null ? 0 : PLX[lang], n = p[l];
+ if (!withArticle) return n;
+ return l === 0 ? (THE_EN.includes(code) ? 'the ' : '') + n : l === 1 ? (ART_ES[code] || '') + n : n;
+}
+// A phone number written U.S. style: optional +1 or 1, then (876) or 876 with a separator, 555, separator, 0123.
+// With +1 the separators may be left out. Not inside a longer run of digits, and not after $ # / . , @ or a letter,
+// so prices, dates, zip codes, order and tracking numbers don't count.
+const NANP = /(?<![\w$#\/.,@+]|\d[\s.-])(?:\+\s?1[\s.-]?(?:\((\d{3})\)|(\d{3}))[\s.-]?\d{3}[\s.-]?\d{4}|(?:1[\s.-]?)?(?:\((\d{3})\)[\s.-]?|(\d{3})[\s.-])\d{3}[\s.-]\d{4})(?![\w]|[.-]\d|\s\d)/g;
+const CC222 = /(?<![\w$#\/.,@+]|\d[\s.-])(?:\+\s?|011[\s.-]?)222[\s.-]?(?:\d[\s.-]?){6,9}\d(?![\w]|[.-]\d|\s\d)/g;
+function phoneSigns(text, add){
+ let m; NANP.lastIndex = 0;
+ while ((m = NANP.exec(text))) { const c = m[1] || m[2] || m[3] || m[4]; if (PLACES[c]) add(c, [m.index, m.index + m[0].length]); }
+ CC222.lastIndex = 0;
+ while ((m = CC222.exec(text))) add('+222', [m.index, m.index + m[0].length]);
+}
+const INTL_EN = a => a.code === '+222'
+ ? {t:'It has a phone number with the +222 country code, in West Africa', y:'The FCC warns about late-night calls from the +222 country code. It’s an international number, so calling back can cost you money. Don’t call back a number you don’t know.'}
+ : {t:'It has a phone number with area code ' + a.code + ', which is in ' + place(a.code, 'en', true), y:'Area code ' + a.code + ' looks like a U.S. number, but it’s an international number. The FTC warns about “one-ring” scam calls from area codes like this, often in the Caribbean. Calling back can cost you money. Don’t call back a number you don’t know.'};
+// A number someone typed in. kind: caribbean (an area code on the FTC list), intl222, intl (+ or 011 and not +1), us (an ordinary
+// 10-digit number), bad (not a phone number). Nothing here says an ordinary number is safe: caller ID can be faked.
+function phone(str, lang){
+ const s = String(str == null ? '' : str).replace(/[  ]/g, ' ').replace(/[‐-―−]/g, '-').trim();
+ const bad = {ok:false, kind:'bad'};
+ if (!s || !/^\+?[\d\s().-]+$/.test(s) || /\+/.test(s.slice(1))) return bad;
+ const d = s.replace(/\D/g, ''), plus = s[0] === '+';
+ const nanp = n => { const c = n.slice(0, 3); if (!/^[2-9]\d{2}[2-9]\d{6}$/.test(n)) return bad;
+  return PLACES[c] ? {ok:true, kind:'caribbean', code:c, place:place(c, lang), placeIn:place(c, lang, true), digits:n} : {ok:true, kind:'us', code:c, digits:n}; };
+ if (plus || /^011/.test(d)) {
+  const n = plus ? d : d.slice(3);
+  if (plus && n[0] === '1') return n.length === 11 ? nanp(n.slice(1)) : bad;
+  if (/^222/.test(n)) return n.length >= 9 && n.length <= 13 ? {ok:true, kind:'intl222', code:'222', digits:n} : bad;
+  return n.length >= 7 && n.length <= 15 && n[0] !== '0' ? {ok:true, kind:'intl', digits:n} : bad;
+ }
+ if (d.length === 11 && d[0] === '1') return nanp(d.slice(1));
+ if (d.length === 10) return nanp(d);
+ return bad;
+}
+ES.intlcode = a => a.code === '+222'
+ ? {t:'Tiene un número de teléfono con el código de país +222, de África Occidental', y:'La FCC advierte sobre llamadas a altas horas de la noche desde el código de país +222. Es un número internacional, así que devolver la llamada le puede costar dinero. No devuelva llamadas a números que no conoce.'}
+ : {t:'Tiene un número de teléfono con código de área ' + a.code + ', que está en ' + place(a.code, 'es', true), y:'El código de área ' + a.code + ' parece de EE. UU., pero es un número internacional. La FTC advierte sobre llamadas de estafa de “un solo timbre” desde códigos de área como este, a menudo del Caribe. Devolver la llamada le puede costar dinero. No devuelva llamadas a números que no conoce.'};
+VI.intlcode = a => a.code === '+222'
+ ? {t:'Có số điện thoại mang mã quốc gia +222, ở Tây Phi', y:'FCC cảnh báo về những cuộc gọi lúc khuya từ mã quốc gia +222. Đây là số quốc tế, nên gọi lại có thể làm quý vị tốn tiền. Đừng gọi lại số mà quý vị không biết.'}
+ : {t:'Có số điện thoại mang mã vùng ' + a.code + ', thuộc ' + place(a.code, 'vi', true), y:'Mã vùng ' + a.code + ' trông giống số ở Mỹ, nhưng thật ra là số quốc tế. FTC cảnh báo về các cuộc gọi lừa đảo “đổ chuông một tiếng” từ những mã vùng như thế này, thường ở vùng Caribe. Gọi lại có thể làm quý vị tốn tiền. Đừng gọi lại số mà quý vị không biết.'};
+ZH.intlcode = a => a.code === '+222'
+ ? {t:'含有国家代码为+222的电话号码，属于西非', y:'FCC提醒大家小心深夜来自+222国家代码的电话。这是国际号码，回拨可能会让您花钱。不认识的号码不要回拨。'}
+ : {t:'含有区号为' + a.code + '的电话号码，这个区号属于' + place(a.code, 'zh', true), y:'区号' + a.code + '看起来像美国号码，其实是国际号码。FTC提醒，有一种“响一声”的诈骗电话就来自这样的区号，常常在加勒比地区。回拨可能会让您花钱。不认识的号码不要回拨。'};
+TL.intlcode = a => a.code === '+222'
+ ? {t:'May numero ng telepono na may +222 na country code, sa West Africa', y:'Nagbababala ang FCC tungkol sa mga tawag sa dis-oras ng gabi mula sa +222 na country code. International number ito, kaya puwede kayong magastusan kapag tumawag pabalik. Huwag tawagan pabalik ang numerong hindi ninyo kilala.'}
+ : {t:'May numero ng telepono na may area code ' + a.code + ', na nasa ' + place(a.code, 'tl', true), y:'Mukhang numero sa U.S. ang area code ' + a.code + ', pero international number ito. Nagbababala ang FTC tungkol sa mga “one-ring” na scam call mula sa mga area code na tulad nito, madalas sa Caribbean. Puwede kayong magastusan kapag tumawag pabalik. Huwag tawagan pabalik ang numerong hindi ninyo kilala.'};
+// ---- Hidden sender details ----
+// People can paste an email's full original text (Gmail "Show original", Outlook "View message source" or
+// "View message details", Apple Mail "All Headers"). A header block is a run of "Name: value" lines (with folded
+// continuation lines that start with a space or tab) that has a From line, at least three fields, and at least
+// one field only real mail headers have (Received, Authentication-Results, Message-ID and so on), or Gmail's
+// SPF/DKIM/DMARC summary. Header-like lines anywhere else, like a forwarded "From:" in a message, are ignored.
+const HSTRONG = /^(received|authentication-results|arc-authentication-results|received-spf|return-path|message-id|dkim-signature|delivered-to|mime-version|x-originating-ip|x-received|x-google-smtp-source|arc-seal|arc-message-signature|x-ms-exchange-[a-z0-9-]+|x-mailer)$/i;
+const HSUMMARY = /^(SPF|DKIM|DMARC)$/;
+const HFIELD = /^([A-Za-z][A-Za-z0-9-]{0,60}):(?!\/\/)[ \t]*(.*)$/;
+const FREEMAIL = ['gmail.com','googlemail.com','yahoo.com','hotmail.com','outlook.com','aol.com','icloud.com','me.com','proton.me','protonmail.com','mail.com','gmx.com','live.com','msn.com','ymail.com','zoho.com','yandex.com'];
+// Other domains a brand really sends email from, beyond the ones in BRANDS.
+const HMORE = {'Cash App':['square.com','squareup.com'],'Apple':['me.com'],'Chase':['jpmorgan.com','jpmchase.com'],'Microsoft':['microsoftstore.com','xbox.com'],'Google':['youtube.com','googlemail.com'],'Facebook':['instagram.com'],'Instagram':['facebookmail.com','facebook.com'],'Norton':['nortonlifelock.com'],'Medicare':['hhs.gov','cms.gov'],'Venmo':['paypal.com']};
+const HSAFE = b => b[3].concat(HMORE[b[0]] || []);
+// Words that can sit next to a company name in a sender name without making it a person's name ("Chase Online Banking").
+const HGENERIC = /^(the|from|of|and|by|at|on|for|team|support|service|services|customer|customers|care|help|helpdesk|desk|center|centre|alert|alerts|security|account|accounts|billing|notification|notifications|notice|notices|no-?reply|do-?not-?reply|online|bank|banking|official|department|dept|fraud|prevention|protection|info|information|mail|email|update|updates|payment|payments|rewards|card|cards|member|members|prime|store|shop|shipping|delivery|express|tracking|order|orders|support-team|inc|llc|corp|co|com|net|org|us|usa|america|na|n\.a|id|pay|cloud|wallet|verification|verify|admin|administrator|safety|sign-?in|login|secure|services?)$/i;
+function hdecode(s){
+ // =?UTF-8?B?...?= and =?UTF-8?Q?...?= words in names and subjects
+ return s.replace(/\?=\s+=\?/g, '?==?').replace(/=\?([\w-]+)\?([BbQq])\?([^?]*)\?=/g, (all, cs, enc, data) => {
+  try {
+   let bytes;
+   if (enc === 'B' || enc === 'b') { const bin = typeof atob === 'function' ? atob(data) : Buffer.from(data, 'base64').toString('binary'); bytes = Uint8Array.from(bin, c => c.charCodeAt(0)); }
+   else { const q = data.replace(/_/g, ' '); const out = []; for (let i = 0; i < q.length; i++) { if (q[i] === '=' && /^[0-9a-f]{2}$/i.test(q.substr(i + 1, 2))) { out.push(parseInt(q.substr(i + 1, 2), 16)); i += 2; } else out.push(q.charCodeAt(i) & 255); } bytes = Uint8Array.from(out); }
+   return new TextDecoder(cs.toLowerCase()).decode(bytes);
+  } catch (e) { return all; }
+ });
+}
+function haddr(v){
+ // "Name" <a@b.com>, Name <a@b.com>, a@b.com (Name), a@b.com
+ const out = [];
+ const re = /<\s*([^<>\s@]+@[^<>\s@]+)\s*>|([A-Za-z0-9._%+'=-]+@(?:[A-Za-z0-9-]+\.)+[A-Za-z]{2,})/g; let m;
+ while ((m = re.exec(v))) {
+  const addr = (m[1] || m[2]).toLowerCase().replace(/[>.,;]+$/, ''), dom = addr.split('@').pop();
+  if (!/^(?:[a-z0-9-]+\.)+[a-z]{2,}$/.test(dom)) continue;
+  let name = '';
+  if (m[1]) { const before = v.slice(0, m.index); const cut = before.lastIndexOf(','); name = before.slice(cut + 1).trim().replace(/^"(.*)"$/, '$1').replace(/^'(.*)'$/, '$1').trim(); }
+  else { const after = /^\s*\(([^)]*)\)/.exec(v.slice(m.index + m[0].length)); if (after) name = after[1].trim(); }
+  out.push({addr, domain: dom, reg: reg(dom), name: hdecode(name)});
+ }
+ return out;
+}
+function hblocks(text){
+ const lines = []; let at = 0;
+ for (const l of text.split('\n')) { lines.push({s: l.replace(/\r$/, ''), a: at, b: at + l.length}); at += l.length + 1; }
+ const blocks = []; let cur = null;
+ const close = () => { if (cur) blocks.push(cur); cur = null; };
+ for (const ln of lines) {
+  const m = HFIELD.exec(ln.s);
+  if (m) { if (!cur) cur = {fields: [], a: ln.a, b: ln.b}; cur.fields.push({name: m[1], low: m[1].toLowerCase(), value: m[2], a: ln.a, b: ln.b}); cur.b = ln.b; continue; }
+  if (cur && /^[ \t]+\S/.test(ln.s)) { const f = cur.fields[cur.fields.length - 1]; f.value += ' ' + ln.s.trim(); f.b = ln.b; cur.b = ln.b; continue; }
+  close();
+ }
+ close();
+ return blocks.filter(bk => bk.fields.length >= 3 && bk.fields.some(f => f.low === 'from') && bk.fields.some(f => HSTRONG.test(f.name) || HSUMMARY.test(f.name)));
+}
+const HRES = v => { const m = /^\W*([a-z]+)/i.exec(v || ''); return m ? m[1].toLowerCase() : ''; };
+function hparse(text){
+ if (!/:/.test(text) || !/^from:/im.test(text)) return null;
+ const blocks = hblocks(text);
+ if (!blocks.length) return null;
+ const fields = blocks.flatMap(b => b.fields);
+ const first = n => fields.find(f => f.low === n);
+ const fromF = first('from'), subjF = first('subject');
+ const from = fromF ? haddr(fromF.value)[0] || null : null;
+ const replyF = first('reply-to'), reply = replyF ? haddr(replyF.value) : [];
+ const retF = first('return-path'), ret = retF ? haddr(retF.value)[0] || null : null;
+ // Sender checks. The topmost Authentication-Results is the one the receiving mail service added; lower ones can be faked.
+ const auth = {spf: '', dkim: '', dmarc: '', source: '', span: null};
+ const ar = first('authentication-results');
+ if (ar) {
+  const v = ar.value.replace(/\([^()]*\)/g, ' '); let m; const dk = []; const re = /\b(spf|dkim|dmarc)\s*=\s*([a-z]+)/gi;
+  while ((m = re.exec(v))) { const k = m[1].toLowerCase(), r = m[2].toLowerCase(); if (k === 'dkim') dk.push(r); else if (!auth[k]) auth[k] = r; }
+  auth.dkim = dk.includes('pass') ? 'pass' : dk[0] || '';
+  auth.source = 'Authentication-Results'; auth.span = [ar.a, ar.b];
+ }
+ const rs = first('received-spf');
+ if (!auth.spf && rs) { auth.spf = HRES(rs.value); if (!auth.span) { auth.source = 'Received-SPF'; auth.span = [rs.a, rs.b]; } }
+ for (const k of ['spf', 'dkim', 'dmarc']) {
+  const f = fields.find(x => x.name === k.toUpperCase());
+  if (!auth[k] && f) { auth[k] = HRES(f.value); if (!auth.span) { auth.source = 'summary'; auth.span = [f.a, f.b]; } }
+ }
+ // Sender checks that point at different lines: highlight each failing line.
+ const authSpans = k => { const out = []; if (ar && new RegExp('\\b' + k + '\\s*=', 'i').test(ar.value)) out.push([ar.a, ar.b]); else if (k === 'spf' && rs) out.push([rs.a, rs.b]); else { const f = fields.find(x => x.name === k.toUpperCase()); if (f) out.push([f.a, f.b]); } return out; };
+ const findings = [];
+ const brandOf = d => BRANDS.find(b => HSAFE(b).includes(d));
+ const officialAll = BRANDS.flatMap(HSAFE);
+ const fromBrandish = from && officialAll.includes(from.reg) ? BRANDS.filter(b => HSAFE(b).includes(from.reg)) : [];
+ const BAD = ['fail', 'hardfail', 'permerror'];
+ const strong = [], mild = [], spans = [];
+ const dmarcPass = auth.dmarc === 'pass';
+ if (auth.dmarc === 'fail') { strong.push('DMARC'); spans.push(...authSpans('dmarc')); }
+ if (BAD.includes(auth.spf)) { (dmarcPass ? mild : strong).push('SPF'); spans.push(...authSpans('spf')); }
+ if (BAD.includes(auth.dkim)) { (dmarcPass ? mild : strong).push('DKIM'); spans.push(...authSpans('dkim')); }
+ if (auth.spf === 'softfail' && !dmarcPass) { mild.push('SPF'); spans.push(...authSpans('spf')); }
+ if ((auth.dmarc === 'none' || auth.dmarc === 'softfail') && fromBrandish.length) { mild.push('DMARC'); spans.push(...authSpans('dmarc')); }
+ const uniq = s => [...new Set(s)].sort((a, b) => ['SPF', 'DKIM', 'DMARC'].indexOf(a) - ['SPF', 'DKIM', 'DMARC'].indexOf(b));
+ const dspans = s => s.filter((x, i) => s.findIndex(y => y[0] === x[0] && y[1] === x[1]) === i);
+ if (strong.length) findings.push({id: 'hdrfail', w: 3, args: {which: uniq(strong)}, spans: dspans(spans)});
+ else if (mild.length) findings.push({id: 'hdrweak', w: 1, args: {which: uniq(mild)}, spans: dspans(spans)});
+ if (from) {
+  // Replies go somewhere else. For free mail (gmail.com and the like) compare the whole address.
+  for (const r of reply) {
+   const free = FREEMAIL.includes(from.reg) && r.reg === from.reg;
+   const differs = free ? r.addr !== from.addr : r.reg !== from.reg;
+   const sameBrand = BRANDS.some(b => HSAFE(b).includes(from.reg) && HSAFE(b).includes(r.reg));
+   if (differs && !sameBrand) { findings.push({id: 'hdrreply', w: 2, args: {from: free ? from.addr : from.reg, reply: free ? r.addr : r.reg}, spans: [[replyF.a, replyF.b]]}); break; }
+  }
+  // Bounces go somewhere else: common with mailing services, so only a note.
+  if (ret && ret.reg !== from.reg && !BRANDS.some(b => HSAFE(b).includes(from.reg) && HSAFE(b).includes(ret.reg)))
+   findings.push({id: 'hdrreturn', w: 0, note: true, args: {from: from.reg, ret: ret.reg}, spans: [[retF.a, retF.b]]});
+  // The name shown says it's a company, but the address isn't that company's.
+  const nm = from.name;
+  if (nm && !officialAll.includes(from.reg)) {
+   const b = BRANDS.find(x => x[1].test(nm));
+   if (b) {
+    const rest = nm.replace(b[1], ' ').replace(/[®™©]/g, ' ').split(/[\s,.:;|&()\/'"!-]+/).filter(Boolean);
+    if (rest.every(w => HGENERIC.test(w) || /^\d+$/.test(w) || BRANDS.some(x => x[1].test(w))))
+     findings.push({id: 'hdrbrand', w: 3, args: {b: b[0], d: from.reg, real: b[3][0]}, spans: [[fromF.a, fromF.b]], fromSpan: [fromF.a, fromF.b]});
+   }
+  }
+ }
+ // The body scan sees the From and Subject lines but not the rest of the header blocks.
+ const keep = [fromF, subjF].filter(Boolean).map(f => [f.a, f.b]);
+ let masked = '';
+ { let at = 0; const hide = blocks.map(b => [b.a, b.b]);
+  for (const [a, b] of hide) {
+   masked += text.slice(at, a); let seg = '';
+   for (let i = a; i < b; i++) { const c = text[i]; seg += c === '\n' || keep.some(k => i >= k[0] && i < k[1]) ? c : ' '; }
+   masked += seg; at = b;
+  }
+  masked += text.slice(at);
+ }
+ return {from, replyTo: reply, returnPath: ret, subject: subjF ? hdecode(subjF.value) : '', auth: {spf: auth.spf, dkim: auth.dkim, dmarc: auth.dmarc, source: auth.source}, blocks: blocks.map(b => [b.a, b.b]), findings, masked, fromSpan: fromF ? [fromF.a, fromF.b] : null};
+}
+const HDR_EN = {
+ hdrfail: a => ({t: 'The email failed the checks that show who really sent it', y: 'The hidden details show it failed ' + a.which.join(' and ') + '. These checks confirm an email really came from the address in the “From” line. A failure often means someone is pretending to be that sender.'}),
+ hdrweak: a => ({t: 'One sender check didn’t fully pass', y: 'The hidden details show a weak result for ' + a.which.join(' and ') + '. Some real emails have this too, so on its own it’s only a small sign.'}),
+ hdrreply: a => ({t: 'Replies would go to a different address', y: 'It comes from ' + a.from + ', but if you reply, your answer goes to ' + a.reply + '. Scammers do this so your reply reaches them.'}),
+ hdrbrand: a => ({t: 'The sender name says ' + a.b + ', but the email address doesn’t', y: 'The name shown is ' + a.b + ', but the email came from ' + a.d + '. ' + a.b + ' sends email from ' + a.real + '. Anyone can type any name in the “From” line.'}),
+ hdrreturn: a => ({t: 'Bounced mail goes to a different address', y: 'Copies that can’t be delivered go to ' + a.ret + ', not ' + a.from + '. Mailing services often do this, so on its own it’s usually fine.'})
+};
+Object.assign(ES, {
+ hdrfail: a => ({t: 'El correo no pasó las pruebas que muestran quién lo envió de verdad', y: 'Los detalles ocultos muestran que falló ' + a.which.join(' y ') + '. Estas pruebas confirman que un correo de verdad viene de la dirección que aparece en la línea “From”. Si fallan, muchas veces alguien se está haciendo pasar por ese remitente.'}),
+ hdrweak: a => ({t: 'Una prueba del remitente no pasó del todo', y: 'Los detalles ocultos muestran un resultado débil en ' + a.which.join(' y ') + '. Algunos correos de verdad también lo tienen, así que por sí solo es una señal pequeña.'}),
+ hdrreply: a => ({t: 'Las respuestas irían a otra dirección', y: 'El correo viene de ' + a.from + ', pero si usted responde, su respuesta va a ' + a.reply + '. Los estafadores hacen esto para que su respuesta les llegue a ellos.'}),
+ hdrbrand: a => ({t: 'El nombre del remitente dice ' + nom(a.b) + ', pero la dirección de correo no', y: 'El nombre que aparece es ' + nom(a.b) + ', pero el correo vino de ' + a.d + '. ' + Cap(nom(a.b)) + ' manda sus correos desde ' + a.real + '. Cualquiera puede escribir cualquier nombre en la línea “From”.'}),
+ hdrreturn: a => ({t: 'El correo rebotado va a otra dirección', y: 'Las copias que no se pueden entregar van a ' + a.ret + ', no a ' + a.from + '. Los servicios de envío de correos hacen esto a menudo, así que por sí solo normalmente no es nada.'})
+});
+Object.assign(VI, {
+ hdrfail: a => ({t: 'Email này không vượt qua các bước kiểm tra cho biết ai thật sự gửi nó', y: 'Phần thông tin ẩn cho thấy email không đạt ' + a.which.join(' và ') + '. Các bước kiểm tra này xác nhận email thật sự đến từ địa chỉ ghi ở dòng “From”. Nếu không đạt, thường là có người đang giả làm người gửi đó.'}),
+ hdrweak: a => ({t: 'Một bước kiểm tra người gửi chưa đạt hẳn', y: 'Phần thông tin ẩn cho thấy kết quả yếu ở ' + a.which.join(' và ') + '. Một số email thật cũng bị như vậy, nên riêng điều này chỉ là dấu hiệu nhỏ.'}),
+ hdrreply: a => ({t: 'Thư trả lời sẽ đi đến một địa chỉ khác', y: 'Email này gửi từ ' + a.from + ', nhưng nếu quý vị trả lời, thư sẽ đi đến ' + a.reply + '. Kẻ lừa đảo làm vậy để thư trả lời của quý vị đến tay họ.'}),
+ hdrbrand: a => ({t: 'Tên người gửi ghi là ' + VN(a.b) + ', nhưng địa chỉ email thì không phải', y: 'Tên hiện ra là ' + VN(a.b) + ', nhưng email được gửi từ ' + a.d + '. ' + VN(a.b) + ' gửi email từ ' + a.real + '. Ai cũng có thể gõ bất kỳ tên nào vào dòng “From”.'}),
+ hdrreturn: a => ({t: 'Thư bị trả lại sẽ đi đến một địa chỉ khác', y: 'Những bản không gửi được của email này sẽ đi đến ' + a.ret + ', không phải ' + a.from + '. Các dịch vụ gửi thư hàng loạt thường làm vậy, nên riêng điều này thường không sao.'})
+});
+Object.assign(ZH, {
+ hdrfail: a => ({t: '这封邮件没有通过证明真实发件人的检查', y: '隐藏的邮件详情显示它没有通过' + a.which.join('和') + '检查。这些检查用来确认邮件确实来自“From”一栏里的地址。没有通过，常常说明有人在冒充这个发件人。'}),
+ hdrweak: a => ({t: '有一项发件人检查没有完全通过', y: '隐藏的邮件详情显示' + a.which.join('和') + '的结果不够可靠。有些真的邮件也会这样，所以单看这一点只是个小迹象。'}),
+ hdrreply: a => ({t: '回信会寄到另一个地址', y: '这封邮件来自' + a.from + '，但如果您回复，回信会寄到' + a.reply + '。骗子这样做，是为了让您的回信落到他们手里。'}),
+ hdrbrand: a => ({t: '发件人名字写的是' + ZN(a.b) + '，但邮件地址不是', y: '显示的名字是' + ZN(a.b) + '，但邮件是从' + a.d + '发出的。' + ZN(a.b) + '的邮件是从' + a.real + '发出的。任何人都可以在“From”一栏随便写名字。'}),
+ hdrreturn: a => ({t: '退回的邮件会寄到另一个地址', y: '这封邮件如果送不到，退信会寄到' + a.ret + '，而不是' + a.from + '。群发邮件的服务常常这样做，所以单看这一点通常没问题。'})
+});
+Object.assign(TL, {
+ hdrfail: a => ({t: 'Hindi pumasa ang email sa mga pagsusuring nagpapakita kung sino talaga ang nagpadala', y: 'Ipinapakita ng mga nakatagong detalye na hindi ito pumasa sa ' + a.which.join(' at ') + '. Kinukumpirma ng mga pagsusuring ito na talagang galing ang email sa address na nasa linyang “From”. Kapag hindi pumasa, kadalasan may nagpapanggap na siya ang nagpadala.'}),
+ hdrweak: a => ({t: 'May isang pagsusuri sa nagpadala na hindi lubos na pumasa', y: 'Ipinapakita ng mga nakatagong detalye na mahina ang resulta ng ' + a.which.join(' at ') + '. Nangyayari din ito sa ilang totoong email, kaya maliit na palatandaan lang ito kung ito lang.'}),
+ hdrreply: a => ({t: 'Sa ibang address mapupunta ang sagot ninyo', y: 'Galing ito sa ' + a.from + ', pero kapag sumagot kayo, mapupunta ang sagot ninyo sa ' + a.reply + '. Ginagawa ito ng mga scammer para sa kanila mapunta ang sagot ninyo.'}),
+ hdrbrand: a => ({t: TN(a.b) + ' ang nakasulat na pangalan ng nagpadala, pero hindi ang email address', y: TN(a.b) + ' ang pangalang nakikita, pero galing ang email sa ' + a.d + '. Sa ' + a.real + ' nagpapadala ng email ang ' + TN(a.b) + '. Kahit sino ay puwedeng mag-type ng kahit anong pangalan sa linyang “From”.'}),
+ hdrreturn: a => ({t: 'Sa ibang address napupunta ang mga bumalik na email', y: 'Ang mga kopyang hindi maihatid ay napupunta sa ' + a.ret + ', hindi sa ' + a.from + '. Madalas itong gawin ng mga mailing service, kaya kadalasan ayos lang ito kung ito lang.'})
+});
+// SC.headers(text, lang): the hidden sender details, or null when the text has no email header block.
+function headers(text, lang){
+ const H = hparse(String(text == null ? '' : text));
+ if (!H) return null;
+ const D = {es: ES, vi: VI, zh: ZH, tl: TL}[lang];
+ const findings = H.findings.map(f => { const e = (D && D[f.id]) || HDR_EN[f.id], o = e(f.args); return {id: f.id, w: f.w, note: !!f.note, t: o.t, y: o.y, args: f.args, spans: f.spans}; });
+ return {from: H.from, replyTo: H.replyTo, returnPath: H.returnPath, subject: H.subject, auth: H.auth, blocks: H.blocks, findings};
+}
 const TR = {es:ES, vi:VI, zh:ZH, tl:TL};
 function check(text,lang){
  // Phones type curly quotes (’ “ ”) and no-break spaces; match them like plain ones. Same length, so highlights still line up.
  text=String(text==null?'':text).replace(/[\u2018\u2019\u201B\u02BC\u2032]/g,"'").replace(/[\u201C\u201D\u201E\u2033]/g,'"').replace(/[\u00A0\u202F]/g,' ');
+ // A pasted email's full original: the body rules read only the From and Subject lines of its header block (same length, so highlights line up).
+ const H0=hparse(text),orig=text;if(H0)text=H0.masked;
  const fired=[],args={};const add=(id,w,t,y,spans,a)=>{const f=fired.find(x=>x.id===id);if(f){f.spans.push(...spans);return}fired.push({id,w,t,y,spans:[...spans]});if(a)args[id]=a;};
  const ft=fold(text);
  const xon=xlangs(text,lang),vf=xon.vi?vfold(text):null,zt=xon.zh?zfold(text):null;
@@ -872,6 +1152,7 @@ function check(text,lang){
    if(!spans.some(x=>x[0]===a&&x[1]===b))spans.push([a,b]);}}
   if(spans.length)add(r.id,r.w,r.t,r.y,spans);
  }
+ phoneSigns(text,(code,sp)=>{const o=INTL_EN({code});add('intlcode',3,o.t,o.y,[sp],{code});});
  const has=id=>fired.some(f=>f.id===id);
  const L=links(text);
  const brandsInText=BRANDS.filter(b=>b[1].test(text));
@@ -920,6 +1201,11 @@ function check(text,lang){
    if(claims||(gov&&asks))add('freemail',3,'It claims to be a company or agency but uses a free email account','The sender is a personal '+r+' address. Real companies and government offices email from their own domain.',sp,{r});
   }
  }
+ if(H0)for(const f of H0.findings){
+  // a name-versus-address mismatch the sender-address checks already reported on the same From line
+  if(f.id==='hdrbrand'&&fired.some(x=>['lookalikesender','fakesender','freemail'].includes(x.id)&&x.spans.some(s=>s[0]<f.fromSpan[1]&&s[1]>f.fromSpan[0])))continue;
+  const o=HDR_EN[f.id](f.args);add(f.id,f.w,o.t,o.y,f.spans,f.args);if(f.note)fired.find(x=>x.id===f.id).note=true;
+ }
  // weights that depend on context
  const strong=fired.some(f=>f.w>=2&&!['urgent','app','stranger','generic','click','call'].includes(f.id));
  for(const f of fired){
@@ -935,14 +1221,14 @@ function check(text,lang){
   if(f.id==='stranger'&&(has('invest')||has('crypto')||has('romance')))f.w=2;
   if(f.id==='secrecy'&&(has('gift')||has('wire')||has('crypto')||has('p2p')||has('family')))f.w=3;
  }
- const sig=fired.filter(f=>f.w>0).sort((a,b)=>b.w-a.w);
+ const sig=fired.filter(f=>f.w>0||f.note).sort((a,b)=>b.w-a.w);
  const score=sig.reduce((a,f)=>a+f.w,0);
  const max=sig.length?sig[0].w:0;
- const level=!text.trim()?-1:(score>=6||max>=4)?3:score>=3?2:score>=1?1:0;
+ const level=!orig.trim()?-1:(score>=6||max>=4)?3:score>=3?2:score>=1?1:0;
  const D=TR[lang];if(D)for(const f of sig){const e=D[f.id];if(!e)continue;const o=typeof e==='function'?e(args[f.id]||{}):e;f.t=o.t;f.y=o.y;}
  return {level,score,signs:sig,links:L,brands:brandsInText.map(b=>b[0])};
 }
-return {check,ES,VI,ZH,TL};
+return {check,phone,place,headers,ES,VI,ZH,TL};
 })();
 
 {
@@ -983,10 +1269,10 @@ const LEVELS={en:[
  {h:'Señales fuertes de estafa',p:'Esto parece una estafa. No responda, no toque enlaces, no llame a los números que trae y no mande dinero.',c:'var(--red)'}
 ]};
 const ICON=[
- '<svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24" fill="var(--green)"/><path d="M15 27l7 7 15-16" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
- '<svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24" fill="var(--amber)"/><rect x="23" y="12" width="6" height="18" rx="3" fill="#fff"/><circle cx="26" cy="38" r="3.5" fill="#fff"/></svg>',
- '<svg viewBox="0 0 52 52" aria-hidden="true"><path d="M26 3L50 47H2Z" fill="var(--orange)" stroke-linejoin="round"/><rect x="23" y="17" width="6" height="16" rx="3" fill="#fff"/><circle cx="26" cy="40" r="3.5" fill="#fff"/></svg>',
- '<svg viewBox="0 0 52 52" aria-hidden="true"><path d="M16 2h20l14 14v20L36 50H16L2 36V16Z" fill="var(--red)"/><path d="M17 17l18 18M35 17L17 35" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg>'
+ '<svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24" fill="var(--green)"/><path d="M15 27l7 7 15-16" fill="none" stroke="var(--btnink)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ '<svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24" fill="var(--amber)"/><rect x="23" y="12" width="6" height="18" rx="3" fill="var(--btnink)"/><circle cx="26" cy="38" r="3.5" fill="var(--btnink)"/></svg>',
+ '<svg viewBox="0 0 52 52" aria-hidden="true"><path d="M26 3L50 47H2Z" fill="var(--orange)" stroke-linejoin="round"/><rect x="23" y="17" width="6" height="16" rx="3" fill="var(--btnink)"/><circle cx="26" cy="40" r="3.5" fill="var(--btnink)"/></svg>',
+ '<svg viewBox="0 0 52 52" aria-hidden="true"><path d="M16 2h20l14 14v20L36 50H16L2 36V16Z" fill="var(--red)"/><path d="M17 17l18 18M35 17L17 35" stroke="var(--btnink)" stroke-width="5" stroke-linecap="round"/></svg>'
 ];
 const TIPS={en:{
  family:'Hang up or stop replying, then call your family member on the number you already have for them. Ask a question only they would know.',
@@ -1016,7 +1302,8 @@ const TIPS={en:{
  recovery:'Real agencies don’t charge to get your money back. Report the first scam at ic3.gov or reportfraud.ftc.gov for free.',
  sext:'Don’t reply and don’t pay. Block the account, save the messages, and report it at ic3.gov. Paying usually leads to more demands.',
  newnum:'Text or call the person at the number you already have to check it’s really them.',
- secret:'If you already shared a code or password, change that account’s password now and call the company.'
+ secret:'If you already shared a code or password, change that account’s password now and call the company.',
+ intlcode:'Don’t call the number back. If you don’t make international calls, you can ask your phone company to block them. Check your phone bill for charges you don’t recognize.'
 },es:{
  family:'Cuelgue o deje de responder, y luego llame a su familiar al número que usted ya tiene. Hágale una pregunta que solo esa persona sabría.',
  remote:'Si ya dejó que alguien entrara a su computadora, desconéctela de internet y pida a alguien de confianza o a un taller de reparación de su zona que la revise.',
@@ -1044,7 +1331,8 @@ const TIPS={en:{
  recovery:'Las agencias de verdad no cobran por recuperar su dinero. Reporte gratis la primera estafa en ic3.gov o reportefraude.ftc.gov.',
  sext:'No responda y no pague. Bloquee la cuenta, guarde los mensajes y repórtelo en ic3.gov. Pagar casi siempre trae más exigencias.',
  newnum:'Mande un mensaje o llame a la persona al número que usted ya tiene, para confirmar que de verdad es ella.',
- secret:'Si ya compartió un código o una contraseña, cambie ahora mismo la contraseña de esa cuenta y llame a la compañía.'
+ secret:'Si ya compartió un código o una contraseña, cambie ahora mismo la contraseña de esa cuenta y llame a la compañía.',
+ intlcode:'No devuelva la llamada a ese número. Si usted no hace llamadas internacionales, puede pedirle a su compañía telefónica que las bloquee. Revise su factura de teléfono por si hay cargos que no reconoce.'
 }};
 const GUIDE={en:[
  ['Tolls, tickets and packages','A text says you owe a small toll, traffic ticket or delivery fee, with a link to pay.','Small amount, tight deadline, odd link.'],
@@ -1186,7 +1474,8 @@ TIPS:{
  recovery:'Cơ quan thật không thu phí để lấy lại tiền cho quý vị. Hãy báo cáo vụ lừa đầu tiên miễn phí tại ic3.gov hoặc reportfraud.ftc.gov.',
  newnum:'Hãy nhắn tin hoặc gọi người đó theo số quý vị đã có để chắc chắn đúng là họ.',
  secret:'Nếu quý vị đã lỡ đưa mã số hay mật khẩu, hãy đổi mật khẩu tài khoản đó ngay và gọi cho công ty.',
- official:'Hãy cúp máy. Tự tìm số điện thoại chính thức của cơ quan đó và gọi để hỏi.'
+ official:'Hãy cúp máy. Tự tìm số điện thoại chính thức của cơ quan đó và gọi để hỏi.',
+ intlcode:'Đừng gọi lại số đó. Nếu quý vị không gọi quốc tế, có thể nhờ công ty điện thoại chặn các cuộc gọi đi quốc tế. Hãy xem hóa đơn điện thoại có khoản phí nào lạ không.'
 },
 GUIDE:[
  ['Phí cầu đường, giấy phạt và bưu kiện','Tin nhắn nói quý vị nợ một khoản phí cầu đường nhỏ, tiền phạt giao thông hay phí giao hàng, kèm link để trả.','Số tiền nhỏ, hạn chót gấp, link lạ.'],
@@ -1299,7 +1588,8 @@ TIPS:{
  recovery:'真正的机构不会收费帮您追回钱。请免费到ic3.gov或reportfraud.ftc.gov举报第一次被骗的经过。',
  newnum:'请用您原来就有的号码给对方发短信或打电话，确认真的是本人。',
  secret:'如果您已经给出了验证码或密码，请马上更改那个账户的密码，并打电话给该公司。',
- official:'挂断电话。自己查到该机构的官方电话号码，再打过去问清楚。'
+ official:'挂断电话。自己查到该机构的官方电话号码，再打过去问清楚。',
+ intlcode:'不要回拨这个号码。如果您不打国际电话，可以请电话公司封锁拨出的国际电话。查看电话账单上有没有您不认识的费用。'
 },
 GUIDE:[
  ['过路费、罚单和包裹','短信说您欠一小笔过路费、交通罚款或运费，并附上付款链接。','金额小、期限紧、链接怪。'],
@@ -1412,7 +1702,8 @@ TIPS:{
  recovery:'Hindi naniningil ang totoong ahensya para mabawi ang pera ninyo. I-report nang libre ang unang scam sa ic3.gov o reportfraud.ftc.gov.',
  newnum:'I-text o tawagan ang tao sa numerong alam na ninyo para matiyak na siya talaga ito.',
  secret:'Kung naibigay na ninyo ang isang code o password, palitan agad ang password ng account na iyon at tawagan ang kompanya.',
- official:'Ibaba ang telepono. Kayo mismo ang maghanap ng opisyal na numero ng ahensyang iyon at tumawag para magtanong.'
+ official:'Ibaba ang telepono. Kayo mismo ang maghanap ng opisyal na numero ng ahensyang iyon at tumawag para magtanong.',
+ intlcode:'Huwag tawagan pabalik ang numero. Kung hindi kayo tumatawag sa ibang bansa, puwede ninyong hilingin sa phone company ninyo na i-block ang mga international call. Tingnan ang phone bill ninyo kung may singil na hindi ninyo alam.'
 },
 GUIDE:[
  ['Toll, ticket at package','May text na nagsasabing may maliit kayong utang na toll, traffic ticket o delivery fee, may kasamang link para magbayad.','Maliit na halaga, madaliang deadline, kakaibang link.'],
@@ -1477,8 +1768,13 @@ HTML:{
  print:'I-print ang card na ito',
  footer:'<b>Pantulong lang ito, hindi hatol.</b> Naghahanap ito ng mga pattern na makikita sa mga karaniwang scam, batay sa pampublikong payo ng FTC, FBI at AARP. Puwede itong makalampas sa mga bagong trick, at kung minsan ay may babala kahit totoong mensahe. Hindi nito masusuri kung sino talaga ang nagpadala ng mensahe o kung ligtas ang isang link. Kapag may duda, direktang tiyakin sa kompanya, gamit ang numero o website na pinagkakatiwalaan na ninyo.'
 }};
+// r6b page text: skip link, hidden-details help, one-page family guide
+Object.assign(ES_HTML,{"skip": "Saltar al revisor de mensajes", "hdrhelp": "<summary>¿Cómo veo los detalles ocultos?</summary><div class=\"hbody\"><p>Un correo tiene detalles ocultos que muestran de dónde vino de verdad. En una computadora, cópielos y péguelos en el cuadro de arriba. Así la herramienta también revisa si el correo pasó las pruebas del remitente, si las respuestas irían a otro lugar y si el nombre del remitente coincide con su dirección.</p><ul><li><b>Gmail:</b> abra el correo, haga clic en los tres puntos junto al botón de responder y elija la opción para ver el original (en inglés se llama <b lang=\"en\">Show original</b>). Después, use el botón para copiarlo (<span lang=\"en\">Copy to clipboard</span>).</li><li><b>Outlook:</b> abra el correo, haga clic en los tres puntos, elija la opción de ver y luego la de ver los detalles del mensaje (en inglés: <b lang=\"en\">View</b> y <b lang=\"en\">View message details</b>, o en algunas versiones <b lang=\"en\">View message source</b>).</li><li><b>Apple Mail:</b> abra el correo y, en la barra de menús de arriba, elija el menú de ver, luego el del mensaje y luego todos los encabezados (en inglés: <b lang=\"en\">View › Message › All Headers</b>). Después, seleccione todo el correo y cópielo.</li></ul><p class=\"note\">Si su programa de correo está en español, los menús aparecen en español. Los detalles se quedan en su dispositivo, igual que todo lo que pegue aquí.</p></div>", "printguide": "Imprimir una guía de una página", "pguide": "<h3>¿Es una estafa? Guía para toda la familia</h3><p class=\"sub\">Si una llamada, un mensaje o un correo hace cualquiera de estas cosas, casi siempre es una estafa.</p><ul><li>Le pide pagar con <b>tarjetas de regalo, criptomonedas, un cajero de Bitcoin, Zelle, Cash App, un giro o efectivo por mensajero</b>.</li><li>Le pide un <b>código</b> que le llegó al teléfono, o su <b>contraseña, PIN o número de Seguro Social</b>.</li><li>Le dice que <b>mueva su dinero</b> para protegerlo.</li><li>Dice que un familiar está en <b>problemas</b> y le pide guardar el secreto.</li><li>Le apura con <b>arresto, multas, deportación, cortes de servicio o una cuenta bloqueada</b> si no actúa ya.</li><li>Dice que su computadora tiene un <b>virus</b> y pide conectarse a ella.</li><li>Dice que usted <b>ganó</b> algo, o le ofrece dinero fácil por tareas sencillas en internet.</li><li>Dice que hay un problema con un <b>paquete, un peaje o una multa</b>, y manda un enlace para pagar.</li><li>Llega de un <b>número nuevo</b> y dice ser alguien que usted conoce.</li></ul><h4>Nunca le mande esto a alguien que le contactó</h4><ul class=\"nev\"><li><b>Tarjetas de regalo</b> ni sus números.</li><li><b>Criptomonedas</b>, ni efectivo por un cajero de Bitcoin.</li><li>Un <b>código</b> que le llegó al teléfono.</li><li>Dinero por <b>giro</b>, ni efectivo.</li></ul><h4>Cuelgue y vuelva a llamar</h4><p>Cuelgue o no responda. Después llame usted al número que está en su tarjeta o su estado de cuenta, o en el sitio web oficial de la compañía, escribiendo la dirección usted mismo. Nunca use un número ni un enlace del mensaje. Hable con alguien de confianza antes de mandar nada.</p><div class=\"trust\"><p><b>Alguien de confianza</b></p><p>Nombre: <span class=\"blank\"></span></p><p>Teléfono: <span class=\"blank\"></span></p></div><p class=\"site\"><b>Revise un mensaje gratis:</b> https://dean-plude.github.io/scam-checker/</p>"});
+Object.assign(XL.vi.HTML,{"skip": "Đi thẳng đến ô kiểm tra tin nhắn", "hdrhelp": "<summary>Làm sao để xem phần thông tin ẩn?</summary><div class=\"hbody\"><p>Mỗi email có phần thông tin ẩn cho biết nó thật sự đến từ đâu. Trên máy tính, hãy chép phần đó và dán vào ô ở trên. Khi đó công cụ sẽ xem thêm email có vượt qua các bước kiểm tra người gửi không, thư trả lời có bị chuyển đến chỗ khác không, và tên người gửi có khớp với địa chỉ không.</p><ul><li><b>Gmail:</b> mở email, bấm vào dấu ba chấm bên cạnh nút trả lời, rồi chọn mục xem bản gốc (tiếng Anh là <b lang=\"en\">Show original</b>). Sau đó bấm nút chép (<span lang=\"en\">Copy to clipboard</span>).</li><li><b>Outlook:</b> mở email, bấm vào dấu ba chấm, chọn mục xem, rồi chọn mục xem chi tiết thư (tiếng Anh là <b lang=\"en\">View</b> và <b lang=\"en\">View message details</b>; một số phiên bản ghi là <b lang=\"en\">View message source</b>).</li><li><b>Apple Mail:</b> mở email, rồi trên thanh menu ở trên cùng chọn mục xem, rồi mục thư, rồi mục hiện tất cả tiêu đề (tiếng Anh là <b lang=\"en\">View › Message › All Headers</b>). Sau đó chọn toàn bộ email và chép lại.</li></ul><p class=\"note\">Nếu chương trình email của quý vị dùng tiếng Việt, tên các mục sẽ hiện bằng tiếng Việt. Thông tin này vẫn ở trên máy của quý vị, giống như mọi thứ quý vị dán vào đây.</p></div>", "printguide": "In bản hướng dẫn một trang", "pguide": "<h3>Đây có phải lừa đảo? Hướng dẫn cho cả gia đình</h3><p class=\"sub\">Nếu một cuộc gọi, tin nhắn hay email làm bất cứ điều nào dưới đây, gần như chắc chắn là lừa đảo.</p><ul><li>Bảo quý vị trả bằng <b>thẻ quà tặng, tiền mã hóa, máy Bitcoin, Zelle, Cash App, chuyển tiền hoặc tiền mặt đưa cho người đến lấy</b>.</li><li>Hỏi <b>mã số</b> gửi đến điện thoại, hoặc <b>mật khẩu, mã PIN hay số An Sinh Xã Hội</b> của quý vị.</li><li>Bảo quý vị <b>chuyển tiền đi</b> để giữ an toàn.</li><li>Nói người thân đang <b>gặp chuyện</b> và bảo quý vị giữ bí mật.</li><li>Hối thúc: <b>bắt giữ, phạt tiền, cắt dịch vụ hay khóa tài khoản</b> nếu không làm ngay.</li><li>Nói máy tính bị <b>vi-rút</b> và đòi kết nối vào máy.</li><li>Nói quý vị <b>trúng</b> thưởng, hoặc mời kiếm tiền dễ dàng bằng việc đơn giản trên mạng.</li><li>Nói có vấn đề với <b>bưu kiện, phí cầu đường hay giấy phạt</b>, rồi gửi link để trả tiền.</li><li>Đến từ một <b>số mới</b> và tự xưng là người quý vị quen.</li></ul><h4>Đừng bao giờ gửi những thứ này cho người tự liên lạc với quý vị</h4><ul class=\"nev\"><li><b>Thẻ quà tặng</b> hay số thẻ quà tặng.</li><li><b>Tiền mã hóa</b>, hay tiền mặt qua máy Bitcoin.</li><li><b>Mã số</b> gửi đến điện thoại của quý vị.</li><li>Tiền gửi qua <b>dịch vụ chuyển tiền</b>, hay tiền mặt.</li></ul><h4>Cúp máy rồi tự gọi lại</h4><p>Cúp máy hoặc đừng trả lời. Sau đó tự gọi lại theo số in trên thẻ hoặc bảng sao kê, hoặc số trên trang web chính thức của công ty mà quý vị tự gõ địa chỉ. Đừng bao giờ dùng số hay link trong tin nhắn. Nói chuyện với người quý vị tin tưởng trước khi gửi bất cứ thứ gì.</p><div class=\"trust\"><p><b>Người tôi tin tưởng</b></p><p>Tên: <span class=\"blank\"></span></p><p>Số điện thoại: <span class=\"blank\"></span></p></div><p class=\"site\"><b>Kiểm tra tin nhắn miễn phí:</b> https://dean-plude.github.io/scam-checker/</p>"});
+Object.assign(XL.zh.HTML,{"skip": "跳到消息检查框", "hdrhelp": "<summary>怎样找到邮件的隐藏详情？</summary><div class=\"hbody\"><p>每封邮件都有隐藏的详情，能看出它真正是从哪里发来的。请在电脑上把这些详情复制下来，贴到上面的框里。这样检查工具还会看：邮件有没有通过发件人检查，回信会不会寄到别的地方，发件人的名字和地址对不对得上。</p><ul><li><b>Gmail：</b>打开邮件，点回复按钮旁边的三个点，选择查看原始邮件的选项（英文是<b lang=\"en\">Show original</b>）。然后点复制按钮（<span lang=\"en\">Copy to clipboard</span>）。</li><li><b>Outlook：</b>打开邮件，点三个点，选择查看的选项，再选择查看邮件详情的选项（英文是<b lang=\"en\">View</b>和<b lang=\"en\">View message details</b>；有些版本叫<b lang=\"en\">View message source</b>）。</li><li><b>Apple Mail：</b>打开邮件，在屏幕最上方的菜单栏里，依次选择查看、邮件、显示全部邮件头的选项（英文是<b lang=\"en\">View › Message › All Headers</b>）。然后选中整封邮件并复制。</li></ul><p class=\"note\">如果您的邮件程序是中文的，菜单会显示中文名称。这些详情和您在这里贴的其他内容一样，只留在您的设备上。</p></div>", "printguide": "打印一页的防骗指南", "pguide": "<h3>这是诈骗吗？全家人的防骗指南</h3><p class=\"sub\">如果电话、短信或邮件有下面任何一种情况，几乎一定是诈骗。</p><ul><li>要您用<b>礼品卡、加密货币、比特币机、Zelle、Cash App、电汇或派人上门取现金</b>付款。</li><li>索要发到您手机上的<b>验证码</b>，或您的<b>密码、PIN码或社会安全号码</b>。</li><li>要您<b>把钱转走</b>来保护它。</li><li>说家人<b>出了事</b>，并要您保密。</li><li>催您：不马上行动就会<b>被逮捕、罚款、停水停电或冻结账户</b>。</li><li>说您的电脑有<b>病毒</b>，要求连接您的电脑。</li><li>说您<b>中奖</b>了，或用简单的网上任务让您轻松赚钱。</li><li>说您的<b>包裹、过路费或罚单</b>有问题，并发来付款链接。</li><li>用<b>新号码</b>联系您，自称是您认识的人。</li></ul><h4>对主动联系您的人，绝不要寄出这些</h4><ul class=\"nev\"><li><b>礼品卡</b>或礼品卡号码。</li><li><b>加密货币</b>，或通过比特币机付现金。</li><li>发到您手机上的<b>验证码</b>。</li><li><b>电汇</b>的钱或现金。</li></ul><h4>挂断，再自己打回去</h4><p>挂断电话或不要回复。然后用您卡上或对账单上的电话打回去，或用公司官方网站上的电话，网址要自己输入。绝不要用消息里的号码或链接。在寄出任何东西之前，先和您信任的人商量。</p><div class=\"trust\"><p><b>我信任的人</b></p><p>姓名：<span class=\"blank\"></span></p><p>电话：<span class=\"blank\"></span></p></div><p class=\"site\"><b>免费检查消息：</b>https://dean-plude.github.io/scam-checker/</p>"});
+Object.assign(XL.tl.HTML,{"skip": "Lumaktaw papunta sa pang-check ng mensahe", "hdrhelp": "<summary>Paano makukuha ang mga nakatagong detalye?</summary><div class=\"hbody\"><p>May mga nakatagong detalye ang bawat email na nagpapakita kung saan ito talaga galing. Sa computer, kopyahin ang mga ito at i-paste sa kahon sa itaas. Titingnan din ng checker kung pumasa ang email sa mga pagsusuri sa nagpadala, kung sa ibang lugar mapupunta ang sagot ninyo, at kung tugma ang pangalan ng nagpadala sa address nito.</p><ul><li><b>Gmail:</b> buksan ang email, i-click ang tatlong tuldok sa tabi ng <span lang=\"en\">Reply</span>, at piliin ang <b lang=\"en\">Show original</b>. Pagkatapos, i-click ang <b lang=\"en\">Copy to clipboard</b>.</li><li><b>Outlook:</b> buksan ang email, i-click ang tatlong tuldok, piliin ang <b lang=\"en\">View</b>, saka ang <b lang=\"en\">View message details</b>. Sa ibang bersyon, <b lang=\"en\">View message source</b> ang tawag dito.</li><li><b>Apple Mail:</b> buksan ang email, saka piliin sa menu bar ang <b lang=\"en\">View › Message › All Headers</b>. Piliin ang buong email at kopyahin ito.</li></ul><p class=\"note\">Nananatili sa device ninyo ang mga detalyeng ito, tulad ng lahat ng ipine-paste ninyo rito.</p></div>", "printguide": "I-print ang isang-pahinang gabay", "pguide": "<h3>Scam ba ito? Gabay para sa buong pamilya</h3><p class=\"sub\">Kung ang isang tawag, text o email ay gumagawa ng alinman dito, halos siguradong scam ito.</p><ul><li>Pinababayad kayo gamit ang <b>gift cards, crypto, Bitcoin machine, Zelle, Cash App, wire o cash na ipinapakuha sa courier</b>.</li><li>Humihingi ng <b>code</b> na ipinadala sa phone ninyo, o ng <b>password, PIN o Social Security number</b> ninyo.</li><li>Pinalilipat kayo ng <b>pera</b> para raw maging ligtas.</li><li>Sinasabing may <b>problema</b> ang isang kapamilya at pinalilihim ito sa inyo.</li><li>Minamadali kayo: <b>pag-aresto, multa, pagputol ng serbisyo o naka-lock na account</b> kung hindi kayo kikilos ngayon.</li><li>Sinasabing may <b>virus</b> ang computer ninyo at humihinging kumonekta rito.</li><li>Sinasabing <b>nanalo</b> kayo, o nag-aalok ng madaling pera sa simpleng online tasks.</li><li>Sinasabing may problema sa <b>package, toll o ticket</b>, at nagpapadala ng link para magbayad.</li><li>Galing sa <b>bagong numero</b> at nagsasabing kakilala ninyo siya.</li></ul><h4>Huwag kailanman ipadala ang mga ito sa taong kumontak sa inyo</h4><ul class=\"nev\"><li><b>Gift cards</b> o ang mga numero nito.</li><li><b>Crypto</b>, o cash sa Bitcoin machine.</li><li><b>Code</b> na ipinadala sa phone ninyo.</li><li>Pera sa <b>wire</b>, o cash.</li></ul><h4>Ibaba ang telepono at tumawag pabalik</h4><p>Ibaba ang telepono o huwag sumagot. Saka tumawag pabalik gamit ang numero sa card o statement ninyo, o sa opisyal na website ng kompanya na kayo mismo ang nag-type. Huwag kailanman gamitin ang numero o link sa mensahe. Kausapin ang taong pinagkakatiwalaan ninyo bago magpadala ng kahit ano.</p><div class=\"trust\"><p><b>Taong pinagkakatiwalaan ko</b></p><p>Pangalan: <span class=\"blank\"></span></p><p>Numero ng telepono: <span class=\"blank\"></span></p></div><p class=\"site\"><b>Libreng pag-check ng mensahe:</b> https://dean-plude.github.io/scam-checker/</p>"});
 for(const k in XL){EX[k]=XL[k].EX;LEVELS[k]=XL[k].LEVELS;TIPS[k]=XL[k].TIPS;GUIDE[k]=XL[k].GUIDE;UI[k]=XL[k].UI;}
-const LANGS=['en','es','vi','zh','tl'],HTMLLANG={en:'en',es:'es',vi:'vi',zh:'zh-Hans',tl:'tl'},OCR={en:'eng',es:'spa',vi:'vie',zh:'chi_sim',tl:'eng'};
+const LANGS=['en','es','vi','zh','tl'],HTMLLANG={en:'en',es:'es',vi:'vi',zh:'zh-Hans',tl:'tl'},OCR={en:'eng',es:'spa',vi:'vie',zh:'chi_sim',tl:'fil'};// Tagalog reads with the Filipino data: @tesseract.js-data/tgl@1.0.0 has no 4.0.0_best_int folder, fil@1.0.0 does
 const EN_HTML={};document.querySelectorAll('[data-t]').forEach(el=>{EN_HTML[el.dataset.t]=el.innerHTML});
 const HTML={en:EN_HTML,es:ES_HTML,vi:XL.vi.HTML,zh:XL.zh.HTML,tl:XL.tl.HTML};
 let lang='en';
@@ -1490,28 +1786,31 @@ function marked(text,signs){
  const sp=[];signs.forEach((s,n)=>s.spans.forEach(([a,b])=>sp.push([a,b,n+1])));
  sp.sort((x,y)=>x[0]-y[0]||y[1]-x[1]);
  let out='',at=0;
- for(const [a,b,n] of sp){if(a<at)continue;out+=esc(text.slice(at,a))+'<mark>'+esc(text.slice(a,b))+'</mark><sup aria-label="'+UI[lang].sign+' '+n+'">'+n+'</sup>';at=b;}
+ for(const [a,b,n] of sp){if(a<at)continue;out+=esc(text.slice(at,a))+'<mark>'+esc(text.slice(a,b))+'</mark><sup aria-label="'+UI[lang].sign+' '+n+'"><span class="sr">'+UI[lang].sign+' </span>'+n+'</sup>';at=b;}
  return out+esc(text.slice(at));
 }
-let last='';
+let last='',announce=false;
 function render(){
  const U=UI[lang];
  const text=$('#msg').value;
  const box=$('#result');
  const r=SC.check(text,lang);
- if(r.level<0){box.innerHTML='<h2>'+U.emptyH+'</h2><p class="empty">'+U.emptyP+'</p>';$('#extra').innerHTML='';return;}
+ const sr=$('#resultsr');
+ if(r.level<0){box.innerHTML='<h2>'+U.emptyH+'</h2><p class="empty">'+U.emptyP+'</p>';$('#extra').innerHTML='';if(sr)sr.textContent='';return;}
  const L=LEVELS[lang][r.level];
  let h='<div class="verdict">'+ICON[r.level]+'<div><h2>'+L.h+'</h2><p>'+L.p+'</p></div></div>';
  h+='<div class="scale l'+r.level+'" style="--c:'+L.c+'" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="scalelab" aria-hidden="true">'+U.scale.map(x=>'<span>'+x+'</span>').join('')+'</div>';
  h+='<div class="slip">'+marked(text,r.signs)+'</div>';
  if(r.signs.length){
-  h+='<p class="slipcap">'+U.slipcap+'</p><ol class="signs">'+r.signs.map((s,i)=>'<li><span class="n">'+(i+1)+'</span><div><h3>'+esc(s.t)+'</h3><p>'+esc(s.y)+'</p></div></li>').join('')+'</ol>';
+  h+='<p class="slipcap">'+U.slipcap+'</p><ol class="signs">'+r.signs.map((s,i)=>'<li'+(s.note?' class="mild"':'')+'><span class="n">'+(i+1)+'</span><div><h3>'+esc(s.t)+'</h3><p>'+esc(s.y)+'</p></div></li>').join('')+'</ol>';
  }else{
   h+='<p class="note">'+U.none+'</p>';
  }
  h+='<div class="row copy">'+('speechSynthesis' in window?'<button type="button" class="plain" id="say">'+U.say+'</button>':'')+(navigator.share?'<button type="button" class="plain" id="ask">'+U.ask+'</button>':'')+'<button type="button" class="plain" id="copy">'+U.copy+'</button><span id="copied" class="note" role="status"></span></div>';
  try{if('speechSynthesis' in window&&speechSynthesis.speaking)speechSynthesis.cancel()}catch(e){}
  box.innerHTML=h;
+ // one short spoken summary in a status region; the result box itself is not a live region, so nothing is read twice
+ if(sr&&announce)sr.textContent=L.h+(U.dot||'.')+' '+L.p;
  if(text!==last){box.classList.remove('flash');void box.offsetWidth;box.classList.add('flash');last=text;}
  const tips=r.level>0?r.signs.map(s=>TIPS[lang][s.id]).filter(Boolean):[];
  $('#extra').innerHTML=tips.slice(0,3).map(t=>'<p class="extra">'+esc(t)+'</p>').join('');
@@ -1528,20 +1827,83 @@ function render(){
 function setChips(){
  $('#chips').innerHTML=EX[lang].map((e,i)=>'<button type="button" class="chip" data-i="'+i+'" aria-pressed="'+(i===pressed)+'">'+esc(e[0])+'</button>').join('');
 }
+// "Got a call from a number you don't know?" Facts from the FTC (one-ring scam area codes, charges on your bill)
+// and the FCC (+222 late-night calls, checking area codes, blocking outgoing international calls). All text is set with textContent.
+const PH={en:{h:'Got a call or missed call from a number you don’t know?',fact:'Type the number to see if its area code is one the FTC and FCC warn about. The number is checked on your device and isn’t sent anywhere.',label:'Phone number',btn:'Check this number',you:'Number: ',empty:'Type a phone number first.',
+ car:(c,pl)=>({h:'Area code '+c+' is in '+pl+', not the U.S.',p:'It looks like a U.S. number, but it’s international. The FTC warns about “one-ring” scam calls from area codes like this, often in the Caribbean. Calling back can cost you money.'}),
+ i222:{h:'This number has the +222 country code, in West Africa',p:'The FCC warns about late-night calls from the +222 country code. It’s an international number, so calling back can cost you money.'},
+ intl:{h:'This is an international number',p:'It starts with + or 011, but not +1, so it’s a number in another country. Calling it back may cost you money. That alone doesn’t mean it’s a scam.'},
+ us:c=>({h:'Area code '+c+' isn’t one the FTC warns about',p:'That doesn’t prove the call is real. Caller ID can be faked, so a normal-looking number can still be a scam call.'}),
+ bad:{h:'That doesn’t look like a phone number',p:'Type the whole number with its area code, like 312-555-0123. For a number in another country, start with + or 011.'},
+ faked:'Remember: caller ID can be faked, so a normal-looking number can still be a scam call.',stepsH:'What you can do',
+ steps:['Don’t answer or call back numbers you don’t recognize.','Before you call an unfamiliar number, check if its area code is international.','If you don’t make international calls, you can ask your phone company to block outgoing international calls.','Read your phone bill for charges you don’t recognize. If you were charged, contact your phone company. Then you can complain to the FTC and the FCC.']
+},es:{h:'¿Recibió una llamada o una llamada perdida de un número que no conoce?',fact:'Escriba el número para ver si su código de área está entre los que mencionan las advertencias de la FTC y la FCC. El número se revisa en su aparato y no se envía a ningún lugar.',label:'Número de teléfono',btn:'Revisar este número',you:'Número: ',empty:'Primero escriba un número de teléfono.',
+ car:(c,pl)=>({h:'El código de área '+c+' está en '+pl+', no en EE. UU.',p:'Parece un número de EE. UU., pero es internacional. La FTC advierte sobre llamadas de estafa de “un solo timbre” desde códigos de área como este, a menudo del Caribe. Devolver la llamada le puede costar dinero.'}),
+ i222:{h:'Este número tiene el código de país +222, de África Occidental',p:'La FCC advierte sobre llamadas a altas horas de la noche desde el código de país +222. Es un número internacional, así que devolver la llamada le puede costar dinero.'},
+ intl:{h:'Este es un número internacional',p:'Empieza con + o con 011, pero no con +1, así que es un número de otro país. Devolver la llamada le puede costar dinero. Eso solo no quiere decir que sea una estafa.'},
+ us:c=>({h:'El código de área '+c+' no es uno de los que menciona la FTC',p:'Eso no prueba que la llamada sea de verdad. El identificador de llamadas se puede falsificar, así que un número que parece normal igual puede ser una llamada de estafa.'}),
+ bad:{h:'Eso no parece un número de teléfono',p:'Escriba el número completo con su código de área, por ejemplo 312-555-0123. Si es de otro país, empiece con + o con 011.'},
+ faked:'Recuerde: el identificador de llamadas se puede falsificar, así que un número que parece normal igual puede ser una llamada de estafa.',stepsH:'Qué puede hacer',
+ steps:['No conteste ni devuelva llamadas de números que no reconoce.','Antes de llamar a un número desconocido, revise si su código de área es internacional.','Si usted no hace llamadas internacionales, puede pedirle a su compañía telefónica que bloquee las llamadas internacionales salientes.','Revise su factura de teléfono por si hay cargos que no reconoce. Si le cobraron, comuníquese con su compañía telefónica. Después puede presentar una queja ante la FTC y la FCC.']
+},vi:{h:'Có cuộc gọi hoặc cuộc gọi nhỡ từ số lạ?',fact:'Hãy gõ số đó để xem mã vùng có nằm trong những mã mà FTC và FCC cảnh báo không. Số được kiểm tra ngay trên máy của quý vị và không được gửi đi đâu cả.',label:'Số điện thoại',btn:'Kiểm tra số này',you:'Số: ',empty:'Hãy gõ số điện thoại trước.',
+ car:(c,pl)=>({h:'Mã vùng '+c+' thuộc '+pl+', không phải ở Mỹ',p:'Trông giống số ở Mỹ, nhưng thật ra là số quốc tế. FTC cảnh báo về các cuộc gọi lừa đảo “đổ chuông một tiếng” từ những mã vùng như thế này, thường ở vùng Caribe. Gọi lại có thể làm quý vị tốn tiền.'}),
+ i222:{h:'Số này có mã quốc gia +222, ở Tây Phi',p:'FCC cảnh báo về những cuộc gọi lúc khuya từ mã quốc gia +222. Đây là số quốc tế, nên gọi lại có thể làm quý vị tốn tiền.'},
+ intl:{h:'Đây là số quốc tế',p:'Số bắt đầu bằng + hoặc 011, nhưng không phải +1, nên đây là số ở nước khác. Gọi lại có thể làm quý vị tốn tiền. Chỉ riêng điều đó không có nghĩa là lừa đảo.'},
+ us:c=>({h:'Mã vùng '+c+' không nằm trong những mã FTC cảnh báo',p:'Điều đó không chứng tỏ cuộc gọi là thật. Số hiện trên màn hình có thể bị làm giả, nên một số trông bình thường vẫn có thể là cuộc gọi lừa đảo.'}),
+ bad:{h:'Có vẻ đây không phải số điện thoại',p:'Hãy gõ đủ số, kể cả mã vùng, ví dụ 312-555-0123. Với số ở nước khác, hãy bắt đầu bằng + hoặc 011.'},
+ faked:'Xin nhớ: số hiện trên màn hình có thể bị làm giả, nên một số trông bình thường vẫn có thể là cuộc gọi lừa đảo.',stepsH:'Quý vị có thể làm gì',
+ steps:['Đừng nghe máy hay gọi lại những số quý vị không nhận ra.','Trước khi gọi một số lạ, hãy xem mã vùng có phải là mã quốc tế không.','Nếu quý vị không gọi quốc tế, có thể nhờ công ty điện thoại chặn các cuộc gọi đi quốc tế.','Hãy xem hóa đơn điện thoại có khoản phí nào lạ không. Nếu bị tính tiền, hãy liên lạc công ty điện thoại. Sau đó quý vị có thể khiếu nại với FTC và FCC.']
+},zh:{h:'接到陌生号码的来电或未接来电？',fact:'输入这个号码，看看它的区号是不是FTC和FCC提醒要小心的。号码只在您的设备上检查，不会发送到任何地方。',label:'电话号码',btn:'检查这个号码',you:'号码：',empty:'请先输入电话号码。',
+ car:(c,pl)=>({h:'区号'+c+'属于'+pl+'，不在美国',p:'它看起来像美国号码，其实是国际号码。FTC提醒，有一种“响一声”的诈骗电话就来自这样的区号，常常在加勒比地区。回拨可能会让您花钱。'}),
+ i222:{h:'这个号码的国家代码是+222，属于西非',p:'FCC提醒大家小心深夜来自+222国家代码的电话。这是国际号码，回拨可能会让您花钱。'},
+ intl:{h:'这是国际号码',p:'它以+或011开头，但不是+1，所以是其他国家的号码。回拨可能会让您花钱。但光凭这一点并不代表它是诈骗。'},
+ us:c=>({h:'区号'+c+'不在FTC提醒的区号之列',p:'但这不能证明电话是真的。来电显示可以造假，所以看起来正常的号码也可能是诈骗电话。'}),
+ bad:{h:'这看起来不像电话号码',p:'请输入包括区号在内的完整号码，比如312-555-0123。其他国家的号码请以+或011开头。'},
+ faked:'请记住：来电显示可以造假，所以看起来正常的号码也可能是诈骗电话。',stepsH:'您可以这样做',
+ steps:['不认识的号码，不要接听，也不要回拨。','拨打陌生号码之前，先查一查它的区号是不是国际区号。','如果您不打国际电话，可以请电话公司封锁拨出的国际电话。','查看电话账单上有没有您不认识的费用。如果被收了费，请联系您的电话公司，然后可以向FTC和FCC投诉。']
+},tl:{h:'May tumawag o missed call mula sa numerong hindi ninyo kilala?',fact:'I-type ang numero para makita kung ang area code nito ay isa sa mga binababalaan ng FTC at FCC. Sa device ninyo lang ito tinitingnan at hindi ipinapadala kahit saan.',label:'Numero ng telepono',btn:'Tingnan ang numerong ito',you:'Numero: ',empty:'Mag-type muna ng numero ng telepono.',
+ car:(c,pl)=>({h:'Nasa '+pl+' ang area code '+c+', hindi sa U.S.',p:'Mukha itong numero sa U.S., pero international number ito. Nagbababala ang FTC tungkol sa mga “one-ring” na scam call mula sa mga area code na tulad nito, madalas sa Caribbean. Puwede kayong magastusan kapag tumawag pabalik.'}),
+ i222:{h:'May +222 na country code ang numerong ito, sa West Africa',p:'Nagbababala ang FCC tungkol sa mga tawag sa dis-oras ng gabi mula sa +222 na country code. International number ito, kaya puwede kayong magastusan kapag tumawag pabalik.'},
+ intl:{h:'International number ito',p:'Nagsisimula ito sa + o 011, pero hindi sa +1, kaya numero ito sa ibang bansa. Puwede kayong magastusan kapag tumawag pabalik. Pero hindi ibig sabihin nito na scam na ito.'},
+ us:c=>({h:'Hindi kasama ang area code '+c+' sa mga binababalaan ng FTC',p:'Hindi nito napapatunayan na totoo ang tawag. Puwedeng pekein ang caller ID, kaya puwede pa ring scam call ang numerong mukhang normal.'}),
+ bad:{h:'Mukhang hindi ito numero ng telepono',p:'I-type ang buong numero kasama ang area code, gaya ng 312-555-0123. Kung numero ito sa ibang bansa, magsimula sa + o 011.'},
+ faked:'Tandaan: puwedeng pekein ang caller ID, kaya puwede pa ring scam call ang numerong mukhang normal.',stepsH:'Ang puwede ninyong gawin',
+ steps:['Huwag sagutin o tawagan pabalik ang mga numerong hindi ninyo kilala.','Bago tumawag sa numerong hindi pamilyar, tingnan kung international ang area code nito.','Kung hindi kayo tumatawag sa ibang bansa, puwede ninyong hilingin sa phone company ninyo na i-block ang mga palabas na international call.','Basahin ang phone bill ninyo para sa mga singil na hindi ninyo alam. Kung nasingil kayo, kontakin ang phone company ninyo. Pagkatapos, puwede kayong magreklamo sa FTC at sa FCC.']
+}};
+let phLast=null;
+function phoneRender(){
+ const P=PH[lang]||PH.en,box=$('#ph-res');if(!box)return;
+ $('#ph-h').textContent=P.h;$('#ph-fact').textContent=P.fact;$('#ph-label').textContent=P.label;$('#ph-go').textContent=P.btn;
+ box.textContent='';box.className='pres';
+ if(phLast==null)return;
+ const v=phLast.trim();
+ const add=(tag,txt,cls)=>{const e=document.createElement(tag);e.textContent=txt;if(cls)e.className=cls;box.appendChild(e);return e};
+ if(!v){box.classList.add('k-bad');add('h3',P.empty);return}
+ const r=SC.phone(v,lang);
+ const o=r.kind==='caribbean'?P.car(r.code,r.placeIn):r.kind==='intl222'?P.i222:r.kind==='intl'?P.intl:r.kind==='us'?P.us(r.code):P.bad;
+ box.classList.add('k-'+r.kind);
+ add('p',P.you+(v.length>40?v.slice(0,40)+'…':v),'pnum');add('h3',o.h);add('p',o.p);
+ if(r.kind==='bad')return;
+ if(r.kind!=='us')add('p',P.faked,'note');
+ add('h4',P.stepsH);const ol=document.createElement('ol');for(const s of P.steps){const li=document.createElement('li');li.textContent=s;ol.appendChild(li)}box.appendChild(ol);
+}
 function applyLang(){
  const U=UI[lang];
  document.documentElement.lang=HTMLLANG[lang];
  document.title=U.title;
  document.querySelectorAll('[data-t]').forEach(el=>{const k=el.dataset.t;const v=HTML[lang][k];el.innerHTML=v!=null?v:EN_HTML[k];});
  $('#msg').placeholder=U.placeholder;
- const bt=$('#bigtxt');if(bt){bt.textContent=U.bigOn;$('#big').setAttribute('aria-label',U.bigLabel);}
+ const bt=$('#bigtxt');if(bt){bt.textContent=U.bigOn;$('#big').removeAttribute('aria-label');}
  const ls=$('#langsel');ls.value=lang;ls.setAttribute('aria-label',U.langLabel);
  $('#guide').innerHTML=GUIDE[lang].map(g=>'<div class="card"><h3>'+esc(g[0])+'</h3><p>'+esc(g[1])+'</p><p class="tell">'+U.giveaway+' <mark>'+esc(g[2])+'</mark></p></div>').join('');
  setChips();
+ phoneRender();
+ // a spoken quiz update from the old language would now be read with the wrong voice
+ const ql=$('#qlive');if(ql)ql.textContent='';
  try{quizRender();reportRender()}catch(e){}
 }
 let t;
-$('#msg').addEventListener('input',()=>{clearTimeout(t);t=setTimeout(render,350);pressed=-1;document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed','false'));});
+$('#msg').addEventListener('input',()=>{clearTimeout(t);t=setTimeout(render,350);pressed=-1;document.querySelectorAll('#chips .chip').forEach(c=>c.setAttribute('aria-pressed','false'));});
 // Screenshot check: the picture is read on this device with Tesseract.js (loaded from jsDelivr only when used).
 (function(){
  const btn=$('#shotbtn'),inp=$('#shotin'),st=$('#shotstat');if(!btn||!inp)return;
@@ -1590,9 +1952,10 @@ $('#msg').addEventListener('input',()=>{clearTimeout(t);t=setTimeout(render,350)
   finally{try{if(w)await w.terminate()}catch(e){}btn.disabled=false}
  };
 })();
-$('#f').addEventListener('submit',e=>{e.preventDefault();render();if(innerWidth<880)$('#result').scrollIntoView({behavior:'smooth',block:'start'});});
-$('#clear').addEventListener('click',()=>{$('#msg').value='';pressed=-1;document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed','false'));render();$('#msg').focus();});
-$('#chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;pressed=+b.dataset.i;$('#msg').value=EX[lang][pressed][1];document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',String(c===b)));render();});
+$('#ph-f').addEventListener('submit',e=>{e.preventDefault();phLast=$('#ph-num').value;phoneRender();});
+$('#f').addEventListener('submit',e=>{e.preventDefault();render();if(innerWidth<880)$('#result').scrollIntoView({behavior:matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});});
+$('#clear').addEventListener('click',()=>{$('#msg').value='';pressed=-1;document.querySelectorAll('#chips .chip').forEach(c=>c.setAttribute('aria-pressed','false'));render();$('#msg').focus();});
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;pressed=+b.dataset.i;$('#msg').value=EX[lang][pressed][1];document.querySelectorAll('#chips .chip').forEach(c=>c.setAttribute('aria-pressed',String(c===b)));render();});
 $('#langsel').addEventListener('change',e=>{
  const old=lang,nl=e.target.value;if(LANGS.indexOf(nl)<0||nl===old)return;lang=nl;
  try{localStorage.setItem('scamcheck-lang',lang)}catch(e){}
@@ -1660,15 +2023,22 @@ const QUIZ={en:[
 let qz={i:-1,right:0,order:[]};
 function quizRender(){
  const U=UI[lang],Q=QUIZ[lang],box=$('#quiz');if(!box)return;
- if(qz.i<0){box.innerHTML='<div class="row"><button type="button" class="go" id="qstart">'+U.quizStart+'</button></div>';$('#qstart').onclick=()=>{qz={i:0,right:0,order:Q.map((_,k)=>k).sort(()=>Math.random()-.5),ans:null};quizRender()};return}
- if(qz.i>=Q.length){box.innerHTML='<div class="qres"><b>'+U.quizScore(qz.right,Q.length)+'</b><p>'+U.quizEnd+'</p></div><div class="row"><button type="button" class="go" id="qagain">'+U.quizAgain+'</button></div>';$('#qagain').onclick=()=>{qz={i:0,right:0,order:Q.map((_,k)=>k).sort(()=>Math.random()-.5),ans:null};quizRender()};return}
+ if(qz.i<0){box.innerHTML='<div class="row"><button type="button" class="go" id="qstart">'+U.quizStart+'</button></div>';$('#qstart').onclick=()=>{qz={i:0,right:0,order:Q.map((_,k)=>k).sort(()=>Math.random()-.5),ans:null};quizRender();qsay();const f=box.querySelector('[data-a]');if(f)f.focus()};return}
+ if(qz.i>=Q.length){box.innerHTML='<div class="qres"><b>'+U.quizScore(qz.right,Q.length)+'</b><p>'+U.quizEnd+'</p></div><div class="row"><button type="button" class="go" id="qagain">'+U.quizAgain+'</button></div>';$('#qagain').onclick=()=>{qz={i:0,right:0,order:Q.map((_,k)=>k).sort(()=>Math.random()-.5),ans:null};quizRender();qsay();const f=box.querySelector('[data-a]');if(f)f.focus()};return}
  const q=Q[qz.order[qz.i]];
  let h='<p class="qprog">'+U.quizOf(qz.i+1,Q.length)+'</p><div class="slip">'+esc(q[0])+'</div>';
  if(qz.ans==null)h+='<div class="row"><button type="button" class="plain" data-a="1">'+U.quizScam+'</button><button type="button" class="plain" data-a="0">'+U.quizReal+'</button></div>';
  else{const ok=qz.ans===q[1];h+='<div class="qres '+(ok?'right':'wrong')+'"><b>'+(ok?U.quizRight:U.quizWrong)+' '+(q[1]?U.quizIsScam:U.quizIsReal)+'</b><p>'+esc(q[2])+'</p></div><div class="row"><button type="button" class="go" id="qnext">'+U.quizNext+'</button></div>'}
  box.innerHTML=h;
- box.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{qz.ans=+b.dataset.a;if(qz.ans===q[1])qz.right++;quizRender();const nb=$('#qnext');if(nb)nb.focus()});
- const nb=$('#qnext');if(nb)nb.onclick=()=>{qz.i++;qz.ans=null;quizRender();const f=box.querySelector('[data-a],#qagain');if(f)f.focus()};
+ box.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{qz.ans=+b.dataset.a;if(qz.ans===q[1])qz.right++;quizRender();qsay();const nb=$('#qnext');if(nb)nb.focus()});
+ const nb=$('#qnext');if(nb)nb.onclick=()=>{qz.i++;qz.ans=null;quizRender();qsay();const f=box.querySelector('[data-a],#qagain');if(f)f.focus()};
+}
+// What the quiz status region says after a press: the new message, the answer, or the score.
+function qsay(){
+ const U=UI[lang],Q=QUIZ[lang],o=$('#qlive');if(!o||qz.i<0)return;
+ if(qz.i>=Q.length){o.textContent=U.quizScore(qz.right,Q.length)+' '+U.quizEnd;return}
+ const q=Q[qz.order[qz.i]];
+ o.textContent=qz.ans==null?U.quizOf(qz.i+1,Q.length)+'. '+q[0]:(qz.ans===q[1]?U.quizRight:U.quizWrong)+' '+(q[1]?U.quizIsScam:U.quizIsReal)+' '+q[2];
 }
 // Report guide
 let rp=0;
@@ -1677,7 +2047,7 @@ function reportRender(){
  $('#rpick').innerHTML=U.rOpts.map((o,i)=>'<button type="button" class="chip" data-r="'+i+'" aria-pressed="'+(i===rp)+'">'+esc(o)+'</button>').join('');
  $('#rsteps').innerHTML='<ol>'+U.rSteps[rp].map(x=>'<li>'+x+'</li>').join('')+'</ol>';
 }
-$('#rpick').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;rp=+b.dataset.r;reportRender()});
+$('#rpick').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;rp=+b.dataset.r;reportRender();const f=$('#rpick [data-r="'+rp+'"]');if(f)f.focus()});
 $('#rcopy').addEventListener('click',async()=>{const U=UI[lang],m=$('#msg').value.trim(),o=$('#rcopied');if(!m){o.textContent=U.rNothing;return}try{await navigator.clipboard.writeText(m);o.textContent=U.rCopied}catch(e){o.textContent=U.copyFail}});
 // One-tap paste where the browser allows reading the clipboard
 (function(){const pb=$('#paste');if(!pb||!(navigator.clipboard&&navigator.clipboard.readText))return;pb.hidden=false;pb.onclick=async()=>{try{const x=await navigator.clipboard.readText();if(x&&x.trim()){const ta=$('#msg');ta.value=x;ta.dispatchEvent(new Event('input',{bubbles:true}));$('#f').requestSubmit?$('#f').requestSubmit():render()}else throw 0}catch(e){$('#msg').focus();$('#shotstat').textContent=UI[lang].pasteFail}}})();
@@ -1690,9 +2060,18 @@ $('#rcopy').addEventListener('click',async()=>{const U=UI[lang],m=$('#msg').valu
  b.addEventListener('click',()=>{on=!on;set(on);try{localStorage.setItem('scamcheck-big',on?'1':'0')}catch(e){}});
 })();
 applyLang();
-$('#msg').value=EX[lang][0][1];pressed=0;document.querySelector('.chip').setAttribute('aria-pressed','true');
-render();
+$('#msg').value=EX[lang][0][1];pressed=0;document.querySelector('#chips .chip').setAttribute('aria-pressed','true');
+render();announce=true;
 }
+// "Print a one-page guide": prints the family guide in the chosen language instead of the fridge card.
+(function(){
+ const R=document.documentElement,g=document.getElementById('printguide'),c=document.getElementById('printcard');if(!g)return;
+ let want=false;const off=()=>{want=false;R.classList.remove('pg')};
+ window.addEventListener('beforeprint',()=>{if(!want)R.classList.remove('pg')});
+ window.addEventListener('afterprint',off);
+ if(c)c.addEventListener('click',off);
+ g.addEventListener('click',()=>{want=true;R.classList.add('pg');try{window.print()}catch(e){}});
+})();
 try{const pb=document.getElementById('printcard');if(pb)pb.onclick=()=>{try{window.print()}catch(e){}}}catch(e){}
 </script>
 

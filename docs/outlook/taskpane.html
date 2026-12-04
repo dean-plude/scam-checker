@@ -600,10 +600,257 @@ const TL = {
  lookalikesender:a=>({t:'Hindi talaga galing sa '+TN(a.b)+' ang email',y:'Ginagamit nito ang pangalang '+TN(a.b)+' pero ipinadala mula sa '+a.r+'. Ang '+TN(a.b)+' ay nag-e-email mula sa '+a.real+'.'}),
  freemail:a=>({t:'Nagsasabing kompanya o ahensya pero gumagamit ng libreng email',y:'Personal na '+a.r+' address ang gamit ng nagpadala. Ang totoong kompanya at opisina ng gobyerno ay nag-e-email mula sa sarili nilang domain.'}),
 };
+// Phone numbers. Area codes from the FTC's "one-ring" scam warning: they look like U.S. numbers but are
+// international, often in the Caribbean. Places are their standard North American Numbering Plan assignments.
+// The FCC also warns about late-night calls from the +222 (West African) country code.
+// Names per language: [en, es, vi, zh, tl]. PLIN adds the article a sentence needs ("in the Dominican Republic").
+const PLACES = {
+ '268':['Antigua and Barbuda','Antigua y Barbuda','Antigua và Barbuda','安提瓜和巴布达','Antigua at Barbuda'],
+ '284':['British Virgin Islands','Islas Vírgenes Británicas','Quần đảo Virgin thuộc Anh','英属维尔京群岛','British Virgin Islands'],
+ '473':['Grenada','Granada','Grenada','格林纳达','Grenada'],
+ '649':['Turks and Caicos Islands','Islas Turcas y Caicos','Quần đảo Turks và Caicos','特克斯和凯科斯群岛','Turks at Caicos Islands'],
+ '664':['Montserrat','Montserrat','Montserrat','蒙特塞拉特','Montserrat'],
+ '767':['Dominica','Dominica','Dominica','多米尼克','Dominica'],
+ '809':['Dominican Republic','República Dominicana','Cộng hòa Dominica','多米尼加共和国','Dominican Republic'],
+ '829':['Dominican Republic','República Dominicana','Cộng hòa Dominica','多米尼加共和国','Dominican Republic'],
+ '849':['Dominican Republic','República Dominicana','Cộng hòa Dominica','多米尼加共和国','Dominican Republic'],
+ '876':['Jamaica','Jamaica','Jamaica','牙买加','Jamaica']
+};
+const PLX = {en:0, es:1, vi:2, zh:3, tl:4};
+const THE_EN = ['284','649','809','829','849'], ART_ES = {'284':'las ','649':'las ','809':'la ','829':'la ','849':'la '};
+function place(code, lang, withArticle){
+ const p = PLACES[code]; if (!p) return null;
+ const l = PLX[lang] == null ? 0 : PLX[lang], n = p[l];
+ if (!withArticle) return n;
+ return l === 0 ? (THE_EN.includes(code) ? 'the ' : '') + n : l === 1 ? (ART_ES[code] || '') + n : n;
+}
+// A phone number written U.S. style: optional +1 or 1, then (876) or 876 with a separator, 555, separator, 0123.
+// With +1 the separators may be left out. Not inside a longer run of digits, and not after $ # / . , @ or a letter,
+// so prices, dates, zip codes, order and tracking numbers don't count.
+const NANP = /(?<![\w$#\/.,@+]|\d[\s.-])(?:\+\s?1[\s.-]?(?:\((\d{3})\)|(\d{3}))[\s.-]?\d{3}[\s.-]?\d{4}|(?:1[\s.-]?)?(?:\((\d{3})\)[\s.-]?|(\d{3})[\s.-])\d{3}[\s.-]\d{4})(?![\w]|[.-]\d|\s\d)/g;
+const CC222 = /(?<![\w$#\/.,@+]|\d[\s.-])(?:\+\s?|011[\s.-]?)222[\s.-]?(?:\d[\s.-]?){6,9}\d(?![\w]|[.-]\d|\s\d)/g;
+function phoneSigns(text, add){
+ let m; NANP.lastIndex = 0;
+ while ((m = NANP.exec(text))) { const c = m[1] || m[2] || m[3] || m[4]; if (PLACES[c]) add(c, [m.index, m.index + m[0].length]); }
+ CC222.lastIndex = 0;
+ while ((m = CC222.exec(text))) add('+222', [m.index, m.index + m[0].length]);
+}
+const INTL_EN = a => a.code === '+222'
+ ? {t:'It has a phone number with the +222 country code, in West Africa', y:'The FCC warns about late-night calls from the +222 country code. It’s an international number, so calling back can cost you money. Don’t call back a number you don’t know.'}
+ : {t:'It has a phone number with area code ' + a.code + ', which is in ' + place(a.code, 'en', true), y:'Area code ' + a.code + ' looks like a U.S. number, but it’s an international number. The FTC warns about “one-ring” scam calls from area codes like this, often in the Caribbean. Calling back can cost you money. Don’t call back a number you don’t know.'};
+// A number someone typed in. kind: caribbean (an area code on the FTC list), intl222, intl (+ or 011 and not +1), us (an ordinary
+// 10-digit number), bad (not a phone number). Nothing here says an ordinary number is safe: caller ID can be faked.
+function phone(str, lang){
+ const s = String(str == null ? '' : str).replace(/[  ]/g, ' ').replace(/[‐-―−]/g, '-').trim();
+ const bad = {ok:false, kind:'bad'};
+ if (!s || !/^\+?[\d\s().-]+$/.test(s) || /\+/.test(s.slice(1))) return bad;
+ const d = s.replace(/\D/g, ''), plus = s[0] === '+';
+ const nanp = n => { const c = n.slice(0, 3); if (!/^[2-9]\d{2}[2-9]\d{6}$/.test(n)) return bad;
+  return PLACES[c] ? {ok:true, kind:'caribbean', code:c, place:place(c, lang), placeIn:place(c, lang, true), digits:n} : {ok:true, kind:'us', code:c, digits:n}; };
+ if (plus || /^011/.test(d)) {
+  const n = plus ? d : d.slice(3);
+  if (plus && n[0] === '1') return n.length === 11 ? nanp(n.slice(1)) : bad;
+  if (/^222/.test(n)) return n.length >= 9 && n.length <= 13 ? {ok:true, kind:'intl222', code:'222', digits:n} : bad;
+  return n.length >= 7 && n.length <= 15 && n[0] !== '0' ? {ok:true, kind:'intl', digits:n} : bad;
+ }
+ if (d.length === 11 && d[0] === '1') return nanp(d.slice(1));
+ if (d.length === 10) return nanp(d);
+ return bad;
+}
+ES.intlcode = a => a.code === '+222'
+ ? {t:'Tiene un número de teléfono con el código de país +222, de África Occidental', y:'La FCC advierte sobre llamadas a altas horas de la noche desde el código de país +222. Es un número internacional, así que devolver la llamada le puede costar dinero. No devuelva llamadas a números que no conoce.'}
+ : {t:'Tiene un número de teléfono con código de área ' + a.code + ', que está en ' + place(a.code, 'es', true), y:'El código de área ' + a.code + ' parece de EE. UU., pero es un número internacional. La FTC advierte sobre llamadas de estafa de “un solo timbre” desde códigos de área como este, a menudo del Caribe. Devolver la llamada le puede costar dinero. No devuelva llamadas a números que no conoce.'};
+VI.intlcode = a => a.code === '+222'
+ ? {t:'Có số điện thoại mang mã quốc gia +222, ở Tây Phi', y:'FCC cảnh báo về những cuộc gọi lúc khuya từ mã quốc gia +222. Đây là số quốc tế, nên gọi lại có thể làm quý vị tốn tiền. Đừng gọi lại số mà quý vị không biết.'}
+ : {t:'Có số điện thoại mang mã vùng ' + a.code + ', thuộc ' + place(a.code, 'vi', true), y:'Mã vùng ' + a.code + ' trông giống số ở Mỹ, nhưng thật ra là số quốc tế. FTC cảnh báo về các cuộc gọi lừa đảo “đổ chuông một tiếng” từ những mã vùng như thế này, thường ở vùng Caribe. Gọi lại có thể làm quý vị tốn tiền. Đừng gọi lại số mà quý vị không biết.'};
+ZH.intlcode = a => a.code === '+222'
+ ? {t:'含有国家代码为+222的电话号码，属于西非', y:'FCC提醒大家小心深夜来自+222国家代码的电话。这是国际号码，回拨可能会让您花钱。不认识的号码不要回拨。'}
+ : {t:'含有区号为' + a.code + '的电话号码，这个区号属于' + place(a.code, 'zh', true), y:'区号' + a.code + '看起来像美国号码，其实是国际号码。FTC提醒，有一种“响一声”的诈骗电话就来自这样的区号，常常在加勒比地区。回拨可能会让您花钱。不认识的号码不要回拨。'};
+TL.intlcode = a => a.code === '+222'
+ ? {t:'May numero ng telepono na may +222 na country code, sa West Africa', y:'Nagbababala ang FCC tungkol sa mga tawag sa dis-oras ng gabi mula sa +222 na country code. International number ito, kaya puwede kayong magastusan kapag tumawag pabalik. Huwag tawagan pabalik ang numerong hindi ninyo kilala.'}
+ : {t:'May numero ng telepono na may area code ' + a.code + ', na nasa ' + place(a.code, 'tl', true), y:'Mukhang numero sa U.S. ang area code ' + a.code + ', pero international number ito. Nagbababala ang FTC tungkol sa mga “one-ring” na scam call mula sa mga area code na tulad nito, madalas sa Caribbean. Puwede kayong magastusan kapag tumawag pabalik. Huwag tawagan pabalik ang numerong hindi ninyo kilala.'};
+// ---- Hidden sender details ----
+// People can paste an email's full original text (Gmail "Show original", Outlook "View message source" or
+// "View message details", Apple Mail "All Headers"). A header block is a run of "Name: value" lines (with folded
+// continuation lines that start with a space or tab) that has a From line, at least three fields, and at least
+// one field only real mail headers have (Received, Authentication-Results, Message-ID and so on), or Gmail's
+// SPF/DKIM/DMARC summary. Header-like lines anywhere else, like a forwarded "From:" in a message, are ignored.
+const HSTRONG = /^(received|authentication-results|arc-authentication-results|received-spf|return-path|message-id|dkim-signature|delivered-to|mime-version|x-originating-ip|x-received|x-google-smtp-source|arc-seal|arc-message-signature|x-ms-exchange-[a-z0-9-]+|x-mailer)$/i;
+const HSUMMARY = /^(SPF|DKIM|DMARC)$/;
+const HFIELD = /^([A-Za-z][A-Za-z0-9-]{0,60}):(?!\/\/)[ \t]*(.*)$/;
+const FREEMAIL = ['gmail.com','googlemail.com','yahoo.com','hotmail.com','outlook.com','aol.com','icloud.com','me.com','proton.me','protonmail.com','mail.com','gmx.com','live.com','msn.com','ymail.com','zoho.com','yandex.com'];
+// Other domains a brand really sends email from, beyond the ones in BRANDS.
+const HMORE = {'Cash App':['square.com','squareup.com'],'Apple':['me.com'],'Chase':['jpmorgan.com','jpmchase.com'],'Microsoft':['microsoftstore.com','xbox.com'],'Google':['youtube.com','googlemail.com'],'Facebook':['instagram.com'],'Instagram':['facebookmail.com','facebook.com'],'Norton':['nortonlifelock.com'],'Medicare':['hhs.gov','cms.gov'],'Venmo':['paypal.com']};
+const HSAFE = b => b[3].concat(HMORE[b[0]] || []);
+// Words that can sit next to a company name in a sender name without making it a person's name ("Chase Online Banking").
+const HGENERIC = /^(the|from|of|and|by|at|on|for|team|support|service|services|customer|customers|care|help|helpdesk|desk|center|centre|alert|alerts|security|account|accounts|billing|notification|notifications|notice|notices|no-?reply|do-?not-?reply|online|bank|banking|official|department|dept|fraud|prevention|protection|info|information|mail|email|update|updates|payment|payments|rewards|card|cards|member|members|prime|store|shop|shipping|delivery|express|tracking|order|orders|support-team|inc|llc|corp|co|com|net|org|us|usa|america|na|n\.a|id|pay|cloud|wallet|verification|verify|admin|administrator|safety|sign-?in|login|secure|services?)$/i;
+function hdecode(s){
+ // =?UTF-8?B?...?= and =?UTF-8?Q?...?= words in names and subjects
+ return s.replace(/\?=\s+=\?/g, '?==?').replace(/=\?([\w-]+)\?([BbQq])\?([^?]*)\?=/g, (all, cs, enc, data) => {
+  try {
+   let bytes;
+   if (enc === 'B' || enc === 'b') { const bin = typeof atob === 'function' ? atob(data) : Buffer.from(data, 'base64').toString('binary'); bytes = Uint8Array.from(bin, c => c.charCodeAt(0)); }
+   else { const q = data.replace(/_/g, ' '); const out = []; for (let i = 0; i < q.length; i++) { if (q[i] === '=' && /^[0-9a-f]{2}$/i.test(q.substr(i + 1, 2))) { out.push(parseInt(q.substr(i + 1, 2), 16)); i += 2; } else out.push(q.charCodeAt(i) & 255); } bytes = Uint8Array.from(out); }
+   return new TextDecoder(cs.toLowerCase()).decode(bytes);
+  } catch (e) { return all; }
+ });
+}
+function haddr(v){
+ // "Name" <a@b.com>, Name <a@b.com>, a@b.com (Name), a@b.com
+ const out = [];
+ const re = /<\s*([^<>\s@]+@[^<>\s@]+)\s*>|([A-Za-z0-9._%+'=-]+@(?:[A-Za-z0-9-]+\.)+[A-Za-z]{2,})/g; let m;
+ while ((m = re.exec(v))) {
+  const addr = (m[1] || m[2]).toLowerCase().replace(/[>.,;]+$/, ''), dom = addr.split('@').pop();
+  if (!/^(?:[a-z0-9-]+\.)+[a-z]{2,}$/.test(dom)) continue;
+  let name = '';
+  if (m[1]) { const before = v.slice(0, m.index); const cut = before.lastIndexOf(','); name = before.slice(cut + 1).trim().replace(/^"(.*)"$/, '$1').replace(/^'(.*)'$/, '$1').trim(); }
+  else { const after = /^\s*\(([^)]*)\)/.exec(v.slice(m.index + m[0].length)); if (after) name = after[1].trim(); }
+  out.push({addr, domain: dom, reg: reg(dom), name: hdecode(name)});
+ }
+ return out;
+}
+function hblocks(text){
+ const lines = []; let at = 0;
+ for (const l of text.split('\n')) { lines.push({s: l.replace(/\r$/, ''), a: at, b: at + l.length}); at += l.length + 1; }
+ const blocks = []; let cur = null;
+ const close = () => { if (cur) blocks.push(cur); cur = null; };
+ for (const ln of lines) {
+  const m = HFIELD.exec(ln.s);
+  if (m) { if (!cur) cur = {fields: [], a: ln.a, b: ln.b}; cur.fields.push({name: m[1], low: m[1].toLowerCase(), value: m[2], a: ln.a, b: ln.b}); cur.b = ln.b; continue; }
+  if (cur && /^[ \t]+\S/.test(ln.s)) { const f = cur.fields[cur.fields.length - 1]; f.value += ' ' + ln.s.trim(); f.b = ln.b; cur.b = ln.b; continue; }
+  close();
+ }
+ close();
+ return blocks.filter(bk => bk.fields.length >= 3 && bk.fields.some(f => f.low === 'from') && bk.fields.some(f => HSTRONG.test(f.name) || HSUMMARY.test(f.name)));
+}
+const HRES = v => { const m = /^\W*([a-z]+)/i.exec(v || ''); return m ? m[1].toLowerCase() : ''; };
+function hparse(text){
+ if (!/:/.test(text) || !/^from:/im.test(text)) return null;
+ const blocks = hblocks(text);
+ if (!blocks.length) return null;
+ const fields = blocks.flatMap(b => b.fields);
+ const first = n => fields.find(f => f.low === n);
+ const fromF = first('from'), subjF = first('subject');
+ const from = fromF ? haddr(fromF.value)[0] || null : null;
+ const replyF = first('reply-to'), reply = replyF ? haddr(replyF.value) : [];
+ const retF = first('return-path'), ret = retF ? haddr(retF.value)[0] || null : null;
+ // Sender checks. The topmost Authentication-Results is the one the receiving mail service added; lower ones can be faked.
+ const auth = {spf: '', dkim: '', dmarc: '', source: '', span: null};
+ const ar = first('authentication-results');
+ if (ar) {
+  const v = ar.value.replace(/\([^()]*\)/g, ' '); let m; const dk = []; const re = /\b(spf|dkim|dmarc)\s*=\s*([a-z]+)/gi;
+  while ((m = re.exec(v))) { const k = m[1].toLowerCase(), r = m[2].toLowerCase(); if (k === 'dkim') dk.push(r); else if (!auth[k]) auth[k] = r; }
+  auth.dkim = dk.includes('pass') ? 'pass' : dk[0] || '';
+  auth.source = 'Authentication-Results'; auth.span = [ar.a, ar.b];
+ }
+ const rs = first('received-spf');
+ if (!auth.spf && rs) { auth.spf = HRES(rs.value); if (!auth.span) { auth.source = 'Received-SPF'; auth.span = [rs.a, rs.b]; } }
+ for (const k of ['spf', 'dkim', 'dmarc']) {
+  const f = fields.find(x => x.name === k.toUpperCase());
+  if (!auth[k] && f) { auth[k] = HRES(f.value); if (!auth.span) { auth.source = 'summary'; auth.span = [f.a, f.b]; } }
+ }
+ // Sender checks that point at different lines: highlight each failing line.
+ const authSpans = k => { const out = []; if (ar && new RegExp('\\b' + k + '\\s*=', 'i').test(ar.value)) out.push([ar.a, ar.b]); else if (k === 'spf' && rs) out.push([rs.a, rs.b]); else { const f = fields.find(x => x.name === k.toUpperCase()); if (f) out.push([f.a, f.b]); } return out; };
+ const findings = [];
+ const brandOf = d => BRANDS.find(b => HSAFE(b).includes(d));
+ const officialAll = BRANDS.flatMap(HSAFE);
+ const fromBrandish = from && officialAll.includes(from.reg) ? BRANDS.filter(b => HSAFE(b).includes(from.reg)) : [];
+ const BAD = ['fail', 'hardfail', 'permerror'];
+ const strong = [], mild = [], spans = [];
+ const dmarcPass = auth.dmarc === 'pass';
+ if (auth.dmarc === 'fail') { strong.push('DMARC'); spans.push(...authSpans('dmarc')); }
+ if (BAD.includes(auth.spf)) { (dmarcPass ? mild : strong).push('SPF'); spans.push(...authSpans('spf')); }
+ if (BAD.includes(auth.dkim)) { (dmarcPass ? mild : strong).push('DKIM'); spans.push(...authSpans('dkim')); }
+ if (auth.spf === 'softfail' && !dmarcPass) { mild.push('SPF'); spans.push(...authSpans('spf')); }
+ if ((auth.dmarc === 'none' || auth.dmarc === 'softfail') && fromBrandish.length) { mild.push('DMARC'); spans.push(...authSpans('dmarc')); }
+ const uniq = s => [...new Set(s)].sort((a, b) => ['SPF', 'DKIM', 'DMARC'].indexOf(a) - ['SPF', 'DKIM', 'DMARC'].indexOf(b));
+ const dspans = s => s.filter((x, i) => s.findIndex(y => y[0] === x[0] && y[1] === x[1]) === i);
+ if (strong.length) findings.push({id: 'hdrfail', w: 3, args: {which: uniq(strong)}, spans: dspans(spans)});
+ else if (mild.length) findings.push({id: 'hdrweak', w: 1, args: {which: uniq(mild)}, spans: dspans(spans)});
+ if (from) {
+  // Replies go somewhere else. For free mail (gmail.com and the like) compare the whole address.
+  for (const r of reply) {
+   const free = FREEMAIL.includes(from.reg) && r.reg === from.reg;
+   const differs = free ? r.addr !== from.addr : r.reg !== from.reg;
+   const sameBrand = BRANDS.some(b => HSAFE(b).includes(from.reg) && HSAFE(b).includes(r.reg));
+   if (differs && !sameBrand) { findings.push({id: 'hdrreply', w: 2, args: {from: free ? from.addr : from.reg, reply: free ? r.addr : r.reg}, spans: [[replyF.a, replyF.b]]}); break; }
+  }
+  // Bounces go somewhere else: common with mailing services, so only a note.
+  if (ret && ret.reg !== from.reg && !BRANDS.some(b => HSAFE(b).includes(from.reg) && HSAFE(b).includes(ret.reg)))
+   findings.push({id: 'hdrreturn', w: 0, note: true, args: {from: from.reg, ret: ret.reg}, spans: [[retF.a, retF.b]]});
+  // The name shown says it's a company, but the address isn't that company's.
+  const nm = from.name;
+  if (nm && !officialAll.includes(from.reg)) {
+   const b = BRANDS.find(x => x[1].test(nm));
+   if (b) {
+    const rest = nm.replace(b[1], ' ').replace(/[®™©]/g, ' ').split(/[\s,.:;|&()\/'"!-]+/).filter(Boolean);
+    if (rest.every(w => HGENERIC.test(w) || /^\d+$/.test(w) || BRANDS.some(x => x[1].test(w))))
+     findings.push({id: 'hdrbrand', w: 3, args: {b: b[0], d: from.reg, real: b[3][0]}, spans: [[fromF.a, fromF.b]], fromSpan: [fromF.a, fromF.b]});
+   }
+  }
+ }
+ // The body scan sees the From and Subject lines but not the rest of the header blocks.
+ const keep = [fromF, subjF].filter(Boolean).map(f => [f.a, f.b]);
+ let masked = '';
+ { let at = 0; const hide = blocks.map(b => [b.a, b.b]);
+  for (const [a, b] of hide) {
+   masked += text.slice(at, a); let seg = '';
+   for (let i = a; i < b; i++) { const c = text[i]; seg += c === '\n' || keep.some(k => i >= k[0] && i < k[1]) ? c : ' '; }
+   masked += seg; at = b;
+  }
+  masked += text.slice(at);
+ }
+ return {from, replyTo: reply, returnPath: ret, subject: subjF ? hdecode(subjF.value) : '', auth: {spf: auth.spf, dkim: auth.dkim, dmarc: auth.dmarc, source: auth.source}, blocks: blocks.map(b => [b.a, b.b]), findings, masked, fromSpan: fromF ? [fromF.a, fromF.b] : null};
+}
+const HDR_EN = {
+ hdrfail: a => ({t: 'The email failed the checks that show who really sent it', y: 'The hidden details show it failed ' + a.which.join(' and ') + '. These checks confirm an email really came from the address in the “From” line. A failure often means someone is pretending to be that sender.'}),
+ hdrweak: a => ({t: 'One sender check didn’t fully pass', y: 'The hidden details show a weak result for ' + a.which.join(' and ') + '. Some real emails have this too, so on its own it’s only a small sign.'}),
+ hdrreply: a => ({t: 'Replies would go to a different address', y: 'It comes from ' + a.from + ', but if you reply, your answer goes to ' + a.reply + '. Scammers do this so your reply reaches them.'}),
+ hdrbrand: a => ({t: 'The sender name says ' + a.b + ', but the email address doesn’t', y: 'The name shown is ' + a.b + ', but the email came from ' + a.d + '. ' + a.b + ' sends email from ' + a.real + '. Anyone can type any name in the “From” line.'}),
+ hdrreturn: a => ({t: 'Bounced mail goes to a different address', y: 'Copies that can’t be delivered go to ' + a.ret + ', not ' + a.from + '. Mailing services often do this, so on its own it’s usually fine.'})
+};
+Object.assign(ES, {
+ hdrfail: a => ({t: 'El correo no pasó las pruebas que muestran quién lo envió de verdad', y: 'Los detalles ocultos muestran que falló ' + a.which.join(' y ') + '. Estas pruebas confirman que un correo de verdad viene de la dirección que aparece en la línea “From”. Si fallan, muchas veces alguien se está haciendo pasar por ese remitente.'}),
+ hdrweak: a => ({t: 'Una prueba del remitente no pasó del todo', y: 'Los detalles ocultos muestran un resultado débil en ' + a.which.join(' y ') + '. Algunos correos de verdad también lo tienen, así que por sí solo es una señal pequeña.'}),
+ hdrreply: a => ({t: 'Las respuestas irían a otra dirección', y: 'El correo viene de ' + a.from + ', pero si usted responde, su respuesta va a ' + a.reply + '. Los estafadores hacen esto para que su respuesta les llegue a ellos.'}),
+ hdrbrand: a => ({t: 'El nombre del remitente dice ' + nom(a.b) + ', pero la dirección de correo no', y: 'El nombre que aparece es ' + nom(a.b) + ', pero el correo vino de ' + a.d + '. ' + Cap(nom(a.b)) + ' manda sus correos desde ' + a.real + '. Cualquiera puede escribir cualquier nombre en la línea “From”.'}),
+ hdrreturn: a => ({t: 'El correo rebotado va a otra dirección', y: 'Las copias que no se pueden entregar van a ' + a.ret + ', no a ' + a.from + '. Los servicios de envío de correos hacen esto a menudo, así que por sí solo normalmente no es nada.'})
+});
+Object.assign(VI, {
+ hdrfail: a => ({t: 'Email này không vượt qua các bước kiểm tra cho biết ai thật sự gửi nó', y: 'Phần thông tin ẩn cho thấy email không đạt ' + a.which.join(' và ') + '. Các bước kiểm tra này xác nhận email thật sự đến từ địa chỉ ghi ở dòng “From”. Nếu không đạt, thường là có người đang giả làm người gửi đó.'}),
+ hdrweak: a => ({t: 'Một bước kiểm tra người gửi chưa đạt hẳn', y: 'Phần thông tin ẩn cho thấy kết quả yếu ở ' + a.which.join(' và ') + '. Một số email thật cũng bị như vậy, nên riêng điều này chỉ là dấu hiệu nhỏ.'}),
+ hdrreply: a => ({t: 'Thư trả lời sẽ đi đến một địa chỉ khác', y: 'Email này gửi từ ' + a.from + ', nhưng nếu quý vị trả lời, thư sẽ đi đến ' + a.reply + '. Kẻ lừa đảo làm vậy để thư trả lời của quý vị đến tay họ.'}),
+ hdrbrand: a => ({t: 'Tên người gửi ghi là ' + VN(a.b) + ', nhưng địa chỉ email thì không phải', y: 'Tên hiện ra là ' + VN(a.b) + ', nhưng email được gửi từ ' + a.d + '. ' + VN(a.b) + ' gửi email từ ' + a.real + '. Ai cũng có thể gõ bất kỳ tên nào vào dòng “From”.'}),
+ hdrreturn: a => ({t: 'Thư bị trả lại sẽ đi đến một địa chỉ khác', y: 'Những bản không gửi được của email này sẽ đi đến ' + a.ret + ', không phải ' + a.from + '. Các dịch vụ gửi thư hàng loạt thường làm vậy, nên riêng điều này thường không sao.'})
+});
+Object.assign(ZH, {
+ hdrfail: a => ({t: '这封邮件没有通过证明真实发件人的检查', y: '隐藏的邮件详情显示它没有通过' + a.which.join('和') + '检查。这些检查用来确认邮件确实来自“From”一栏里的地址。没有通过，常常说明有人在冒充这个发件人。'}),
+ hdrweak: a => ({t: '有一项发件人检查没有完全通过', y: '隐藏的邮件详情显示' + a.which.join('和') + '的结果不够可靠。有些真的邮件也会这样，所以单看这一点只是个小迹象。'}),
+ hdrreply: a => ({t: '回信会寄到另一个地址', y: '这封邮件来自' + a.from + '，但如果您回复，回信会寄到' + a.reply + '。骗子这样做，是为了让您的回信落到他们手里。'}),
+ hdrbrand: a => ({t: '发件人名字写的是' + ZN(a.b) + '，但邮件地址不是', y: '显示的名字是' + ZN(a.b) + '，但邮件是从' + a.d + '发出的。' + ZN(a.b) + '的邮件是从' + a.real + '发出的。任何人都可以在“From”一栏随便写名字。'}),
+ hdrreturn: a => ({t: '退回的邮件会寄到另一个地址', y: '这封邮件如果送不到，退信会寄到' + a.ret + '，而不是' + a.from + '。群发邮件的服务常常这样做，所以单看这一点通常没问题。'})
+});
+Object.assign(TL, {
+ hdrfail: a => ({t: 'Hindi pumasa ang email sa mga pagsusuring nagpapakita kung sino talaga ang nagpadala', y: 'Ipinapakita ng mga nakatagong detalye na hindi ito pumasa sa ' + a.which.join(' at ') + '. Kinukumpirma ng mga pagsusuring ito na talagang galing ang email sa address na nasa linyang “From”. Kapag hindi pumasa, kadalasan may nagpapanggap na siya ang nagpadala.'}),
+ hdrweak: a => ({t: 'May isang pagsusuri sa nagpadala na hindi lubos na pumasa', y: 'Ipinapakita ng mga nakatagong detalye na mahina ang resulta ng ' + a.which.join(' at ') + '. Nangyayari din ito sa ilang totoong email, kaya maliit na palatandaan lang ito kung ito lang.'}),
+ hdrreply: a => ({t: 'Sa ibang address mapupunta ang sagot ninyo', y: 'Galing ito sa ' + a.from + ', pero kapag sumagot kayo, mapupunta ang sagot ninyo sa ' + a.reply + '. Ginagawa ito ng mga scammer para sa kanila mapunta ang sagot ninyo.'}),
+ hdrbrand: a => ({t: TN(a.b) + ' ang nakasulat na pangalan ng nagpadala, pero hindi ang email address', y: TN(a.b) + ' ang pangalang nakikita, pero galing ang email sa ' + a.d + '. Sa ' + a.real + ' nagpapadala ng email ang ' + TN(a.b) + '. Kahit sino ay puwedeng mag-type ng kahit anong pangalan sa linyang “From”.'}),
+ hdrreturn: a => ({t: 'Sa ibang address napupunta ang mga bumalik na email', y: 'Ang mga kopyang hindi maihatid ay napupunta sa ' + a.ret + ', hindi sa ' + a.from + '. Madalas itong gawin ng mga mailing service, kaya kadalasan ayos lang ito kung ito lang.'})
+});
+// SC.headers(text, lang): the hidden sender details, or null when the text has no email header block.
+function headers(text, lang){
+ const H = hparse(String(text == null ? '' : text));
+ if (!H) return null;
+ const D = {es: ES, vi: VI, zh: ZH, tl: TL}[lang];
+ const findings = H.findings.map(f => { const e = (D && D[f.id]) || HDR_EN[f.id], o = e(f.args); return {id: f.id, w: f.w, note: !!f.note, t: o.t, y: o.y, args: f.args, spans: f.spans}; });
+ return {from: H.from, replyTo: H.replyTo, returnPath: H.returnPath, subject: H.subject, auth: H.auth, blocks: H.blocks, findings};
+}
 const TR = {es:ES, vi:VI, zh:ZH, tl:TL};
 function check(text,lang){
  // Phones type curly quotes (’ “ ”) and no-break spaces; match them like plain ones. Same length, so highlights still line up.
  text=String(text==null?'':text).replace(/[\u2018\u2019\u201B\u02BC\u2032]/g,"'").replace(/[\u201C\u201D\u201E\u2033]/g,'"').replace(/[\u00A0\u202F]/g,' ');
+ // A pasted email's full original: the body rules read only the From and Subject lines of its header block (same length, so highlights line up).
+ const H0=hparse(text),orig=text;if(H0)text=H0.masked;
  const fired=[],args={};const add=(id,w,t,y,spans,a)=>{const f=fired.find(x=>x.id===id);if(f){f.spans.push(...spans);return}fired.push({id,w,t,y,spans:[...spans]});if(a)args[id]=a;};
  const ft=fold(text);
  const xon=xlangs(text,lang),vf=xon.vi?vfold(text):null,zt=xon.zh?zfold(text):null;
@@ -617,6 +864,7 @@ function check(text,lang){
    if(!spans.some(x=>x[0]===a&&x[1]===b))spans.push([a,b]);}}
   if(spans.length)add(r.id,r.w,r.t,r.y,spans);
  }
+ phoneSigns(text,(code,sp)=>{const o=INTL_EN({code});add('intlcode',3,o.t,o.y,[sp],{code});});
  const has=id=>fired.some(f=>f.id===id);
  const L=links(text);
  const brandsInText=BRANDS.filter(b=>b[1].test(text));
@@ -665,6 +913,11 @@ function check(text,lang){
    if(claims||(gov&&asks))add('freemail',3,'It claims to be a company or agency but uses a free email account','The sender is a personal '+r+' address. Real companies and government offices email from their own domain.',sp,{r});
   }
  }
+ if(H0)for(const f of H0.findings){
+  // a name-versus-address mismatch the sender-address checks already reported on the same From line
+  if(f.id==='hdrbrand'&&fired.some(x=>['lookalikesender','fakesender','freemail'].includes(x.id)&&x.spans.some(s=>s[0]<f.fromSpan[1]&&s[1]>f.fromSpan[0])))continue;
+  const o=HDR_EN[f.id](f.args);add(f.id,f.w,o.t,o.y,f.spans,f.args);if(f.note)fired.find(x=>x.id===f.id).note=true;
+ }
  // weights that depend on context
  const strong=fired.some(f=>f.w>=2&&!['urgent','app','stranger','generic','click','call'].includes(f.id));
  for(const f of fired){
@@ -680,14 +933,14 @@ function check(text,lang){
   if(f.id==='stranger'&&(has('invest')||has('crypto')||has('romance')))f.w=2;
   if(f.id==='secrecy'&&(has('gift')||has('wire')||has('crypto')||has('p2p')||has('family')))f.w=3;
  }
- const sig=fired.filter(f=>f.w>0).sort((a,b)=>b.w-a.w);
+ const sig=fired.filter(f=>f.w>0||f.note).sort((a,b)=>b.w-a.w);
  const score=sig.reduce((a,f)=>a+f.w,0);
  const max=sig.length?sig[0].w:0;
- const level=!text.trim()?-1:(score>=6||max>=4)?3:score>=3?2:score>=1?1:0;
+ const level=!orig.trim()?-1:(score>=6||max>=4)?3:score>=3?2:score>=1?1:0;
  const D=TR[lang];if(D)for(const f of sig){const e=D[f.id];if(!e)continue;const o=typeof e==='function'?e(args[f.id]||{}):e;f.t=o.t;f.y=o.y;}
  return {level,score,signs:sig,links:L,brands:brandsInText.map(b=>b[0])};
 }
-return {check,ES,VI,ZH,TL};
+return {check,phone,place,headers,ES,VI,ZH,TL};
 })();
 
 (function(){
