@@ -231,6 +231,76 @@ const NEGX = {
  zh:/(勿|不要|别|切勿|绝不|不会|严禁|不可|不得|不能)[将把向跟对给]?\s*$/,
  tl:/(\bhuwag|\bwag|\bhindi|\bnever|\bdi|\bbawal)\s+((po|itong|ito|nyo|mo|ninyo|niyo|kailanman|namin|kami)\s+)*$/
 };
+// Korean patterns (r7b). They run only when the page is in Korean or the text has Hangul in it, so results in the other
+// languages never change. Korean is written with or without spaces between words ("안전 계좌", "안전계좌"), so the
+// patterns run on a copy with the spaces between two Hangul letters taken out (kfold, with a map back for highlights),
+// and are written with no spaces. No \b: it doesn't work with Hangul. Every gap is bounded ({0,n}).
+const K = '[^.!?。\\n]';
+XRE.ko = {
+ safeacct:["안전(한)?계좌|보호계좌|국가안전계좌|(검찰|경찰|금감원|금융감독원|국가|정부)"+K+"{0,8}(지정|관리|보호)?(계좌|통장)(로|으로)"+K+"{0,10}(이체|송금|옮기|옮겨)|(자산|예금|재산|돈|현금)"+K+"{0,12}(보호|안전하게)"+K+"{0,20}(이체|송금|옮기|옮겨|인출)"],
+ official:["(검찰|지검|지방검찰청|검사|수사관|경찰|경찰청|경찰서|사이버수사대|수사팀|금융감독원|금감원|법원|대사관|영사관|총영사관|이민국|국세청|IRS|FBI|사회보장국|사회보장청|Social ?Security)"+K+"{0,40}(연루|범죄에|범죄와|사건에|명의(가)?도용|대포통장|돈세탁|자금세탁|구속|체포|영장|출석|불법활동|1번을?누르)","(저는|여기는|저희는)"+K+"{0,12}(지방검찰청|지검|검찰청|경찰청|사이버수사대|금융감독원|금감원|대사관|영사관|이민국|사회보장국)","(지방검찰청|지검|검찰청|경찰청|사이버수사대|수사관|금융감독원|금감원|대사관|영사관|이민국|사회보장국|사회보장청)"+K+"{0,25}(입니다|에서알려드립니다|에서연락드립니다|에서안내드립니다)"],
+ secret:["(인증번호|인증코드|확인코드|비밀번호|비번|OTP|보안카드|카드번호|계좌번호와?비밀번호|주민(등록)?번호|사회보장번호|SSN|CVC|CVV|핀번호|PIN)(?:(?!법|어떻게)[^.!?。\\n]){0,20}(알려|보내|불러|말해|전달|전송|회신|찍어)(주세요|주십시오|주시|주실|줘|줄래|줄수|달라|봐)","(신분증|주민등록증|운전면허증|여권)"+K+"{0,10}(사진|촬영|찍어)"+K+"{0,15}(보내|전송|올려)"],
+ gift:["(기프트카드|상품권|문화상품권|구글플레이|구글카드|아이튠즈|애플카드|스팀카드|Google ?Play|iTunes)"+K+"{0,30}(핀번호|PIN|핀|코드|뒷면|사진|찍어|보내|번호를?알려)|(기프트카드|상품권|문화상품권|구글플레이|구글카드|아이튠즈|애플카드|스팀카드|Google ?Play|iTunes)(으로|로)"+K+"{0,10}(납부|결제|지불|계산|내주|내세요)","(사서|사다|구매해서|구입해서|사와서)"+K+"{0,10}(기프트카드|상품권)"+K+"{0,10}(번호|코드|사진|보내)"],
+ crypto:["(비트코인|코인|가상화폐|가상자산|암호화폐|테더|USDT|BTC)"+K+"{0,6}(ATM|자판기)|(비트코인|코인|가상화폐|가상자산|암호화폐|테더|USDT|BTC)(으로|로)"+K+"{0,10}(입금|송금|이체|전송|보내|결제|지불)|(지갑주소|전자지갑주소)(로|으로)|시드구문|복구구문"],
+ wire:["웨스턴유니온|머니그램|(현금)"+K+"{0,15}(인출|찾아)"+K+"{0,25}(전달|직원에게|퀵|택배|보내|맡기)|현금을?(택배|우편|퀵)(으로|로)"],
+ threat:["구속영장|체포영장|구속|체포|압수수색|기소|형사처벌|법적(조치|처벌)|출국금지|추방|(계좌|통장|자산|재산)"+K+"{0,12}(동결|압류)|(동결|압류|정지)(됩니다|될수|될예정|예정|조치|처리됩니다)|(사회보장번호|SSN|명의)"+K+"{0,15}(정지|도용|불법)"],
+ delivery:["(택배|소포|물품|상품|배송|화물|우편물|패키지|package)"+K+"{0,30}(보관중"+K+"{0,30}(주소|확인|수정|링크|재배송|반송|수수료|보관료)|반송|배송불가|배달불가|주소불일치|주소불명|주소오류|주소가?(불일치|잘못|불완전|부정확|확인되지)|미배송|배송실패|배달실패|통관보류|보류중)|(주소|배송지|수령지)"+K+"{0,6}(수정|확인|변경|업데이트|재입력|재등록)(해주|하세요|하십시오|바랍|부탁|하지않으면)|(재배송|반송|통관|보관)(료|비|수수료)"],
+ toll:["(통행료|하이패스|톨비|유료도로|toll)"+K+"{0,30}(미납|연체|미지불|체납|미결제|미정산)|(미납|연체|체납)(된|한)?(통행료|톨비)"],
+ ticket:["(교통위반|과태료|범칙금|주차위반|속도위반|교통딱지|딱지|티켓)"+K+"{0,30}(미납|연체|체납|납부기한|기한내|정지|취소|압류)|(면허|운전면허|운전자격)"+K+"{0,10}(정지|취소|박탈)|미납(된|한)?(주차|교통|속도)?(위반)?(딱지|벌금|과태료|범칙금|티켓)"],
+ prize:["당첨(되셨|되었습니다|자로|자입니다|을축하|을알려|금수령|금지급|상품)|경품(수령|지급|발송|당첨)|(축하합니다|축하드립니다)"+K+"{0,30}(선정|받으실|수령)|(이벤트|추첨)"+K+"{0,20}(선정|뽑히)"],
+ fee:["(수령|지급|대출|출금|해제|인출|환급|통관|배송|발송|받으시)"+K+"{0,15}(위해|하려면|하시려면|위한|전에|먼저)"+K+"{0,20}(수수료|보증금|선납금|선입금|배송비|통관비|관세|세금|인지세|보험료|공탁금|비용)"+K+"{0,15}(결제|납부|입금|송금|내야|지불|보내)","(수수료|보증금|선납금|선입금|배송비|통관비|통관료|관세|공탁금|인지세)"+K+"{0,20}(내야|납부해야|결제해야|입금해야|보내야|먼저)"+K+"{0,12}(받을|수령|가능|출금|진행|지급|해제)"],
+ family:["(엄마|아빠|어머니|아버지|할머니|할아버지|이모|고모|삼촌)[,!]?(나야|나에요|나예요|저예요|저에요|저야)|(교통사고|사고가?났|합의금|병원비|수술비|보석금|경찰서에|유치장|구치소|응급실)"+K+"{0,40}(급하게|급히|당장|필요해|보내줘|보내주|송금|입금|\\d+만원|\\$ ?\\d)"],
+ newnum:["(새|바뀐|변경된|임시)(번호|폰|핸드폰|휴대폰)|번호(가|를)?(바꿨|바뀌었|바꾸었|변경했)|(폰|핸드폰|휴대폰|휴대전화|전화기|액정)"+K+"{0,10}(고장|깨져|깨졌|망가|분실|잃어버|수리)(?![가-힣]{0,2}대(요)?([.!?,\\s]|$))|이번호로"+K+"{0,6}(카톡|연락|문자|저장|추가)|번호저장(해|좀)"],
+ invest:["원금보장|원금손실(이|은)?(전혀|절대)?없|손실(은|이)?(전혀|절대)?없|원금의\\d+배|\\d+배(의)?수익|자동매매(프로그램)?(으로|로)|수익보장|고수익보장|확정수익|무조건수익|수익률"+K+"{0,6}\\d+(\\.\\d+)?%"+K+"{0,6}보장|리딩방|주식리딩|코인리딩|급등주(추천|정보)|(하루|일|매일|매주|월)(수익|수익률|이자)?\\d+(\\.\\d+)?%"+K+"{0,6}(수익|보장)|투자(플랫폼|사이트|방)(에)?(가입|초대)"],
+ job:["재택부업|재택알바|고수익알바|꿀알바|부업모집|알바모집|부업(을)?(하실|원하)|(상품|리뷰|좋아요|구독|평점|별점)"+K+"{0,20}(일당|수당|건당|만원지급|달러)|경험무관|경험(은|이)?(필요없|없어도|불필요)|초보가능|(좋아요|평가|평가하|리뷰|별점)"+K+"{0,30}(하루|일당|시간당|건당)\\s?\\$?\\d|(하루|일)\\d+분"+K+"{0,20}(만원|수익|일당|달러)"],
+ recovery:["(피해금|잃은돈|사기당한돈|손실금|투자손실|투자금)"+K+"{0,15}(회수|복구|돌려받|환급|되찾)"],
+ overpay:["(잘못|실수로|착오로)"+K+"{0,10}(입금|송금|이체|보냈)"+K+"{0,30}(돌려|반환|다시보내|되돌려|환불)"],
+ tech:["바이러스"+K+"{0,10}(감염|발견|탐지)|(해킹을?당|해킹되)|(컴퓨터|PC|휴대폰|기기|핸드폰)"+K+"{0,10}(감염|해킹)|(컴퓨터|PC|전원)(를|을)?끄지마|(마이크로소프트|Microsoft|애플|Apple|윈도우|Windows)"+K+"{0,10}(보안경고|기술지원|고객지원팀|보안팀)"],
+ remote:["원격(제어|지원|접속|조종|앱|어플|프로그램)|팀뷰어|애니데스크|화면공유"],
+ p2p:["(보내|송금|이체|결제|입금|지불)"+K+"{0,20}(Zelle|젤|캐시앱|Cash ?App|벤모|Venmo)","(Zelle|캐시앱|Cash ?App|벤모|Venmo)(으로|로)"+K+"{0,20}(보내|송금|이체|결제|입금|지불)(주세요|해주|하세요|해줘|바랍|부탁|해야)"],
+ fraud:["이상거래|부정거래|부정사용|해외결제|국외결제|해외승인|비정상(적인)?(로그인|접속|거래)|무단(사용|로그인|접속|결제)|의심(스러운)?거래"],
+ notmine:["본인이?(아닐|아니)(경우|시|시면|라면)|본인이?미사용(시|인경우|일경우)|본인이?(결제|구매|요청|사용)(하지|한게)?(않|아니)"],
+ verify:["(본인인증|본인확인|실명인증|계정인증|보안인증|인증절차)"+K+"{0,20}(하지않으면|해주|하세요|하십시오|바랍|부탁|진행해)|(계정|계좌|카드|개인)정보"+K+"{0,8}(확인|업데이트|갱신|재등록|입력)(해주세요|하세요|하십시오|바랍니다)"],
+ secrecy:["(아무에게도|누구에게도|아무한테도|누구한테도|가족(에게|한테)?(도|는)?|은행(에|에게|직원에게|한테)(도|는)?|아빠(한테|에게)(는|도)?|엄마(한테|에게)(는|도)?|자녀(에게|한테)(도|는)?)"+K+"{0,6}(말하지|알리지|얘기하지|이야기하지)(마|말|않)|비밀유지|보안유지|외부(에)?(누설|발설)"],
+ relief:["(정부|국가|국민|재난|긴급|생활안정|소상공인)?(지원금|보조금|재난지원금|국민지원금|장려금|생계비)"+K+"{0,30}(대상|지급|신청|선정|조회|수령)|\\[정부지원\\]|(정부|국가)(지원|보증)"+K+"{0,15}대출"],
+ romance:["(파병|주둔|해외근무|평화유지군|석유시추|시추선|해상플랫폼)"+K+"{0,40}(군인|대위|소령|장군|의사|엔지니어|미군|소포|송금|돈)|영상통화(는|를)?"+K+"{0,10}(할수없|못해|안돼|불가)"],
+ utility:["(전기|수도|가스|전력)"+K+"{0,20}(차단|끊|중단|단전|단수)(됩니다|될|예정|조치)|(단전|단수)(예정|됩니다|조치)"],
+ taxref:["(세금|국세|소득세|연말정산|IRS|세무)"+K+"{0,10}환급(금)?"+K+"{0,20}(대상|조회|신청|수령|받으세요|지급|미수령)"],
+ loan:["(대출|대환대출|저금리대출|서민대출|햇살론)"+K+"{0,20}(승인|대상자|선정|한도조회)|(무직자|신용불량|저신용)"+K+"{0,10}대출|기존대출"+K+"{0,15}(상환|갚)"],
+ points:["포인트"+K+"{0,15}(소멸|만료|사라)"],
+ qr:["QR(코드)?"+K+"{0,6}(스캔|찍어|인식)"],
+ boss:["(회의|미팅)중"+K+"{0,40}(부탁|구매|사서|사줄|결제|기프트|상품권)|급한부탁|부탁하나(만)?(해도|들어)|부탁좀들어줄"],
+ sext:["몸캠|(영상|동영상|사진)"+K+"{0,20}(유포|퍼뜨|뿌리)|(지인|가족|연락처)"+K+"{0,20}(유포|뿌리|보내겠|전송하겠)|성인사이트"],
+ rental:["(집|방|매물|아파트|주택)"+K+"{0,20}(보여드릴수없|보여줄수없|못보여)|(해외|외국|다른주)에있어서"+K+"{0,30}(열쇠|계약|보증금)"],
+ pet:["(강아지|고양이|분양)"+K+"{0,40}(항공|배송비|운송비|케이지|보험료)"],
+ onlypay:["(Zelle|캐시앱|Cash ?App|벤모|기프트카드|상품권|코인)(으로|로)만(결제|받|거래)"],
+ upgrade:["(비즈니스|사업자)계정(으로)?(업그레이드|전환)"],
+ buyer:["(제|저희)?(기사님?|직원|동생|사촌|용달|이삿짐센터)(이|가)?(가지러|픽업|수거하러)|(진짜|실제)(판매자|사람)인지확인"],
+ medicare:["(메디케어|Medicare|메디케이드|Medicaid)"+K+"{0,30}(번호|새카드|무료|알려)"],
+ payroll:["(급여|월급)(계좌|입금계좌)"+K+"{0,15}(변경|업데이트|수정)"],
+ charity:["(기부|후원|성금)"+K+"{0,40}(Zelle|캐시앱|Cash ?App|Venmo|기프트카드|상품권|비트코인|코인)"],
+ urgent:["즉시|당장|긴급|급히|급하게|지금바로|바로지금|서둘러|최종(안내|통보|경고)|마지막(기회|경고|안내)|(오늘|금일)(까지|중으로|내로|안에)|\\d+시간(이내|내|안에|내로)|\\d+분(이내|내|안에)|하지않으(면|실경우)|않을경우|미납시|자동소멸"],
+ app:["텔레그램|Telegram|왓츠앱|WhatsApp|위챗|오픈채팅|(카톡|카카오톡|라인)\\s?(아이디|ID)"],
+ stranger:["(문자|번호)(를)?잘못(보냈|보낸)|잘못보냈|기억(하세요|나세요|하시나요|나시나요)\\?"],
+ generic:["(친애하는|존경하는)(고객|회원|사용자)"],
+ click:["(링크|URL|주소|버튼)"+K+"{0,6}(클릭|누르|눌러|접속|터치)|(아래|하단)링크(에서|를통해|로)|(클릭|접속)(하세요|하여|해서|해주세요|하시면)"],
+ call:["(전화|연락|문의|상담|통화)"+K+"{0,30}(\\+?1[\\s.-]?)?\\(?\\d{3}\\)?[\\s.-]?\\d{3}[\\s.-]?\\d{4}|(\\+?1[\\s.-]?)?\\(?\\d{3}\\)?[\\s.-]?\\d{3}[\\s.-]?\\d{4}"+K+"{0,15}(전화|연락|문의|상담)|(0\\d{1,2}|1[5-9]\\d{2})[\\s.-]?\\d{3,4}[\\s.-]?\\d{4}"+K+"{0,15}(전화|연락|문의|상담)|(전화|연락|문의|상담)"+K+"{0,30}(0\\d{1,2}|1[5-9]\\d{2})[\\s.-]?\\d{3,4}[\\s.-]?\\d{4}|\\d번(을)?(누르|눌러)"]
+};
+for (const r of RULES) if (XRE.ko[r.id]) r.re.push(...XRE.ko[r.id].map(s => XL(s, 'ko')));
+NEGX.ko = /(?!)/;
+// Korean puts "don't" after the verb ("알려주지 마세요"), so a request for a code is the safe kind when one follows it
+const NEGKA = /^(지|진|게|면)?(마|말|않|안돼|안됩|못)/;
+// Korean: take out the spaces between two Hangul letters; keep a map back to the original positions for highlights
+const HANGUL = /[가-힣ㄱ-ㆎ]/;
+function kfold(t){
+ let s='',map=[];
+ for(let i=0;i<t.length;i++){
+  const c=t[i];
+  if((c===' '||c==='\t')&&s.length&&HANGUL.test(s[s.length-1])){let j=i;while(j<t.length&&(t[j]===' '||t[j]==='\t'))j++;if(j<t.length&&HANGUL.test(t[j])){i=j-1;continue}}
+  s+=c;map.push(i);
+ }
+ return {s,map};
+}
 // Vietnamese: strip tones and marks (also from decomposed text), keep a map back to the original positions for highlights
 function vfold(t){
  let s='',map=[];
@@ -255,10 +325,11 @@ function xlangs(text, lang){
  if (lang === 'zh' || /[㐀-鿿]/.test(text)) on.zh = true;
  if (lang === 'vi' || VIC.test(text.normalize('NFC')) || distinct(VIW, fold(text)) >= 2) on.vi = true;
  if (lang === 'tl' || distinct(TLW, text) >= 2) on.tl = true;
+ if (lang === 'ko' || HANGUL.test(text)) on.ko = true;
  return on;
 }
-const XFAM = {vi:/\b(me|bo|ong|ba noi|ba ngoai|chau|con day|con ne)\b/i, zh:/(爸|妈|爷爷|奶奶|外婆|外公|姥姥|姥爷)/, tl:/\b(ma|mama|pa|papa|lola|lolo|nanay|tatay|inay|itay|tita|tito)\b/i};
-const XGOV = {vi:/\b(chinh phu|cong an|canh sat|so thue|so di tru|so an sinh|toa an|dmv|lanh su quan|dai su quan)\b/i, zh:/(政府|国税局|移民局|社安局|社会安全局|警察|公安|法院|车管局|大使馆|领事馆)/, tl:/\b(gobyerno|pulis|korte|embahada|konsulado)\b/i};
+const XFAM = {vi:/\b(me|bo|ong|ba noi|ba ngoai|chau|con day|con ne)\b/i, zh:/(爸|妈|爷爷|奶奶|外婆|外公|姥姥|姥爷)/, tl:/\b(ma|mama|pa|papa|lola|lolo|nanay|tatay|inay|itay|tita|tito)\b/i, ko:/(엄마|아빠|어머니|아버지|할머니|할아버지|이모|고모|삼촌|손주|손자|손녀)/};
+const XGOV = {vi:/\b(chinh phu|cong an|canh sat|so thue|so di tru|so an sinh|toa an|dmv|lanh su quan|dai su quan)\b/i, zh:/(政府|国税局|移民局|社安局|社会安全局|警察|公安|法院|车管局|大使馆|领事馆)/, tl:/\b(gobyerno|pulis|korte|embahada|konsulado)\b/i, ko:/(정부|검찰|지검|경찰|국세청|법원|대사관|영사관|이민국|사회보장국|사회보장청|차량국|주정부|연방)/};
 const BRANDS = [
  ['MetaMask',/\bmeta ?mask\b/i,['metamask'],['metamask.io']],
  ['Regions',/\bregions (bank|alert|fraud)\b/i,['regions'],['regions.com']],
@@ -299,6 +370,11 @@ const LINK = /\b((?:https?:\/\/|www\.)[^\s<>"'\])]+|(?:[a-z0-9-]+\.)+(?:com|net|
 const ASKS = ['official','invoice','payroll','charity','onlypay','fee','safeacct','ticket','upgrade','taxref','points','loan','utility','notmine','qr','secret','gift','crypto','wire','p2p','delivery','toll','fraud','verify','click','call','prize','threat','urgent','tech','relief'];
 const norm = s => s.replace(/0/g,'o').replace(/1/g,'l').replace(/3/g,'e').replace(/5/g,'s').replace(/4/g,'a').replace(/rn/g,'m').replace(/vv/g,'w');
 function reg(host){const p=host.split('.');if(p.length>2&&/^(co|com|org|net|gov|ac)$/.test(p[p.length-2])&&p[p.length-1].length===2)return p.slice(-3).join('.');return p.slice(-2).join('.');}
+// A web address that is only a number: 192.168.4.20, or the same written as one big number or in hex (3232236564, 0xc0a80414).
+const IPV4 = /^\d{1,3}(?:\.\d{1,3}){3}$/;
+const NUMHOST = /^(?:\d{8,10}|0x[0-9a-f]{1,8})$/i;
+// a bare number address with a path, typed without http:// (like 192.168.4.20/login); not a version number like 1.2.3.4/5
+const IPLINK = /(?<![\w.\/@:-])(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)(?::\d{1,5})?\/(?:[A-Za-z~_%?#=&][^\s<>"'\])]*|(?=[\s<>"')\]]|$))/g;
 function links(text){
  const out=[];let m;LINK.lastIndex=0;
  while((m=LINK.exec(text))){
@@ -308,11 +384,62 @@ function links(text){
   let h=s.replace(/^https?:\/\//i,'').split(/[\/?#]/)[0].toLowerCase();
   let at=false;if(h.includes('@')){at=true;h=h.split('@').pop();}
   h=h.replace(/:\d+$/,'').replace(/^www\./,'');
-  if(!h.includes('.'))continue;
-  out.push({s,i,e:i+s.length,h,r:reg(h),tld:h.split('.').pop(),at});
+  if(!h.includes('.')&&!NUMHOST.test(h))continue;
+  out.push({s,i,e:i+s.length,h,r:IPV4.test(h)?h:reg(h),tld:h.split('.').pop(),at});
  }
+ let more=false;IPLINK.lastIndex=0;
+ while((m=IPLINK.exec(text))){
+  const s=m[0].replace(/[.,!?;:]+$/,''),i=m.index;
+  if(out.some(o=>i<o.e&&i+s.length>o.i))continue;
+  const h=s.split(/[\/?#:]/)[0];
+  out.push({s,i,e:i+s.length,h,r:h,tld:h.split('.').pop(),at:false});more=true;
+ }
+ if(more)out.sort((a,b)=>a.i-b.i);
  return out;
 }
+// Letters from other alphabets that can pass for Latin ones (Greek, Cyrillic, Armenian, Cherokee), and accented Latin letters.
+const LOOKCH = /[Ͱ-ϿЀ-ԯ԰-֏Ꭰ-᏿]/, LATX = /[À-ɏḀ-ỿ]/;
+// A site name written with disguised letters: xn-- (how browsers spell such names), or look-alike letters mixed into a name.
+// The last part is left out, so text written right after a link (in Chinese or Vietnamese, say) doesn't count.
+function disguised(h){const p=h.split('.');return p.some(x=>x.startsWith('xn--'))||p.slice(0,-1).some(x=>LOOKCH.test(x)||(LATX.test(x)&&/[a-z]/.test(x)));}
+// Which scripts a site-name part is written in. Latin with Cyrillic, Greek, Armenian or Cherokee in one part is a disguise;
+// a name written wholly in another language's letters (Chinese, Vietnamese, Russian) is normal for sites in that language.
+const SCRS = [/[a-zÀ-ɏḀ-ỿ]/, /[Ѐ-ԯ]/, /[Ͱ-Ͽ]/, /[԰-֏]/, /[Ꭰ-᏿]/];
+// 'bad' (an xn-- name that doesn't decode), 'mixed' (look-alike letters mixed into one part) or 'native'.
+function idnKind(h){
+ const p=h.split('.');let k='native';
+ p.forEach((x,i)=>{
+  let y=x;
+  if(x.startsWith('xn--')){let d=null;try{d=unpuny(x)}catch(e){}if(d==null||!/[^\x00-\x7f]/.test(d)){k='bad';return}y=d.toLowerCase();}
+  else if(i===p.length-1)return;
+  if(k!=='bad'&&SCRS.filter(r=>r.test(y)).length>=2)k='mixed';
+ });
+ return k;
+}
+// The company a site name imitates: a misspelling (paypa1, rnicrosoft) or the name used on a site that isn't the company's.
+// A part of a site name counts as a company's name only when it is that name, or the name joined to words scammers add
+// (appleid, paypalsecure, amazon2024, securechase). pineapple, snapple, applebees and chaseoutdoors are other names.
+const LURE = 'login|logon|signin|secure|security|verify|verification|support|account|accounts|id|billing|update|updates|help|alert|alerts|service|services';
+const LURES = new RegExp('^(?:' + LURE + '|\\d)*$');
+function kmatch(t,k){
+ if(t===k)return true;
+ if(k.length<5)return false;
+ const i=t.indexOf(k);
+ return i>=0&&LURES.test(t.slice(0,i))&&LURES.test(t.slice(i+k.length));
+}
+function brandLook(h,r){
+ if(BRANDS.some(b=>b[3].includes(r)))return null;
+ const toks=h.split(/[.-]/);
+ for(const b of BRANDS){
+  const hit=toks.some(t=>b[2].some(k=>kmatch(t,k)));
+  const fake=!hit&&toks.some(t=>{const n=norm(t);return n!==t&&b[2].some(k=>kmatch(n,k))});
+  if(fake)return {id:'fakename',b};
+  if(hit&&!b[3].includes(r))return {id:'lookalike',b};
+ }
+ return null;
+}
+// javascript:, vbscript: and data: links run code or show a page made inside the link itself, not a website.
+const SCRIPTRE = /\b(?:javascript|vbscript):[^\s<>"']+|\bdata:text\/html[^\s<>"']*/gi;
 // Spanish sign text, keyed by sign id. Templated ones are functions of the values the English text uses.
 const NOMBRE = {'the IRS':'el IRS','Social Security':'el Seguro Social'};
 const nom = b => NOMBRE[b] || b;
@@ -577,23 +704,89 @@ const TL = {
  lookalikesender:a=>({t:'Hindi talaga galing sa '+TN(a.b)+' ang email',y:'Ginagamit nito ang pangalang '+TN(a.b)+' pero ipinadala mula sa '+a.r+'. Ang '+TN(a.b)+' ay nag-e-email mula sa '+a.real+'.'}),
  freemail:a=>({t:'Nagsasabing kompanya o ahensya pero gumagamit ng libreng email',y:'Personal na '+a.r+' address ang gamit ng nagpadala. Ang totoong kompanya at opisina ng gobyerno ay nag-e-email mula sa sarili nilang domain.'}),
 };
+// Korean sign text (r7b). A company or website name is never followed directly by a particle (이/가, 을/를), because the
+// right one depends on how the name ends; the sentences are built so the name stands before a noun or at the end.
+const KN = b => ({'the IRS':'국세청(IRS)','Social Security':'사회보장국(Social Security)'})[b] || b;
+const KO = {
+ safeacct:{t:'돈을 “안전한 계좌”로 옮기라고 합니다',y:'진짜 은행, 정부 기관, 경찰은 돈을 보호해 준다며 옮기라고 하지 않습니다. 이것은 언제나 사기입니다.'},
+ ticket:{t:'교통 위반 벌금이나 차량국(DMV) 과태료가 밀렸다고 합니다',y:'FTC는 밀린 벌금, DMV 과태료, 면허 정지에 관한 문자가 사기라고 경고합니다. 법원과 DMV는 문자 속 링크로 돈을 내라고 하지 않습니다. 이미 알고 있는 번호로 거주하는 주의 DMV나 법원에 직접 확인하세요.'},
+ upgrade:{t:'계정을 바꾸거나 수수료를 내야 돈을 받을 수 있다고 합니다',y:'가짜 “송금 앱” 이메일은 돈이 묶여 있으니 비즈니스 계정으로 바꾸거나 구매자에게 먼저 돈을 돌려주라고 합니다. Zelle, Venmo, Cash App은 이렇게 하지 않습니다. 진짜 앱을 열어 잔액을 확인하세요.'},
+ buyer:{t:'가짜 구매자의 특징이 있습니다',y:'가짜 구매자는 부른 값보다 더 주겠다고 하거나, 직접 만나지 못하거나, 다른 사람을 보내 물건을 가져가거나, “진짜 사람인지 확인”한다며 인증번호를 달라고 합니다. 직접 만나 현금으로 받거나, 사이트 자체의 결제 방법을 쓰세요.'},
+ taxref:{t:'받을 세금 환급금이 있다고 합니다',y:'국세청(IRS)과 주 세무 기관은 환급금을 받으라며 문자나 이메일로 링크를 보내지 않습니다. irs.gov나 거주하는 주의 세무 사이트 주소를 직접 입력해서 확인하세요.'},
+ points:{t:'포인트가 곧 사라진다고 합니다',y:'포인트가 곧 소멸된다며 링크를 보내는 문자는 흔한 피싱 수법입니다. 은행이나 가게의 공식 앱에서 직접 포인트를 확인하세요.'},
+ loan:{t:'신청하지 않은 대출이 승인되었다고 합니다',y:'갑자기 승인된 대출은 대개 “선납 수수료”를 요구합니다. 정식 대출 기관은 돈을 빌려주기 전에 수수료를 받지 않습니다.'},
+ utility:{t:'전기, 수도, 가스를 끊겠다고 합니다',y:'공공요금 회사는 먼저 서면으로 알리고, 기프트카드나 앱, 링크로 당장 돈을 내라고 하지 않습니다. 고지서에 적힌 번호로 전화하세요.'},
+ medicare:{t:'Medicare나 무료 의료용품에 관한 내용입니다',y:'Medicare는 전화, 문자, 이메일로 번호를 묻거나 무료 기기나 검사를 주겠다고 하지 않습니다. 1-800-MEDICARE로 직접 전화하거나 medicare.gov에서 확인하세요.'},
+ boss:{t:'이상한 부탁입니다. “상사”나 지인을 사칭했을 수 있습니다',y:'사기꾼은 “회의 중”인 상사, 목사님, 친구인 척하며 급한 부탁을 합니다. 대개 기프트카드를 사 달라고 합니다. 이미 알고 있는 번호로 본인에게 전화해서 확인하세요.'},
+ notmine:{t:'사지도 않은 물건값이 결제되었다고 합니다',y:'가짜 청구서와 영수증은 놀라게 해서 그들의 “고객센터”로 전화하게 만듭니다. 진짜 앱이나 웹사이트에서 직접 계정을 확인하세요.'},
+ qr:{t:'QR코드를 스캔하라고 합니다',y:'QR코드는 숨겨진 링크입니다. 사기꾼은 주차 요금기나 메시지에 가짜 QR코드를 붙입니다. 웹사이트 주소를 직접 입력하세요.'},
+ newnum:{t:'새 번호로 와서 아는 사람이라고 합니다',y:'답장하거나 무엇이든 보내기 전에, 원래 알고 있는 번호로 본인에게 확인하세요.'},
+ rental:{t:'집주인이 집을 직접 보여 줄 수 없다고 합니다',y:'가짜 임대 광고는 진짜 집 사진을 씁니다. “집주인”은 늘 멀리 있고, 집 안을 보기도 전에 보증금을 달라고 합니다. 직접 들어가 보고 집주인이 누구인지 확인한 뒤에만 돈을 내세요.'},
+ pet:{t:'직접 볼 수 없는 반려동물을 판다고 합니다',y:'강아지 분양 사기는 훔친 사진을 쓰고, 나중에 “운송비”, “케이지 값”, “보험료”를 더 요구합니다. 돈을 내기 전에 동물을 직접 보거나 영상통화로 확인하세요.'},
+ onlypay:{t:'되돌릴 수 없는 결제 방법만 받는다고 합니다',y:'정직한 판매자는 구매자 보호가 되는 보통 결제 방법을 받습니다. 모르는 사람이 “Zelle, Cash App, 기프트카드만 받는다”고 하면 가짜 거래의 흔한 신호입니다.'},
+ fee:{t:'무엇을 받기 전에 수수료부터 내라고 합니다',y:'상금, 지원금, 대출, 일자리, 환급금을 받으려고 수수료를 내야 한다면 그 자체가 사기입니다. 진짜는 받는 데 돈을 요구하지 않습니다.'},
+ invoice:{t:'뜻밖의 청구서나 갱신 안내에 전화번호가 있습니다',y:'“Norton”, “Geek Squad”, “PayPal”, “Amazon”을 사칭한 가짜 청구서는 환불을 받으려면 전화하라고 합니다. 전화를 받은 사람은 컴퓨터나 은행 계좌에 들어가려고 합니다. 진짜 웹사이트에서 계정을 확인하세요.'},
+ payroll:{t:'급여 입금 계좌나 급여 정보를 바꾸라고 합니다',y:'범죄자는 “인사팀”이나 “급여 담당”을 사칭한 이메일로 월급을 가로챕니다. 무엇이든 바꾸기 전에 인사팀에 직접 찾아가거나 이미 알고 있는 번호로 확인하세요.'},
+ charity:{t:'송금 앱으로 기부해 달라고 합니다',y:'진짜 자선 단체는 자체 웹사이트가 있고 영수증을 줍니다. Cash App, Zelle, 기프트카드, 암호화폐로 기부하라는 재난 모금은 흔한 사기입니다. 이미 알고 있는 자선 단체를 통해 기부하세요.'},
+ remote:{t:'원격 제어 앱을 설치하라고 합니다',y:'AnyDesk나 TeamViewer 같은 앱을 깔면 모르는 사람이 컴퓨터와 은행 계좌를 마음대로 다룰 수 있습니다. 진짜 고객지원팀은 갑자기 연락해서 이런 것을 요구하지 않습니다.'},
+ sext:{t:'창피한 영상을 가지고 있다고 협박합니다',y:'이런 협박 메일은 수백만 명에게 똑같이 보내집니다. 실제로는 거의 아무것도 없습니다. 답장하지 말고 돈도 보내지 마세요.'},
+ crypto:{t:'암호화폐나 비트코인 ATM으로 돈을 보내라고 합니다',y:'암호화폐로 돈을 내라거나 비트코인 ATM에 현금을 넣으라고 하는 것은 사기꾼뿐입니다. 한번 보내면 돌려받을 수 없습니다.'},
+ gift:{t:'기프트카드로 돈을 내라고 합니다',y:'진짜 회사, 은행, 정부 기관은 기프트카드로 돈을 받지 않습니다. 기프트카드 번호를 달라는 사람은 사기꾼입니다.'},
+ secret:{t:'개인 정보를 달라고 합니다',y:'진짜 은행과 회사는 비밀번호, PIN, 사회보장번호, 문자로 받은 인증번호를 묻지 않습니다. 인증번호를 달라는 사람은 계정에 들어가려는 것입니다.'},
+ wire:{t:'송금(와이어)이나 현금을 보내라고 합니다',y:'와이어로 보낸 돈이나 택배·우편·심부름꾼에게 준 현금은 거의 돌려받을 수 없습니다. 그래서 사기꾼이 이 방법을 원합니다.'},
+ threat:{t:'겁을 주며 협박합니다',y:'체포, 소송, 계좌 동결 같은 말은 겁을 줘서 서두르게 하려는 것입니다. 경찰과 정부 기관은 문자, 이메일, 전화로 사람을 협박하지 않습니다.'},
+ delivery:{t:'택배에 문제가 있다고 합니다',y:'가짜 택배 문자는 가장 흔한 사기 중 하나입니다. 택배 회사는 수수료를 내거나 주소를 고치라며 문자로 링크를 보내지 않습니다. 택배 회사의 공식 앱이나 웹사이트에서 직접 배송 조회를 하세요.'},
+ toll:{t:'통행료가 밀렸다고 합니다',y:'FTC는 이런 통행료 문자가 거의 다 사기라고 경고합니다. 통행료 기관의 웹사이트 주소를 직접 입력해서 계정을 확인하세요.'},
+ prize:{t:'무엇에 당첨되었다고 합니다',y:'응모한 적이 없다면 당첨될 수도 없습니다. 진짜 경품은 받는 데 수수료나 은행 정보를 요구하지 않습니다.'},
+ family:{t:'가족이라며 새 번호로 연락했거나 곤란한 일이 생겼다고 합니다',y:'사기꾼은 급한 일을 당한 손주나 다른 가족인 척합니다. 무엇이든 보내기 전에 이미 알고 있는 번호로 본인에게 전화하거나, 다른 가족에게 전화해서 확인하세요.'},
+ invest:{t:'쉽게 돈을 번다는 투자를 권합니다',y:'수익 보장이나 아주 높은 수익률은 투자 사기의 특징이며, 가장 피해가 큰 사기입니다. 진짜 투자는 절대 손해 보지 않는다고 약속하지 않습니다.'},
+ job:{t:'간단한 일로 큰돈을 번다고 합니다',y:'지원하지도 않은 일자리에서 영상에 “좋아요”를 누르거나 상품을 평가하는 것만으로 큰돈을 준다면 “과제 사기”입니다. 결국 번 돈을 “찾으려면” 돈을 먼저 내라고 합니다. 돈을 받으려고 돈을 내지 마세요.'},
+ recovery:{t:'잃어버린 돈을 찾아 주겠다고 합니다',y:'사기를 당한 사람은 가짜 “피해금 회수” 업체의 표적이 되기 쉽습니다. 진짜 기관은 돈을 찾아 준다며 수수료를 받지 않습니다.'},
+ overpay:{t:'돈을 더 보냈으니 돌려 달라고 합니다',y:'초과 입금 사기에서는 처음 들어온 돈이 나중에 취소되고, 돌려준 돈은 결국 내 돈이 됩니다. 돈을 돌려주기 전에 은행에서 입금이 확정되었는지 기다려 확인하세요.'},
+ tech:{t:'기기가 바이러스에 감염되었거나 요금이 청구되었다고 합니다',y:'가짜 바이러스 경고와 가짜 갱신 청구서는 “고객지원”에 전화하게 만들려는 것입니다. Microsoft, Apple, 가게는 컴퓨터를 고쳐 주겠다며 먼저 연락하지 않습니다.'},
+ p2p:{t:'송금 앱으로 돈을 보내라고 합니다',y:'Zelle, Cash App, Venmo로 보낸 돈은 현금과 같아서 되돌리기 어렵습니다. 잘 아는 사람에게만 쓰세요.'},
+ fraud:{t:'“이상 거래” 또는 “해외 결제” 알림입니다',y:'진짜 은행도 이런 알림을 보내기 때문에 사기꾼이 흉내 냅니다. 메시지에 있는 번호나 링크는 쓰지 마세요. 카드 뒷면에 있는 번호로 전화하세요.'},
+ verify:{t:'계정을 “인증”하거나 “업데이트”하라고 합니다',y:'피싱 메시지는 그들의 링크로 정보를 확인하라고 합니다. 대신 회사의 공식 앱을 열거나 웹사이트 주소를 직접 입력하세요.'},
+ secrecy:{t:'비밀로 하라고 합니다',y:'사기꾼은 가족이나 은행에 말하지 말라고 합니다. 그들이 사기를 알아챌 것이기 때문입니다. 먼저 믿을 수 있는 사람과 이야기하세요.'},
+ relief:{t:'정부 지원금이나 빚 탕감을 해 준다고 합니다',y:'정부 기관은 지원금을 주겠다며 문자나 전화를 하지 않고, 지원금을 받는 데 수수료를 받지도 않습니다.'},
+ romance:{t:'로맨스 사기의 특징이 있습니다',y:'사기꾼은 해외에 있는 군인, 의사, 기술자인 척하며 믿음을 쌓고, 영상통화는 피하다가, 수수료나 여비가 필요하다며 돈을 요구합니다.'},
+ official:{t:'경찰, 검찰, 영사관, 정부 기관이라고 합니다',y:'사기꾼은 경찰, 검찰, 한국 영사관, 정부 기관을 사칭하며 신분증, 여권, 은행 계좌가 범죄에 연루되었다고 말합니다. 진짜 공무원은 전화나 문자로 돈이나 개인 정보를 요구하지 않습니다. 전화를 끊고 그 기관의 번호를 직접 찾아서 확인하세요.'},
+ urgent:{t:'서두르라고 재촉합니다',y:'사기꾼은 멈춰서 확인할 틈이 없도록 서두르게 합니다. 진짜 회사는 시간을 줍니다.'},
+ app:{t:'다른 앱으로 대화를 옮기자고 합니다',y:'WhatsApp, Telegram, 카카오톡 오픈채팅으로 옮기면 경고해 주거나 사기꾼을 차단할 수 있는 곳에서 벗어나게 됩니다.'},
+ stranger:{t:'모르는 사람이 친근하게 보낸 메시지입니다',y:'어떤 사기는 “번호를 잘못 보냈다”거나 뜬금없는 인사로 시작해서, 친구가 된 뒤 투자를 권합니다. 답장하지 않는 것이 가장 안전합니다.'},
+ generic:{t:'이름을 부르지 않습니다',y:'“친애하는 고객님” 같은 메시지는 수천 명에게 한꺼번에 보내집니다. 거래하는 회사는 대개 이름을 압니다.'},
+ click:{t:'링크를 누르라고 재촉합니다',y:'누르지 마세요. 회사의 공식 앱을 열거나 웹사이트 주소를 직접 입력하세요.'},
+ call:{t:'메시지 속 번호로 전화하라고 합니다',y:'사기꾼은 메시지에 자기 번호를 넣습니다. 명세서, 카드, 공식 웹사이트에서 번호를 직접 찾으세요.'},
+ ip:{t:'링크가 웹사이트 이름이 아니라 숫자로 되어 있습니다',y:'진짜 회사는 숫자 주소가 아니라 자기 웹사이트 이름을 씁니다. 숫자 주소는 링크 뒤에 누가 있는지 숨깁니다.'},
+ puny:{t:'링크에 위장한 글자가 들어 있습니다',y:'이 웹 주소에는 진짜 사이트 이름과 똑같아 보일 수 있는 특수 문자가 들어 있습니다.'},
+ atsign:{t:'눈을 속이도록 만든 링크입니다',y:'링크에서 @ 기호 앞부분은 무시됩니다. 진짜 사이트는 @ 뒤에 있는 부분입니다.'},
+ short:{t:'줄인 링크라서 어디로 가는지 보이지 않습니다',y:'짧게 줄인 링크는 진짜 주소를 숨깁니다. 회사는 계정이나 결제 관련 메시지에 이런 링크를 거의 쓰지 않습니다.'},
+ tld:a=>({t:'웹 주소의 끝부분이 흔하지 않습니다',y:'.'+a.tld+' 같은 끝부분은 값이 싸서 사기꾼이 많이 씁니다. 큰 회사와 정부 기관은 .com이나 .gov처럼 익숙한 주소를 씁니다.'}),
+ fakename:a=>({t:'링크에 회사 이름이 틀리게 적혀 있습니다',y:'이 주소는 글자나 숫자를 바꿔서 '+KN(a.b)+' 이름을 흉내 냅니다. 진짜처럼 보이게 만든 가짜 사이트입니다.'}),
+ lookalike:a=>({t:'링크가 '+KN(a.b)+' 웹사이트인 척합니다',y:KN(a.b)+' 이름을 쓰지만, 실제 웹사이트 주소는 '+a.r+' 입니다. '+KN(a.b)+'의 진짜 사이트 주소: '+a.real}),
+ mismatch:a=>({t:KN(a.b)+'에서 보냈다고 하지만, 링크는 다른 곳으로 갑니다',y:'메시지에는 '+KN(a.b)+' 이름이 나오지만, 링크는 '+a.real+' 주소가 아닌 '+a.r+' 주소로 갑니다.'}),
+ govlink:a=>({t:'정부 기관이라고 하지만, 링크가 .gov 사이트가 아닙니다',y:'미국 정부 웹사이트 주소는 .gov로 끝납니다. 이 링크가 가는 곳: '+a.r}),
+ fakesender:a=>({t:'이메일 주소에 회사 이름이 틀리게 적혀 있습니다',y:'보낸 사람 주소가 글자나 숫자를 바꿔서 '+KN(a.b)+' 이름을 흉내 냅니다.'}),
+ lookalikesender:a=>({t:'이 이메일은 실제로 '+KN(a.b)+'에서 온 것이 아닙니다',y:KN(a.b)+' 이름을 쓰지만, 보낸 곳은 '+a.r+' 주소입니다. '+KN(a.b)+'의 이메일은 '+a.real+' 주소에서 옵니다.'}),
+ freemail:a=>({t:'회사나 기관이라면서 무료 이메일 계정을 씁니다',y:'보낸 사람은 개인용 '+a.r+' 주소입니다. 진짜 회사와 정부 기관은 자기 도메인 주소로 이메일을 보냅니다.'}),
+};
 // Phone numbers. Area codes from the FTC's "one-ring" scam warning: they look like U.S. numbers but are
 // international, often in the Caribbean. Places are their standard North American Numbering Plan assignments.
 // The FCC also warns about late-night calls from the +222 (West African) country code.
-// Names per language: [en, es, vi, zh, tl]. PLIN adds the article a sentence needs ("in the Dominican Republic").
+// Names per language: [en, es, vi, zh, tl, ko]. PLIN adds the article a sentence needs ("in the Dominican Republic").
 const PLACES = {
- '268':['Antigua and Barbuda','Antigua y Barbuda','Antigua và Barbuda','安提瓜和巴布达','Antigua at Barbuda'],
- '284':['British Virgin Islands','Islas Vírgenes Británicas','Quần đảo Virgin thuộc Anh','英属维尔京群岛','British Virgin Islands'],
- '473':['Grenada','Granada','Grenada','格林纳达','Grenada'],
- '649':['Turks and Caicos Islands','Islas Turcas y Caicos','Quần đảo Turks và Caicos','特克斯和凯科斯群岛','Turks at Caicos Islands'],
- '664':['Montserrat','Montserrat','Montserrat','蒙特塞拉特','Montserrat'],
- '767':['Dominica','Dominica','Dominica','多米尼克','Dominica'],
- '809':['Dominican Republic','República Dominicana','Cộng hòa Dominica','多米尼加共和国','Dominican Republic'],
- '829':['Dominican Republic','República Dominicana','Cộng hòa Dominica','多米尼加共和国','Dominican Republic'],
- '849':['Dominican Republic','República Dominicana','Cộng hòa Dominica','多米尼加共和国','Dominican Republic'],
- '876':['Jamaica','Jamaica','Jamaica','牙买加','Jamaica']
+ '268':['Antigua and Barbuda','Antigua y Barbuda','Antigua và Barbuda','安提瓜和巴布达','Antigua at Barbuda','앤티가 바부다'],
+ '284':['British Virgin Islands','Islas Vírgenes Británicas','Quần đảo Virgin thuộc Anh','英属维尔京群岛','British Virgin Islands','영국령 버진아일랜드'],
+ '473':['Grenada','Granada','Grenada','格林纳达','Grenada','그레나다'],
+ '649':['Turks and Caicos Islands','Islas Turcas y Caicos','Quần đảo Turks và Caicos','特克斯和凯科斯群岛','Turks at Caicos Islands','터크스 케이커스 제도'],
+ '664':['Montserrat','Montserrat','Montserrat','蒙特塞拉特','Montserrat','몬트세랫'],
+ '767':['Dominica','Dominica','Dominica','多米尼克','Dominica','도미니카 연방'],
+ '809':['Dominican Republic','República Dominicana','Cộng hòa Dominica','多米尼加共和国','Dominican Republic','도미니카 공화국'],
+ '829':['Dominican Republic','República Dominicana','Cộng hòa Dominica','多米尼加共和国','Dominican Republic','도미니카 공화국'],
+ '849':['Dominican Republic','República Dominicana','Cộng hòa Dominica','多米尼加共和国','Dominican Republic','도미니카 공화국'],
+ '876':['Jamaica','Jamaica','Jamaica','牙买加','Jamaica','자메이카']
 };
-const PLX = {en:0, es:1, vi:2, zh:3, tl:4};
+const PLX = {en:0, es:1, vi:2, zh:3, tl:4, ko:5};
 const THE_EN = ['284','649','809','829','849'], ART_ES = {'284':'las ','649':'las ','809':'la ','829':'la ','849':'la '};
 function place(code, lang, withArticle){
  const p = PLACES[code]; if (!p) return null;
@@ -646,6 +839,9 @@ ZH.intlcode = a => a.code === '+222'
 TL.intlcode = a => a.code === '+222'
  ? {t:'May numero ng telepono na may +222 na country code, sa West Africa', y:'Nagbababala ang FCC tungkol sa mga tawag sa dis-oras ng gabi mula sa +222 na country code. International number ito, kaya puwede kayong magastusan kapag tumawag pabalik. Huwag tawagan pabalik ang numerong hindi ninyo kilala.'}
  : {t:'May numero ng telepono na may area code ' + a.code + ', na nasa ' + place(a.code, 'tl', true), y:'Mukhang numero sa U.S. ang area code ' + a.code + ', pero international number ito. Nagbababala ang FTC tungkol sa mga “one-ring” na scam call mula sa mga area code na tulad nito, madalas sa Caribbean. Puwede kayong magastusan kapag tumawag pabalik. Huwag tawagan pabalik ang numerong hindi ninyo kilala.'};
+KO.intlcode = a => a.code === '+222'
+ ? {t:'서아프리카의 +222 국가번호로 된 전화번호가 있습니다', y:'FCC는 밤늦게 +222 국가번호로 걸려 오는 전화를 조심하라고 경고합니다. 국제 전화번호라서 다시 걸면 요금이 나올 수 있습니다. 모르는 번호로는 다시 걸지 마세요.'}
+ : {t:'지역번호가 ' + a.code + '번(' + place(a.code, 'ko', true) + ')인 전화번호가 있습니다', y:'지역번호 ' + a.code + '번은 미국 번호처럼 보이지만 사실은 국제 전화번호입니다. FTC는 이런 지역번호, 흔히 카리브해 지역에서 오는 “한 번 울리고 끊는” 사기 전화를 경고합니다. 다시 걸면 요금이 나올 수 있습니다. 모르는 번호로는 다시 걸지 마세요.'};
 // ---- Hidden sender details ----
 // People can paste an email's full original text (Gmail "Show original", Outlook "View message source" or
 // "View message details", Apple Mail "All Headers"). A header block is a run of "Name: value" lines (with folded
@@ -661,16 +857,168 @@ const HMORE = {'Cash App':['square.com','squareup.com'],'Apple':['me.com'],'Chas
 const HSAFE = b => b[3].concat(HMORE[b[0]] || []);
 // Words that can sit next to a company name in a sender name without making it a person's name ("Chase Online Banking").
 const HGENERIC = /^(the|from|of|and|by|at|on|for|team|support|service|services|customer|customers|care|help|helpdesk|desk|center|centre|alert|alerts|security|account|accounts|billing|notification|notifications|notice|notices|no-?reply|do-?not-?reply|online|bank|banking|official|department|dept|fraud|prevention|protection|info|information|mail|email|update|updates|payment|payments|rewards|card|cards|member|members|prime|store|shop|shipping|delivery|express|tracking|order|orders|support-team|inc|llc|corp|co|com|net|org|us|usa|america|na|n\.a|id|pay|cloud|wallet|verification|verify|admin|administrator|safety|sign-?in|login|secure|services?)$/i;
+// ---- Coded email text (r7a) ----
+// Emails often store the subject and body in a coded form: =?utf-8?B?...?= words in a header (RFC 2047), and base64 or
+// quoted-printable bodies, sometimes in several parts (plain text and a web-page version). These turn them back into
+// plain text with the browser's own atob and TextDecoder (Node's Buffer only where atob is missing). Work is capped.
+const MIMEMAX = 2000000, MIMEOUT = 300000;
+const latin1 = u => { let s = ''; for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode.apply(null, u.subarray(i, i + 8192)); return s; };
+// Used where the browser has no TextDecoder: UTF-8 read by hand, and Windows-1252 (what iso-8859-1 means on the web).
+function utf8(u){
+ let s = '', i = 0; const ok = k => k < u.length && (u[k] & 0xc0) === 0x80;
+ while (i < u.length) {
+  const b = u[i++]; let c = 0xfffd;
+  if (b < 0x80) c = b;
+  else if (b >= 0xc2 && b < 0xe0 && ok(i)) c = ((b & 0x1f) << 6) | (u[i++] & 0x3f);
+  else if (b >= 0xe0 && b < 0xf0 && ok(i) && ok(i + 1)) { c = ((b & 0x0f) << 12) | ((u[i] & 0x3f) << 6) | (u[i + 1] & 0x3f); i += 2; if (c < 0x800 || (c >= 0xd800 && c < 0xe000)) c = 0xfffd; }
+  else if (b >= 0xf0 && b < 0xf5 && ok(i) && ok(i + 1) && ok(i + 2)) { c = ((b & 0x07) << 18) | ((u[i] & 0x3f) << 12) | ((u[i + 1] & 0x3f) << 6) | (u[i + 2] & 0x3f); i += 3; if (c < 0x10000 || c > 0x10ffff) c = 0xfffd; }
+  s += String.fromCodePoint(c);
+ }
+ return s;
+}
+const CP1252 = '€\u0081‚ƒ„…†‡ˆ‰Š‹Œ\u008DŽ\u008F\u0090‘’“”•–—˜™š›œ\u009DžŸ';
+const cp1252 = u => latin1(u).replace(/[\u0080-\u009f]/g, c => CP1252[c.charCodeAt(0) - 128]);
+function bytesText(u, cs){
+ cs = String(cs || 'utf-8').toLowerCase().replace(/\*.*$/, '').replace(/^["']|["']$/g, '').trim();
+ if (/^(us-)?ascii$/.test(cs)) cs = 'windows-1252';
+ if (typeof TextDecoder === 'function') {
+  try { return new TextDecoder(cs).decode(u); } catch (e) {}
+  if (/8859|1252|latin/.test(cs)) return cp1252(u);
+  try { return new TextDecoder('utf-8').decode(u); } catch (e) {}
+ }
+ return /8859|1252|latin/.test(cs) ? cp1252(u) : utf8(u);
+}
+// A letter as UTF-8 bytes (for the odd non-ASCII letter left unencoded in quoted-printable text).
+const enc8 = c => c < 0x80 ? [c] : c < 0x800 ? [0xc0 | c >> 6, 0x80 | c & 63] : c < 0x10000 ? [0xe0 | c >> 12, 0x80 | c >> 6 & 63, 0x80 | c & 63] : [0xf0 | c >> 18, 0x80 | c >> 12 & 63, 0x80 | c >> 6 & 63, 0x80 | c & 63];
+function b64bytes(s){
+ s = s.replace(/[-_]/g, c => c === '-' ? '+' : '/').replace(/[^A-Za-z0-9+\/]/g, '');
+ const r = s.length % 4; if (r === 1) s = s.slice(0, -1); else if (r) s += '=='.slice(0, 4 - r);
+ let bin;
+ if (typeof atob === 'function') bin = atob(s);
+ else if (typeof Buffer !== 'undefined') bin = Buffer.from(s, 'base64').toString('binary');
+ else return null;
+ const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+ return u;
+}
+function qpbytes(s, hdr){
+ if (!hdr) s = s.replace(/=[ \t]*\r?\n/g, '');
+ const out = [];
+ for (let i = 0; i < s.length; i++) {
+  const c = s[i];
+  if (c === '=' && /^[0-9a-f]{2}$/i.test(s.substr(i + 1, 2))) { out.push(parseInt(s.substr(i + 1, 2), 16)); i += 2; }
+  else if (hdr && c === '_') out.push(32);
+  else { const k = s.codePointAt(i); if (k < 128) out.push(k); else { out.push(...enc8(k)); if (k > 0xffff) i++; } }
+ }
+ return Uint8Array.from(out);
+}
 function hdecode(s){
- // =?UTF-8?B?...?= and =?UTF-8?Q?...?= words in names and subjects
- return s.replace(/\?=\s+=\?/g, '?==?').replace(/=\?([\w-]+)\?([BbQq])\?([^?]*)\?=/g, (all, cs, enc, data) => {
+ // =?UTF-8?B?...?= and =?UTF-8?Q?...?= words in names and subjects; neighbouring words in one character set are joined first,
+ // so a letter split across two words still comes out right
+ if (!/=\?/.test(s)) return s;
+ return s.replace(/\?=\s+=\?/g, '?==?').replace(/(?:=\?[\w-]+(?:\*[\w-]+)?\?[BbQq]\?[^?]*\?=)+/g, run => {
   try {
-   let bytes;
-   if (enc === 'B' || enc === 'b') { const bin = typeof atob === 'function' ? atob(data) : Buffer.from(data, 'base64').toString('binary'); bytes = Uint8Array.from(bin, c => c.charCodeAt(0)); }
-   else { const q = data.replace(/_/g, ' '); const out = []; for (let i = 0; i < q.length; i++) { if (q[i] === '=' && /^[0-9a-f]{2}$/i.test(q.substr(i + 1, 2))) { out.push(parseInt(q.substr(i + 1, 2), 16)); i += 2; } else out.push(q.charCodeAt(i) & 255); } bytes = Uint8Array.from(out); }
-   return new TextDecoder(cs.toLowerCase()).decode(bytes);
-  } catch (e) { return all; }
+   const W = /=\?([\w-]+)(?:\*[\w-]+)?\?([BbQq])\?([^?]*)\?=/g; let m, cs = null, buf = [], out = '';
+   const flush = () => { if (!buf.length) return; const n = buf.reduce((a, x) => a + x.length, 0), u = new Uint8Array(n); let o = 0; for (const x of buf) { u.set(x, o); o += x.length; } out += bytesText(u, cs); buf = []; };
+   while ((m = W.exec(run))) { const c = m[1].toLowerCase(); if (cs !== null && c !== cs) flush(); cs = c; const u = /b/i.test(m[2]) ? b64bytes(m[3]) : qpbytes(m[3], true); if (!u) return run; buf.push(u); }
+   flush(); return out;
+  } catch (e) { return run; }
  });
+}
+const ENT = {amp:'&',lt:'<',gt:'>',quot:'"',apos:"'",nbsp:' ',rsquo:'’',lsquo:'‘',rdquo:'”',ldquo:'“',ndash:'–',mdash:'—',hellip:'…',copy:'©',reg:'®',trade:'™',bull:'•',middot:'·',eacute:'é',aacute:'á',iacute:'í',oacute:'ó',uacute:'ú',ntilde:'ñ',euro:'€',pound:'£',zwnj:'',zwj:'',shy:'',ensp:' ',emsp:' ',thinsp:' '};
+const ents = s => s.replace(/&(#x[0-9a-f]{1,6}|#\d{1,7}|[a-z][a-z0-9]{1,10});?/gi, (m, e) => {
+ if (e[0] === '#') { const n = /x/i.test(e[1]) ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10); return n > 0 && n < 0x110000 && !(n >= 0xd800 && n < 0xe000) ? String.fromCodePoint(n) : ''; }
+ const v = ENT[e] != null ? ENT[e] : ENT[e.toLowerCase()]; return v != null ? v : m;
+});
+// A web-page email as plain text. Each link keeps where it really goes, written after its words: "Pay now (https://...)".
+function htmlText(h){
+ h = h.slice(0, MIMEMAX).replace(/\u0000/g, '').replace(/<!--[\s\S]*?-->/g, ' ').replace(/<(script|style|head|title|template)\b[\s\S]*?<\/\1\s*>/gi, ' ');
+ const keep = [];
+ h = h.replace(/<a\b([^>]*)>([\s\S]*?)<\/a\s*>/gi, (all, at, inner) => {
+  const hm = /\bhref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i.exec(at);
+  let href = hm ? ents(hm[1] != null ? hm[1] : hm[2] != null ? hm[2] : hm[3]).replace(/\s+/g, '') : '';
+  if (/^mailto:/i.test(href)) href = href.slice(7).split('?')[0];
+  else if (!/^(https?:|www\.|javascript:|vbscript:|data:)/i.test(href)) href = '';
+  const t = ents(inner.replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim();
+  const bare = x => x.toLowerCase().replace(/^https?:\/\//, '').replace(/\/$/, '');
+  keep.push(!href ? t : t && bare(t) !== bare(href) ? t + ' (' + href + ')' : href);
+  return ' \u0000' + (keep.length - 1) + '\u0000 ';
+ });
+ h = h.replace(/<\/?(br|p|div|tr|li|h[1-6]|table|ul|ol|blockquote|center|section|article|header|footer)\b[^>]*>/gi, '\n').replace(/<[^>]*>/g, '');
+ h = ents(h).replace(/\u0000(\d+)\u0000/g, (m, i) => keep[+i]);
+ return h.replace(/[ \t\f\v ]+/g, ' ').replace(/ *\n */g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+}
+const garbled = t => { const n = (t.match(/[\uFFFD\u0000-\u0008\u000B\u000E-\u001F]/g) || []).length; return n >= 2 && n > t.length * 0.05; };
+function mparam(v, k){ const m = new RegExp('(?:^|;)\\s*' + k + '\\s*=\\s*(?:"([^"]*)"|([^;\\s]+))', 'i').exec(v || ''); return m ? (m[1] != null ? m[1] : m[2]) : ''; }
+function mfields(lines){
+ const f = {}; let last = null;
+ for (const l of lines) {
+  if (/^[ \t]/.test(l) && last) { f[last] += ' ' + l.trim(); continue; }
+  const m = /^([A-Za-z][A-Za-z0-9-]*):\s*(.*)$/.exec(l);
+  if (m) { last = m[1].toLowerCase(); if (!(last in f)) f[last] = m[2]; else last = null; }
+ }
+ return f;
+}
+function msplit(body, bd){
+ const lines = body.split(/\r?\n/);
+ if (!bd) { const f = lines.find(l => /^--[^\s-][^\s]{0,199}\s*$/.test(l)); if (!f) return null; bd = f.trim().slice(2).replace(/--$/, ''); }
+ const open = '--' + bd, close = open + '--', parts = []; let cur = null, seen = false;
+ for (const l of lines) {
+  const t = l.replace(/\s+$/, '');
+  if (t === close) { if (cur) parts.push(cur); cur = null; break; }
+  if (t === open) { seen = true; if (cur) parts.push(cur); cur = []; if (parts.length >= 50) { cur = null; break; } continue; }
+  if (cur) cur.push(l);
+ }
+ if (cur && parts.length < 50) parts.push(cur);
+ if (!seen) return null;
+ return parts.map(ls => {
+  const i = ls.findIndex(x => x.trim() === ''), hl = i < 0 ? ls : ls.slice(0, i);
+  return hl.length && /^[A-Za-z][A-Za-z0-9-]*:/.test(hl[0]) ? {f: mfields(hl), body: i < 0 ? '' : ls.slice(i + 1).join('\n')} : {f: {}, body: ls.join('\n')};
+ });
+}
+// One part of an email: {text} once decoded, or null when it is already plain text.
+function mpart(ct, cte, body, depth, st){
+ const type = ((/^\s*([\w.+-]+\/[\w.+-]+)/.exec(ct || '') || [])[1] || 'text/plain').toLowerCase();
+ if (type.startsWith('multipart/')) {
+  if (depth >= 4) return null;
+  const parts = msplit(body, mparam(ct, 'boundary')); if (!parts) return null;
+  const T = p => (p.f['content-type'] || 'text/plain').trim().toLowerCase();
+  let pick = parts.filter(p => /^(text\/|multipart\/)/.test(T(p)) && !/^\s*attachment/i.test(p.f['content-disposition'] || ''));
+  if (type === 'multipart/alternative') { const x = pick.find(p => T(p).startsWith('text/plain')) || pick.find(p => T(p).startsWith('multipart/')) || pick.find(p => T(p).startsWith('text/html')); pick = x ? [x] : []; }
+  const out = [];
+  for (const p of pick) { if (st.n > MIMEOUT) break; const r = mpart(p.f['content-type'], p.f['content-transfer-encoding'], p.body, depth + 1, st); const t = r ? r.text : p.body.replace(/\s+$/, ''); st.n += r ? 0 : t.length; if (t) out.push(t); }
+  return {text: out.join('\n\n')};
+ }
+ const enc = String(cte || '').trim().toLowerCase(), cs = mparam(ct, 'charset') || 'utf-8';
+ let s = body, changed = false;
+ if (enc === 'base64' || enc === 'quoted-printable') {
+  // text that isn't base64 at all (more than a few letters base64 never uses) is left as it is
+  const junk = enc === 'base64' && body.slice(0, 20000).replace(/[\sA-Za-z0-9+\/=_-]/g, '').length > Math.min(body.length, 20000) * 0.05 + 2;
+  if (!junk) try { const u = enc === 'base64' ? b64bytes(body.slice(0, MIMEMAX)) : qpbytes(body.slice(0, MIMEMAX), false); if (u) { const t = bytesText(u, cs); if (!garbled(t)) { s = t; changed = true; } } } catch (e) {}
+ }
+ if (type === 'text/html') { s = htmlText(s); changed = true; }
+ if (!changed) return null;
+ s = s.replace(/\r\n?/g, '\n'); if (s.length > MIMEOUT) s = s.slice(0, MIMEOUT); st.n += s.length;
+ return {text: s};
+}
+// A pasted email's full original with its subject and body decoded, or null when nothing in it is coded.
+// The header lines stay exactly as they were, except a coded Subject line, which is written out in plain words.
+function mrebuild(text, H){
+ const bk = H._bk, has = (b, re) => b.fields.some(f => re.test(f.low));
+ const main = bk.find(b => has(b, /^content-(type|transfer-encoding)$/)) || bk.find(b => has(b, /^mime-version$/)) || bk[bk.length - 1];
+ const fv = n => { const f = main.fields.find(x => x.low === n); return f ? f.value : ''; };
+ let head = text.slice(0, main.b), rest = text.slice(main.b), changed = false;
+ const ct = fv('content-type'), cte = fv('content-transfer-encoding');
+ if (ct || cte) {
+  const lead = /^(?:[ \t]*\r?\n)*/.exec(rest)[0];
+  const r = mpart(ct, cte, rest.slice(lead.length, lead.length + MIMEMAX), 0, {n: 0});
+  if (r) { rest = lead + r.text; changed = true; }
+ }
+ const sf = H._subj;
+ if (sf && sf.b <= main.b && /=\?[^?]+\?[bq]\?/i.test(sf.value)) {
+  const d = hdecode(sf.value).replace(/[\r\n\t]+/g, ' ');
+  if (d !== sf.value) { head = head.slice(0, sf.a) + sf.name + ': ' + d + head.slice(sf.b); changed = true; }
+ }
+ return changed ? head + rest : null;
 }
 function haddr(v){
  // "Name" <a@b.com>, Name <a@b.com>, a@b.com (Name), a@b.com
@@ -777,7 +1125,7 @@ function hparse(text){
   }
   masked += text.slice(at);
  }
- return {from, replyTo: reply, returnPath: ret, subject: subjF ? hdecode(subjF.value) : '', auth: {spf: auth.spf, dkim: auth.dkim, dmarc: auth.dmarc, source: auth.source}, blocks: blocks.map(b => [b.a, b.b]), findings, masked, fromSpan: fromF ? [fromF.a, fromF.b] : null};
+ return {_bk: blocks, _subj: subjF, from, replyTo: reply, returnPath: ret, subject: subjF ? hdecode(subjF.value) : '', auth: {spf: auth.spf, dkim: auth.dkim, dmarc: auth.dmarc, source: auth.source}, blocks: blocks.map(b => [b.a, b.b]), findings, masked, fromSpan: fromF ? [fromF.a, fromF.b] : null};
 }
 const HDR_EN = {
  hdrfail: a => ({t: 'The email failed the checks that show who really sent it', y: 'The hidden details show it failed ' + a.which.join(' and ') + '. These checks confirm an email really came from the address in the “From” line. A failure often means someone is pretending to be that sender.'}),
@@ -814,30 +1162,226 @@ Object.assign(TL, {
  hdrbrand: a => ({t: TN(a.b) + ' ang nakasulat na pangalan ng nagpadala, pero hindi ang email address', y: TN(a.b) + ' ang pangalang nakikita, pero galing ang email sa ' + a.d + '. Sa ' + a.real + ' nagpapadala ng email ang ' + TN(a.b) + '. Kahit sino ay puwedeng mag-type ng kahit anong pangalan sa linyang “From”.'}),
  hdrreturn: a => ({t: 'Sa ibang address napupunta ang mga bumalik na email', y: 'Ang mga kopyang hindi maihatid ay napupunta sa ' + a.ret + ', hindi sa ' + a.from + '. Madalas itong gawin ng mga mailing service, kaya kadalasan ayos lang ito kung ito lang.'})
 });
+Object.assign(KO, {
+ hdrfail: a => ({t: '진짜 보낸 사람을 확인하는 검사를 통과하지 못한 이메일입니다', y: '숨겨진 정보를 보면 ' + a.which.join(', ') + ' 검사를 통과하지 못했습니다. 이 검사는 이메일이 “From”(보낸 사람) 줄의 주소에서 정말 왔는지 확인합니다. 통과하지 못했다면 누군가 그 사람인 척하는 경우가 많습니다.'}),
+ hdrweak: a => ({t: '보낸 사람 검사 하나가 완전히 통과하지는 못했습니다', y: '숨겨진 정보를 보면 ' + a.which.join(', ') + ' 결과가 약합니다. 진짜 이메일에도 이런 경우가 있어서, 이것만으로는 작은 신호입니다.'}),
+ hdrreply: a => ({t: '답장이 다른 주소로 갑니다', y: '보낸 곳은 ' + a.from + ' 주소이지만, 답장을 하면 ' + a.reply + ' 주소로 갑니다. 사기꾼은 답장이 자기에게 오도록 이렇게 합니다.'}),
+ hdrbrand: a => ({t: '보낸 사람 이름에 ' + KN(a.b) + ' 이름이 쓰였지만, 이메일 주소는 다릅니다', y: '보이는 이름은 ' + KN(a.b) + ' 이름이지만, 이메일은 ' + a.d + ' 주소에서 왔습니다. ' + KN(a.b) + '의 이메일은 ' + a.real + ' 주소에서 옵니다. “From” 줄에는 누구나 아무 이름이나 쓸 수 있습니다.'}),
+ hdrreturn: a => ({t: '전달되지 못한 메일이 다른 주소로 돌아갑니다', y: '전달되지 못한 메일은 ' + a.from + ' 주소가 아니라 ' + a.ret + ' 주소로 돌아갑니다. 단체 메일 서비스는 흔히 이렇게 하므로, 이것만으로는 대개 문제없습니다.'})
+});
 // SC.headers(text, lang): the hidden sender details, or null when the text has no email header block.
 function headers(text, lang){
- const H = hparse(String(text == null ? '' : text));
+ const T = String(text == null ? '' : text);
+ const H = hparse(T);
  if (!H) return null;
- const D = {es: ES, vi: VI, zh: ZH, tl: TL}[lang];
+ const decoded = mrebuild(T, H) != null;
+ const D = {es: ES, vi: VI, zh: ZH, tl: TL, ko: KO}[lang];
  const findings = H.findings.map(f => { const e = (D && D[f.id]) || HDR_EN[f.id], o = e(f.args); return {id: f.id, w: f.w, note: !!f.note, t: o.t, y: o.y, args: f.args, spans: f.spans}; });
- return {from: H.from, replyTo: H.replyTo, returnPath: H.returnPath, subject: H.subject, auth: H.auth, blocks: H.blocks, findings};
+ return {from: H.from, replyTo: H.replyTo, returnPath: H.returnPath, subject: H.subject, auth: H.auth, blocks: H.blocks, findings, decoded};
 }
-const TR = {es:ES, vi:VI, zh:ZH, tl:TL};
+// ---- Check one link (r7a) ----
+// SC.link(str, lang) reads one web address without opening it: where it really goes, and the same warning signs the
+// message check looks for in links. Nothing is fetched; it is all worked out from the letters of the address.
+// Two-part endings, where the site's own name is the part before both (example.co.uk, example.com.au).
+const SFX2 = ('co.uk org.uk gov.uk ac.uk me.uk ltd.uk plc.uk net.uk nhs.uk com.au net.au org.au gov.au edu.au com.mx org.mx gob.mx net.mx edu.mx '+
+ 'co.jp ne.jp or.jp ac.jp go.jp co.nz org.nz govt.nz net.nz co.za org.za gov.za com.br net.br org.br gov.br co.in net.in org.in gov.in '+
+ 'co.kr or.kr go.kr com.cn net.cn org.cn gov.cn com.tw org.tw gov.tw com.hk org.hk gov.hk com.sg gov.sg edu.sg com.ph gov.ph org.ph '+
+ 'com.vn gov.vn net.vn edu.vn com.ar gob.ar com.co gov.co com.pe gob.pe com.tr gov.tr co.il gov.il com.my gov.my co.id go.id com.pk '+
+ 'com.ng gov.ng co.ke com.eg com.sa gov.sa com.es gob.es co.th go.th com.ua gov.ua com.pl co.at or.at gv.at com.gt com.sv com.hn '+
+ 'com.ni com.do com.pr com.ec com.uy com.py com.bo com.ve gob.ve com.cu').split(' ');
+function siteOf(h){
+ if (IPV4.test(h) || h[0] === '[') return h;
+ const p = h.split('.');
+ if (p.length >= 3 && SFX2.includes(p.slice(-2).join('.'))) return p.slice(-3).join('.');
+ return reg(h);
+}
+// English text for link findings. ip, puny, atsign, short, tld, fakename and lookalike say the same as the message check's
+// signs, so their Spanish, Vietnamese, Chinese and Tagalog texts are shared too.
+const LK_EN = {
+ script: {t:'The link isn’t a normal web address', y:'Links that start with “javascript:” or “data:” don’t go to a website. They can run hidden code or show a made-up page right on your screen.'},
+ ip: {t:'The link is a string of numbers, not a website name', y:'Real companies use their own website name, not a bare number address. This hides who is behind the link.'},
+ puny: {t:'The link uses disguised letters', y:'The web address uses special characters that can look exactly like a real site’s name.'},
+ atsign: {t:'The link is built to trick the eye', y:'Everything before the @ sign in a link is ignored. The real site is the part after it.'},
+ short: {t:'The link is shortened, so you can’t see where it goes', y:'Short links hide the real address. Companies rarely send them in account or payment messages.'},
+ tld: a => ({t:'The web address has an unusual ending', y:'Endings like .'+a.tld+' are cheap and popular with scammers. Big companies and agencies use addresses you’d recognise, like .com or .gov.'}),
+ fakename: a => ({t:'The link misspells a company name', y:'The address imitates '+a.b+' with swapped letters or numbers. That’s a fake site made to look real.'}),
+ lookalike: a => ({t:'The link pretends to be '+a.b+'’s website', y:'It uses the name '+a.b+' but the website is really '+a.r+'. '+a.b+'’s real site is '+a.real+'.'}),
+ brandpath: a => ({t:'The link mentions '+a.b+', but goes to a different website', y:'This link really goes to '+a.r+'. Having '+a.b+' later in the link doesn’t make it '+a.b+'’s website.'}),
+ http: {t:'The link isn’t secure, and it looks like a sign-in or payment page', y:'It starts with http, not https. Sign-in and payment pages normally use https. On its own this is a small sign.'},
+ idn: {t:'The website name uses letters from outside the English alphabet', y:'Many real websites in other languages are written this way. Just make sure the name is the one you expect. On its own this is a small sign.'},
+ odd: {t:'The website name is very long or looks random', y:'Scammers often use long or jumbled names they can set up quickly. On its own this is a small sign.'}
+};
+Object.assign(ES, {
+ idn: {t:'El nombre del sitio web usa letras que no están en el alfabeto inglés', y:'Muchos sitios web reales en otros idiomas se escriben así. Solo asegúrese de que el nombre sea el que usted espera. Por sí sola, es una señal pequeña.'},
+ script: {t:'El enlace no es una dirección web normal', y:'Los enlaces que empiezan con “javascript:” o “data:” no llevan a un sitio web. Pueden ejecutar código escondido o mostrar una página inventada en su pantalla.'},
+ brandpath: a => ({t:'El enlace menciona '+aN(a.b)+', pero lleva a otro sitio web', y:'En realidad este enlace lleva a '+a.r+'. Que aparezca el nombre '+deN(a.b)+' más adelante en el enlace no lo convierte en el sitio web '+deN(a.b)+'.'}),
+ http: {t:'El enlace no es seguro y parece una página para iniciar sesión o pagar', y:'Empieza con http, no con https. Las páginas para iniciar sesión o pagar normalmente usan https. Por sí sola, es una señal pequeña.'},
+ odd: {t:'El nombre del sitio web es muy largo o parece hecho al azar', y:'Los estafadores muchas veces usan nombres largos o revueltos que pueden crear rápido. Por sí sola, es una señal pequeña.'}
+});
+Object.assign(VI, {
+ idn: {t:'Tên trang web dùng chữ cái không có trong bảng chữ cái tiếng Anh', y:'Nhiều trang web thật bằng ngôn ngữ khác được viết như vậy. Quý vị chỉ cần chắc chắn tên đó đúng là tên quý vị mong đợi. Nếu chỉ có dấu hiệu này thì đây là dấu hiệu nhỏ.'},
+ script: {t:'Đường link không phải là địa chỉ web bình thường', y:'Những đường link bắt đầu bằng “javascript:” hoặc “data:” không dẫn đến trang web nào. Chúng có thể chạy mã ẩn hoặc hiện ra một trang bịa đặt ngay trên màn hình của quý vị.'},
+ brandpath: a => ({t:'Đường link có nhắc đến '+VN(a.b)+', nhưng dẫn đến trang web khác', y:'Đường link này thật ra dẫn đến '+a.r+'. Có tên '+VN(a.b)+' ở phía sau trong link không làm cho nó thành trang web của '+VN(a.b)+'.'}),
+ http: {t:'Đường link không an toàn, mà lại giống trang đăng nhập hoặc thanh toán', y:'Nó bắt đầu bằng http, không phải https. Trang đăng nhập và thanh toán thường dùng https. Riêng điều này chỉ là dấu hiệu nhỏ.'},
+ odd: {t:'Tên trang web rất dài hoặc trông lộn xộn', y:'Kẻ gian thường dùng những tên dài hoặc lộn xộn mà họ có thể tạo ra nhanh chóng. Riêng điều này chỉ là dấu hiệu nhỏ.'}
+});
+Object.assign(ZH, {
+ idn: {t:'网站名称用了英文字母以外的文字', y:'很多其他语言的真实网站都是这样写的。只要确认这个名字是您预期的那个就可以。单独出现时，这只是一个小迹象。'},
+ script: {t:'这个链接不是正常的网址', y:'以“javascript:”或“data:”开头的链接不会打开任何网站。它们可能会运行隐藏的代码，或者直接在您的屏幕上显示一个编造的页面。'},
+ brandpath: a => ({t:'链接里提到了'+ZN(a.b)+'，但去的是别的网站', y:'这个链接其实去的是'+a.r+'。链接后面出现'+ZN(a.b)+'的名字，并不代表它就是'+ZN(a.b)+'的网站。'}),
+ http: {t:'链接不安全，看起来又像登录或付款页面', y:'它以http开头，而不是https。登录和付款页面通常都用https。单看这一点只是个小迹象。'},
+ odd: {t:'网站名称很长，或者看起来是乱打的', y:'骗子常用又长又乱、可以很快弄出来的名字。单看这一点只是个小迹象。'}
+});
+Object.assign(TL, {
+ idn: {t:'Gumagamit ang pangalan ng website ng mga letrang wala sa alpabetong Ingles', y:'Maraming totoong website sa ibang wika ang ganito ang pagkakasulat. Siguraduhin lang na ito ang pangalang inaasahan ninyo. Maliit na palatandaan lang ito kung ito lang.'},
+ script: {t:'Hindi karaniwang web address ang link', y:'Ang mga link na nagsisimula sa “javascript:” o “data:” ay hindi papunta sa isang website. Puwede silang magpatakbo ng nakatagong code o magpakita ng gawa-gawang page sa screen ninyo.'},
+ brandpath: a => ({t:'Binabanggit ng link ang '+TN(a.b)+', pero ibang website ang pinupuntahan nito', y:'Ang totoo, papunta ang link na ito sa '+a.r+'. Kahit may '+TN(a.b)+' sa bandang hulihan ng link, hindi ito nagiging website ng '+TN(a.b)+'.'}),
+ http: {t:'Hindi secure ang link, at mukha itong page para mag-log in o magbayad', y:'Nagsisimula ito sa http, hindi https. Karaniwang https ang gamit ng mga page para mag-log in at magbayad. Maliit na palatandaan lang ito kung ito lang.'},
+ odd: {t:'Napakahaba o mukhang random ang pangalan ng website', y:'Madalas gumamit ang mga scammer ng mahahaba o gulo-gulong pangalan na mabilis nilang magagawa. Maliit na palatandaan lang ito kung ito lang.'}
+});
+Object.assign(KO, {
+ idn: {t:'웹사이트 이름에 영어 알파벳이 아닌 글자가 쓰였습니다', y:'다른 언어로 된 진짜 웹사이트도 이렇게 씁니다. 기대한 이름이 맞는지만 확인하세요. 이것만으로는 작은 신호입니다.'},
+ script: {t:'보통의 웹 주소가 아닌 링크입니다', y:'“javascript:”나 “data:”로 시작하는 링크는 웹사이트로 가지 않습니다. 숨겨진 코드를 실행하거나, 화면에 바로 가짜 페이지를 보여 줄 수 있습니다.'},
+ brandpath: a => ({t:'링크에 '+KN(a.b)+' 이름이 있지만, 다른 웹사이트로 갑니다', y:'이 링크가 실제로 가는 곳은 '+a.r+' 주소입니다. 링크 뒷부분에 '+KN(a.b)+' 이름이 있다고 해서 그 회사 웹사이트가 되는 것은 아닙니다.'}),
+ http: {t:'안전하지 않은 링크인데, 로그인이나 결제 페이지처럼 보입니다', y:'https가 아니라 http로 시작합니다. 로그인과 결제 페이지는 보통 https를 씁니다. 이것만으로는 작은 신호입니다.'},
+ odd: {t:'웹사이트 이름이 아주 길거나 아무렇게나 지은 것 같습니다', y:'사기꾼은 빨리 만들 수 있는 길고 뒤죽박죽인 이름을 자주 씁니다. 이것만으로는 작은 신호입니다.'}
+});
+// Reads an xn-- name back into its letters (the Punycode in RFC 3492), or null if it isn't valid.
+function unpuny(label){
+ const s = label.slice(4), base = 36, tmin = 1, tmax = 26;
+ const adapt = (d, num, first) => { d = first ? Math.floor(d / 700) : d >> 1; d += Math.floor(d / num); let k = 0; while (d > 455) { d = Math.floor(d / 35); k += base; } return k + Math.floor(36 * d / (d + 38)); };
+ const dg = c => c >= 48 && c <= 57 ? c - 22 : c >= 65 && c <= 90 ? c - 65 : c >= 97 && c <= 122 ? c - 97 : base;
+ const d = s.lastIndexOf('-'), out = d > 0 ? [...s.slice(0, d)].map(c => c.charCodeAt(0)) : [];
+ let n = 128, i = 0, bias = 72, p = d > 0 ? d + 1 : 0;
+ while (p < s.length) {
+  const old = i; let w = 1;
+  for (let k = base; ; k += base) {
+   if (p >= s.length) return null;
+   const v = dg(s.charCodeAt(p++)); if (v >= base) return null;
+   i += v * w; const t = k <= bias ? tmin : k >= bias + tmax ? tmax : k - bias;
+   if (v < t) break; w *= base - t; if (w > 1e9 || i > 1e9) return null;
+  }
+  bias = adapt(i - old, out.length + 1, old === 0); n += Math.floor(i / (out.length + 1)); i %= out.length + 1;
+  if (n > 0x10ffff || out.length > 63) return null; out.splice(i, 0, n); i++;
+ }
+ return String.fromCodePoint(...out);
+}
+// Letters from other alphabets that look like Latin ones, so a disguised name can be compared with real company names.
+const CONF = {'а':'a','е':'e','о':'o','р':'p','с':'c','у':'y','х':'x','і':'i','ј':'j','ѕ':'s','ԁ':'d','ӏ':'l','һ':'h','к':'k','м':'m','н':'h','т':'t','в':'b','ԛ':'q','ԝ':'w','ɡ':'g','ο':'o','α':'a','ν':'v','ρ':'p','τ':'t','ι':'i','κ':'k','υ':'u','ε':'e','ı':'i','ɑ':'a','ł':'l','ø':'o','đ':'d'};
+const skeleton = h => h.split('.').map(x => { if (x.startsWith('xn--')) { try { const y = unpuny(x); if (y != null) x = y; } catch (e) {} } return x; }).join('.')
+ .replace(/[^\x00-\x7f]/g, c => CONF[c] || c).normalize('NFD').replace(/[̀-ͯ]/g, '');
+// Disguised letters that spell a company's name (аpple.com with a Cyrillic а): {id:'fakename', b} or {id:'lookalike', b}.
+function skelLook(h){
+ const sk = skeleton(h);
+ if (sk === h || !/^[a-z0-9.-]+$/.test(sk)) return null;
+ const ss = siteOf(sk), real = BRANDS.find(b => b[3].includes(ss) || b[3].includes(sk));
+ return real ? {id: 'fakename', b: real} : brandLook(sk, ss);
+}
+// A company's name in front of the @ sign, which the browser ignores (https://www.amazon.com@evil.top/).
+function atLook(addr, r){
+ const auth = addr.replace(/^[a-z][a-z0-9+.\-]*:[\/\\]*/i, '').split(/[\/\\?#]/)[0], k = auth.lastIndexOf('@');
+ if (k < 0) return null;
+ let ui = auth.slice(0, k).toLowerCase(); try { ui = decodeURIComponent(ui); } catch (e) {}
+ const toks = ui.split(/[^a-z0-9]+/);
+ const b = BRANDS.find(x => x[3].some(d => ui.includes(d)) || x[2].some(t => toks.includes(t)));
+ return b && !b[3].includes(r) ? {id: 'lookalike', b} : null;
+}
+const BRANDNAME = {es: nom, vi: VN, zh: ZN, tl: TN, ko: KN};
+const LOGINISH = /(log-?in|sign-?in|signon|verif|account|passw|billing|payment|pay|wallet|bank|secure|update|confirm|checkout|card|ssn|refund)/i;
+function link(str, lang){
+ const D = {es: ES, vi: VI, zh: ZH, tl: TL, ko: KO}[lang];
+ const done = (base, F) => {
+  F.sort((a, b) => b.w - a.w);
+  const score = F.reduce((a, f) => a + f.w, 0), max = F.length ? F[0].w : 0;
+  const level = (score >= 6 || max >= 4) ? 3 : score >= 3 ? 2 : score >= 1 ? 1 : 0;
+  const findings = F.map(f => { const e = (D && D[f.id]) || LK_EN[f.id], o = typeof e === 'function' ? e(f.a || {}) : e; return {id: f.id, w: f.w, t: o.t, y: o.y, args: f.a || {}}; });
+  return Object.assign(base, {ok: true, level, score, findings});
+ };
+ let s = String(str == null ? '' : str).replace(/[​-‍⁠﻿­]/g, '').replace(/[\t\r\n]+/g, ' ').trim();
+ if (!s) return {ok: false, kind: 'empty'};
+ if (s.length > 4000) s = s.slice(0, 4000);
+ s = s.replace(/^[<("'“‘\[]+/, '').replace(/[>)"'”’\]]+$/, '').replace(/[.,!?;:]+$/, '').trim();
+ const schemeOf = x => { const m = /^([a-z][a-z0-9+.\-]*):/i.exec(x); return m && !/^\d+([\/?#]|$)/.test(x.slice(m[0].length)) ? m[1].toLowerCase() : ''; };
+ let scheme = schemeOf(s), picked = false;
+ const script = sc => done({kind: 'script', input: s, picked, scheme: sc, host: '', site: '', prefix: '', short: false, ip: false, brand: null, brandName: ''}, [{id: 'script', w: 4}]);
+ if (/^(javascript|vbscript|data)$/.test(scheme)) return script(scheme);
+ if (/\s/.test(s)) {
+  // more than a link: check the first link in it
+  const L = links(s), j = /\b(javascript|vbscript):\S|\bdata:\S/i.exec(s);
+  if (j && (!L.length || j.index < L[0].i)) { s = s.slice(j.index).split(/\s/)[0]; picked = true; return script(j[1] ? j[1].toLowerCase() : 'data'); }
+  if (!L.length) return {ok: false, kind: 'notlink'};
+  s = L[0].s; picked = true; scheme = schemeOf(s);
+ }
+ if (scheme && !/^https?$/.test(scheme)) return {ok: false, kind: 'other', scheme};
+ const u = scheme ? s : (s.startsWith('//') ? 'http:' + s : 'http://' + s);
+ // the address as typed, for the @ trick and for telling a link from plain words
+ const auth = u.replace(/^[a-z][a-z0-9+.\-]*:[\/\\]*/i, '').split(/[\/\\?#]/)[0];
+ const rawHost = auth.slice(auth.lastIndexOf('@') + 1).replace(/:\d*$/, '').toLowerCase();
+ if (!scheme && !(IPV4.test(rawHost) || /\.(?:[a-z]{2,63}|xn--[a-z0-9-]{2,59})\.?$/i.test(rawHost) || /\.[^\x00-\x7f.]{2,}\.?$/.test(rawHost))) return {ok: false, kind: 'notlink'};
+ let host = rawHost, path = u.slice(u.indexOf(auth) + auth.length), user = auth.includes('@');
+ if (typeof URL === 'function') {
+  // the browser's own reading of the address: where it would really go
+  let url; try { url = new URL(u); } catch (e) { return {ok: false, kind: 'notlink'}; }
+  host = url.hostname.toLowerCase(); path = url.pathname + url.search + url.hash; user = !!(url.username || url.password) || user;
+ }
+ host = host.replace(/\.$/, '');
+ const ip = IPV4.test(host) || host[0] === '[';
+ if (!host || (!ip && !/\.[a-z0-9-]{2,}$/.test(host))) return {ok: false, kind: 'notlink'};
+ const site = siteOf(host), labels = host.split('.'), tld = labels[labels.length - 1];
+ const prefix = !ip && host.length > site.length && host.endsWith('.' + site) ? host.slice(0, host.length - site.length) : '';
+ const F = [], A = (id, w, a) => F.push({id, w, a});
+ if (ip) A('ip', 3);
+ const dis = !ip && disguised(host);
+ if (user) A('atsign', 3);
+ const isShort = SHORT.includes(site) || SHORT.includes(host);
+ if (isShort) A('short', 2);
+ if (!ip && TLDS.includes(tld)) A('tld', 2, {tld});
+ let bl = ip ? null : brandLook(host, site);
+ if (!bl && dis) bl = skelLook(host);
+ if (dis) { if (bl || idnKind(host) !== 'native') A('puny', 3); else A('idn', 1); }
+ if (!bl && user) bl = atLook(u, site);
+ if (bl) A(bl.id, 4, bl.id === 'fakename' ? {b: bl.b[0]} : {b: bl.b[0], r: site, real: bl.b[3][0]});
+ const official = ip ? null : BRANDS.find(b => b[3].includes(site) || b[3].includes(host));
+ if (!ip && !bl && !official && !isShort) {
+  // a company's name or web address later in the link, where it doesn't decide where the link goes
+  let rest = path; try { rest = decodeURIComponent(path); } catch (e) {}
+  rest = rest.toLowerCase();
+  const toks = rest.split(/[^a-z0-9]+/);
+  const qe = x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  let hit = BRANDS.find(b => b[3].some(d => new RegExp('(^|[^a-z0-9-])' + qe(d) + '($|[^a-z0-9-])').test(rest))), w = 2;
+  if (!hit) { hit = BRANDS.find(b => b[2].some(k => k.length >= 4 && toks.includes(k))); w = 1; }
+  if (hit) A('brandpath', w, {b: hit[0], r: site});
+ }
+ if (scheme === 'http' && LOGINISH.test(host + path)) A('http', 1);
+ if (!ip && !official && !disguised(host)) {
+  const name = site.split('.')[0], sub = labels.length - site.split('.').length - (labels[0] === 'www' ? 1 : 0);
+  if (host.length > 45 || sub >= 4 || name.length >= 20 || (name.match(/-/g) || []).length >= 3 || /[bcdfghjklmnpqrstvwxz]{6,}/.test(name) || (/(?:[a-z]+\d+){2,}/.test(name) && (name.match(/\d/g) || []).length >= 3)) A('odd', 1);
+ }
+ const bn = official ? (BRANDNAME[lang] ? BRANDNAME[lang](official[0]) : official[0]) : '';
+ // a plain name in another language's letters is shown in those letters; a disguised one keeps the xn-- spelling that gives it away
+ const shown = F.some(f => f.id === 'idn') ? site.split('.').map(x => { if (!x.startsWith('xn--')) return x; let y = null; try { y = unpuny(x); } catch (e) {} return y || x; }).join('.') : site;
+ return done({kind: 'link', input: s, picked, scheme, host, site, shown, prefix, short: isShort, ip, brand: official ? official[0] : null, brandName: bn}, F);
+}
+const TR = {es:ES, vi:VI, zh:ZH, tl:TL, ko:KO};
 function check(text,lang){
  // Phones type curly quotes (’ “ ”) and no-break spaces; match them like plain ones. Same length, so highlights still line up.
- text=String(text==null?'':text).replace(/[\u2018\u2019\u201B\u02BC\u2032]/g,"'").replace(/[\u201C\u201D\u201E\u2033]/g,'"').replace(/[\u00A0\u202F]/g,' ');
+ const NQ=t=>t.replace(/[\u2018\u2019\u201B\u02BC\u2032]/g,"'").replace(/[\u201C\u201D\u201E\u2033]/g,'"').replace(/[\u00A0\u202F]/g,' ');
+ const raw=String(text==null?'':text);text=NQ(raw);
  // A pasted email's full original: the body rules read only the From and Subject lines of its header block (same length, so highlights line up).
- const H0=hparse(text),orig=text;if(H0)text=H0.masked;
+ // A coded subject or body is decoded first; then the highlights refer to the decoded text, returned as r.text.
+ let H0=hparse(text),shown=null;const orig=text;
+ if(H0){const M=mrebuild(raw,H0);if(M!=null){shown=M;text=NQ(M);H0=hparse(text);}if(H0)text=H0.masked;}
  const fired=[],args={};const add=(id,w,t,y,spans,a)=>{const f=fired.find(x=>x.id===id);if(f){f.spans.push(...spans);return}fired.push({id,w,t,y,spans:[...spans]});if(a)args[id]=a;};
  const ft=fold(text);
- const xon=xlangs(text,lang),vf=xon.vi?vfold(text):null,zt=xon.zh?zfold(text):null;
+ const xon=xlangs(text,lang),vf=xon.vi?vfold(text):null,zt=xon.zh?zfold(text):null,kf=xon.ko?kfold(text):null;
  for(const r of RULES){
   const spans=[];
-  for(const re of r.re){if(re.x&&!xon[re.x])continue;const src=re.x==='vi'?vf.s:re.x==='zh'?zt:(re.es||re.x)?ft:text;re.lastIndex=0;let m;while((m=re.exec(src))){if(!m[0].length){re.lastIndex++;continue}
+  for(const re of r.re){if(re.x&&!xon[re.x])continue;const src=re.x==='vi'?vf.s:re.x==='zh'?zt:re.x==='ko'?kf.s:(re.es||re.x)?ft:text;re.lastIndex=0;let m;while((m=re.exec(src))){if(!m[0].length){re.lastIndex++;continue}
    if(r.neg&&!re.es&&!re.x){const pre=text.slice(Math.max(0,m.index-14),m.index).toLowerCase();if(/(not|never|n't|no one|nobody|will never)\s*$/.test(pre))continue;if(/wi-?fi|garage|door|gate|locker|alarm|guest network/i.test(m[0]))continue;}
    if(r.neg&&re.es){const pre=ft.slice(Math.max(0,m.index-24),m.index).toLowerCase();if(/(\bno|\bnunca|\bjamas|\bnadie|\bni)\s+((le|les|te|se|lo|la|nos|me|lo|vamos a|va a|debe|debes)\s+)*$/.test(pre))continue;if(/wi-?fi|garaje|puerta|porton|candado|casillero|alarma|red de invitados/i.test(m[0]))continue;}
    if(r.neg&&re.x&&NEGX[re.x].test(src.slice(Math.max(0,m.index-24),m.index).toLowerCase()))continue;
-   let a=m.index,b=m.index+m[0].length;if(re.x==='vi'){a=vf.map[a];b=b<vf.s.length?vf.map[b]:text.length;}
+   if(r.neg&&re.x==='ko'&&NEGKA.test(src.slice(m.index+m[0].length,m.index+m[0].length+6)))continue;
+   let a=m.index,b=m.index+m[0].length;if(re.x==='vi'){a=vf.map[a];b=b<vf.s.length?vf.map[b]:text.length;}else if(re.x==='ko'){a=kf.map[a];b=kf.map[b-1]+1;}
    if(!spans.some(x=>x[0]===a&&x[1]===b))spans.push([a,b]);}}
   if(spans.length)add(r.id,r.w,r.t,r.y,spans);
  }
@@ -847,29 +1391,28 @@ function check(text,lang){
  const brandsInText=BRANDS.filter(b=>b[1].test(text));
  const asks=ASKS.some(has);
  const officialAll=BRANDS.flatMap(b=>b[3]);
- const xgov=Object.keys(xon).some(lg=>XGOV[lg].test(lg==='vi'?vf.s:lg==='zh'?zt:ft)),gov=GOV.test(text)||xgov;
+ const xgov=Object.keys(xon).some(lg=>XGOV[lg].test(lg==='vi'?vf.s:lg==='zh'?zt:lg==='ko'?kf.s:ft)),gov=GOV.test(text)||xgov;
  for(const l of L){
   const sp=[[l.i,l.e]];
-  if(/^\d+\.\d+\.\d+\.\d+$/.test(l.h))add('ip',3,'The link is a string of numbers, not a website name','Real companies use their own website name, not a bare number address. This hides who is behind the link.',sp);
-  if(l.h.split('.').some(p=>p.startsWith('xn--')))add('puny',3,'The link uses disguised letters','The web address uses special characters that can look exactly like a real site’s name.',sp);
+  if(/^\d+\.\d+\.\d+\.\d+$/.test(l.h)||NUMHOST.test(l.h))add('ip',3,'The link is a string of numbers, not a website name','Real companies use their own website name, not a bare number address. This hides who is behind the link.',sp);
+  const dis=disguised(l.h);let bl=brandLook(l.h,l.r);
+  // disguised letters spelling a company's name, or a company's name in front of the @ sign (r7a)
+  if(!bl&&dis){bl=skelLook(l.h);if(bl)bl={id:'fakename',b:bl.b};}
+  if(!bl&&l.at)bl=atLook(l.s,l.r);
+  if(dis&&!bl&&idnKind(l.h)==='native')add('idn',1,LK_EN.idn.t,LK_EN.idn.y,sp);
+  else if(dis)add('puny',3,'The link uses disguised letters','The web address uses special characters that can look exactly like a real site’s name.',sp);
   if(l.at)add('atsign',3,'The link is built to trick the eye','Everything before the @ sign in a link is ignored. The real site is the part after it.',sp);
   if(SHORT.includes(l.r)||SHORT.includes(l.h))add('short',2,'The link is shortened, so you can’t see where it goes','Short links hide the real address. Companies rarely send them in account or payment messages.',sp);
   if(TLDS.includes(l.tld))add('tld',2,'The web address has an unusual ending','Endings like .'+l.tld+' are cheap and popular with scammers. Big companies and agencies use addresses you’d recognise, like .com or .gov.',sp,{tld:l.tld});
-  const toks=l.h.split(/[.-]/);
-  if(!officialAll.includes(l.r)){
-   for(const b of BRANDS){
-    const hit=toks.some(t=>b[2].some(k=>t===k||(k.length>=5&&t.includes(k))));
-    const fake=!hit&&toks.some(t=>{const n=norm(t);return n!==t&&b[2].some(k=>n===k||(k.length>=5&&n.includes(k)))});
-    if(fake){add('fakename',4,'The link misspells a company name','The address imitates '+b[0]+' with swapped letters or numbers. That’s a fake site made to look real.',sp,{b:b[0]});break;}
-    if(hit&&!b[3].includes(l.r)){add('lookalike',4,'The link pretends to be '+b[0]+'’s website','It uses the name '+b[0]+' but the website is really '+l.r+'. '+b[0]+'’s real site is '+b[3][0]+'.',sp,{b:b[0],r:l.r,real:b[3][0]});break;}
-   }
-  }
+  if(bl){const b=bl.b;if(bl.id==='fakename')add('fakename',4,'The link misspells a company name','The address imitates '+b[0]+' with swapped letters or numbers. That’s a fake site made to look real.',sp,{b:b[0]});
+   else add('lookalike',4,'The link pretends to be '+b[0]+'’s website','It uses the name '+b[0]+' but the website is really '+l.r+'. '+b[0]+'’s real site is '+b[3][0]+'.',sp,{b:b[0],r:l.r,real:b[3][0]});}
   if(asks&&!SHORT.includes(l.r)&&!has('lookalike')&&!has('fakename')){
    const mb=brandsInText.find(b=>!b[3].includes(l.r));
    if(mb&&!brandsInText.some(b=>b[3].includes(l.r)))add('mismatch',3,'It says it’s from '+mb[0]+', but the link goes somewhere else','The message names '+mb[0]+' but the link goes to '+l.r+', not '+mb[3][0]+'.',sp,{b:mb[0],r:l.r,real:mb[3][0]});
   }
   if(asks&&gov&&!/\.gov$/.test(l.h))add('govlink',3,'It says it’s from a government agency, but the link isn’t a .gov site','US government websites end in .gov. This one goes to '+l.r+'.',sp,{r:l.r});
  }
+ SCRIPTRE.lastIndex=0;{let m;while((m=SCRIPTRE.exec(text)))add('script',3,LK_EN.script.t,LK_EN.script.y,[[m.index,m.index+m[0].length]]);}
  const FREE=['gmail.com','yahoo.com','hotmail.com','outlook.com','aol.com','icloud.com','proton.me','protonmail.com','mail.com','gmx.com','live.com','msn.com','ymail.com','zoho.com','yandex.com'];
  const EM=/\b[a-z0-9._%+-]+@((?:[a-z0-9-]+\.)+[a-z]{2,})\b/gi;let em;
  const official=BRANDS.flatMap(b=>b[3]);
@@ -903,11 +1446,13 @@ function check(text,lang){
   if((f.id==='call'||f.id==='click'||f.id==='generic')&&!strong&&!L.length&&f.id!=='generic')f.w=0;
   if(f.id==='qr'&&(asks&&fired.length>1))f.w=2;
   if(f.id==='notmine'&&(/\b(you can|please)( safely)? ignore (this|it)\b|password (won'?t|will not) (change|be changed)/i.test(text)||/\bpuede ignorar (este|el) (mensaje|correo)\b/i.test(ft)))f.w=0;
-  if(f.id==='newnum'&&(has('p2p')||has('gift')||has('wire')||has('crypto')||has('secret')||/\b(mom|mum|mama|dad|papa|grandma|grandpa|granny|nana|auntie?|uncle)\b/i.test(text)||/\b(mami|papi|abuel[oa]|abuelit[oa]|abue|tia|tio)\b/i.test(ft)||(xon.vi&&XFAM.vi.test(vf.s))||(xon.zh&&XFAM.zh.test(zt))||(xon.tl&&XFAM.tl.test(ft))))f.w=3;
+  if(f.id==='newnum'&&(has('p2p')||has('gift')||has('wire')||has('crypto')||has('secret')||/\b(mom|mum|mama|dad|papa|grandma|grandpa|granny|nana|auntie?|uncle)\b/i.test(text)||/\b(mami|papi|abuel[oa]|abuelit[oa]|abue|tia|tio)\b/i.test(ft)||(xon.vi&&XFAM.vi.test(vf.s))||(xon.zh&&XFAM.zh.test(zt))||(xon.tl&&XFAM.tl.test(ft))||(xon.ko&&XFAM.ko.test(kf.s))))f.w=3;
   if(f.id==='p2p'&&(has('rental')||has('pet')||has('onlypay')||/\b(tickets?|for sale|still available|deposit|puppy|puppies|kitten|rent is)\b/i.test(text)||/\b(boletos?|entradas|se vende|en venta|todavia (esta )?disponible|deposito|cachorros?|perritos?|gatitos?|la renta)\b/i.test(ft))&&!/\b(i('ll| will)|we('ll| will)|i just|i already) (send|pay|venmo|zelle)\b/i.test(text)&&!/\b(ya )?(te|le) (lo |los |las )?(mande|envie|pague|pago|devuelvo|hago)\b/i.test(ft))f.w=3;
   if(f.id==='invoice'&&(/\b(geek ?squad|norton|mcafee|lifelock|avast)\b/i.test(text)||/\b(did ?n'?t|did not|not) (authori[sz]e|order|make|recogni[sz]e)|\b(refund|cancel|dispute)\b/i.test(text)||/\bno (autorizo|reconoce|hizo|realizo)\b|\b(reembolso|cancelar\w*|disputa\w*)\b/i.test(ft))&&(has('call')||/\b\d{3}[-. )]\d{3}[-. ]\d{4}\b|\b1 ?8\d\d ?\d{3} ?\d{4}\b/.test(text)))f.w=3;
   if(f.id==='charity'&&(/(?<![\w$])\$[A-Za-z][A-Za-z0-9]{3,}\b|cash ?app|gift card|bitcoin|crypto/i.test(text)||/tarjetas? de regalo|cripto/i.test(ft)))f.w=3;
   if(f.id==='stranger'&&(has('invest')||has('crypto')||has('romance')))f.w=2;
+  // Korean (r7b): a "wrong number" opener that turns to money made from investing
+  if(f.id==='stranger'&&xon.ko&&/투자|코인|가상화폐|수익/.test(kf.s))f.w=3;
   if(f.id==='secrecy'&&(has('gift')||has('wire')||has('crypto')||has('p2p')||has('family')))f.w=3;
  }
  const sig=fired.filter(f=>f.w>0||f.note).sort((a,b)=>b.w-a.w);
@@ -915,7 +1460,9 @@ function check(text,lang){
  const max=sig.length?sig[0].w:0;
  const level=!orig.trim()?-1:(score>=6||max>=4)?3:score>=3?2:score>=1?1:0;
  const D=TR[lang];if(D)for(const f of sig){const e=D[f.id];if(!e)continue;const o=typeof e==='function'?e(args[f.id]||{}):e;f.t=o.t;f.y=o.y;}
- return {level,score,signs:sig,links:L,brands:brandsInText.map(b=>b[0])};
+ const res={level,score,signs:sig,links:L,brands:brandsInText.map(b=>b[0])};
+ if(shown!=null){res.decoded=true;res.text=shown;}
+ return res;
 }
-return {check,phone,place,headers,ES,VI,ZH,TL};
+return {check,phone,place,headers,link,ES,VI,ZH,TL,KO};
 })();

@@ -16,8 +16,10 @@ LV.zh = ["没有发现常见的警示迹象","稍加小心","发现警示迹象"
 TX.zh = {"signs":"我们注意到的","todo":"现在该怎么做","steps":"不要点这封邮件里的链接，也不要拨打里面的电话。\n用别的方式核实：打开该公司的应用，自己输入它的网址，或拨打您卡上或账单上的电话。\n对突然联系您的人，绝不要汇钱，也不要给礼品卡、加密货币或验证码。","none":"这并不能证明它安全。如果它要钱、验证码或密码，请先用别的方式核实。","report":"向 FTC 举报（英文网站）","helper":"这只是辅助工具，不是最终结论。","home":"打开一封邮件来检查。"};
 LV.tl = ["Walang nakitang karaniwang babala","Mag-ingat nang kaunti","May nakitang mga babala","Malakas na palatandaan ng scam"];
 TX.tl = {"signs":"Ang napansin namin","todo":"Ano ang gagawin ngayon","steps":"Huwag i-click ang mga link o tawagan ang mga numero sa email na ito.\nTiyakin sa ibang paraan: buksan ang app ng kompanya, i-type mismo ang website nila, o tawagan ang numero sa iyong card o bill.\nHuwag kailanman magpadala ng pera, gift card, crypto o code sa taong biglang kumontak sa iyo.","none":"Hindi nito napapatunayan na ligtas ito. Kung humihingi ito ng pera, code o password, tiyakin muna sa ibang paraan.","report":"I-report sa FTC (Ingles)","helper":"Pantulong lang ito, hindi hatol.","home":"Magbukas ng email para suriin ito."};
+LV.ko = ["흔한 경고 신호가 보이지 않습니다","조금 조심하세요","경고 신호가 있습니다","사기일 가능성이 매우 높습니다"];
+TX.ko = {"signs":"저희가 발견한 것","todo":"지금 할 일","steps":"이 이메일에 있는 링크를 누르거나 전화번호로 전화하지 마세요.\n다른 방법으로 확인하세요: 회사 앱을 열거나, 웹사이트 주소를 직접 입력하거나, 카드나 청구서에 적힌 번호로 전화하세요.\n갑자기 연락해 온 사람에게 돈, 기프트카드, 가상화폐, 인증번호를 절대 보내지 마세요.","none":"그렇다고 안전하다는 뜻은 아닙니다. 돈, 인증번호, 비밀번호를 요구하면 먼저 다른 방법으로 확인하세요.","report":"FTC에 신고하기 (영어 사이트)","helper":"이것은 도움을 주는 도구일 뿐, 최종 판단이 아닙니다.","home":"확인할 이메일을 여세요."};
 function lang_() {
-  try { var L = Session.getActiveUserLocale() || ''; return /^es/i.test(L)?'es':/^vi/i.test(L)?'vi':/^zh/i.test(L)?'zh':/^(tl|fil)/i.test(L)?'tl':'en'; } catch (e) { return 'en'; }
+  try { var L = Session.getActiveUserLocale() || ''; return /^es/i.test(L)?'es':/^vi/i.test(L)?'vi':/^zh/i.test(L)?'zh':/^(tl|fil)/i.test(L)?'tl':/^ko/i.test(L)?'ko':'en'; } catch (e) { return 'en'; }
 }
 function linksFromHtml_(html) {
   var out = [], seen = {}, re = /href\s*=\s*["']([^"']+)["']/gi, m;
