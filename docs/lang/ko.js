@@ -1,5 +1,5 @@
 // Is this a scam? phone app: the page text in ko. Made by apps/build-apps.js from page.html; do not edit.
-SCLANG("ko","da5ae42ea3",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,XL,ES_HTML,ARI){
+SCLANG("ko","717a26e12e",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,XL,ES_HTML,ARI){
 XL.ko={
 EX:[
  ['통행료 문자',"Massachusetts EZDriveMA: 고객님 차량에 미납 통행료 $6.99가 있습니다. 연체료 $50를 피하려면 12시간 이내에 결제하세요: https://ezdrivema-tolls.top/pay"],
@@ -204,7 +204,7 @@ R12BT.ko={offer:'글자가 작거나 버튼이 너무 많나요? 간단 모드�
 ]};
 },
 // the engine's sign texts in this language
-function(AI,AN,AR,Cap,ES,FR,FRN,HI,HIN,HN,HT,KIN_TR,KN,KO,PN,PT,R11_TR,R12_TR,RN,RU,SHOP_TR,ST,STORY_T,TL,TN,VI,VN,ZH,ZN,aN,deN,deP,nom,place){
+function(AI,AN,AR,Cap,ES,FR,FRN,HI,HIN,HN,HT,KIN_TR,KN,KO,PN,PT,R11_TR,R12C_TR,R12_TR,RN,RU,SHOP_TR,ST,STORY_T,TL,TN,VI,VN,ZH,ZN,aN,deN,deP,nom,place){
 Object.assign(KO, {
  safeacct:{t:'돈을 “안전한 계좌”로 옮기라고 합니다',y:'진짜 은행, 정부 기관, 경찰은 돈을 보호해 준다며 옮기라고 하지 않습니다. 이것은 언제나 사기입니다.'},
  ticket:{t:'교통 위반 벌금이나 차량국(DMV) 과태료가 밀렸다고 합니다',y:'FTC는 밀린 벌금, DMV 과태료, 면허 정지에 관한 문자가 사기라고 경고합니다. 법원과 DMV는 문자 속 링크로 돈을 내라고 하지 않습니다. 이미 알고 있는 번호로 거주하는 주의 DMV나 법원에 직접 확인하세요.'},
@@ -299,6 +299,14 @@ R11_TR.ko = {
   jobmule: {t:'“일자리”가 그들 대신 돈이나 소포를 처리하라고 합니다', y:'가짜 일자리는 수표를 보내 입금하게 한 뒤 “업체”에 돈을 보내라고 하거나, 소포를 받아 다시 보내게 하거나, 내 계좌로 돈을 받아 넘기게 합니다. 수표는 나중에 부도 처리되어 은행에 빚을 지게 되고, 소포나 돈은 훔친 것인 경우가 많아 법적 문제가 생길 수 있습니다. 만나 본 적 없는 고용주를 위해 수표를 입금하거나 돈이나 소포를 넘기지 마세요.'}
  };
 R12_TR.ko = {shopsite: {t:'링크가 값싸고 흔치 않은 웹 주소에 있는 쇼핑몰입니다', y:'가짜 쇼핑몰은 .vip, .top, .shop 같은 값싼 웹 주소에 “outlet”이나 “sale” 같은 말을 붙이고, 믿기 어려울 만큼 싼 가격을 내세웁니다. 사기 전에 쇼핑몰 이름과 “scam”(사기)을 함께 검색하고 후기를 읽어 보거나, 이미 알고 있는 웹사이트에서 사세요.'}};
+R12C_TR.ko = {
+  codeask: {t:'휴대폰으로 받은 인증번호를 불러 달라고 합니다', y:'진짜 은행, 가게, 회사는 문자로 보낸 인증번호를 불러 달라거나 전달하거나 알려 달라고 하지 않습니다. 그 번호로 남이 계정에 들어가거나 결제를 승인합니다. 아무에게도 알려 주지 말고, 전화를 끊은 뒤 카드 뒷면이나 회사 공식 웹사이트에 있는 번호로 전화하세요.'},
+  disguise: {t:'이상한 문자로 단어를 위장했습니다', y:'글자 대신 숫자, 글자 사이의 점이나 띄어쓰기, 보이지 않는 문자, 낯선 글자 모양은 스팸 필터를 피하려는 수법입니다. 진짜 회사는 평범하게 씁니다.'},
+  filelure: {t:'파일이나 메시지가 공유되었다고 하지만 링크가 진짜 서비스가 아닙니다', y:'가짜 “문서 공유”, “서명 요청”, “새 음성 메시지” 알림은 이메일 비밀번호를 훔치는 페이지로 이어집니다. 평소 쓰는 앱이나 웹사이트에서 파일을 열거나, 다른 방법으로 보낸 사람에게 확인하세요.'},
+  hiddenlink: {t:'링크의 진짜 주소가 다른 글자 뒤에 숨겨져 있습니다', y:'이 이메일에서 누르게 되는 글자와 링크가 실제로 가는 곳이 다릅니다. 괄호 안의 진짜 주소를 보세요. 아는 사이트가 아니면 열지 마세요.'},
+  bankchange: {t:'회사나 사람의 은행 계좌가 바뀌었다고 합니다', y:'가짜 “은행을 바꿨습니다” 이메일은 대금이나 급여를 사기꾼의 계좌로 보내게 합니다. 결제 정보를 바꾸기 전에, 메시지 속 번호가 아니라 이미 알고 있는 번호로 그 회사나 사람에게 전화해 확인하세요.'},
+  paylink: {t:'메시지 속 링크로 요금을 내라고 합니다', y:'가짜 요금·수수료 문자는 차분하고 공손하게 들릴 수 있지만, 링크는 카드 정보를 훔치는 결제 페이지로 갑니다. 회사의 공식 앱에서 내거나 웹사이트 주소를 직접 입력해서 내세요.'}
+ };
 ST.ko = {
   met:{t:'모르는 사람에게서 시작됨: “잘못 보낸 문자”나 온라인 메시지',y:'이런 사기는 잘못 보낸 문자나 한 번도 만난 적 없는 사람의 다정한 인사로 시작하는 경우가 많습니다.'},
   affection:{t:'아주 빨리 시작된 달콤한 말과 애칭',y:'며칠 만에 “자기”, “내 사랑”이라고 부르는 것은 빨리 믿음을 얻기 위해서입니다.'},

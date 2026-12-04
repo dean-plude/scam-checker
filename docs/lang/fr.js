@@ -1,5 +1,5 @@
 // Is this a scam? phone app: the page text in fr. Made by apps/build-apps.js from page.html; do not edit.
-SCLANG("fr","da5ae42ea3",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,XL,ES_HTML,ARI){
+SCLANG("fr","717a26e12e",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,XL,ES_HTML,ARI){
 XL.fr={
 EX:[
  ["Message de péage","EZDriveMA : vous avez un péage impayé de 6,99 $ pour votre véhicule. Payez dans les 12 heures pour éviter des frais de retard de 50 $ : https://ezdrivema-tolls.top/pay"],
@@ -225,7 +225,7 @@ R12BT.fr={offer:'Le texte est petit ou il y a trop de boutons ? Le mode simple a
 ]};
 },
 // the engine's sign texts in this language
-function(AI,AN,AR,Cap,ES,FR,FRN,HI,HIN,HN,HT,KIN_TR,KN,KO,PN,PT,R11_TR,R12_TR,RN,RU,SHOP_TR,ST,STORY_T,TL,TN,VI,VN,ZH,ZN,aN,deN,deP,nom,place){
+function(AI,AN,AR,Cap,ES,FR,FRN,HI,HIN,HN,HT,KIN_TR,KN,KO,PN,PT,R11_TR,R12C_TR,R12_TR,RN,RU,SHOP_TR,ST,STORY_T,TL,TN,VI,VN,ZH,ZN,aN,deN,deP,nom,place){
 Object.assign(FR, {
  safeacct:{t:'Il vous demande de déplacer votre argent vers un compte « sécurisé »',y:'Aucune vraie banque, aucun organisme ni aucun policier ne vous demande de déplacer votre argent pour le protéger. C’est toujours une arnaque.'},
  ticket:{t:'Il dit que vous devez une contravention ou une amende du DMV',y:'La FTC prévient que les textos au sujet de contraventions impayées, d’amendes du DMV ou de permis suspendu sont des arnaques. Les tribunaux et le DMV ne demandent pas de payer par un lien dans un texto. Vérifiez auprès du DMV ou du tribunal de votre État, à un numéro que vous connaissez déjà.'},
@@ -316,6 +316,14 @@ R11_TR.fr = {
   jobmule: {t:'L’« emploi » vous fait manier de l’argent ou des colis pour eux', y:'Les faux emplois vous envoient un chèque à déposer, puis vous font envoyer de l’argent à un « fournisseur », ou recevoir et réexpédier des colis, ou faire passer des paiements par votre compte. Le chèque est refusé plus tard et vous devez l’argent à la banque, et les colis ou l’argent sont souvent volés, ce qui peut vous causer des ennuis avec la justice. Ne déposez pas de chèques et ne transférez pas d’argent ou de colis pour un employeur que vous n’avez jamais rencontré.'}
  };
 R12_TR.fr = {shopsite: {t:'Le lien mène à une boutique sur une adresse web bon marché et inhabituelle', y:'Les fausses boutiques ajoutent des mots comme « outlet » ou « sale » à des adresses web bon marché qui finissent par .vip, .top ou .shop, et offrent des prix trop beaux pour être vrais. Avant d’acheter, cherchez le nom de la boutique avec le mot « arnaque » et lisez les avis, ou achetez sur un site que vous connaissez.'}};
+R12C_TR.fr = {
+  codeask: {t:'On vous demande de lire un code envoyé sur votre téléphone', y:'Une vraie banque, un vrai magasin ou une vraie entreprise ne vous demande jamais de lire, transférer ou communiquer un code envoyé par SMS. Ce code permet d’entrer dans votre compte ou de valider un paiement. Ne le donnez à personne ; raccrochez et appelez le numéro inscrit sur votre carte ou sur le site officiel de l’entreprise.'},
+  disguise: {t:'Ses mots sont déguisés avec des caractères bizarres', y:'Des chiffres à la place des lettres, des points ou des espaces entre les lettres, des caractères invisibles et des formes de lettres inhabituelles servent à passer les filtres anti-spam. Les vraies entreprises écrivent normalement.'},
+  filelure: {t:'On vous dit qu’un fichier ou un message a été partagé avec vous, mais le lien n’est pas celui du vrai service', y:'Les faux messages « document partagé », « merci de signer » et « nouveau message vocal » mènent à une page qui vole le mot de passe de votre messagerie. Ouvrez le fichier dans l’application ou le site que vous utilisez d’habitude, ou demandez à l’expéditeur par un autre moyen.'},
+  hiddenlink: {t:'La vraie adresse du lien est cachée derrière d’autres mots', y:'Dans ce courriel, les mots sur lesquels vous cliqueriez ne mènent pas là où va le lien. Regardez la vraie adresse entre parenthèses. Si ce n’est pas un site que vous connaissez, ne l’ouvrez pas.'},
+  bankchange: {t:'On dit que le compte bancaire d’une entreprise ou d’une personne a changé', y:'Les faux courriels « nous avons changé de banque » détournent le paiement de factures ou de salaires vers le compte d’un escroc. Avant de modifier des coordonnées de paiement, appelez l’entreprise ou la personne à un numéro que vous avez déjà, pas à celui du message.'},
+  paylink: {t:'On vous demande de payer une facture par un lien dans le message', y:'Les faux messages de factures et de frais peuvent sembler calmes et polis, mais le lien mène à une page de paiement qui vole votre carte. Payez uniquement dans l’application de l’entreprise ou en tapant vous-même l’adresse de son site.'}
+ };
 ST.fr = {
  met:{t:'Ça a commencé avec un inconnu : un « mauvais numéro » ou un message en ligne',y:'Beaucoup de ces arnaques commencent par un texto envoyé « par erreur » ou un bonjour amical de quelqu’un que vous n’avez jamais rencontré.'},
  affection:{t:'Des mots doux et des petits noms, très tôt',y:'Vous appeler « mon amour » ou « mon cœur » après quelques jours seulement crée vite la confiance.'},

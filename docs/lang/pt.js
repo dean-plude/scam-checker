@@ -1,5 +1,5 @@
 // Is this a scam? phone app: the page text in pt. Made by apps/build-apps.js from page.html; do not edit.
-SCLANG("pt","da5ae42ea3",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,XL,ES_HTML,ARI){
+SCLANG("pt","717a26e12e",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,XL,ES_HTML,ARI){
 XL.pt={
 EX:[
  ['Mensagem de pedágio',"Aviso de pedágio EZDriveMA: Seu veículo tem um pedágio pendente de $6.99. Para evitar uma multa de $50, pague em até 12 horas: https://ezdrivema-tolls.top/pay"],
@@ -225,7 +225,7 @@ R12BT.pt={offer:'A letra está pequena ou tem botões demais? O modo simples tem
 ]};
 },
 // the engine's sign texts in this language
-function(AI,AN,AR,Cap,ES,FR,FRN,HI,HIN,HN,HT,KIN_TR,KN,KO,PN,PT,R11_TR,R12_TR,RN,RU,SHOP_TR,ST,STORY_T,TL,TN,VI,VN,ZH,ZN,aN,deN,deP,nom,place){
+function(AI,AN,AR,Cap,ES,FR,FRN,HI,HIN,HN,HT,KIN_TR,KN,KO,PN,PT,R11_TR,R12C_TR,R12_TR,RN,RU,SHOP_TR,ST,STORY_T,TL,TN,VI,VN,ZH,ZN,aN,deN,deP,nom,place){
 Object.assign(PT, {
  safeacct:{t:'Pede para você passar seu dinheiro para uma conta “segura”',y:'Nenhum banco, órgão do governo ou policial de verdade pede para você mover seu dinheiro para protegê-lo. Isso é sempre golpe.'},
  ticket:{t:'Diz que você tem uma multa de trânsito ou do DMV',y:'A FTC avisa que mensagens sobre multas atrasadas, taxas do DMV ou suspensão da carteira de motorista são golpes. Tribunais e o DMV não cobram por link em mensagem de texto. Confirme com o DMV ou o tribunal do seu estado por um número que você já conhece.'},
@@ -316,6 +316,14 @@ R11_TR.pt = {
   jobmule: {t:'O “trabalho” pede que você movimente dinheiro ou pacotes para eles', y:'Trabalhos falsos mandam um cheque para você depositar e pedem que envie dinheiro a um “fornecedor”, ou que receba e reenvie pacotes, ou que passe pagamentos pela sua conta. O cheque volta depois e você fica devendo ao banco, e os pacotes ou o dinheiro muitas vezes são roubados, o que pode trazer problemas com a justiça. Não deposite cheques nem repasse dinheiro ou pacotes para um empregador que você não conhece pessoalmente.'}
  };
 R12_TR.pt = {shopsite: {t:'O link é uma loja em um endereço de site barato e incomum', y:'Lojas falsas colocam palavras como “outlet” ou “sale” em endereços de site baratos que terminam em .vip, .top ou .shop, e oferecem preços bons demais para ser verdade. Antes de comprar, pesquise o nome da loja junto com a palavra “golpe” e leia avaliações, ou compre em um site que você já conhece.'}};
+R12C_TR.pt = {
+  codeask: {t:'Pede que você leia um código enviado ao seu celular', y:'Um banco, loja ou empresa de verdade nunca pede que você leia, encaminhe ou compartilhe um código que mandou por mensagem. Esse código deixa alguém entrar na sua conta ou aprova um pagamento. Não passe para ninguém; desligue e ligue para o número do seu cartão ou do site oficial da empresa.'},
+  disguise: {t:'As palavras estão disfarçadas com caracteres estranhos', y:'Números no lugar de letras, pontos ou espaços entre as letras, caracteres invisíveis e formas de letras incomuns servem para passar pelos filtros de spam. Empresas de verdade escrevem normalmente.'},
+  filelure: {t:'Diz que compartilharam um arquivo ou mensagem com você, mas o link não é do serviço de verdade', y:'Mensagens falsas de “documento compartilhado”, “assine, por favor” e “nova mensagem de voz” levam a uma página que rouba a senha do seu e-mail. Abra o arquivo no aplicativo ou site que você costuma usar, ou pergunte ao remetente de outro jeito.'},
+  hiddenlink: {t:'O endereço real do link está escondido atrás de outras palavras', y:'Neste e-mail, as palavras em que você clicaria não são para onde o link vai. Veja o endereço real entre parênteses. Se não for um site que você conhece, não abra.'},
+  bankchange: {t:'Diz que a conta bancária de uma empresa ou pessoa mudou', y:'E-mails falsos de “mudamos de banco” desviam pagamentos de faturas ou salários para a conta de um golpista. Antes de mudar qualquer dado de pagamento, ligue para a empresa ou pessoa num número que você já tem, não no da mensagem.'},
+  paylink: {t:'Pede que você pague uma conta por um link na mensagem', y:'Mensagens falsas de contas e taxas podem parecer calmas e educadas, mas o link leva a uma página de pagamento que rouba o seu cartão. Pague só no aplicativo da própria empresa ou digitando o site dela você mesmo.'}
+ };
 ST.pt = {
  met:{t:'Começou com um desconhecido: um “número errado” ou uma mensagem pela internet',y:'Muitos desses golpes começam com uma mensagem enviada “por engano” ou um oi simpático de alguém que você nunca viu.'},
  affection:{t:'Palavras carinhosas e apelidos, muito cedo',y:'Chamar você de “meu amor” ou “querida” depois de poucos dias cria confiança rápido.'},

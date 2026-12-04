@@ -1,5 +1,5 @@
 // Is this a scam? phone app: the page text in zh. Made by apps/build-apps.js from page.html; do not edit.
-SCLANG("zh","da5ae42ea3",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,XL,ES_HTML,ARI){
+SCLANG("zh","717a26e12e",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,XL,ES_HTML,ARI){
 XL.zh={
 EX:[
  ['过路费短信',"Massachusetts EZDriveMA：您的车辆有$6.99的过路费未付。为避免$50滞纳金，请在12小时内付款：https://ezdrivema-tolls.top/pay"],
@@ -199,7 +199,7 @@ R12BT.zh={offer:'字太小，或者按钮太多？简单模式字更大，按钮
 ]};
 },
 // the engine's sign texts in this language
-function(AI,AN,AR,Cap,ES,FR,FRN,HI,HIN,HN,HT,KIN_TR,KN,KO,PN,PT,R11_TR,R12_TR,RN,RU,SHOP_TR,ST,STORY_T,TL,TN,VI,VN,ZH,ZN,aN,deN,deP,nom,place){
+function(AI,AN,AR,Cap,ES,FR,FRN,HI,HIN,HN,HT,KIN_TR,KN,KO,PN,PT,R11_TR,R12C_TR,R12_TR,RN,RU,SHOP_TR,ST,STORY_T,TL,TN,VI,VN,ZH,ZN,aN,deN,deP,nom,place){
 Object.assign(ZH, {
  safeacct:{t:'要您把钱转到“安全账户”',y:'真正的银行、政府机构或警察绝不会要您转钱来“保护”它。这一定是诈骗。'},
  ticket:{t:'说您欠交通罚单或车管局（DMV）罚款',y:'FTC提醒：关于逾期罚单、DMV罚款或吊销驾照的短信都是诈骗。法院和DMV不会用短信链接要您付款。请用您已知的电话号码联系您所在州的DMV或法院核实。'},
@@ -294,6 +294,14 @@ R11_TR.zh = {
   jobmule: {t:'这份“工作”要您替他们经手钱或包裹', y:'假工作会寄给您一张支票让您存入，再让您把钱转给“供应商”，或者让您收包裹再转寄，或者让钱经过您的账户。支票之后会被退回，您要欠银行钱；包裹和钱常常是偷来的，可能让您惹上法律麻烦。不要替没见过面的雇主存支票、转钱或转寄包裹。'}
  };
 R12_TR.zh = {shopsite: {t:'链接是一个用便宜、少见网址的商店', y:'假网店会在.vip、.top或.shop这类便宜的网址结尾上加“outlet”或“sale”之类的词，价格低得令人难以置信。购买前请在网上搜索店名加上“scam”（诈骗）并看看评价，或者到您已经熟悉的网站购物。'}};
+R12C_TR.zh = {
+  codeask: {t:'要您把发到手机上的验证码念给对方', y:'真正的银行、商店或公司绝不会要您念出、转发或分享他们发给您的验证码。这个验证码能让别人进入您的账户或批准一笔付款。不要告诉任何人；请挂断，再拨打您卡上或公司官方网站上的电话。'},
+  disguise: {t:'文字用奇怪的字符伪装过', y:'用数字代替字母、字母之间加点或空格、隐形字符和少见的字形，都是为了躲过垃圾信息过滤。真正的公司写字都很正常。'},
+  filelure: {t:'说有人与您共享了文件或留言，但链接不是真正的服务', y:'假的“文件已共享”、“请签名”和“新语音留言”消息会把您带到盗取邮箱密码的网页。请在您平时使用的应用或网站里打开文件，或用别的方式问发件人。'},
+  hiddenlink: {t:'链接的真实地址藏在别的文字后面', y:'在这封邮件里，您要点的文字并不是链接真正去的地方。请看括号里的真实地址。如果不是您认识的网站，就不要打开。'},
+  bankchange: {t:'说某家公司或某个人的银行账户换了', y:'假的“我们换了银行”邮件会把发票款或工资转到骗子的账户。在更改任何付款信息之前，请用您原有的电话号码联系对方公司或本人，不要用消息里的号码。'},
+  paylink: {t:'要您通过消息里的链接付账单', y:'假的账单和费用短信可能语气平和、很有礼貌，但链接会带您到盗取银行卡的付款页面。只在公司自己的应用里付款，或自己输入其官方网址。'}
+ };
 ST.zh = {
   met:{t:'从陌生人开始：“发错号码”或网上搭讪',y:'很多这类骗局都是从一条发错的短信，或一个从没见过的人的友好问候开始的。'},
   affection:{t:'很快就说甜言蜜语、用亲昵的称呼',y:'认识没几天就叫您“亲爱的”、“宝贝”，是为了很快取得您的信任。'},

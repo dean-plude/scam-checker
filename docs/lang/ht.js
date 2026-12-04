@@ -1,5 +1,5 @@
 // Is this a scam? phone app: the page text in ht. Made by apps/build-apps.js from page.html; do not edit.
-SCLANG("ht","da5ae42ea3",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,XL,ES_HTML,ARI){
+SCLANG("ht","717a26e12e",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,XL,ES_HTML,ARI){
 XL.ht={
 EX:[
  ["Mesaj peyaj","EZDriveMA: Ou gen yon peyaj ki pa peye sou machin ou ($6.99). Pou evite yon amann reta $50, peye nan 12 èdtan: https://ezdrivema-tolls.top/pay"],
@@ -226,7 +226,7 @@ R12BT.ht={offer:'Ekriti a twò piti oswa gen twòp bouton? Mòd senp lan gen pi 
 ]};
 },
 // the engine's sign texts in this language
-function(AI,AN,AR,Cap,ES,FR,FRN,HI,HIN,HN,HT,KIN_TR,KN,KO,PN,PT,R11_TR,R12_TR,RN,RU,SHOP_TR,ST,STORY_T,TL,TN,VI,VN,ZH,ZN,aN,deN,deP,nom,place){
+function(AI,AN,AR,Cap,ES,FR,FRN,HI,HIN,HN,HT,KIN_TR,KN,KO,PN,PT,R11_TR,R12C_TR,R12_TR,RN,RU,SHOP_TR,ST,STORY_T,TL,TN,VI,VN,ZH,ZN,aN,deN,deP,nom,place){
 Object.assign(HT, {
  safeacct:{t:'Li mande w deplase lajan w nan yon kont “an sekirite”',y:'Pa gen okenn vrè bank, biwo gouvènman oswa polisye ki mande w deplase lajan w pou pwoteje l. Se toujou yon eskwokri.'},
  ticket:{t:'Li di ou dwe yon kontravansyon oswa yon amann DMV',y:'FTC avèti mesaj sou kontravansyon an reta, amann DMV oswa lisans sispann se eskwokri. Tribinal ak DMV pa mande w peye pa yon lyen nan mesaj. Tcheke ak DMV oswa tribinal eta w la nan yon nimewo ou deja konnen.'},
@@ -317,6 +317,14 @@ R11_TR.ht = {
   jobmule: {t:'“Travay” la mande w okipe lajan oswa koli pou yo', y:'Fo travay voye yon chèk pou w depoze epi mande w voye lajan bay yon “founisè”, oswa resevwa koli epi voye yo ankò, oswa fè peman pase nan kont ou. Chèk la ap rebondi apre e w ap dwe bank lan, epi koli yo oswa lajan an souvan se vòlè yo vòlè l, sa ka mete w nan pwoblèm ak lalwa. Pa depoze chèk ni voye lajan oswa koli pou yon patwon ou pa janm rankontre.'}
  };
 R12_TR.ht = {shopsite: {t:'Lyen an se yon magazen sou yon adrès sit ki bon mache e ki dwòl', y:'Fo magazen mete mo tankou “outlet” oswa “sale” sou adrès sit ki bon mache ki fini ak .vip, .top oswa .shop, epi yo ofri pri ki twò bon pou yo vre. Anvan ou achte, chèche non magazen an ak mo “scam” (eskwokri) epi li sa moun di, oswa achte sou yon sit ou deja konnen.'}};
+R12C_TR.ht = {
+  codeask: {t:'Li mande w li yon kòd yo voye sou telefòn ou', y:'Yon vrè bank, magazen oswa konpayi pa janm mande w li, voye bay lòt moun oswa pataje yon kòd yo te voye ba ou pa tèks. Kòd sa a pèmèt yon moun antre nan kont ou oswa apwouve yon peman. Pa bay pèsonn li; rakwoche epi rele nimewo ki sou kat ou oswa sou sit ofisyèl konpayi an.'},
+  disguise: {t:'Mo yo kache ak karaktè dwòl', y:'Chif nan plas lèt, pwen oswa espas ant lèt yo, karaktè envizib ak fòm lèt ki pa nòmal sèvi pou pase anba filt spam yo. Vrè konpayi ekri nòmalman.'},
+  filelure: {t:'Li di yo pataje yon dosye oswa yon mesaj avè w, men lyen an pa sèvis tout bon an', y:'Fo mesaj “yo pataje yon dokiman”, “tanpri siyen” ak “nouvo mesaj vokal” mennen w sou yon paj ki vòlè modpas imèl ou. Louvri dosye a nan aplikasyon oswa sit ou konn sèvi a, oswa mande moun ki voye l la yon lòt jan.'},
+  hiddenlink: {t:'Vrè adrès lyen an kache dèyè lòt mo', y:'Nan imèl sa a, mo ou ta klike yo se pa kote lyen an ale. Gade vrè adrès ki nan parantèz la. Si se pa yon sit ou konnen, pa louvri l.'},
+  bankchange: {t:'Li di kont labank yon konpayi oswa yon moun chanje', y:'Fo imèl “nou chanje bank” voye peman fakti oswa salè nan kont yon eskwo. Anvan ou chanje nenpòt enfòmasyon peman, rele konpayi an oswa moun nan sou yon nimewo ou deja genyen, pa sou sa ki nan mesaj la.'},
+  paylink: {t:'Li mande w peye yon bòdwo atravè yon lyen nan mesaj la', y:'Fo tèks sou bòdwo ak frè ka sanble kalm e janti, men lyen an mennen sou yon paj peman ki vòlè kat ou. Peye sèlman nan aplikasyon konpayi an menm oswa lè ou tape sit li ou menm.'}
+ };
 ST.ht = {
  met:{t:'Li kòmanse ak yon etranje: yon “move nimewo” oswa yon mesaj sou entènèt',y:'Anpil nan eskwokri sa yo kòmanse ak yon mesaj yo voye “pa erè” oswa yon bonjou janti nan men yon moun ou pa janm wè.'},
  affection:{t:'Mo damou ak ti non dous, twò bonè',y:'Lè yo rele w “lanmou mwen” oswa “cheri” apre kèk jou sèlman, sa fè w fè konfyans vit.'},

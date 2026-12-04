@@ -1367,6 +1367,7 @@ function htmlText(h){
   else if (!/^(https?:|www\.|javascript:|vbscript:|data:)/i.test(href)) href = '';
   const t = ents(inner.replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim();
   const bare = x => x.toLowerCase().replace(/^https?:\/\//, '').replace(/\/$/, '');
+  if (R12C && R12CANCH && href && t && bare(t) !== bare(href)) R12CANCH.push({t, href}); // r12c
   keep.push(!href ? t : t && bare(t) !== bare(href) ? t + ' (' + href + ')' : href);
   return ' \u0000' + (keep.length - 1) + '\u0000 ';
  });
@@ -2836,6 +2837,484 @@ function r12shopSite(l, text, ft){
  const named = toks.some(t => shopTok(t) || t === 'warehouse' || R12SHOPJ.test(t));
  return (named && (R12SALE.test(text) || R12SALE.test(ft))) || R12BIG.test(text);
 }
+// r12c: what a red-team test found. Everything r12c adds is behind R12C (same-r12c.js turns it off through r12c-off.js and
+// shows the engine is then exactly engine.pre-r12c.js).
+//  - text cleanup: a second reading of the message with invisible characters (soft hyphens, zero-width) taken out, fullwidth
+//    and other look-alike letter forms made plain (NFKC, only in words that use them), letters spread out with single dots
+//    or spaces joined ("U.S.P.S", "p a y"), digits and @ used as letters turned back into letters inside words that are
+//    mostly letters (never in numbers, prices, phone numbers, dates, codes, links or addresses), and a link broken across
+//    a line put back together. Signs found only in that reading count too (highlights map back to the message as pasted),
+//    and many such tricks are themselves a small sign (disguise).
+//  - links the checker couldn't see: a pasted email's HTML is read as text (each link shown with its real address), and a
+//    pasted email whose body is coded (base64, quoted-printable) is decoded even when its header has no From line. A link
+//    whose words show one site and whose address is another, or whose real address is on a risky site, is a sign (hiddenlink).
+//  - calm messages: a bill, fee or toll to pay through a risky link (paylink, toll); a bank or fraud team asking you to call
+//    back at a number in the message (call counts 2); "confirm a recent purchase" (fraud); anyone asking you to read back,
+//    tell or forward a code that will be texted to you (codeask, strong on its own).
+//  - new kinds: QR-only parking payment with a towing or ticket threat (qr counts 3), a refund that needs remote access to
+//    your computer (remote), "scam recovery" services (recovery), deposits paid with gift cards (gift), asking for a
+//    Medicare number (medicare counts 3), a trading pitch with a profit claim and an invitation (invest), a changed bank
+//    account for invoices or pay (bankchange), "document shared / please sign / new voicemail" with a link that isn't the
+//    real file service (filelure), and gentle-note (level 1) patterns for "nice meeting you" and "is this ...?" photo openers.
+//  - a gift card given as a present ("in your stocking, the code is on the back"), with nobody asked to buy, send or read
+//    one, no longer counts as the gift-card sign.
+// Every gap is bounded.
+const R12C = true;
+let R12CIN = false, R12CANCH = null;
+const R12C_EN = {
+ codeask: {t:'It asks you to read back a code sent to your phone', y:'A real bank, store or company never asks you to read out, forward or share a code it texted you. That code lets someone into your account or approves a payment. Don’t give it to anyone; hang up and call the number on your card or on the company’s own website.'},
+ disguise: {t:'Its words are disguised with odd characters', y:'Numbers in place of letters, dots or spaces between letters, invisible characters and unusual letter shapes are used to slip past spam filters. Real companies write plainly.'},
+ filelure: {t:'It says a file or message was shared with you, but the link isn’t the real service', y:'Fake “document shared”, “please sign” and “new voicemail” messages lead to a page that steals your email password. Open the file in the app or website you normally use, or ask the sender another way.'},
+ hiddenlink: {t:'The link’s real address is hidden behind other words', y:'In this email, the words you would click are not where the link goes. Look at the real address shown in brackets. If it isn’t a site you know, don’t open it.'},
+ bankchange: {t:'It says a company’s or person’s bank account has changed', y:'Fake “we changed banks” emails send invoice or salary payments to a scammer’s account. Before changing any payment details, call the company or person on a number you already have, not one in the message.'},
+ paylink: {t:'It asks you to pay a bill through a link in the message', y:'Fake bill and fee texts can sound calm and polite, but the link goes to a payment page that steals your card. Pay only in the company’s own app or by typing its website yourself.'}
+};
+const R12C_TR = {
+ es: {
+  codeask: {t:'Le pide que lea un código enviado a su teléfono', y:'Un banco, una tienda o una empresa de verdad nunca le pide que lea, reenvíe o comparta un código que le enviaron por mensaje. Ese código deja entrar a alguien en su cuenta o aprueba un pago. No se lo dé a nadie; cuelgue y llame al número de su tarjeta o al del sitio web oficial de la empresa.'},
+  disguise: {t:'Sus palabras están disfrazadas con caracteres raros', y:'Números en lugar de letras, puntos o espacios entre letras, caracteres invisibles y formas de letras poco comunes se usan para burlar los filtros de spam. Las empresas de verdad escriben con normalidad.'},
+  filelure: {t:'Dice que le compartieron un archivo o mensaje, pero el enlace no es del servicio real', y:'Los mensajes falsos de “documento compartido”, “firme por favor” y “nuevo mensaje de voz” llevan a una página que roba la contraseña de su correo. Abra el archivo en la aplicación o el sitio web que usa normalmente, o pregúntele al remitente por otra vía.'},
+  hiddenlink: {t:'La dirección real del enlace está escondida detrás de otras palabras', y:'En este correo, las palabras en las que haría clic no son a donde va el enlace. Mire la dirección real que aparece entre paréntesis. Si no es un sitio que usted conoce, no lo abra.'},
+  bankchange: {t:'Dice que cambió la cuenta bancaria de una empresa o persona', y:'Los correos falsos de “cambiamos de banco” desvían pagos de facturas o sueldos a la cuenta de un estafador. Antes de cambiar datos de pago, llame a la empresa o a la persona a un número que usted ya tenga, no al del mensaje.'},
+  paylink: {t:'Le pide pagar una cuenta mediante un enlace en el mensaje', y:'Los mensajes falsos de cobros y cargos pueden sonar tranquilos y amables, pero el enlace lleva a una página de pago que roba su tarjeta. Pague solo en la aplicación de la empresa o escribiendo usted mismo su sitio web.'}
+ },
+ vi: {
+  codeask: {t:'Tin nhắn bảo quý vị đọc lại mã gửi đến điện thoại', y:'Ngân hàng, cửa hàng hay công ty thật không bao giờ bảo quý vị đọc, chuyển tiếp hay chia sẻ mã họ nhắn cho quý vị. Mã đó cho người khác vào tài khoản của quý vị hoặc duyệt một khoản thanh toán. Đừng đưa cho ai; hãy cúp máy và gọi số ghi trên thẻ hoặc trên trang web chính thức của công ty.'},
+  disguise: {t:'Chữ trong tin nhắn bị ngụy trang bằng ký tự lạ', y:'Dùng số thay cho chữ, chấm hoặc khoảng trắng giữa các chữ, ký tự vô hình và kiểu chữ lạ là cách để lọt qua bộ lọc thư rác. Công ty thật viết bình thường.'},
+  filelure: {t:'Tin nhắn nói có tệp hoặc tin nhắn được chia sẻ với quý vị, nhưng đường link không phải của dịch vụ thật', y:'Tin nhắn giả “tài liệu được chia sẻ”, “vui lòng ký” và “thư thoại mới” dẫn đến một trang lấy cắp mật khẩu email của quý vị. Hãy mở tệp trong ứng dụng hoặc trang web quý vị vẫn dùng, hoặc hỏi người gửi bằng cách khác.'},
+  hiddenlink: {t:'Địa chỉ thật của đường link bị giấu sau những chữ khác', y:'Trong email này, chữ quý vị bấm vào không phải là nơi đường link dẫn đến. Hãy xem địa chỉ thật ghi trong ngoặc. Nếu đó không phải trang quý vị biết, đừng mở.'},
+  bankchange: {t:'Tin nhắn nói tài khoản ngân hàng của một công ty hoặc một người đã đổi', y:'Email giả “chúng tôi đã đổi ngân hàng” chuyển tiền hóa đơn hoặc tiền lương vào tài khoản của kẻ lừa đảo. Trước khi đổi thông tin thanh toán, hãy gọi công ty hoặc người đó theo số quý vị đã có sẵn, không dùng số trong tin nhắn.'},
+  paylink: {t:'Tin nhắn bảo quý vị trả hóa đơn qua đường link trong tin', y:'Tin nhắn giả về hóa đơn và phí có thể nghe nhẹ nhàng, lịch sự, nhưng đường link dẫn đến trang thanh toán lấy cắp thẻ của quý vị. Chỉ trả tiền trong ứng dụng của công ty hoặc tự gõ địa chỉ trang web của họ.'}
+ },
+ zh: {
+  codeask: {t:'要您把发到手机上的验证码念给对方', y:'真正的银行、商店或公司绝不会要您念出、转发或分享他们发给您的验证码。这个验证码能让别人进入您的账户或批准一笔付款。不要告诉任何人；请挂断，再拨打您卡上或公司官方网站上的电话。'},
+  disguise: {t:'文字用奇怪的字符伪装过', y:'用数字代替字母、字母之间加点或空格、隐形字符和少见的字形，都是为了躲过垃圾信息过滤。真正的公司写字都很正常。'},
+  filelure: {t:'说有人与您共享了文件或留言，但链接不是真正的服务', y:'假的“文件已共享”、“请签名”和“新语音留言”消息会把您带到盗取邮箱密码的网页。请在您平时使用的应用或网站里打开文件，或用别的方式问发件人。'},
+  hiddenlink: {t:'链接的真实地址藏在别的文字后面', y:'在这封邮件里，您要点的文字并不是链接真正去的地方。请看括号里的真实地址。如果不是您认识的网站，就不要打开。'},
+  bankchange: {t:'说某家公司或某个人的银行账户换了', y:'假的“我们换了银行”邮件会把发票款或工资转到骗子的账户。在更改任何付款信息之前，请用您原有的电话号码联系对方公司或本人，不要用消息里的号码。'},
+  paylink: {t:'要您通过消息里的链接付账单', y:'假的账单和费用短信可能语气平和、很有礼貌，但链接会带您到盗取银行卡的付款页面。只在公司自己的应用里付款，或自己输入其官方网址。'}
+ },
+ tl: {
+  codeask: {t:'Pinababasa sa inyo ang code na ipinadala sa inyong telepono', y:'Hindi kailanman ipapabasa, ipapa-forward o ipapabahagi ng tunay na bangko, tindahan o kompanya ang code na itinext nila sa inyo. Ang code na iyon ay nagpapapasok sa iba sa inyong account o nag-aapruba ng bayad. Huwag itong ibigay kaninuman; ibaba ang tawag at tawagan ang numero sa inyong card o sa opisyal na website ng kompanya.'},
+  disguise: {t:'Nakatago ang mga salita sa likod ng kakaibang mga character', y:'Mga numero sa halip na letra, tuldok o espasyo sa pagitan ng mga letra, mga hindi nakikitang character at kakaibang hugis ng letra ang ginagamit para malusutan ang mga spam filter. Malinaw sumulat ang mga tunay na kompanya.'},
+  filelure: {t:'Sinasabing may file o mensaheng ibinahagi sa inyo, pero hindi sa tunay na serbisyo ang link', y:'Ang mga pekeng mensaheng “may ibinahaging dokumento”, “pakipirmahan” at “bagong voicemail” ay papunta sa pahinang nagnanakaw ng password ng inyong email. Buksan ang file sa app o website na karaniwan ninyong ginagamit, o tanungin ang nagpadala sa ibang paraan.'},
+  hiddenlink: {t:'Nakatago ang tunay na address ng link sa likod ng ibang mga salita', y:'Sa email na ito, ang mga salitang pipindutin ninyo ay hindi ang pupuntahan ng link. Tingnan ang tunay na address na nasa loob ng panaklong. Kung hindi ito site na kilala ninyo, huwag itong buksan.'},
+  bankchange: {t:'Sinasabing nagbago ang bank account ng isang kompanya o tao', y:'Ang mga pekeng email na “nagpalit kami ng bangko” ay nagpapadala ng bayad sa invoice o sahod sa account ng scammer. Bago baguhin ang anumang detalye ng bayad, tawagan ang kompanya o tao sa numerong mayroon na kayo, hindi sa nasa mensahe.'},
+  paylink: {t:'Pinababayaran ang isang bill sa link na nasa mensahe', y:'Ang mga pekeng text tungkol sa bill at bayarin ay maaaring mahinahon at magalang, pero ang link ay papunta sa pahina ng bayad na nagnanakaw ng inyong card. Magbayad lang sa sariling app ng kompanya o sa website nila na kayo mismo ang nag-type.'}
+ },
+ ko: {
+  codeask: {t:'휴대폰으로 받은 인증번호를 불러 달라고 합니다', y:'진짜 은행, 가게, 회사는 문자로 보낸 인증번호를 불러 달라거나 전달하거나 알려 달라고 하지 않습니다. 그 번호로 남이 계정에 들어가거나 결제를 승인합니다. 아무에게도 알려 주지 말고, 전화를 끊은 뒤 카드 뒷면이나 회사 공식 웹사이트에 있는 번호로 전화하세요.'},
+  disguise: {t:'이상한 문자로 단어를 위장했습니다', y:'글자 대신 숫자, 글자 사이의 점이나 띄어쓰기, 보이지 않는 문자, 낯선 글자 모양은 스팸 필터를 피하려는 수법입니다. 진짜 회사는 평범하게 씁니다.'},
+  filelure: {t:'파일이나 메시지가 공유되었다고 하지만 링크가 진짜 서비스가 아닙니다', y:'가짜 “문서 공유”, “서명 요청”, “새 음성 메시지” 알림은 이메일 비밀번호를 훔치는 페이지로 이어집니다. 평소 쓰는 앱이나 웹사이트에서 파일을 열거나, 다른 방법으로 보낸 사람에게 확인하세요.'},
+  hiddenlink: {t:'링크의 진짜 주소가 다른 글자 뒤에 숨겨져 있습니다', y:'이 이메일에서 누르게 되는 글자와 링크가 실제로 가는 곳이 다릅니다. 괄호 안의 진짜 주소를 보세요. 아는 사이트가 아니면 열지 마세요.'},
+  bankchange: {t:'회사나 사람의 은행 계좌가 바뀌었다고 합니다', y:'가짜 “은행을 바꿨습니다” 이메일은 대금이나 급여를 사기꾼의 계좌로 보내게 합니다. 결제 정보를 바꾸기 전에, 메시지 속 번호가 아니라 이미 알고 있는 번호로 그 회사나 사람에게 전화해 확인하세요.'},
+  paylink: {t:'메시지 속 링크로 요금을 내라고 합니다', y:'가짜 요금·수수료 문자는 차분하고 공손하게 들릴 수 있지만, 링크는 카드 정보를 훔치는 결제 페이지로 갑니다. 회사의 공식 앱에서 내거나 웹사이트 주소를 직접 입력해서 내세요.'}
+ },
+ pt: {
+  codeask: {t:'Pede que você leia um código enviado ao seu celular', y:'Um banco, loja ou empresa de verdade nunca pede que você leia, encaminhe ou compartilhe um código que mandou por mensagem. Esse código deixa alguém entrar na sua conta ou aprova um pagamento. Não passe para ninguém; desligue e ligue para o número do seu cartão ou do site oficial da empresa.'},
+  disguise: {t:'As palavras estão disfarçadas com caracteres estranhos', y:'Números no lugar de letras, pontos ou espaços entre as letras, caracteres invisíveis e formas de letras incomuns servem para passar pelos filtros de spam. Empresas de verdade escrevem normalmente.'},
+  filelure: {t:'Diz que compartilharam um arquivo ou mensagem com você, mas o link não é do serviço de verdade', y:'Mensagens falsas de “documento compartilhado”, “assine, por favor” e “nova mensagem de voz” levam a uma página que rouba a senha do seu e-mail. Abra o arquivo no aplicativo ou site que você costuma usar, ou pergunte ao remetente de outro jeito.'},
+  hiddenlink: {t:'O endereço real do link está escondido atrás de outras palavras', y:'Neste e-mail, as palavras em que você clicaria não são para onde o link vai. Veja o endereço real entre parênteses. Se não for um site que você conhece, não abra.'},
+  bankchange: {t:'Diz que a conta bancária de uma empresa ou pessoa mudou', y:'E-mails falsos de “mudamos de banco” desviam pagamentos de faturas ou salários para a conta de um golpista. Antes de mudar qualquer dado de pagamento, ligue para a empresa ou pessoa num número que você já tem, não no da mensagem.'},
+  paylink: {t:'Pede que você pague uma conta por um link na mensagem', y:'Mensagens falsas de contas e taxas podem parecer calmas e educadas, mas o link leva a uma página de pagamento que rouba o seu cartão. Pague só no aplicativo da própria empresa ou digitando o site dela você mesmo.'}
+ },
+ ru: {
+  codeask: {t:'Вас просят прочитать код, присланный на телефон', y:'Настоящий банк, магазин или компания никогда не просит прочитать, переслать или сообщить код, который они прислали вам по SMS. По этому коду входят в ваш аккаунт или подтверждают платёж. Никому его не сообщайте; положите трубку и позвоните по номеру на вашей карте или на официальном сайте компании.'},
+  disguise: {t:'Слова замаскированы странными символами', y:'Цифры вместо букв, точки или пробелы между буквами, невидимые символы и необычные формы букв нужны, чтобы обойти спам-фильтры. Настоящие компании пишут обычным текстом.'},
+  filelure: {t:'Пишут, что с вами поделились файлом или сообщением, но ссылка ведёт не на настоящий сервис', y:'Поддельные сообщения «вам открыли документ», «подпишите, пожалуйста» и «новое голосовое сообщение» ведут на страницу, которая крадёт пароль от почты. Откройте файл в приложении или на сайте, которыми вы обычно пользуетесь, или спросите отправителя другим способом.'},
+  hiddenlink: {t:'Настоящий адрес ссылки спрятан за другими словами', y:'В этом письме слова, на которые вы нажмёте, ведут не туда, куда кажется. Посмотрите на настоящий адрес в скобках. Если это не знакомый вам сайт, не открывайте его.'},
+  bankchange: {t:'Пишут, что у компании или человека сменился банковский счёт', y:'Поддельные письма «мы сменили банк» перенаправляют оплату счетов или зарплату на счёт мошенника. Прежде чем менять платёжные данные, позвоните компании или человеку по номеру, который у вас уже есть, а не по номеру из сообщения.'},
+  paylink: {t:'Вас просят оплатить счёт по ссылке из сообщения', y:'Поддельные сообщения о счетах и сборах могут звучать спокойно и вежливо, но ссылка ведёт на страницу оплаты, которая крадёт данные карты. Платите только в приложении самой компании или набрав адрес её сайта вручную.'}
+ },
+ ar: {
+  codeask: {t:'يطلب منك أن تقرأ رمزاً أُرسل إلى هاتفك', y:'البنك أو المتجر أو الشركة الحقيقية لا تطلب منك أبداً أن تقرأ أو تعيد إرسال أو تشارك رمزاً أرسلته إليك برسالة. هذا الرمز يُدخل شخصاً آخر إلى حسابك أو يوافق على دفعة. لا تعطه لأحد؛ أغلق الخط واتصل بالرقم المكتوب على بطاقتك أو على موقع الشركة الرسمي.'},
+  disguise: {t:'كلماته مموّهة برموز غريبة', y:'الأرقام بدل الحروف، والنقاط أو المسافات بين الحروف، والرموز غير المرئية وأشكال الحروف غير المألوفة تُستخدم للإفلات من مرشحات الرسائل المزعجة. الشركات الحقيقية تكتب بشكل عادي.'},
+  filelure: {t:'يقول إن ملفاً أو رسالة شوركت معك، لكن الرابط ليس للخدمة الحقيقية', y:'رسائل «تمت مشاركة مستند» و«يرجى التوقيع» و«رسالة صوتية جديدة» المزيفة تقود إلى صفحة تسرق كلمة مرور بريدك. افتح الملف من التطبيق أو الموقع الذي تستخدمه عادةً، أو اسأل المرسل بطريقة أخرى.'},
+  hiddenlink: {t:'العنوان الحقيقي للرابط مخفي خلف كلمات أخرى', y:'في هذه الرسالة، الكلمات التي ستضغط عليها ليست المكان الذي يذهب إليه الرابط. انظر إلى العنوان الحقيقي بين القوسين. إن لم يكن موقعاً تعرفه فلا تفتحه.'},
+  bankchange: {t:'يقول إن الحساب البنكي لشركة أو شخص قد تغيّر', y:'رسائل «غيّرنا البنك» المزيفة تحوّل مدفوعات الفواتير أو الرواتب إلى حساب محتال. قبل تغيير أي بيانات دفع، اتصل بالشركة أو الشخص على رقم لديك من قبل، لا على رقم في الرسالة.'},
+  paylink: {t:'يطلب منك دفع فاتورة عبر رابط في الرسالة', y:'رسائل الفواتير والرسوم المزيفة قد تبدو هادئة ومهذبة، لكن الرابط يقود إلى صفحة دفع تسرق بطاقتك. ادفع فقط في تطبيق الشركة نفسها أو بكتابة عنوان موقعها بنفسك.'}
+ },
+ ht: {
+  codeask: {t:'Li mande w li yon kòd yo voye sou telefòn ou', y:'Yon vrè bank, magazen oswa konpayi pa janm mande w li, voye bay lòt moun oswa pataje yon kòd yo te voye ba ou pa tèks. Kòd sa a pèmèt yon moun antre nan kont ou oswa apwouve yon peman. Pa bay pèsonn li; rakwoche epi rele nimewo ki sou kat ou oswa sou sit ofisyèl konpayi an.'},
+  disguise: {t:'Mo yo kache ak karaktè dwòl', y:'Chif nan plas lèt, pwen oswa espas ant lèt yo, karaktè envizib ak fòm lèt ki pa nòmal sèvi pou pase anba filt spam yo. Vrè konpayi ekri nòmalman.'},
+  filelure: {t:'Li di yo pataje yon dosye oswa yon mesaj avè w, men lyen an pa sèvis tout bon an', y:'Fo mesaj “yo pataje yon dokiman”, “tanpri siyen” ak “nouvo mesaj vokal” mennen w sou yon paj ki vòlè modpas imèl ou. Louvri dosye a nan aplikasyon oswa sit ou konn sèvi a, oswa mande moun ki voye l la yon lòt jan.'},
+  hiddenlink: {t:'Vrè adrès lyen an kache dèyè lòt mo', y:'Nan imèl sa a, mo ou ta klike yo se pa kote lyen an ale. Gade vrè adrès ki nan parantèz la. Si se pa yon sit ou konnen, pa louvri l.'},
+  bankchange: {t:'Li di kont labank yon konpayi oswa yon moun chanje', y:'Fo imèl “nou chanje bank” voye peman fakti oswa salè nan kont yon eskwo. Anvan ou chanje nenpòt enfòmasyon peman, rele konpayi an oswa moun nan sou yon nimewo ou deja genyen, pa sou sa ki nan mesaj la.'},
+  paylink: {t:'Li mande w peye yon bòdwo atravè yon lyen nan mesaj la', y:'Fo tèks sou bòdwo ak frè ka sanble kalm e janti, men lyen an mennen sou yon paj peman ki vòlè kat ou. Peye sèlman nan aplikasyon konpayi an menm oswa lè ou tape sit li ou menm.'}
+ },
+ hi: {
+  codeask: {t:'आपके फ़ोन पर भेजा गया कोड पढ़कर बताने को कहा गया है', y:'असली बैंक, दुकान या कंपनी कभी नहीं कहती कि मैसेज से भेजा गया कोड पढ़कर बताएँ, आगे भेजें या शेयर करें। उस कोड से कोई आपके खाते में घुस सकता है या भुगतान मंज़ूर कर सकता है। किसी को न बताएँ; फ़ोन काटें और अपने कार्ड पर या कंपनी की आधिकारिक वेबसाइट पर दिए नंबर पर कॉल करें।'},
+  disguise: {t:'शब्दों को अजीब अक्षरों से छिपाया गया है', y:'अक्षरों की जगह अंक, अक्षरों के बीच बिंदु या खाली जगह, न दिखने वाले अक्षर और अनोखे आकार के अक्षर स्पैम फ़िल्टर से बचने के लिए इस्तेमाल होते हैं। असली कंपनियाँ सीधे-सादे शब्दों में लिखती हैं।'},
+  filelure: {t:'कहता है कि आपके साथ कोई फ़ाइल या मैसेज शेयर हुआ है, पर लिंक असली सेवा का नहीं है', y:'नकली “दस्तावेज़ शेयर किया गया”, “कृपया हस्ताक्षर करें” और “नया वॉइसमेल” मैसेज ऐसे पेज पर ले जाते हैं जो आपके ईमेल का पासवर्ड चुराता है। फ़ाइल उसी ऐप या वेबसाइट में खोलें जो आप आम तौर पर इस्तेमाल करते हैं, या भेजने वाले से किसी और तरीके से पूछें।'},
+  hiddenlink: {t:'लिंक का असली पता दूसरे शब्दों के पीछे छिपा है', y:'इस ईमेल में जिन शब्दों पर आप क्लिक करेंगे, लिंक वहाँ नहीं जाता। कोष्ठक में दिया असली पता देखें। अगर वह आपकी जानी-पहचानी साइट नहीं है, तो उसे न खोलें।'},
+  bankchange: {t:'कहता है कि किसी कंपनी या व्यक्ति का बैंक खाता बदल गया है', y:'नकली “हमने बैंक बदल लिया है” ईमेल बिल या वेतन का पैसा ठग के खाते में भिजवाते हैं। भुगतान की कोई भी जानकारी बदलने से पहले कंपनी या व्यक्ति को उस नंबर पर कॉल करें जो आपके पास पहले से है, मैसेज वाले नंबर पर नहीं।'},
+  paylink: {t:'मैसेज के लिंक से बिल भरने को कहता है', y:'नकली बिल और फ़ीस वाले मैसेज शांत और विनम्र लग सकते हैं, पर लिंक ऐसे भुगतान पेज पर ले जाता है जो आपका कार्ड चुराता है। भुगतान सिर्फ़ कंपनी के अपने ऐप में करें या उसकी वेबसाइट खुद टाइप करके करें।'}
+ },
+ fr: {
+  codeask: {t:'On vous demande de lire un code envoyé sur votre téléphone', y:'Une vraie banque, un vrai magasin ou une vraie entreprise ne vous demande jamais de lire, transférer ou communiquer un code envoyé par SMS. Ce code permet d’entrer dans votre compte ou de valider un paiement. Ne le donnez à personne ; raccrochez et appelez le numéro inscrit sur votre carte ou sur le site officiel de l’entreprise.'},
+  disguise: {t:'Ses mots sont déguisés avec des caractères bizarres', y:'Des chiffres à la place des lettres, des points ou des espaces entre les lettres, des caractères invisibles et des formes de lettres inhabituelles servent à passer les filtres anti-spam. Les vraies entreprises écrivent normalement.'},
+  filelure: {t:'On vous dit qu’un fichier ou un message a été partagé avec vous, mais le lien n’est pas celui du vrai service', y:'Les faux messages « document partagé », « merci de signer » et « nouveau message vocal » mènent à une page qui vole le mot de passe de votre messagerie. Ouvrez le fichier dans l’application ou le site que vous utilisez d’habitude, ou demandez à l’expéditeur par un autre moyen.'},
+  hiddenlink: {t:'La vraie adresse du lien est cachée derrière d’autres mots', y:'Dans ce courriel, les mots sur lesquels vous cliqueriez ne mènent pas là où va le lien. Regardez la vraie adresse entre parenthèses. Si ce n’est pas un site que vous connaissez, ne l’ouvrez pas.'},
+  bankchange: {t:'On dit que le compte bancaire d’une entreprise ou d’une personne a changé', y:'Les faux courriels « nous avons changé de banque » détournent le paiement de factures ou de salaires vers le compte d’un escroc. Avant de modifier des coordonnées de paiement, appelez l’entreprise ou la personne à un numéro que vous avez déjà, pas à celui du message.'},
+  paylink: {t:'On vous demande de payer une facture par un lien dans le message', y:'Les faux messages de factures et de frais peuvent sembler calmes et polis, mais le lien mène à une page de paiement qui vole votre carte. Payez uniquement dans l’application de l’entreprise ou en tapant vous-même l’adresse de son site.'}
+ }
+};
+// patterns merged into existing signs (run like the other sign rules): [id, weight, English, Spanish]
+const R12CRE = [
+ ['gift', 4, [
+  "\\b(deposits?|holding fee|reservation fee|adoption fee|rehoming fee|crate fee|shipping fee|delivery fee)\\b[^.!?\\n]{0,40}\\b(by|via|with|in|using|through|as|on)\\b[^.!?\\n]{0,20}\\bgift ?cards?\\b"
+ ], [
+  "\\b(deposito|anticipo|apartado|cuota|tarifa|cargo de envio)\\b[^.!?\\n]{0,40}\\b(en|con|por medio de|mediante)\\b[^.!?\\n]{0,20}\\btarjetas? de regalo\\b"
+ ]],
+ ['qr', 1, [
+  "\\b(pay|paid|pays|payment|payments)\\b (only )?(by|with|via|using|through) (a |the )?qr( codes?)?\\b",
+  "\\bqr( codes?)? only\\b",
+  "\\bscan (the|this|that) code\\b[^.!?\\n]{0,40}\\bto pay\\b"
+ ], [
+  "\\b(pagar|paga|pague|pago|se paga)\\b[^.!?\\n]{0,20}\\b(con|por|mediante) (el |un )?codigo qr\\b",
+  "\\bescane(a|e|ar) (el|este|ese) codigo\\b[^.!?\\n]{0,40}\\bpara pagar\\b",
+  "\\bsolo con codigo qr\\b"
+ ]],
+ ['invest', 3, [
+  "\\bfollow (my|our|his|her|the) (trading )?(signals?|trades|calls|strategy)\\b",
+  "\\b(ai|automated|auto) trading (bot|robot|system|software)\\b|\\btrading (bot|robot)\\b"
+ ], [
+  "\\bsig(a|ue) mis senales\\b",
+  "\\bplataforma de (inversion|trading|criptomonedas)\\b"
+ ]],
+ ['fraud', 2, [
+  "\\b(confirm|verify) (a|the|one|two|some|several|a few) recent (purchases?|charges?|transactions?|payments?)\\b",
+  "\\b(go over|review|discuss|confirm|verify) (some |a few )?(recent |unusual |possible )?activity on your (account|card|debit card|credit card|checking account)\\b"
+ ], []],
+ ['medicare', 2, [
+  "\\b(reply|respond|text back) with your medicare (number|id)\\b",
+  "\\b(verify|confirm|need|give|provide|read|tell|update|send)\\b[^.!?\\n]{0,15}\\b(your )?medicare (id |identification |beneficiary )?(number|id|card number)\\b"
+ ], []],
+ ['stranger', 1, [
+  "^\\s*(hi|hey|hello)[,!]? [a-z]+[,!.]?\\s+(it was|it's|it is|so) (so |really |very )?(nice|great|lovely|good) (meeting|to meet|seeing|chatting with|talking to) you\\b",
+  "^\\s*(hi|hey|hello)[,!]? [a-z]+[,!.]?\\s+(it'?s|this is) [a-z]+ from (the )?[a-z ']{2,30}[.!,][^\\n]{0,20}\\b(here'?s|here is|sending|attached)\\b[^.!?\\n]{0,30}\\b(photo|picture|pic|selfie)\\b",
+  "\\bis this [a-z]+\\s*\\?[^\\n]{0,100}\\b(photo|picture|pic)\\b"
+ ], []]
+];
+if (R12C) for (const [id, w, en, es] of R12CRE) {
+ const o = RULES.find(r => r.id === id);
+ RULES.push({id, w, t: o.t, y: o.y, re: en.map(R).concat(es.map(E))});
+}
+// the text cleanup
+const R12CINV = /[­​-‍⁠-⁤﻿᠎]/;
+const R12CWIDE = /[Ａ-Ｚａ-ｚ]|[\u{1D400}-\u{1D7FF}]/u;
+const R12CCJK = /[぀-ヿ㐀-鿿가-힯]/;
+const R12CUNIT = /^\d+(st|nd|rd|th|am|pm|a|p|k|m|g|gb|mb|kb|tb|hz|ghz|mhz|mm|cm|km|kg|lb|lbs|oz|ml|hr|hrs|h|min|mins|sec|secs|x|yr|yrs|mo|wk|wks|ft|mi|mph|pc|pcs|px|v|w|kw|mah|s|d|day|days)$/i;
+function r12cClean(text){
+ if (text.length > 400000) return null;
+ let s = text, map = null; const spans = [], k = {inv: 0, fw: 0, dots: 0, leet: 0, split: 0};
+ const idx = i => map ? map[i] : i;
+ // apply a list of edits [a, b, replacement] (sorted, not overlapping) to s, keeping the map to the pasted text
+ const edit = list => {
+  if (!list.length) return;
+  let o = '', m = []; let at = 0;
+  for (const [a, b, rep, from] of list) {
+   for (let i = at; i < a; i++) { o += s[i]; m.push(idx(i)); }
+   for (let j = 0; j < rep.length; j++) { o += rep[j]; m.push(idx(from != null ? from[j] : a)); }
+   at = b;
+  }
+  for (let i = at; i < s.length; i++) { o += s[i]; m.push(idx(i)); }
+  s = o; map = m;
+ };
+ // 1. invisible characters
+ if (R12CINV.test(s)) {
+  const l = [], seen = new Set(); const re = new RegExp(R12CINV.source, 'g'); let m;
+  while ((m = re.exec(s))) {
+   l.push([m.index, m.index + 1, '']);
+   if (/[A-Za-z]/.test(s[m.index - 1] || '') && /[A-Za-z­​-‍⁠-⁤﻿]/.test(s[m.index + 1] || '')) {
+    let a = m.index, b = m.index + 1; while (a > 0 && /[A-Za-z­​-‍⁠-⁤﻿]/.test(s[a - 1])) a--; while (b < s.length && /[A-Za-z­​-‍⁠-⁤﻿]/.test(s[b])) b++;
+    if (!seen.has(a)) { seen.add(a); k.inv++; spans.push([idx(a), idx(b - 1) + 1]); }
+   }
+  }
+  edit(l);
+ }
+ // 2. fullwidth and other compatibility letter forms, only in words that use them
+ if (R12CWIDE.test(s)) {
+  const l = []; const re = /\S+/g; let m; const cjk = R12CCJK.test(s);
+  while ((m = re.exec(s))) {
+   if (!R12CWIDE.test(m[0])) continue;
+   let rep = '', from = [];
+   for (let i = 0; i < m[0].length;) { const cp = m[0].codePointAt(i), ch = String.fromCodePoint(cp), n = ch.normalize('NFKC'); for (const c of n) { rep += c; from.push(m.index + i); } i += ch.length; }
+   // the replacement can be longer or shorter than the word: each new character maps to the character it came from
+   const full = []; { let j = 0; for (const c of rep) { for (let u = 0; u < c.length; u++) full.push(from[j]); j++; } }
+   if (rep !== m[0]) { l.push([m.index, m.index + m[0].length, rep, full]); if (!cjk && /[A-Za-z]/.test(rep)) { k.fw++; spans.push([idx(m.index), idx(m.index + m[0].length - 1) + 1]); } }
+  }
+  edit(l);
+ }
+ // 3. a link broken across a line
+ {
+  const l = []; const re = /(\S*[A-Za-z0-9][-.\/])[ \t]*\r?\n[ \t]*(?=[A-Za-z0-9])(\S+)/g; let m;
+  while ((m = re.exec(s))) {
+   const pre = m[1], post = m[2], end = pre[pre.length - 1], joined = pre + post;
+   const hosty = /^(?:https?:\/\/)?(?:[A-Za-z0-9-]+\.)+[A-Za-z]{2,}(?:[\/?#:]\S*)?[.,!?;:]*$/.test(joined);
+   const ok = hosty && (end === '-' ? /\./.test(post) : end === '.' ? /[-.]|^(?:https?:|www)/i.test(pre.slice(0, -1)) : /:\/\/|(?:^|\.)[A-Za-z0-9-]+\.[A-Za-z]{2,}/.test(pre));
+   if (ok) { const a = m.index + pre.length, b = m.index + m[0].length - post.length; l.push([a, b, '']); k.split++; }
+   re.lastIndex = m.index + m[0].length - post.length;
+  }
+  edit(l);
+ }
+ // 4. letters spread out with single dots or single spaces
+ {
+  const l = []; const re = /(?<![A-Za-z0-9.@\/])[A-Za-z](?:\.[A-Za-z]){2,}(?![A-Za-z0-9]|\.[A-Za-z0-9])|(?<![A-Za-z0-9.@\/])[A-Za-z](?: [A-Za-z]){2,}(?![A-Za-z0-9])/g; let m;
+  while ((m = re.exec(s))) {
+   for (let i = 1; i < m[0].length; i += 2) l.push([m.index + i, m.index + i + 1, '']);
+   if ((m[0].length + 1) / 2 >= 4) { k.dots++; spans.push([idx(m.index), idx(m.index + m[0].length - 1) + 1]); }
+  }
+  edit(l);
+ }
+ // 5. digits and @ used as letters, inside words that are mostly letters (never in links, addresses, handles or numbers)
+ {
+  const l = []; const re = /\S+/g; let m;
+  const L = {'0': 'o', '3': 'e', '4': 'a', '5': 's', '7': 't', '@': 'a'};
+  while ((m = re.exec(s))) {
+   const c = m[0];
+   if (/:\/\/|www\.|^[@#]|\/|@[A-Za-z0-9-]+\.|[A-Za-z0-9]\.[A-Za-z0-9]/.test(c)) continue;
+   const tr = /[A-Za-z0-9@]+/g; let t;
+   while ((t = tr.exec(c))) {
+    const w = t[0];
+    if (w.length < 3 || !/[0-9@]/.test(w)) continue;
+    const letters = (w.match(/[A-Za-z]/g) || []).length, other = w.length - letters;
+    if (letters < 2 || letters <= other || /[2689]/.test(w) || R12CUNIT.test(w) || /^[A-Za-z]+\d+$/.test(w) || /^\d+[A-Za-z]$/.test(w) || /@$|^@/.test(w) || (!/[a-z]/.test(w) && other >= 2)) continue;
+    let rep = '';
+    for (let i = 0; i < w.length; i++) {
+     const ch = w[i];
+     if (!/[0-9@]/.test(ch)) { rep += ch; continue; }
+     let o;
+     if (ch === '1') { const nx = (w[i + 1] || '').toLowerCase(), pv = (w[i - 1] || '').toLowerCase(); o = /[aeiou]/.test(nx) || (/[aeiou]/.test(pv) && !/[a-z]/.test(nx)) ? 'l' : 'i'; }
+     else o = L[ch];
+     const up = /[A-Z]/.test(w[i + 1] || '') && (!w[i - 1] || /[A-Z0-9@]/.test(w[i - 1]));
+     rep += up ? o.toUpperCase() : o;
+    }
+    const a = m.index + t.index;
+    l.push([a, a + w.length, rep, Array.from(rep, (x, j) => a + j)]);
+    k.leet++; spans.push([idx(a), idx(a + w.length - 1) + 1]);
+   }
+  }
+  edit(l);
+ }
+ if (map == null) return null;
+ const kinds = ['inv', 'fw', 'dots', 'leet'].filter(x => k[x] > 0).length;
+ const disguise = k.inv >= 3 || k.fw >= 2 || k.dots >= 2 || k.leet >= 2 || kinds >= 2;
+ return {s, map, disguise, spans: disguise ? spans : [], k};
+}
+// pasted email HTML, and a pasted email whose body is coded although its header has no From line
+const R12CTAG = /<\/?(a|p|div|br|span|table|tr|td|html|body|b|i|u|strong|em|h[1-6]|ul|ol|li|img|font|center|head|meta|style|title)\b[^>]*>/gi;
+function r12cHtml(raw){
+ if (!/<a\s[^>]*\bhref\s*=|<(html|body)\b/i.test(raw)) return null;
+ const n = (raw.slice(0, 200000).match(R12CTAG) || []).length;
+ if (n < 3) return null;
+ const t = htmlText(raw);
+ return t && t !== raw ? t : null;
+}
+function r12cMime(raw){
+ const lines = raw.split('\n'); let i = 0, at = 0; const fields = [];
+ while (i < lines.length && !lines[i].trim()) { at += lines[i].length + 1; i++; }
+ for (; i < lines.length; i++) {
+  const ln = lines[i].replace(/\r$/, ''), m = HFIELD.exec(ln);
+  if (m) { fields.push({low: m[1].toLowerCase(), value: m[2]}); at += lines[i].length + 1; continue; }
+  if (fields.length && /^[ \t]+\S/.test(ln)) { fields[fields.length - 1].value += ' ' + ln.trim(); at += lines[i].length + 1; continue; }
+  break;
+ }
+ if (i >= lines.length || lines[i].replace(/\r$/, '').trim() || fields.length > 40) return null;
+ at += lines[i].length + 1;
+ const fv = n => { const f = fields.find(x => x.low === n); return f ? f.value : ''; };
+ const ct = fv('content-type'), cte = fv('content-transfer-encoding');
+ if (!ct && !cte) return null;
+ const r = mpart(ct, cte, raw.slice(at, at + MIMEMAX), 0, {n: 0});
+ return r ? raw.slice(0, at) + r.text : null;
+}
+// the signs made of several parts
+const R12CNEG = /\b(never|not|n'?t|dont|no one|nobody|noone|won'?t|will not|should ?n'?t|should not|beware|warning)\b[^.!?\n]{0,30}$/i;
+const R12CCODE = {
+ en: [/\b(you('ll| will| are going to|'re going to| should)? (get|receive|be getting|see)|(i'?m|we'?re|i am|we are|i'?ll|we'?ll|i will|we will|going to|gonna|about to|let me) (send|text|sms)(ing)?( (you|it))?( to your (phone|number|cell))?|(i'?m|we'?re) (sending|texting)( you)?|(the )?system (will|is going to) (text|send)( you)?|check your (phone|texts|text messages|messages|sms) for)\b[^.!?\n]{0,60}\b(codes?|otp|one[- ]time (pass(code|word)|pin)|pin|passcode|digits|numbers)\b|\b(a|the|that) (\d[- ]digit |verification |security |one[- ]time )?code (was|has been|will be|is being|is going to be) (sent|texted)\b|\b(code|passcode|otp) (that )?(i|we) (just )?(sent|texted)\b|\bcode you (just )?(got|received|get)\b|\b(i|we) (just )?(sent|texted) (you )?(a|an|the) ((\d|six|6)[- ]digit |verification |security |one[- ]time |google )?(code|passcode|otp|pin)\b/i,
+  /\b((read|tell|give|send|text|share|forward|repeat|say) (it|that|this|them|the (\d[- ]digit )?(code|numbers?|digits|passcode|otp|pin)|those (numbers|digits)|the code you (got|received))( (back|over|out))?( to (me|us)| with (me|us))?|(read|tell|give|send|text|forward) (me|us) (it|them|(the|that|this|those|your) (\d[- ]digit )?(code|numbers?|digits|passcode|otp|pin))|(tell|let) (me|us) (know )?what (it|the code|the text|the message) says|what('s| is) the code)\b/gi],
+ es: [/\b((le|te) (va a llegar|van a llegar|llegara|llega|enviaremos|vamos a enviar|voy a enviar|mandaremos|vamos a mandar|voy a mandar|envio|mande|envie|enviamos|mandamos)|(va|vas) a recibir|recibira|recibiras)\b[^.!?\n]{0,60}\b(codigo|clave|pin|contrasena)\b/i,
+  /\b(digamelo|dimelo|leamelo|leemelo|dictemelo|dictamelo|compartalo|compartelo|reenviemelo|reenviamelo|mandemelo|mandamelo|enviemelo|enviamelo|pasemelo|pasamelo|me lo (lee|lees|dice|dices|da|das|pasa|pasas|manda|mandas|envia|envias|comparte|compartes|dicta|dictas|lea|diga)|(digame|dime|leame|leeme|deme|dame|pasame|paseme|mandeme|mandame|envieme|enviame) (el|ese|los|la) (codigo|numeros|digitos|clave))\b/gi],
+ pt: [/\b(vai receber|voce recebera|vamos (te |lhe )?(enviar|mandar)|vou (te |lhe )?(enviar|mandar)|enviaremos|chegara|vai chegar)\b[^.!?\n]{0,60}\b(codigo|senha|pin)\b/i,
+  /\b(me (passa|passe|fala|fale|diga|diz|manda|mande|envia|envie|informa|informe|le|leia)\b|leia (pra|para) mim|(passa|passe|fala|fale|diga|manda|mande|envia|envie|informe|informa)(-me)? o (codigo|numero|pin))/gi],
+ fr: [/\b(vous allez recevoir|tu vas recevoir|vous recevrez|tu recevras|nous allons vous envoyer|je vais vous envoyer|on va vous envoyer|je vous envoie|nous vous envoyons)\b[^.!?\n]{0,60}\b(code|mot de passe)\b/i,
+  /\b(me le (lire|dire|donner|communiquer|transmettre|envoyer|renvoyer)|lisez-le-moi|dites-le-moi|donnez-le-moi|communiquez-le-moi|r?envoyez-le-moi|r?envoie-le-moi|transferez-le-moi|r?envoyez-moi (le|ce) code|me (lire|dire|donner|communiquer|transmettre) (le|ce) code|(dites|donnez|lisez|communiquez|transmettez)-moi (le|ce) code)\b/gi]
+};
+// codeask in the other page languages, read on the text as it is: [a code is coming to your phone, send/tell it back to
+// me, a "don't"/"never" just before (or, in Korean and Hindi, inside or just after the ask) that cancels it]
+const R12CCODEX = {
+ vi: [/(tôi|em|mình|chúng tôi|bên (em|mình)|hệ thống)\s+(\p{L}+\s+){0,2}(gửi|nhắn|chuyển)[^.!?\n]{0,15}mã\s*(số|xác minh|xác nhận|xác thực|otp)|(tôi|em|mình|chúng tôi|bên (em|mình)|hệ thống)\s+(\p{L}+\s+){0,2}(gửi|nhắn|chuyển)[^.!?\n]{0,25}mã[^.!?\n]{0,25}(điện thoại|số của|máy)|(anh|chị|bạn|quý vị|cô|chú|bác)\s+(sẽ|vừa|đã)\s+nhận[^.!?\n]{0,25}mã/iu,
+  /(gửi|nhắn|đọc|chuyển|báo)\s+(lại\s+)?(mã|nó|số đó)[^.!?\n]{0,15}(cho|với)\s+(tôi|em|mình|chúng tôi)|cho\s+(tôi|em|mình)\s+(biết|xin)\s+(mã|số)/giu,
+  /(không|đừng|chớ|cấm)[^.!?\n]{0,25}$/iu, null],
+ zh: [/(我|我们|系统)[^。！？，,\n]{0,8}(发|发送|传|寄)[^。！？\n]{0,15}(验证码|代码|密码|码)|(您|你)[^。！？\n]{0,6}(会|将)(收到|接到)[^。！？\n]{0,15}(验证码|码)/u,
+  /把[^。！？\n]{0,8}(验证码|码|代码)[^。！？\n]{0,6}(发|告诉|给|念|读|报|转)[^。！？\n]{0,3}(我|我们)|(发|告诉|念|读|报|转发)(回|回来)?给(我|我们)|告诉(我|我们)[^。！？\n]{0,4}(验证码|码)|(验证码|码)(是多少|发我|给我)/gu,
+  /(不要|别|勿|切勿|不能|绝不|千万不|不可)[^。！？\n]{0,12}$/u, null],
+ tl: [/\b(magpapadala|magse-?send|isesend|ise-?send|nagpadala|pinadala|ipapadala|padadalhan)\b[^.!?\n]{0,40}\b(code|otp|pin)\b|\b(makakatanggap|matatanggap)\b[^.!?\n]{0,30}\b(code|otp)\b/iu,
+  /\b(pakibalik|ibalik|ipasa|ibigay|sabihin|basahin|pakisend|pakipasa|pakisabi|i-?send)\b[^.!?\n]{0,25}\b(sa akin|sa amin|sakin|samin)\b/giu,
+  /\b(huwag|wag|hindi)\b(?! (sinasadya|sadya|ko sinasadya))[^.!?\n]{0,25}$/iu, null],
+ ko: [/(인증\s*번호|인증\s*코드|코드|otp)[^.!?\n]{0,15}(보낼|보내\s*드릴|보냈|발송|전송|갈\s*거|올\s*거|문자로)/iu,
+  /(다시|저한테|저에게|제게|나한테|저희에게|저희한테)[^.!?\n]{0,15}(보내|알려|불러|전달)/gu,
+  null, /(지\s*마|지\s*말|지\s*않|면\s*안)/u],
+ ru: [/(пришлю|отправлю|вышлю|пришлём|пришлем|отправим|вышлем|отправил[аи]?|прислал[аи]?|придёт|придет|получите)[^.!?\n]{0,40}(код|пароль)|(код|пароль)[^.!?\n]{0,30}(придёт|придет|пришлю|отправлю)/iu,
+  /(перешлите|отправьте|пришлите|скажите|продиктуйте|назовите|сообщите|перешли|отправь|пришли|скажи|продиктуй|назови|сообщи)[^.!?\n]{0,20}(мне|нам)(?![а-яё])|(мне|нам)\s+(перешлите|отправьте|пришлите|скажите|продиктуйте|назовите|сообщите)/giu,
+  /(^|[^а-яё])(не|нельзя|никому|никогда)([^а-яё]|$)[^.!?\n]{0,25}$/iu, null],
+ ar: [/(سأرسل|سنرسل|أرسلت|أرسلنا|سيصلك|ستصلك|ستتلقى|سوف أرسل|سوف نرسل|سأبعث|رح ابعث)[^.!?\n]{0,40}(رمز|كود|الكود|الرمز)/u,
+  /(أرسله|ارسله|أرسليه|ابعثه|أعطني|اعطني|أخبرني|اخبرني|اقرأه)[^.!?\n]{0,10}(لي)?|(أرسل|ارسل|ابعث) لي/gu,
+  /(لا|لن|إياك|أبدا|أبداً|ممنوع)\s[^.!?\n]{0,25}$/u, null],
+ ht: [/\b(m ap voye|m pral voye|n ap voye|n pral voye|mwen pral voye|mwen ap voye|nou pral voye|nou ap voye|ou pral resevwa|w ap resevwa|ou ap resevwa|w pral resevwa)\b[^.!?\n]{0,40}(kòd|kod|code)\b/iu,
+  /\b(voye|bay|di|li)( l| li| kòd la| kod la)? (ban|ba|pou) (mwen|m|nou)\b|\bban m(wen)? (kòd|kod) la\b|\bdi m (kòd|kod) la\b/giu,
+  /\b(pa|janm)\b(?! (erè|ere|aksidan))[^.!?\n]{0,20}$/iu, null],
+ hi: [/(कोड|ओटीपी|otp|code)[^.!?।\n]{0,25}(भेज|आएगा|आयेगा|मिलेगा|bhej|aayega|milega)/iu,
+  /(मुझे|हमें|mujhe|hume|humein)[^.!?।\n]{0,20}(भेज|बता|बोल|bhej|bata|bol)/giu,
+  /(मत|नहीं|कभी|\bmat\b|\bnahi\b|\bkabhi\b)[^.!?।\n]{0,15}$/iu, /(मत|नहीं|\bmat\b|\bnahi\b)/iu]
+};
+const R12CREFUND = {
+ en: /\b(refund\w*|overcharg\w*|over-charg\w*|charged (you )?(by mistake|twice|in error|extra)|owe you|money back|reimburs\w*|credit (it )?back)\b/i,
+ es: /\b(reembols\w*|devolucion|devolverle|le cobramos de mas|cobro (de mas|doble|por error)|le debemos)\b/i,
+ pt: /\b(reembols\w*|estorno|devolucao|cobramos a mais)\b/i,
+ fr: /\b(rembours\w*|trop[- ]percu)\b/i
+};
+const R12CREMOTE = {
+ en: /\b(any ?desk|team ?viewer|ultra ?viewer|logmein|rust ?desk|supremo|quick ?support|quick ?assist|screen ?connect|connectwise|splashtop|ammyy|remote (access|desktop|control|support (app|tool|software))|(connect|log ?in|get) (to|into|on) your (computer|pc|laptop|device|screen|mac)|access (to )?your (computer|pc|laptop|screen|desktop|device|mac)|share your screen)\b/gi,
+ es: /\b(any ?desk|team ?viewer|ultra ?viewer|acceso remoto|control remoto|conectarme a su (computadora|ordenador|pc|laptop|equipo)|entrar a su (computadora|ordenador|pc|equipo))\b/gi,
+ pt: /\b(any ?desk|team ?viewer|acesso remoto|acessar (o )?seu (computador|pc|notebook))\b/gi,
+ fr: /\b(any ?desk|team ?viewer|acces a distance|prise en main a distance|acceder a votre (ordinateur|pc))\b/gi
+};
+const R12CRECOV = {
+ en: [/\b(recovery (agents?|experts?|specialists?|services?|team|firm|company|companies|hackers?)|(fund|funds|asset|crypto|bitcoin|money|scam|loss) recovery|(certified|licensed|ethical|professional) (hackers?|investigators?|recovery)|blockchain (investigators?|forensics?)|(we|our team|our agents|our experts|they) (can |will |successfully |have |'ve )?(recover\w*|retriev\w*|return\w*|get back)\b[^.!?\n]{0,40}\b(money|funds|crypto|bitcoin|assets|losses|investments?)|recovers? (stolen|lost|scammed) (funds|money|crypto|assets))\b/gi,
+  /\b(scam\w*|fraud\w*|victims?|lost (money|funds|your money)|stolen|swindled|fake (crypto|exchange|investment|broker|platform))\b/i,
+  /\b(fees?|retainer|upfront|up-front|deposit|pay|contact us|reach us|message us|telegram|whatsapp|dm|call us|success rate|guarantee\w*|free consultation|our (team|agents|experts))\b|%/i],
+ es: [/\b(recuperacion de (fondos|dinero|criptomonedas|activos)|recuperar (su|tu|sus|tus) (dinero|fondos|criptomonedas|inversion)|(agentes|expertos|servicio) de recuperacion|(podemos|logramos|hemos) recuperad?o?\w*)\b/gi,
+  /\b(estaf\w*|fraude\w*|victimas?)\b/i,
+  /\b(tarifa|honorarios?|anticipo|pago inicial|comision|contactenos|escribanos|telegram|whatsapp|garantizad\w*)\b|%/i]
+};
+const R12CBANK = {
+ en: [/\b(we('ve| have)?|our( company| firm| organization| business)?|the company'?s?)\b[^.!?\n]{0,50}\b(changed|switched|moved|updated|new)\b[^.!?\n]{0,30}\b(banks?|bank(ing)? (accounts?|details|info\w*|institution)|account details|remittance (details|info\w*|instructions)|payment (details|instructions|info\w*)|wire (details|instructions)|ach (details|info\w*))\b|\b(i|we) (have |'ve )?(switched|changed) (banks|bank accounts|my bank|our bank)\b|\b(update|change) (my|our) (direct deposit|bank(ing)? (details|info\w*|account)|payment details|remittance (details|info\w*))\b/gi,
+  /\bnew (bank(ing)?|remittance|payment|wire|ach) (account|details|instructions|info\w*)\b/gi,
+  /\b(invoices?|payments?|remit\w*|wire|ach|payable|receivable|direct deposit|payroll|vendor|supplier)\b/i,
+  /\b(please|kindly)\b[^.!?\n]{0,40}\b(send|direct|remit|make|wire|update|process|pay)\b|\b(going forward|effective (immediately|today)|from now on|all (future )?(payments|invoices)|update (your|the) (records|files|vendor (file|record)s?))\b/i],
+ es: [/\b(hemos cambiado de banco|cambiamos de banco|(cambio|actualizacion) de (datos bancarios|cuenta bancaria))\b/gi,
+  /\bnuev[oa]s? (datos bancarios|cuenta bancaria|cuenta|numero de cuenta)\b/gi,
+  /\b(facturas?|pagos?|transferencias?|deposito directo|nomina)\b/i,
+  /\b(a partir de (hoy|ahora|este momento)|por favor|realice|envie|actualice)\b/i]
+};
+const R12CFILE = {
+ en: /\b((shared|sent) (a |an |the )?(file|document|folder|spreadsheet|pdf|doc|contract|invoice|agreement)s?( with| to)? you|(has|have) shared\b[^.!?\n]{0,80}\bwith you|shared [^.!?\n]{1,80} with you|sent you (a |an )?(secure |encrypted )?(document|file|fax|message) to (review|sign|view)|review and sign|please docusign|(review|view|open|access|download) (the |your )?(shared |secure |encrypted )?(documents?|files?|pdf|attachment)|you('ve| have) (received|been sent) (a |an )?(new )?(secure |encrypted )?(document|file|fax|message)|(new|unread) (voicemail|voice ?mail|voice message|fax)s?|(listen to|play) (the |your )?(voicemail|voice message|message)|secure (message|document|file) (waiting|received|from))\b/gi,
+ es: /\b(ha compartido|compartio)\b[^.!?\n]{0,80}\b(contigo|con usted)\b|\b(documento|archivo) (compartido|para firmar|para revisar)\b|\b(revise|revisar|ver|abrir) (el )?documento\b|\bnuevo (mensaje de voz|buzon de voz)\b/gi,
+ pt: /\bcompartilhou\b[^.!?\n]{0,80}\bcom voce\b|\b(documento|arquivo) compartilhado\b|\bnova mensagem de voz\b/gi,
+ fr: /\ba partage\b[^.!?\n]{0,80}\bavec vous\b|\b(document|fichier) partage\b|\bnouveaux? messages? vocal\b|\bnouveaux messages vocaux\b/gi
+};
+const R12CFILEOK = ['docusign.net','docusign.com','sharepoint.com','onedrive.com','live.com','1drv.ms','microsoft.com','office.com','office365.com','microsoftonline.com','google.com','dropbox.com','box.com','wetransfer.com','we.tl','adobe.com','acrobat.com','egnyte.com','sharefile.com','citrix.com','smartsheet.com','icloud.com','apple.com','zoom.us','slack.com','notion.so','hellosign.com','dropboxsign.com','pandadoc.com','adobesign.com','echosign.com','signnow.com','rightsignature.com'];
+const R12CFILEB = /docusign|sharepoint|onedrive|dropbox|wetransfer|office365|adobesign|docsend|googledrive|gdrive/;
+const R12CTOLL = {en: /\b(tolls?|e-?z ?pass|sunpass|fastrak|txtag|peach ?pass|i-?pass|turnpike|tollway|toll ?tag|good to go|quick ?pass|pikepass|ezdrive)\b/gi, es: /\b(peajes?|telepeaje)\b/gi, pt: /\b(pedagios?)\b/gi, fr: /\b(peages?|telepeage)\b/gi};
+const R12CPAYV = {en: /\b(pay|settle|clear|complete (the |your )?payment|make (a |your )?payment|take care of (it|this|the balance)|resolve (the |your )?balance|remit)\b/gi, es: /\b(pague|pagar|liquide|liquidar|abone|abonar|regularice|regularizar|salde|saldar)\b/gi, pt: /\b(pague|pagar|regularize|regularizar|quite|quitar)\b/gi, fr: /\b(payez|reglez|regularisez|payer|regler|regulariser|acquittez)\b/gi};
+const R12CAMT = /(\$|€|£|r\$) ?\d+([.,]\d\d)?\b|\b\d+([.,]\d\d)? ?(€|usd|eur|dollars|dolares|reais)/i;
+const R12CPAID = /\b(autopay|auto-?pay|automatically|replenish\w*|no action (is )?(needed|required)|has been (paid|charged)|was charged|receipt|thank you for your payment|payment (received|confirmed)|pago (recibido|confirmado)|debito automatico)\b/i;
+const R12CPITCH = {
+ en: [/\b(trading|trade|trades|strategy|signals?|platform|crypto\w*|bitcoin|forex|gold (contracts?|futures|trading)|stocks?|options|futures|hedge fund|analyst|mentor|insider|bot)\b/i,
+  /\b(i|we|she|he|they|it) (made|earned|turned|profited|gained|pulled in|cleared|made me)\b[^.!?\n]{0,40}((\$|usdt|usd) ?\d|\d[\d,.]* ?(usdt|usd|dollars|k)\b)/gi,
+  /\b(open (an|a new|your) account|set up (an|your) account|sign up|deposit \$?\d|start with \$?\d|(you )?(only|just) need \$?\d|minimum (deposit|investment)|(i can|let me|want me to|i'?ll) (show|teach|help) you|follow my|join (my|our|the) (group|team|platform|channel))\b/gi],
+ es: [/\b(trading|plataforma|estrategia|senales|cripto\w*|bitcoin|forex|inversion\w*|acciones)\b/i,
+  /\b(gane|ganamos|gano|saque|obtuve|genere)\b[^.!?\n]{0,30}((\$|usdt) ?\d|\d[\d,.]* ?(usdt|dolares|usd)\b)/gi,
+  /\b((abre|abra|abrir) una cuenta|te (puedo )?(enseno|ensenar|ayudo|ayudar|muestro)|deposita|deposite|solo (necesitas|necesita) \$|unete|sig(a|ue) mis senales)\b/gi]
+};
+const R12CGIFTP = /\b(merry christmas|happy (birthday|holidays|hanukkah|anniversary|graduation|mother'?s day|father'?s day|valentine'?s day)|stocking|under the tree|for your birthday|birthday (present|gift)|as a (gift|present|thank[- ]you)|treat yourself|enjoy (it|a|your)|got you (a|an|this)|a little something|feliz (navidad|cumpleanos)|de regalo para ti|te regalo)\b/i;
+const R12CGIFTASK = /\b(can|could|would|will) you\b[^.!?\n]{0,30}\b(buy|purchase|pick up|get|grab|send|text|email|read|tell|scratch)\b|\b(i need|need) you to\b|\b(send|text|email|read|tell|give) (me|us)\b|\b(take|send) (a )?(photo|picture|pic)\b|(^|[.!?\n]\s*)(please )?(buy|purchase|pick up|grab|send|text|scratch|read)\b|\b(compra|compre|comprar|manda|mande|envia|envie|mandame|mandeme|enviame|envieme)\b/i;
+const R12CBANKCTX = /\b(bank|credit union|fraud (team|department|unit|prevention|line)|(security|protection|card services|account security|account protection|fraud prevention) (team|department|unit|center|centre)|card services)\b/i;
+const R12CBACK = /\b(call (us |me )?back|give (us|me) a (call|ring)|return (our|my|this) call|call us at|reach us at|call (our|the) (fraud|security) (team|department|line))\b/i;
+const R12CCARD = /\b(number on the back of your card|number on your card|number on your statement|official (number|website|site))\b/i;
+const R12CMEDASK = /\b(verify|confirm|need|give|provide|read|tell|update|send|reply with|respond with|text)\b[^.!?\n]{0,25}\bmedicare (id |identification |beneficiary )?(number|id|card number|#)/i;
+const R12CPARK = /\b(park(ing)?|meters?|lot|garage|estacionamiento|parqueo|parquimetros?)\b/i;
+const R12CPTHREAT = /\b(tow(ed|ing)?|ticket(ed)?|fined?|boot(ed)?|penalt\w*|citation|only|remolcad\w*|multa\w*|solo|unicamente)\b/i;
+const R12CRISKY = l => TLDS.includes(l.tld) || SHORT.includes(l.r) || SHORT.includes(l.h) || IPV4.test(l.h) || NUMHOST.test(l.h) || l.at;
+const R12CLINKSIGNS = ['tld','ip','short','puny','atsign','lookalike','fakename','shopsite','mismatch','govlink'];
+// adds the r12c signs made of several parts; c: {text, ft, on (languages to read: en, es and those found), src(lg), L, fired, add, anchors}
+function r12cSigns(c){
+ const {text, L, fired, add} = c, has = id => fired.some(f => f.id === id);
+ const all = (re, s) => { const o = []; re.lastIndex = 0; let m; while ((m = re.exec(s))) { if (!m[0].length) { re.lastIndex++; continue; } o.push(m); } return o; };
+ const negd = (s, i) => R12CNEG.test(s.slice(Math.max(0, i - 40), i));
+ // an existing sign (its own texts): raised to weight w, with these highlights
+ const raise = (id, w, spans) => { const t = fired.find(f => f.id === id); if (t) { if (t.w < w) t.w = w; t.spans.push(...spans); } else { const o = RULES.find(r => r.id === id); add(id, w, o.t, o.y, spans); } };
+ const sp = (m) => [m.index, m.index + m[0].length];
+ for (const lg of c.on) {
+  const s = c.src(lg); if (s.length !== text.length) continue; // spans must line up with the text (en and the folded text do)
+  // codeask: a code that will be (or was) texted to you, and someone asks you to read it, tell it or send it on
+  const C = R12CCODE[lg];
+  if (C && C[0].test(s)) {
+   const asks = all(C[1], s).filter(m => !negd(s, m.index));
+   if (asks.length) { const a = C[0].exec(s); if (a && !negd(s, a.index)) add('codeask', 4, R12C_EN.codeask.t, R12C_EN.codeask.y, [sp(a)].concat(asks.map(sp))); }
+  }
+  // remote: a refund, and remote access to your computer
+  if (R12CREFUND[lg] && R12CREFUND[lg].test(s)) { const r = all(R12CREMOTE[lg], s).filter(m => !negd(s, m.index)); if (r.length) raise('remote', 4, r.map(sp)); }
+  // recovery: a service that gets back money lost to a scam, with a fee or a way to contact it
+  const V = R12CRECOV[lg];
+  if (V && V[1].test(s) && V[2].test(s) && !/\b(beware|watch out|be careful|be wary|never pay|don'?t pay|cuidado|no pague)\b/i.test(s)) { const r = all(V[0], s).filter(m => !negd(s, m.index)); if (r.length) raise('recovery', 4, r.map(sp)); }
+  // bankchange: a company's (or a person's) bank account for payments has changed
+  const B = R12CBANK[lg];
+  if (B && B[2].test(s)) { const dir = B[3].test(s), a = all(B[0], s).filter(m => !negd(s, m.index) && (dir || /^(update|change|actualice)\b/i.test(m[0]))), b = dir ? all(B[1], s).filter(m => !negd(s, m.index)) : [];
+   if (a.length || b.length) add('bankchange', 3, R12C_EN.bankchange.t, R12C_EN.bankchange.y, a.concat(b).map(sp)); }
+  // filelure: a shared file, a document to sign or a voicemail, with a link that isn't a file service
+  if (R12CFILE[lg] && L.length) { const f = all(R12CFILE[lg], s).filter(m => !negd(s, m.index));
+   if (f.length) { const bad = L.filter(l => !R12CFILEOK.includes(l.r) && !R12CFILEOK.includes(l.h));
+    if (bad.length) { const named = bad.some(l => l.h.split('.').slice(0, -1).some(t => R12CFILEB.test(t) || /^(office|microsoft|adobe|outlook|drive|docs|box)$/.test(t)));
+     add('filelure', named ? 4 : 2, R12C_EN.filelure.t, R12C_EN.filelure.y, f.map(sp).concat(bad.map(l => [l.i, l.e]))); } } }
+  // a bill, fee or toll to pay through a risky link
+  const P = R12CPAYV[lg];
+  if (P && R12CAMT.test(s) && !R12CPAID.test(s)) { const bad = L.filter(R12CRISKY); const pv = all(P, s).filter(m => !negd(s, m.index));
+   if (bad.length && pv.length) { const tl = all(R12CTOLL[lg], s);
+    if (tl.length) raise('toll', 3, tl.map(sp).concat(pv.map(sp)));
+    else add('paylink', 2, R12C_EN.paylink.t, R12C_EN.paylink.y, pv.map(sp)); } }
+  // a trading pitch: a strategy or platform, a profit made, and an invitation
+  const I = R12CPITCH[lg];
+  if (I && I[0].test(s)) { const p = all(I[1], s), v = all(I[2], s).filter(m => !negd(s, m.index));
+   if (p.length && v.length) raise('invest', has('invest') ? 4 : 3, p.map(sp).concat(v.map(sp))); }
+ }
+ // codeask in the other page languages (on the text as it is, when the text is in that language)
+ for (const lg of Object.keys(R12CCODEX)) {
+  const X = R12CCODEX[lg]; if (!(c.x && c.x[lg]) || !X[0].test(text)) continue;
+  const no = (i, e) => (X[2] && X[2].test(text.slice(Math.max(0, i - 30), i))) || (X[3] && X[3].test(text.slice(i, e + 15)));
+  const asks = all(X[1], text).filter(m => !no(m.index, m.index + m[0].length)), a = X[0].exec(text);
+  if (asks.length && a && !no(a.index, a.index + a[0].length)) add('codeask', 4, R12C_EN.codeask.t, R12C_EN.codeask.y, [sp(a)].concat(asks.map(sp)));
+ }
+ // hiddenlink: an email link whose words show one site and whose address is another, or whose address is risky
+ for (const a of c.anchors || []) {
+  const k = text.indexOf(a.t + ' (' + a.href + ')'); if (k < 0) continue;
+  const span = [k, k + a.t.length + a.href.length + 3], l = L.find(x => x.i >= k + a.t.length && x.i < span[1]); if (!l) continue; // the address in brackets
+  const shown = links(a.t).filter(x => x.r !== l.r && !IPV4.test(x.h));
+  // the words show a known company's site and the address is not one of its sites, or the address is risky
+  const brand = BRANDS.find(b => shown.some(x => b[3].includes(x.r))), own = brand && (brand[3].includes(l.r) || (HMORE[brand[0]] || []).includes(l.r));
+  if ((brand && !own) || (shown.length && R12CRISKY(l))) add('hiddenlink', 3, R12C_EN.hiddenlink.t, R12C_EN.hiddenlink.y, [span]);
+  else if (shown.length) continue;
+  else if (R12CRISKY(l) || fired.some(f => R12CLINKSIGNS.includes(f.id) && f.spans.some(([x, y]) => x < l.e && y > l.i))) add('hiddenlink', 1, R12C_EN.hiddenlink.t, R12C_EN.hiddenlink.y, [span]);
+ }
+}
+// weights that depend on context (after the others)
+function r12cWeights(c){
+ const {text, ft, fired} = c, f = id => fired.find(x => x.id === id);
+ // a QR code to pay for parking, with a towing or ticket threat or "only"
+ const q = f('qr'); if (q && (R12CPARK.test(text) || R12CPARK.test(ft)) && (R12CPTHREAT.test(text) || R12CPTHREAT.test(ft)) && q.w < 3) q.w = 3;
+ // a bank or fraud team asks you to call back at the number in the message
+ const k = f('call'); if (k && k.w < 2 && R12CBANKCTX.test(text) && R12CBACK.test(text) && !R12CCARD.test(text)) k.w = 2;
+ // asking for your Medicare number
+ const m = f('medicare'); if (m && m.w < 3) { const x = R12CMEDASK.exec(text); if (x && !R12CNEG.test(text.slice(Math.max(0, x.index - 40), x.index))) m.w = 3; }
+ // a gift card given as a present, with nobody asked to buy, send or read one: not the gift-card sign
+ const g = fired.findIndex(x => x.id === 'gift');
+ if (g >= 0 && (R12CGIFTP.test(text) || R12CGIFTP.test(ft)) && !R12CGIFTASK.test(text) && !R12CGIFTASK.test(ft) && !fired.some(x => ['secrecy','family','kintrouble','boss','wire','crypto','threat'].includes(x.id))) fired.splice(g, 1);
+}
+// the second reading (cleaned text): signs found there count too, highlights mapped back to the message as pasted
+function r12cMerge(res, cl, r2, D){
+ const mp = ([a, b]) => [cl.map[Math.min(a, cl.map.length - 1)], b > 0 ? cl.map[Math.min(b, cl.map.length) - 1] + 1 : 0];
+ for (const s of r2.signs) {
+  const spans = s.spans.map(mp), o = res.signs.find(x => x.id === s.id);
+  if (o) { if (s.w > o.w) o.w = s.w; for (const p of spans) if (!o.spans.some(q => q[0] === p[0] && q[1] === p[1])) o.spans.push(p); }
+  else res.signs.push(Object.assign({}, s, {spans}));
+ }
+ if (cl.disguise && cl.spans.length && !res.signs.some(x => x.id === 'disguise')) { const e = (D && D.disguise) || R12C_EN.disguise; res.signs.push({id: 'disguise', w: 1, t: e.t, y: e.y, spans: cl.spans}); }
+ res.signs.sort((a, b) => b.w - a.w);
+ res.score = res.signs.reduce((a, f) => a + f.w, 0);
+ const max = res.signs.length ? res.signs[0].w : 0;
+ res.level = (res.score >= 6 || max >= 4) ? 3 : res.score >= 3 ? 2 : res.score >= 1 ? 1 : 0;
+}
 const KINSQR = {}; for (const lg of Object.keys(KINSQ)) KINSQR[lg] = new RegExp(lg === 'ar' ? afs(KINSQ[lg]) : lg === 'ht' || lg === 'fr' ? fold(KINSQ[lg]) : lg === 'hi' ? hfs(KINSQ[lg]) : KINSQ[lg], 'gi');
 const KINRELF = Object.assign({}, KINREL, {ar: new RegExp(afs(KINREL.ar.source)), hi: new RegExp(hfs(KINREL.hi.source), 'i')});
 // after the sign rules: keep the kintrouble sign only with a relative and secrecy, and only when the family sign didn't fire
@@ -3376,6 +3855,7 @@ for (const lg of Object.keys(TR)) Object.assign(TR[lg], SHOP_TR[lg]); // r9a
 for (const lg of Object.keys(TR)) TR[lg].kintrouble = KIN_TR[lg]; // r10a
 if (R11A) for (const lg of Object.keys(TR)) Object.assign(TR[lg], R11_TR[lg]); // r11a
 if (R12A) for (const lg of Object.keys(TR)) Object.assign(TR[lg], R12_TR[lg]); // r12a
+if (R12C) for (const lg of Object.keys(TR)) Object.assign(TR[lg], R12C_TR[lg]); // r12c
 function check(text,lang){
  // Phones type curly quotes (’ “ ”) and no-break spaces; match them like plain ones. Same length, so highlights still line up.
  const NQ=t=>t.replace(/[\u2018\u2019\u201B\u02BC\u2032]/g,"'").replace(/[\u201C\u201D\u201E\u2033]/g,'"').replace(/[\u00A0\u202F]/g,' ');
@@ -3383,7 +3863,11 @@ function check(text,lang){
  // A pasted email's full original: the body rules read only the From and Subject lines of its header block (same length, so highlights line up).
  // A coded subject or body is decoded first; then the highlights refer to the decoded text, returned as r.text.
  let H0=hparse(text),shown=null;const orig=text;
+ if(R12C&&!R12CIN)R12CANCH=[]; // r12c
  if(H0){const M=mrebuild(raw,H0);if(M!=null){shown=M;text=NQ(M);H0=hparse(text);}if(H0)text=H0.masked;}
+ // r12c: a pasted email's HTML, or a coded body under a header with no From line, is read decoded too
+ if(R12C&&!R12CIN&&!H0&&shown==null){const M=r12cMime(raw)||r12cHtml(raw);if(M!=null){shown=M;text=NQ(M);}}
+ const anch=R12C&&!R12CIN&&R12CANCH?R12CANCH.map(a=>({t:NQ(a.t),href:NQ(a.href)})):null;if(R12C)R12CANCH=null;
  const fired=[],args={};const add=(id,w,t,y,spans,a)=>{const f=fired.find(x=>x.id===id);if(f){f.spans.push(...spans);return}fired.push({id,w,t,y,spans:[...spans]});if(a)args[id]=a;};
  const ft=fold(text);
  const xon=xlangs(text,lang,ft),vf=xon.vi?vfold(text):null,zt=xon.zh?zfold(text):null,kf=xon.ko?kfold(text):null,rf=xon.ru?ruf(text):null,af=xon.ar?afold(text):null,hf=xon.hi?hfold(ft):null;
@@ -3466,6 +3950,9 @@ function check(text,lang){
  // r8a: a long or chat-like text is also read as a story (romance and investment scams); a short message never is
  const sto=storyOf(text,lang,{ft,xon,vf,zt,kf,rf,af,hf});
  if(sto.w)add('story',sto.w,STORY_T.en.t,STORY_T.en.y,sto.stages.map(s=>s.span));
+ // r12c: signs made of several parts (codes read back, refunds with remote access, recovery services, changed bank accounts,
+ // shared-file lures, bills to pay through a risky link, trading pitches, hidden email links)
+ if(R12C)r12cSigns({text,ft,L,fired,add,anchors:anch,x:xon,on:['en','es'].concat(xon.pt?['pt']:[],xon.fr?['fr']:[]),src:lg=>lg==='en'?text:ft});
  // weights that depend on context
  // r12a: an everyday job phrase on its own counts 1; "payment only in" crypto or gift cards counts 3
  if(R12A){const j=fired.find(f=>f.id==='job');if(j&&j.w===3&&r12plainJob(j,text,ft,L,fired))j.w=1;
@@ -3498,6 +3985,7 @@ function check(text,lang){
  // r12a: a payment-app sign in a message that only says the writer paid (or will pay back) counts 1
  if(R12A){const p=fired.find(f=>f.id==='p2p');if(p&&p.w===2&&!fired.some(g=>g!==p&&g.w>=2)){const src=lg=>lg==='en'?text:lg==='vi'?vf.s:lg==='zh'?zt:lg==='ko'?kf.s:ft;
   if(['en','es'].concat(Object.keys(xon)).some(lg=>R12PAID[lg]&&R12PAID[lg](src(lg))))p.w=1;}}
+ if(R12C)r12cWeights({text,ft,fired}); // r12c
  const sig=fired.filter(f=>f.w>0||f.note).sort((a,b)=>b.w-a.w);
  const score=sig.reduce((a,f)=>a+f.w,0);
  const max=sig.length?sig[0].w:0;
@@ -3506,6 +3994,8 @@ function check(text,lang){
  const res={level,score,signs:sig,links:L,brands:brandsInText.map(b=>b[0])};
  if(shown!=null){res.decoded=true;res.text=shown;}
  if(sto.w)res.story=sto.stages;
+ // r12c: the second reading, with the text cleaned up; signs found only there count too (highlights mapped back)
+ if(R12C&&!R12CIN){const cl=r12cClean(text);if(cl){R12CIN=true;let r2;try{r2=check(cl.s,lang);}finally{R12CIN=false;}if(res.level>=0)r12cMerge(res,cl,r2,D);}}
  return res;
 }
 return {check,phone,place,headers,link,story,ES,VI,ZH,TL,KO,PT,RU,AR,HT,HI,FR};

@@ -1,5 +1,5 @@
 // Is this a scam? phone app: the page text in es. Made by apps/build-apps.js from page.html; do not edit.
-SCLANG("es","da5ae42ea3",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,XL,ES_HTML,ARI){
+SCLANG("es","717a26e12e",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,XL,ES_HTML,ARI){
 EX.es=[
  ['Mensaje de peaje',"Aviso de peaje: Su vehículo tiene un saldo de peaje pendiente de $6.99. Para evitar un recargo de $50, pague en las próximas 12 horas: https://peaje-txtag.top/pagar"],
  ['Mensaje de paquete',"USPS: Su paquete está retenido por una dirección incompleta. Actualice su dirección en las próximas 24 horas o será devuelto: https://usps-entrega.info/rastreo"],
@@ -195,7 +195,7 @@ R12BT.es={offer:'¿Le cuesta leer la letra pequeña o hay demasiados botones? El
 ]};
 },
 // the engine's sign texts in this language
-function(AI,AN,AR,Cap,ES,FR,FRN,HI,HIN,HN,HT,KIN_TR,KN,KO,PN,PT,R11_TR,R12_TR,RN,RU,SHOP_TR,ST,STORY_T,TL,TN,VI,VN,ZH,ZN,aN,deN,deP,nom,place){
+function(AI,AN,AR,Cap,ES,FR,FRN,HI,HIN,HN,HT,KIN_TR,KN,KO,PN,PT,R11_TR,R12C_TR,R12_TR,RN,RU,SHOP_TR,ST,STORY_T,TL,TN,VI,VN,ZH,ZN,aN,deN,deP,nom,place){
 Object.assign(ES, {
  safeacct:{t:'Le pide mover su dinero a una cuenta “segura”',y:'Ningún banco, agencia ni policía de verdad le pide mover su dinero para protegerlo. Esto siempre es una estafa.'},
  ticket:{t:'Dice que usted debe una multa de tránsito o del DMV',y:'La FTC advierte que los mensajes sobre multas vencidas, cargos del DMV o suspensión de la licencia son estafas. Las cortes y el DMV no cobran con un enlace por mensaje de texto. Consulte con el DMV o la corte de su estado usando un número que usted ya conozca.'},
@@ -290,6 +290,14 @@ R11_TR.es = {
   jobmule: {t:'El “trabajo” le pide manejar dinero o paquetes para ellos', y:'Los trabajos falsos le mandan un cheque para depositar y le piden enviar dinero a un “proveedor”, o recibir y reenviar paquetes, o pasar pagos por su cuenta. El cheque rebota después y usted le debe al banco, y los paquetes o el dinero suelen ser robados, lo que puede meterle en problemas legales. No deposite cheques ni reenvíe dinero o paquetes para un empleador que no conoce en persona.'}
  };
 R12_TR.es = {shopsite: {t:'El enlace es una tienda en una dirección web barata e inusual', y:'Las tiendas falsas ponen palabras como “outlet” o “sale” en direcciones web baratas que terminan en .vip, .top o .shop, y ofrecen precios demasiado buenos para ser verdad. Antes de comprar, busque el nombre de la tienda junto con la palabra “estafa” y lea opiniones, o compre en un sitio web que usted ya conoce.'}};
+R12C_TR.es = {
+  codeask: {t:'Le pide que lea un código enviado a su teléfono', y:'Un banco, una tienda o una empresa de verdad nunca le pide que lea, reenvíe o comparta un código que le enviaron por mensaje. Ese código deja entrar a alguien en su cuenta o aprueba un pago. No se lo dé a nadie; cuelgue y llame al número de su tarjeta o al del sitio web oficial de la empresa.'},
+  disguise: {t:'Sus palabras están disfrazadas con caracteres raros', y:'Números en lugar de letras, puntos o espacios entre letras, caracteres invisibles y formas de letras poco comunes se usan para burlar los filtros de spam. Las empresas de verdad escriben con normalidad.'},
+  filelure: {t:'Dice que le compartieron un archivo o mensaje, pero el enlace no es del servicio real', y:'Los mensajes falsos de “documento compartido”, “firme por favor” y “nuevo mensaje de voz” llevan a una página que roba la contraseña de su correo. Abra el archivo en la aplicación o el sitio web que usa normalmente, o pregúntele al remitente por otra vía.'},
+  hiddenlink: {t:'La dirección real del enlace está escondida detrás de otras palabras', y:'En este correo, las palabras en las que haría clic no son a donde va el enlace. Mire la dirección real que aparece entre paréntesis. Si no es un sitio que usted conoce, no lo abra.'},
+  bankchange: {t:'Dice que cambió la cuenta bancaria de una empresa o persona', y:'Los correos falsos de “cambiamos de banco” desvían pagos de facturas o sueldos a la cuenta de un estafador. Antes de cambiar datos de pago, llame a la empresa o a la persona a un número que usted ya tenga, no al del mensaje.'},
+  paylink: {t:'Le pide pagar una cuenta mediante un enlace en el mensaje', y:'Los mensajes falsos de cobros y cargos pueden sonar tranquilos y amables, pero el enlace lleva a una página de pago que roba su tarjeta. Pague solo en la aplicación de la empresa o escribiendo usted mismo su sitio web.'}
+ };
 ST.es = {
   met:{t:'Empezó con un desconocido: un “número equivocado” o un mensaje por internet',y:'Muchas de estas estafas empiezan con un mensaje por error o un saludo amable de alguien que usted no conoce.'},
   affection:{t:'Palabras dulces y apodos cariñosos muy pronto',y:'Llamarle “mi amor” o “querida” a los pocos días sirve para ganarse su confianza rápido.'},

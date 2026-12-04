@@ -1,5 +1,5 @@
 // Is this a scam? phone app: the page text in vi. Made by apps/build-apps.js from page.html; do not edit.
-SCLANG("vi","da5ae42ea3",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,XL,ES_HTML,ARI){
+SCLANG("vi","717a26e12e",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,XL,ES_HTML,ARI){
 XL.vi={
 EX:[
  ['Tin nhắn phí cầu đường',"Massachusetts EZDriveMA: Xe của quý vị còn nợ phí cầu đường $6.99. Để tránh phí trễ hạn $50, hãy thanh toán trong vòng 12 giờ: https://ezdrivema-tolls.top/pay"],
@@ -199,7 +199,7 @@ R12BT.vi={offer:'Chữ quá nhỏ hay có quá nhiều nút? Chế độ đơn g
 ]};
 },
 // the engine's sign texts in this language
-function(AI,AN,AR,Cap,ES,FR,FRN,HI,HIN,HN,HT,KIN_TR,KN,KO,PN,PT,R11_TR,R12_TR,RN,RU,SHOP_TR,ST,STORY_T,TL,TN,VI,VN,ZH,ZN,aN,deN,deP,nom,place){
+function(AI,AN,AR,Cap,ES,FR,FRN,HI,HIN,HN,HT,KIN_TR,KN,KO,PN,PT,R11_TR,R12C_TR,R12_TR,RN,RU,SHOP_TR,ST,STORY_T,TL,TN,VI,VN,ZH,ZN,aN,deN,deP,nom,place){
 Object.assign(VI, {
  safeacct:{t:'Bảo quý vị chuyển tiền sang một tài khoản “an toàn”',y:'Không có ngân hàng, cơ quan hay cảnh sát thật nào bảo quý vị chuyển tiền để bảo vệ tiền. Đây luôn là lừa đảo.'},
  ticket:{t:'Nói quý vị còn nợ tiền phạt giao thông hoặc tiền phạt của DMV',y:'FTC cảnh báo rằng tin nhắn về giấy phạt quá hạn, tiền phạt DMV hay bị treo bằng lái là lừa đảo. Tòa án và DMV không đòi trả tiền qua đường link trong tin nhắn. Hãy hỏi DMV hoặc tòa án của tiểu bang qua số điện thoại quý vị đã biết.'},
@@ -294,6 +294,14 @@ R11_TR.vi = {
   jobmule: {t:'“Công việc” bảo quý vị nhận tiền hoặc hàng rồi chuyển đi giúp họ', y:'Việc làm giả gửi cho quý vị một tấm séc để gửi vào ngân hàng rồi bảo chuyển tiền cho “nhà cung cấp”, hoặc nhận và gửi lại hàng hóa, hoặc cho tiền đi qua tài khoản của quý vị. Tấm séc sau đó bị trả lại và quý vị nợ ngân hàng; hàng và tiền thường là đồ ăn cắp, có thể làm quý vị gặp rắc rối pháp lý. Đừng gửi séc hay chuyển tiền, hàng hóa giúp chủ mà quý vị chưa gặp mặt.'}
  };
 R12_TR.vi = {shopsite: {t:'Đường link là một cửa hàng trên địa chỉ web rẻ tiền và lạ', y:'Cửa hàng giả gắn những chữ như “outlet” hay “sale” vào địa chỉ web rẻ tiền có đuôi như .vip, .top hay .shop, và đưa ra giá rẻ khó tin. Trước khi mua, hãy tìm tên cửa hàng kèm chữ “scam” (lừa đảo) và đọc nhận xét, hoặc mua ở trang web quý vị đã biết.'}};
+R12C_TR.vi = {
+  codeask: {t:'Tin nhắn bảo quý vị đọc lại mã gửi đến điện thoại', y:'Ngân hàng, cửa hàng hay công ty thật không bao giờ bảo quý vị đọc, chuyển tiếp hay chia sẻ mã họ nhắn cho quý vị. Mã đó cho người khác vào tài khoản của quý vị hoặc duyệt một khoản thanh toán. Đừng đưa cho ai; hãy cúp máy và gọi số ghi trên thẻ hoặc trên trang web chính thức của công ty.'},
+  disguise: {t:'Chữ trong tin nhắn bị ngụy trang bằng ký tự lạ', y:'Dùng số thay cho chữ, chấm hoặc khoảng trắng giữa các chữ, ký tự vô hình và kiểu chữ lạ là cách để lọt qua bộ lọc thư rác. Công ty thật viết bình thường.'},
+  filelure: {t:'Tin nhắn nói có tệp hoặc tin nhắn được chia sẻ với quý vị, nhưng đường link không phải của dịch vụ thật', y:'Tin nhắn giả “tài liệu được chia sẻ”, “vui lòng ký” và “thư thoại mới” dẫn đến một trang lấy cắp mật khẩu email của quý vị. Hãy mở tệp trong ứng dụng hoặc trang web quý vị vẫn dùng, hoặc hỏi người gửi bằng cách khác.'},
+  hiddenlink: {t:'Địa chỉ thật của đường link bị giấu sau những chữ khác', y:'Trong email này, chữ quý vị bấm vào không phải là nơi đường link dẫn đến. Hãy xem địa chỉ thật ghi trong ngoặc. Nếu đó không phải trang quý vị biết, đừng mở.'},
+  bankchange: {t:'Tin nhắn nói tài khoản ngân hàng của một công ty hoặc một người đã đổi', y:'Email giả “chúng tôi đã đổi ngân hàng” chuyển tiền hóa đơn hoặc tiền lương vào tài khoản của kẻ lừa đảo. Trước khi đổi thông tin thanh toán, hãy gọi công ty hoặc người đó theo số quý vị đã có sẵn, không dùng số trong tin nhắn.'},
+  paylink: {t:'Tin nhắn bảo quý vị trả hóa đơn qua đường link trong tin', y:'Tin nhắn giả về hóa đơn và phí có thể nghe nhẹ nhàng, lịch sự, nhưng đường link dẫn đến trang thanh toán lấy cắp thẻ của quý vị. Chỉ trả tiền trong ứng dụng của công ty hoặc tự gõ địa chỉ trang web của họ.'}
+ };
 ST.vi = {
   met:{t:'Bắt đầu từ một người lạ: “nhắn nhầm số” hoặc làm quen trên mạng',y:'Nhiều vụ lừa kiểu này bắt đầu bằng một tin nhắn nhầm hoặc lời chào thân thiện từ người quý vị chưa từng gặp.'},
   affection:{t:'Lời ngọt ngào và gọi tên thân mật rất sớm',y:'Mới vài ngày đã gọi “em yêu”, “anh yêu” hay “người thương” để lấy lòng tin thật nhanh.'},

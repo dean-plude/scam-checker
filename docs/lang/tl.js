@@ -1,5 +1,5 @@
 // Is this a scam? phone app: the page text in tl. Made by apps/build-apps.js from page.html; do not edit.
-SCLANG("tl","da5ae42ea3",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,XL,ES_HTML,ARI){
+SCLANG("tl","717a26e12e",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,XL,ES_HTML,ARI){
 XL.tl={
 EX:[
  ['Text tungkol sa toll',"Massachusetts EZDriveMA: May hindi pa nababayarang toll ang sasakyan ninyo na $6.99. Para maiwasan ang late fee na $50, magbayad sa loob ng 12 oras: https://ezdrivema-tolls.top/pay"],
@@ -199,7 +199,7 @@ R12BT.tl={offer:'Masyado bang maliit ang letra o sobrang dami ng button? Mas mal
 ]};
 },
 // the engine's sign texts in this language
-function(AI,AN,AR,Cap,ES,FR,FRN,HI,HIN,HN,HT,KIN_TR,KN,KO,PN,PT,R11_TR,R12_TR,RN,RU,SHOP_TR,ST,STORY_T,TL,TN,VI,VN,ZH,ZN,aN,deN,deP,nom,place){
+function(AI,AN,AR,Cap,ES,FR,FRN,HI,HIN,HN,HT,KIN_TR,KN,KO,PN,PT,R11_TR,R12C_TR,R12_TR,RN,RU,SHOP_TR,ST,STORY_T,TL,TN,VI,VN,ZH,ZN,aN,deN,deP,nom,place){
 Object.assign(TL, {
  safeacct:{t:'Pinalilipat kayo ng pera sa isang “ligtas” na account',y:'Walang totoong bangko, ahensya o pulis na mag-uutos sa inyong ilipat ang pera para maprotektahan ito. Laging scam ito.'},
  ticket:{t:'Sinasabing may utang kayong traffic ticket o multa sa DMV',y:'Nagbababala ang FTC na scam ang mga text tungkol sa overdue na ticket, multa sa DMV o suspensyon ng lisensya. Hindi naniningil ang korte at DMV sa pamamagitan ng link sa text. Tumawag sa DMV o korte ng inyong estado gamit ang numerong alam na ninyo.'},
@@ -294,6 +294,14 @@ R11_TR.tl = {
   jobmule: {t:'Pinapahawak kayo ng “trabaho” ng pera o package para sa kanila', y:'Nagpapadala ang pekeng trabaho ng tseke na idedeposito ninyo, tapos papapadalhin kayo ng pera sa isang “vendor”, o papatanggapin at papapadalhin ulit ng mga package, o padadaanin ang bayad sa account ninyo. Tatalbog ang tseke at kayo ang may utang sa bangko, at madalas nakaw ang mga package o pera, kaya puwede kayong magkaproblema sa batas. Huwag magdeposito ng tseke o magpasa ng pera o package para sa employer na hindi pa ninyo nakikita nang personal.'}
  };
 R12_TR.tl = {shopsite: {t:'Ang link ay isang shop sa mura at kakaibang web address', y:'Naglalagay ang mga pekeng shop ng mga salitang gaya ng “outlet” o “sale” sa murang web address na nagtatapos sa .vip, .top o .shop, at nag-aalok ng presyong napakaganda para maging totoo. Bago bumili, i-search ang pangalan ng shop kasama ang salitang “scam” at basahin ang mga review, o bumili sa website na kilala na ninyo.'}};
+R12C_TR.tl = {
+  codeask: {t:'Pinababasa sa inyo ang code na ipinadala sa inyong telepono', y:'Hindi kailanman ipapabasa, ipapa-forward o ipapabahagi ng tunay na bangko, tindahan o kompanya ang code na itinext nila sa inyo. Ang code na iyon ay nagpapapasok sa iba sa inyong account o nag-aapruba ng bayad. Huwag itong ibigay kaninuman; ibaba ang tawag at tawagan ang numero sa inyong card o sa opisyal na website ng kompanya.'},
+  disguise: {t:'Nakatago ang mga salita sa likod ng kakaibang mga character', y:'Mga numero sa halip na letra, tuldok o espasyo sa pagitan ng mga letra, mga hindi nakikitang character at kakaibang hugis ng letra ang ginagamit para malusutan ang mga spam filter. Malinaw sumulat ang mga tunay na kompanya.'},
+  filelure: {t:'Sinasabing may file o mensaheng ibinahagi sa inyo, pero hindi sa tunay na serbisyo ang link', y:'Ang mga pekeng mensaheng “may ibinahaging dokumento”, “pakipirmahan” at “bagong voicemail” ay papunta sa pahinang nagnanakaw ng password ng inyong email. Buksan ang file sa app o website na karaniwan ninyong ginagamit, o tanungin ang nagpadala sa ibang paraan.'},
+  hiddenlink: {t:'Nakatago ang tunay na address ng link sa likod ng ibang mga salita', y:'Sa email na ito, ang mga salitang pipindutin ninyo ay hindi ang pupuntahan ng link. Tingnan ang tunay na address na nasa loob ng panaklong. Kung hindi ito site na kilala ninyo, huwag itong buksan.'},
+  bankchange: {t:'Sinasabing nagbago ang bank account ng isang kompanya o tao', y:'Ang mga pekeng email na “nagpalit kami ng bangko” ay nagpapadala ng bayad sa invoice o sahod sa account ng scammer. Bago baguhin ang anumang detalye ng bayad, tawagan ang kompanya o tao sa numerong mayroon na kayo, hindi sa nasa mensahe.'},
+  paylink: {t:'Pinababayaran ang isang bill sa link na nasa mensahe', y:'Ang mga pekeng text tungkol sa bill at bayarin ay maaaring mahinahon at magalang, pero ang link ay papunta sa pahina ng bayad na nagnanakaw ng inyong card. Magbayad lang sa sariling app ng kompanya o sa website nila na kayo mismo ang nag-type.'}
+ };
 ST.tl = {
   met:{t:'Nagsimula sa isang estranghero: “wrong number” o mensahe online',y:'Maraming ganitong scam ang nagsisimula sa maling text o magiliw na pagbati mula sa taong hindi pa ninyo nakikilala.'},
   affection:{t:'Matatamis na salita at tawagang malambing, napakaaga',y:'Ang pagtawag sa inyo ng “mahal ko” o “dear” pagkalipas lang ng ilang araw ay para makuha agad ang tiwala ninyo.'},
