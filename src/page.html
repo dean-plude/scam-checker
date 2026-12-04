@@ -2681,7 +2681,7 @@ function applyLang(){
  linkRender();
  callRender();
  hlpLang();vcRender(); // r10a
- selfRender();smplLang();/*r11b*/
+ selfRender();smplLang();/*r11b*/r12bLang();/*r12b*/
  // a spoken quiz update from the old language would now be read with the wrong voice
  const ql=$('#qlive');if(ql)ql.textContent='';
  try{quizRender();reportRender()}catch(e){}
@@ -3591,6 +3591,276 @@ function smplGo(on){
  }
 }
 // end r11b
+// r12b: two additions, both behind the one flag line below, R12B (set to false, the page is exactly as before:
+// nothing below adds an element, a style, a listener or a stored key).
+// 1. A one-time offer of simple mode, for people who seem to need bigger text: the browser's own default text size is
+//    large (20px or more; the page never sets the root font size, so this is the reader's browser setting), the page is
+//    pinch-zoomed in to 1.5 times or more, the Bigger text button is on (now or from an earlier visit), or Check was
+//    pressed twice with an empty box. Nothing is tracked or sent: these are read on the device, at the moment. The note
+//    sits near the top (not a pop-up), is announced politely (role=status, focus is not moved), and has two buttons.
+//    It is shown at most once ever (localStorage scamcheck-simple-offer, in try/catch; with storage blocked, at most once
+//    per page load), and never when simple mode is on or was ever switched on or off by hand (scamcheck-simple is set).
+// 2. "Scams going around now": a closed <details> under the examples (and one inside simple mode), with ten current scam
+//    types. Each has a title, one line on what to watch for, and a button that puts a made-up example in the box and
+//    checks it. All text, in 12 languages, is in R12BT; nothing is fetched.
+const R12B = true;
+const R12BT={en:{offer:'Is the text small or are there too many buttons? Simple mode has bigger text and fewer buttons.',yes:'Yes, switch',no:'No thanks',
+ now:'Scams going around now',nowNote:'These are made-up examples, not real messages. Tap “Check this example” to put one in the box and see its warning signs.',date:'List updated December 2026',btn:'Check this example',
+ items:[
+ ['Unpaid toll text','Toll agencies don’t text you a link to pay right away. Look up your account on the official site yourself.',"Toll Services Notice: Your vehicle has an unpaid toll of $4.15. Pay by tonight to avoid a $45 late fee and a hold on your driver’s license: https://tollpay-notice.top/pay"],
+ ['Package delivery fee','Delivery companies don’t text you to pay a small fee. The small fee is a way to get your card number.',"Delivery attempt failed: your parcel is held at our warehouse. A $1.99 redelivery fee is due within 24 hours or it will be returned to sender. Pay here: https://parcel-redeliver.info/fee"],
+ ['Bank fraud alert','Don’t call the number in the message or share a code. Call the number on the back of your card.',"Fraud Alert from your bank: Did you make a purchase of $892.40 at ElectroMart? If this was not you, call our fraud team now at 555-014-2290. Do not share the code we send you with anyone."],
+ ['Online job with tasks','A real job never asks you to pay or deposit money to get paid.',"Hi, I’m Amy, a recruiter. Our online job pays $200 to $500 a day for rating products from home. To unlock the next set of tasks, top up 100 USDT first, then you can withdraw your commission. Message me on WhatsApp."],
+ ['Wrong number that turns to crypto','A friendly stranger who soon talks about crypto profits is a scam, even after weeks of chatting.',"Hi, is this David? Oh sorry, wrong number! You seem nice though. I’m Linda, I trade crypto on my uncle’s platform and make 30% a week, guaranteed profit. Want me to show you how?"],
+ ['Family emergency','Hang up and call your family member on the number you already have.',"Grandpa, it’s me. I was in a car accident and I’m at the police station. I need $3,000 for bail right now. Please don’t tell Mom and Dad. My lawyer will call you to tell you how to send the cash."],
+ ['Computer pop-up','Real warnings never ask you to call a number. Close the browser or restart the computer.',"WARNING! Your computer has been blocked. A virus was found and your passwords and bank details are at risk. Do not turn off your computer. Call technical support now at 1-800-555-0199 to unlock it."],
+ ['Government caller','The IRS and Social Security don’t threaten arrest or ask for gift cards.',"Social Security Administration: Your Social Security number has been suspended because of suspicious activity. To avoid arrest, call our officer today at 555-018-2234. You can pay the fine with gift cards."],
+ ['You won a prize','If you have to pay to get a prize, there is no prize.',"Congratulations! You won $850,000 and a new car in the National Sweepstakes. To claim your prize, pay a $250 processing fee within 48 hours. Call our claims office at 555-017-7321."],
+ ['Fake online shop','Huge discounts and paying by Zelle or gift card are signs of a fake shop.',"Closing down sale! Brand-name boots 85% off, only $19.99 today. Few left: https://bootsoutlet-sale.shop Pay by Zelle or gift card for an extra 10% off."]
+]},
+es:{offer:'¿Le cuesta leer la letra pequeña o hay demasiados botones? El modo sencillo tiene letra más grande y menos botones.',yes:'Sí, cambiar',no:'No, gracias',
+ now:'Estafas que circulan ahora',nowNote:'Estos son ejemplos inventados, no mensajes reales. Toque “Revisar este ejemplo” para ponerlo en el cuadro y ver sus señales de alerta.',date:'Lista actualizada en diciembre de 2026',btn:'Revisar este ejemplo',
+ items:[
+ ['Mensaje de peaje sin pagar','Las agencias de peaje no le mandan un enlace por mensaje para pagar ya. Busque su cuenta usted mismo en el sitio oficial.',"Aviso de Servicios de Peaje: Su vehículo tiene un peaje sin pagar de $4.15. Pague antes de esta noche para evitar un recargo de $45 y la suspensión de su licencia de conducir: https://peaje-aviso.top/pagar"],
+ ['Cobro por entrega de paquete','Las empresas de entrega no le piden por mensaje que pague un cargo pequeño. Ese cargo pequeño es para sacarle el número de su tarjeta.',"No pudimos entregar su paquete y está retenido en nuestro almacén. Debe pagar un cargo de reenvío de $1.99 en las próximas 24 horas o será devuelto. Pague aquí: https://paquete-reenvio.info/cargo"],
+ ['Alerta de fraude del banco','No llame al número del mensaje ni comparta ningún código. Llame al número que está detrás de su tarjeta.',"Alerta de fraude de su banco: ¿Hizo usted una compra de $892.40 en ElectroMart? Si no fue usted, llame ya a nuestro equipo de fraude al 555-014-2290. No le diga a nadie el código que le enviaremos."],
+ ['Trabajo en línea con tareas','Un trabajo de verdad nunca le pide pagar o depositar dinero para recibir su pago.',"Hola, soy Amy, reclutadora. Nuestro trabajo en línea paga de $200 a $500 al día por calificar productos desde casa. Para desbloquear las siguientes tareas, primero recargue 100 USDT y luego podrá retirar su comisión. Escríbame por WhatsApp."],
+ ['Número equivocado que termina en cripto','Un desconocido amable que pronto le habla de ganancias con criptomonedas es una estafa, aunque lleven semanas conversando.',"Hola, ¿eres David? ¡Ay, perdón, número equivocado! Pero pareces buena persona. Soy Linda, invierto en criptomonedas en la plataforma de mi tío y gano 30% a la semana, ganancias garantizadas. ¿Quieres que te enseñe?"],
+ ['Emergencia familiar','Cuelgue y llame a su familiar al número que ya tiene.',"Abuelo, soy yo. Tuve un accidente de carro y estoy en la estación de policía. Necesito $3,000 para la fianza ahora mismo. Por favor no les digas a mi mamá ni a mi papá. Mi abogado te va a llamar para decirte cómo mandar el efectivo."],
+ ['Ventana de alerta en la computadora','Los avisos de verdad nunca le piden llamar a un número. Cierre el navegador o reinicie la computadora.',"¡ADVERTENCIA! Su computadora ha sido bloqueada. Se encontró un virus y sus contraseñas y datos bancarios están en peligro. No apague su computadora. Llame ahora al soporte técnico al 1-800-555-0199 para desbloquearla."],
+ ['Llamada del gobierno','El IRS y el Seguro Social no amenazan con arrestarlo ni piden tarjetas de regalo.',"Administración del Seguro Social: Su número de Seguro Social fue suspendido por actividad sospechosa. Para evitar su arresto, llame hoy a nuestro agente al 555-018-2234. Puede pagar la multa con tarjetas de regalo."],
+ ['Ganó un premio','Si tiene que pagar para recibir un premio, no hay ningún premio.',"¡Felicidades! Usted ganó $850,000 y un carro nuevo en el Sorteo Nacional. Para reclamar su premio, pague un cargo de trámite de $250 en las próximas 48 horas. Llame a nuestra oficina de premios al 555-017-7321."],
+ ['Tienda en línea falsa','Descuentos enormes y pagar con Zelle o tarjeta de regalo son señales de una tienda falsa.',"¡Liquidación por cierre! Botas de marca con 85% de descuento, solo $19.99 hoy. Quedan pocas: https://botas-outlet.shop Pague con Zelle o tarjeta de regalo y reciba 10% más de descuento."]
+]},
+vi:{offer:'Chữ quá nhỏ hay có quá nhiều nút? Chế độ đơn giản có chữ to hơn và ít nút hơn.',yes:'Có, chuyển',no:'Không, cảm ơn',
+ now:'Các kiểu lừa đảo đang phổ biến',nowNote:'Đây là ví dụ bịa ra, không phải tin nhắn thật. Bấm “Kiểm tra ví dụ này” để đưa ví dụ vào ô và xem các dấu hiệu cảnh báo.',date:'Danh sách cập nhật tháng 12 năm 2026',btn:'Kiểm tra ví dụ này',
+ items:[
+ ['Tin nhắn đòi phí cầu đường','Cơ quan thu phí không nhắn tin gửi đường link bắt trả tiền ngay. Hãy tự vào trang chính thức để xem tài khoản.',"Thông báo phí cầu đường: Xe của quý khách còn nợ phí cầu đường $4.15. Hãy thanh toán trước tối nay để tránh phí trễ hạn $45 và bị treo bằng lái: https://phi-cauduong.top/thanhtoan"],
+ ['Phí giao hàng','Công ty giao hàng không nhắn tin đòi trả một khoản phí nhỏ. Khoản phí nhỏ đó là để lấy số thẻ của bạn.',"Giao hàng không thành công: bưu kiện của quý khách đang bị giữ tại kho. Vui lòng trả phí giao lại $1.99 trong vòng 24 giờ, nếu không sẽ bị trả lại người gửi. Thanh toán tại: https://giaohang-lai.info/phi"],
+ ['Cảnh báo gian lận từ ngân hàng','Đừng gọi số trong tin nhắn và đừng đưa mã cho ai. Hãy gọi số ở mặt sau thẻ của bạn.',"Cảnh báo gian lận từ ngân hàng của quý khách: Quý khách có mua hàng $892.40 tại ElectroMart không? Nếu không phải quý khách, hãy gọi ngay bộ phận chống gian lận số 555-014-2290. Không được cho ai biết mã chúng tôi gửi."],
+ ['Việc làm online làm nhiệm vụ','Việc làm thật không bao giờ bắt bạn trả tiền hay nạp tiền để được trả lương.',"Chào bạn, mình là Amy, bên tuyển dụng. Việc làm online của chúng tôi trả $200 đến $500 mỗi ngày để đánh giá sản phẩm tại nhà. Để mở khóa nhiệm vụ tiếp theo, bạn cần nạp trước 100 USDT, sau đó mới rút được hoa hồng. Nhắn mình qua WhatsApp nhé."],
+ ['Nhắn nhầm số rồi rủ đầu tư tiền ảo','Người lạ thân thiện rồi sớm nói chuyện lời lãi tiền ảo là lừa đảo, dù đã nhắn tin nhiều tuần.',"Chào anh, có phải anh David không? Ôi xin lỗi, em nhắn nhầm số! Nhưng anh có vẻ dễ thương. Em là Linda, em đầu tư tiền ảo trên nền tảng của chú em, lời 30% mỗi tuần, bảo đảm có lời. Anh muốn em chỉ cho không?"],
+ ['Người nhà gặp nạn','Hãy cúp máy và gọi người nhà theo số bạn đã có.',"Ông ơi, con đây. Con bị tai nạn xe và đang ở đồn cảnh sát. Con cần $3,000 tiền bảo lãnh ngay bây giờ. Ông đừng nói với ba mẹ con nha. Luật sư của con sẽ gọi ông để chỉ cách gửi tiền mặt."],
+ ['Cửa sổ cảnh báo trên máy tính','Cảnh báo thật không bao giờ bắt bạn gọi một số điện thoại. Hãy đóng trình duyệt hoặc khởi động lại máy.',"CẢNH BÁO! Máy tính của bạn đã bị khóa. Phát hiện virus, mật khẩu và thông tin ngân hàng của bạn đang gặp nguy hiểm. Không được tắt máy. Hãy gọi ngay hỗ trợ kỹ thuật số 1-800-555-0199 để mở khóa."],
+ ['Giả danh cơ quan chính phủ','IRS và Sở An Sinh Xã Hội không dọa bắt và không đòi trả bằng thẻ quà tặng.',"Sở An Sinh Xã Hội: Số An Sinh Xã Hội của quý vị đã bị đình chỉ vì có hoạt động đáng ngờ. Để tránh bị bắt, hãy gọi nhân viên của chúng tôi hôm nay số 555-018-2234. Quý vị có thể trả tiền phạt bằng thẻ quà tặng."],
+ ['Trúng thưởng','Nếu phải trả tiền mới nhận được giải thì không có giải nào cả.',"Chúc mừng! Quý khách đã trúng thưởng $850,000 và một chiếc xe mới trong chương trình Rút Thăm Quốc Gia. Để nhận giải, hãy trả phí thủ tục $250 trong vòng 48 giờ. Gọi văn phòng giải thưởng số 555-017-7321."],
+ ['Cửa hàng online giả','Giảm giá quá nhiều và bắt trả bằng Zelle hay thẻ quà tặng là dấu hiệu cửa hàng giả.',"Xả kho đóng cửa! Giày bốt hàng hiệu giảm 85%, chỉ $19.99 hôm nay. Sắp hết hàng: https://giay-giamgia.shop Trả bằng Zelle hoặc thẻ quà tặng được giảm thêm 10%."]
+]},
+zh:{offer:'字太小，或者按钮太多？简单模式字更大，按钮更少。',yes:'好，切换',no:'不用了，谢谢',
+ now:'最近流行的诈骗',nowNote:'这些是编出来的例子，不是真实消息。点“检查这个例子”，把它放进框里，看看有哪些警示迹象。',date:'名单更新于2026年12月',btn:'检查这个例子',
+ items:[
+ ['未付过路费短信','收费机构不会发短信让你马上点链接付款。请自己去官方网站查看账户。',"收费服务通知：您的车辆有一笔未付过路费$4.15。请在今晚前付款，以免被收取$45滞纳金并暂停您的驾照：https://tollpay-notice.top/pay"],
+ ['包裹派送费','快递公司不会发短信让你付一笔小费用。这笔小费用是为了骗取你的银行卡号。',"派送失败：您的包裹已被扣留在仓库。请在24小时内支付$1.99重新派送费，否则将退回寄件人。在此付款：https://parcel-redeliver.info/fee"],
+ ['银行盗刷警报','不要打消息里的电话，也不要把验证码告诉别人。请打你银行卡背面的电话。',"您的银行盗刷警报：您是否在ElectroMart消费了$892.40？如果不是您本人，请立即致电我们的反诈骗团队555-014-2290。不要把我们发给您的验证码告诉任何人。"],
+ ['网上做任务的工作','真正的工作绝不会要你先付钱或充值才能拿工资。',"你好，我是招聘专员Amy。我们的网上兼职在家给产品打分，每天赚$200到$500。要解锁下一组任务，请先充值100 USDT，然后就可以提取佣金。请加我WhatsApp联系。"],
+ ['发错号码，后来聊加密货币','友善的陌生人很快就谈加密货币赚钱，就是诈骗，哪怕已经聊了好几个星期。',"你好，是David吗？哦不好意思，发错号码了！不过你人看起来不错。我叫Linda，在我叔叔的平台上做加密货币投资，每周赚30%，保证盈利。要不要我教你？"],
+ ['家人出事急需用钱','挂掉电话，用你原来就有的号码打给这位家人。',"爷爷，是我。我出车祸了，现在在警察局。我马上需要$3,000保释金。请不要告诉我爸妈。我的律师会打电话告诉你怎么寄现金。"],
+ ['电脑弹窗警告','真正的警告从来不会让你打电话。关掉浏览器或重启电脑。',"警告！您的电脑已被锁定。发现病毒，您的密码和银行资料有危险。请勿关机。立即拨打技术支持电话1-800-555-0199解锁。"],
+ ['冒充政府机构','国税局（IRS）和社安局不会威胁逮捕你，也不会要你用礼品卡付钱。',"社会安全局：由于可疑活动，您的社会安全号码已被暂停。为避免被逮捕，请今天致电我们的专员555-018-2234。罚款可以用礼品卡支付。"],
+ ['中奖通知','要先付钱才能领奖，就根本没有奖。',"恭喜！您在全国抽奖中赢得$850,000和一辆新车。领奖请在48小时内支付$250手续费。请致电我们的领奖办公室555-017-7321。"],
+ ['假网店','超大折扣，又要你用Zelle或礼品卡付款，是假网店的迹象。',"清仓结业大甩卖！名牌靴子打1.5折，今天只要$19.99。数量不多：https://bootsoutlet-sale.shop 用Zelle或礼品卡付款再减10%。"]
+]},
+tl:{offer:'Masyado bang maliit ang letra o sobrang dami ng button? Mas malaki ang letra at mas kaunti ang button sa Simpleng mode.',yes:'Oo, ilipat',no:'Huwag na, salamat',
+ now:'Mga scam na kumakalat ngayon',nowNote:'Mga gawa-gawang halimbawa lang ito, hindi totoong mensahe. I-tap ang “Suriin ang halimbawang ito” para ilagay ito sa kahon at makita ang mga babala.',date:'In-update ang listahan noong Disyembre 2026',btn:'Suriin ang halimbawang ito',
+ items:[
+ ['Text tungkol sa hindi nabayarang toll','Hindi nagte-text ang toll agency ng link para magbayad agad. Ikaw mismo ang tumingin sa account mo sa opisyal na website.',"Abiso ng Toll Services: May hindi pa nababayarang toll ang sasakyan mo na $4.15. Magbayad bago matapos ang gabi para maiwasan ang $45 na multa at pagsuspinde ng lisensya mo: https://tollpay-abiso.top/bayad"],
+ ['Bayad sa delivery ng package','Hindi nagte-text ang delivery company para pagbayarin ka ng maliit na fee. Paraan iyon para makuha ang numero ng card mo.',"Hindi naihatid ang package mo at naka-hold ito sa bodega. Kailangang bayaran ang $1.99 na redelivery fee sa loob ng 24 oras o ibabalik ito sa nagpadala. Magbayad dito: https://package-hatid.info/fee"],
+ ['Fraud alert mula sa bangko','Huwag tawagan ang numero sa mensahe at huwag ibigay ang code. Tawagan ang numero sa likod ng card mo.',"Fraud Alert mula sa bangko mo: May kahina-hinalang transaksyon na $892.40 sa ElectroMart. Ikaw ba ito? Kung hindi ikaw, tawagan agad ang fraud department sa 555-014-2290. Huwag ibigay kahit kanino ang verification code na ipapadala namin."],
+ ['Online na trabaho na may tasks','Ang totoong trabaho ay hindi kailanman magpapabayad o magpapadeposito sa iyo para ka mabayaran.',"Hi, ako si Amy, recruiter. Ang online job namin ay nagbabayad ng $200 hanggang $500 kada araw sa pag-rate ng mga produkto mula sa bahay. Mag-top up muna ng 100 USDT para ma-unlock ang susunod na tasks at ma-withdraw mo ang commission mo. I-message mo ako sa WhatsApp."],
+ ['Maling numero na nauuwi sa crypto','Ang mabait na estranghero na agad nagkukuwento ng kita sa crypto ay scam, kahit ilang linggo na kayong nag-uusap.',"Hi, ikaw ba si David? Ay sorry, wrong number! Mukha ka namang mabait. Ako si Linda, nagte-trade ako ng crypto sa platform ng tito ko at kumikita ng 30% kada linggo, garantisadong kita. Gusto mo turuan kita?"],
+ ['Emergency ng pamilya','Ibaba ang tawag at tawagan ang kapamilya mo sa numerong alam mo na.',"Lolo, ako ito. Naaksidente ako sa kotse at nasa presinto ako. Kailangan ko ng $3,000 pang-piyansa ngayon din. Pakiusap, huwag mong sabihin kina Mama at Papa. Tatawagan ka ng abogado ko para sabihin kung paano ipadala ang cash."],
+ ['Pop-up sa computer','Hindi ka pinapatawag ng totoong babala sa isang numero. Isara ang browser o i-restart ang computer.',"BABALA! Na-block ang computer mo. May nakitang virus at nanganganib ang mga password at detalye ng bangko mo. Huwag patayin ang computer. Tawagan agad ang technical support sa 1-800-555-0199 para ma-unlock ito."],
+ ['Nagpapanggap na taga-gobyerno','Hindi nananakot ng pag-aresto ang IRS at Social Security, at hindi sila humihingi ng gift card.',"Social Security Administration: Sinuspinde ang Social Security number mo dahil sa kahina-hinalang aktibidad. Para hindi ka arestuhin, tawagan ngayon ang aming opisyal sa 555-018-2234. Puwede mong bayaran ang multa gamit ang gift cards."],
+ ['Nanalo ka raw ng premyo','Kung kailangan mong magbayad para makuha ang premyo, walang premyo.',"Congratulations! Nanalo ka ng $850,000 at bagong kotse sa National Sweepstakes. Para makuha ang premyo mo, magbayad ng $250 na processing fee sa loob ng 48 oras. Tawagan ang claims office namin sa 555-017-7321."],
+ ['Pekeng online shop','Ang sobrang laking diskwento at pagbabayad sa Zelle o gift card ay palatandaan ng pekeng tindahan.',"Closing sale! Branded na boots, 85% off, $19.99 na lang ngayon. Kaunti na lang: https://bootsoutlet-sale.shop Magbayad sa Zelle o gift card para sa dagdag na 10% off."]
+]},
+ko:{offer:'글자가 작거나 버튼이 너무 많나요? 간단 모드는 글자가 더 크고 버튼이 더 적습니다.',yes:'네, 바꾸기',no:'괜찮습니다',
+ now:'요즘 많은 사기 유형',nowNote:'모두 지어낸 예시이며 실제 메시지가 아닙니다. “이 예시 확인하기”를 누르면 칸에 넣고 경고 신호를 볼 수 있습니다.',date:'2026년 12월에 업데이트한 목록',btn:'이 예시 확인하기',
+ items:[
+ ['미납 통행료 문자','통행료 기관은 지금 바로 내라며 문자로 링크를 보내지 않습니다. 공식 사이트에서 직접 계정을 확인하세요.',"통행료 서비스 안내: 고객님 차량에 미납 통행료 $4.15가 있습니다. 오늘 밤까지 납부하지 않으면 연체료 $45가 부과되고 운전면허가 정지됩니다: https://tollpay-notice.top/pay"],
+ ['택배 배송비','택배 회사는 문자로 작은 수수료를 내라고 하지 않습니다. 작은 수수료는 카드 번호를 빼내려는 수법입니다.',"배송 실패: 고객님의 택배가 창고에 보관 중입니다. 24시간 안에 재배송비 $1.99를 결제하지 않으면 반송됩니다. 결제하기: https://parcel-redeliver.info/fee"],
+ ['은행 사기 경고','메시지 속 번호로 전화하거나 인증번호를 알려 주지 마세요. 카드 뒷면에 있는 번호로 전화하세요.',"고객님 은행의 사기 경고: ElectroMart에서 $892.40 결제를 하셨습니까? 본인이 아니라면 지금 바로 사기 대응팀 555-014-2290으로 전화하세요. 저희가 보내는 인증번호는 누구에게도 알려 주지 마세요."],
+ ['과제하는 온라인 일자리','진짜 일자리는 돈을 받으려면 먼저 돈을 내거나 입금하라고 하지 않습니다.',"안녕하세요, 채용 담당 Amy입니다. 저희 온라인 일자리는 집에서 상품 평가만 하면 하루 $200에서 $500를 법니다. 다음 과제를 열려면 먼저 100 USDT를 충전하세요. 그러면 수수료를 출금할 수 있습니다. WhatsApp으로 연락 주세요."],
+ ['잘못 온 문자가 코인 투자로','친절한 낯선 사람이 곧 코인 수익 이야기를 꺼내면, 몇 주를 대화했어도 사기입니다.',"안녕하세요, David 씨 맞나요? 어머, 죄송해요, 번호를 잘못 보냈네요! 그래도 좋은 분 같아요. 저는 Linda예요. 삼촌 플랫폼에서 코인 투자를 하는데 매주 30%씩 벌어요, 수익 보장이에요. 방법 알려 드릴까요?"],
+ ['가족 긴급 상황','전화를 끊고 원래 알고 있는 번호로 가족에게 전화하세요.',"할아버지, 저예요. 교통사고가 나서 지금 경찰서에 있어요. 보석금으로 지금 당장 $3,000가 필요해요. 엄마 아빠한테는 제발 말하지 마세요. 제 변호사가 전화해서 현금 보내는 방법을 알려 드릴 거예요."],
+ ['컴퓨터 팝업 경고','진짜 경고는 절대 전화하라고 하지 않습니다. 브라우저를 닫거나 컴퓨터를 다시 시작하세요.',"경고! 컴퓨터가 차단되었습니다. 바이러스가 발견되어 비밀번호와 은행 정보가 위험합니다. 컴퓨터를 끄지 마세요. 지금 바로 기술 지원 1-800-555-0199로 전화해서 차단을 푸세요."],
+ ['정부 기관 사칭','국세청(IRS)과 사회보장국은 체포하겠다고 위협하거나 기프트 카드를 요구하지 않습니다.',"사회보장국: 수상한 활동 때문에 귀하의 사회보장번호가 정지되었습니다. 체포를 피하려면 오늘 담당관에게 555-018-2234로 전화하세요. 벌금은 기프트 카드로 낼 수 있습니다."],
+ ['경품 당첨','상을 받으려고 돈을 내야 한다면, 상은 없습니다.',"축하합니다! 전국 경품 추첨에서 $850,000와 새 차에 당첨되셨습니다. 상품을 받으려면 48시간 안에 처리 수수료 $250를 내세요. 당첨 사무실 555-017-7321로 전화하세요."],
+ ['가짜 온라인 쇼핑몰','엄청난 할인과 Zelle이나 기프트 카드로 결제하라는 것은 가짜 쇼핑몰의 신호입니다.',"폐업 정리 세일! 명품 부츠 85% 할인, 오늘만 $19.99. 수량 한정: https://bootsoutlet-sale.shop Zelle이나 기프트 카드로 결제하면 10% 추가 할인."]
+]},
+pt:{offer:'A letra está pequena ou tem botões demais? O modo simples tem letra maior e menos botões.',yes:'Sim, mudar',no:'Não, obrigado',
+ now:'Golpes que estão circulando agora',nowNote:'Estes são exemplos inventados, não mensagens reais. Toque em “Verificar este exemplo” para colocar um na caixa e ver os sinais de alerta.',date:'Lista atualizada em dezembro de 2026',btn:'Verificar este exemplo',
+ items:[
+ ['Mensagem de pedágio não pago','Órgãos de pedágio não mandam link por mensagem para pagar na hora. Consulte sua conta você mesmo no site oficial.',"Aviso dos Serviços de Pedágio: Seu veículo tem um pedágio não pago de $4.15. Pague até hoje à noite para evitar uma multa de $45 e a suspensão da sua carteira de motorista: https://pedagio-aviso.top/pagar"],
+ ['Taxa de entrega de pacote','Empresas de entrega não mandam mensagem pedindo uma taxa pequena. A taxa pequena serve para pegar o número do seu cartão.',"Tentativa de entrega falhou: sua encomenda está retida no nosso depósito. Pague uma taxa de reentrega de $1.99 em até 24 horas ou ela será devolvida ao remetente. Pague aqui: https://encomenda-reentrega.info/taxa"],
+ ['Alerta de fraude do banco','Não ligue para o número da mensagem nem passe nenhum código. Ligue para o número no verso do seu cartão.',"Alerta de fraude do seu banco: Você fez uma compra de $892.40 na ElectroMart? Se não foi você, ligue agora para nossa equipe antifraude no 555-014-2290. Não passe para ninguém o código que vamos enviar."],
+ ['Trabalho online com tarefas','Um trabalho de verdade nunca pede para você pagar ou depositar dinheiro para receber.',"Oi, sou a Amy, recrutadora. Nosso trabalho online paga de $200 a $500 por dia para avaliar produtos em casa. Para sacar sua comissão, primeiro faça uma recarga de 100 USDT e libere o próximo grupo de tarefas. Me chame no WhatsApp."],
+ ['Número errado que vira cripto','Um desconhecido simpático que logo fala de lucro com cripto é golpe, mesmo depois de semanas de conversa.',"Oi, é o David? Ah, desculpa, número errado! Mas você parece legal. Sou a Linda, invisto em cripto na plataforma do meu tio e ganho 30% por semana, lucro garantido. Quer que eu te ensine?"],
+ ['Emergência na família','Desligue e ligue para seu familiar no número que você já tem.',"Vô, sou eu. Sofri um acidente de carro e estou na delegacia. Preciso de $3,000 para a fiança agora. Por favor, não conta para o meu pai e a minha mãe. Meu advogado vai te ligar para explicar como mandar o dinheiro em espécie."],
+ ['Alerta na tela do computador','Avisos de verdade nunca pedem para você ligar para um número. Feche o navegador ou reinicie o computador.',"ATENÇÃO! Seu computador foi bloqueado. Foi encontrado um vírus e suas senhas e dados bancários estão em risco. Não desligue o computador. Ligue agora para o suporte técnico no 1-800-555-0199 para desbloquear."],
+ ['Falso órgão do governo','O IRS e o Social Security não ameaçam prender ninguém nem pedem cartão-presente.',"Administração do Seguro Social (Social Security): Seu número do Social Security foi suspenso por atividade suspeita. Para evitar sua prisão, ligue hoje para nosso agente no 555-018-2234. Você pode pagar a multa com cartões-presente."],
+ ['Você ganhou um prêmio','Se você precisa pagar para receber um prêmio, não existe prêmio.',"Parabéns! Você ganhou $850,000 e um carro novo no Sorteio Nacional. Para resgatar seu prêmio, pague uma taxa de processamento de $250 em até 48 horas. Ligue para nosso escritório de prêmios no 555-017-7321."],
+ ['Loja online falsa','Descontos enormes e pagamento por Zelle ou cartão-presente são sinais de loja falsa.',"Liquidação de fechamento! Botas de marca com 85% de desconto, só $19.99 hoje. Últimas unidades: https://botas-outlet.shop Pague com Zelle ou cartão-presente e ganhe mais 10% de desconto."]
+]},
+ru:{offer:'Мелкий текст или слишком много кнопок? В простом виде текст крупнее, а кнопок меньше.',yes:'Да, включить',no:'Нет, спасибо',
+ now:'Частые виды мошенничества сейчас',nowNote:'Это выдуманные примеры, а не настоящие сообщения. Нажмите «Проверить этот пример», чтобы вставить его в поле и увидеть тревожные признаки.',date:'Список обновлён в декабре 2026 года',btn:'Проверить этот пример',
+ items:[
+ ['СМС о неоплаченном проезде','Службы платных дорог не присылают ссылку с требованием заплатить сразу. Сами откройте свой аккаунт на официальном сайте.',"Уведомление службы оплаты проезда: за вашим автомобилем числится неоплаченный проезд на $4.15. Оплатите до вечера, чтобы избежать штрафа $45 и приостановки водительских прав: https://tollpay-notice.top/pay"],
+ ['Плата за доставку посылки','Службы доставки не просят по СМС оплатить мелкую сумму. Мелкий платёж нужен, чтобы узнать номер вашей карты.',"Доставка не удалась: ваша посылка задержана на складе. Оплатите повторную доставку $1.99 в течение 24 часов, иначе она будет возвращена отправителю. Оплатить: https://parcel-redeliver.info/fee"],
+ ['Предупреждение банка о мошенничестве','Не звоните по номеру из сообщения и никому не называйте код. Позвоните по номеру на обороте вашей карты.',"Ваш банк: подозрительная операция. Вы совершали покупку на $892.40 в ElectroMart? Если это были не вы, срочно позвоните в службу безопасности по номеру 555-014-2290. Никому не сообщайте код, который мы пришлём."],
+ ['Работа в интернете с заданиями','Настоящая работа никогда не требует платить или вносить деньги, чтобы получить зарплату.',"Здравствуйте, я Эми, рекрутер. Работа на дому: от $200 до $500 в день за оценку товаров. Чтобы открыть следующие задания и вывести комиссию, сначала пополните счёт на 100 USDT. Напишите мне в WhatsApp."],
+ ['«Ошиблась номером», а потом криптовалюта','Приветливый незнакомец, который скоро заводит речь о доходе на криптовалюте, — мошенник, даже если вы переписываетесь неделями.',"Здравствуйте, это Давид? Ой, извините, ошиблась номером! Но вы кажетесь приятным человеком. Я Линда, торгую криптовалютой на платформе моего дяди и зарабатываю 30% в неделю, доход гарантирован. Хотите, научу?"],
+ ['Родственник в беде','Положите трубку и позвоните родственнику по номеру, который у вас уже есть.',"Дедушка, это я. Я попал в аварию и сейчас в полиции. Мне срочно нужно $3,000 на залог. Пожалуйста, не говори маме и папе. Мой адвокат позвонит тебе и скажет, как передать наличные."],
+ ['Окно с предупреждением на компьютере','Настоящие предупреждения никогда не просят позвонить по номеру. Закройте браузер или перезагрузите компьютер.',"ВНИМАНИЕ! Ваш компьютер заблокирован. Обнаружен вирус, ваши пароли и банковские данные под угрозой. Не выключайте компьютер. Срочно позвоните в техническую поддержку по номеру 1-800-555-0199, чтобы разблокировать его."],
+ ['Звонок якобы от государства','Налоговая служба IRS и Social Security не угрожают арестом и не просят подарочные карты.',"Управление социального обеспечения (Social Security): ваш номер социального страхования заблокирован из-за подозрительной активности. Чтобы избежать ареста, позвоните сегодня нашему сотруднику по номеру 555-018-2234. Штраф можно оплатить подарочными картами."],
+ ['Вы выиграли приз','Если за приз нужно заплатить, никакого приза нет.',"Поздравляем! Вы выиграли $850,000 и новый автомобиль в Национальной лотерее. Чтобы получить приз, оплатите сбор за оформление $250 в течение 48 часов. Позвоните в наш отдел выдачи призов: 555-017-7321."],
+ ['Поддельный интернет-магазин','Огромные скидки и оплата через Zelle или подарочной картой — признаки поддельного магазина.',"Распродажа в связи с закрытием! Брендовые сапоги со скидкой 85%, сегодня всего $19.99. Осталось мало: https://bootsoutlet-sale.shop Оплатите через Zelle или подарочной картой и получите ещё 10% скидки."]
+]},
+ar:{offer:'هل النص صغير أو الأزرار كثيرة؟ في الوضع البسيط نص أكبر وأزرار أقل.',yes:'نعم، بدّل',no:'لا، شكراً',
+ now:'عمليات احتيال منتشرة الآن',nowNote:'هذه أمثلة مختلَقة، وليست رسائل حقيقية. اضغط «افحص هذا المثال» لتضعه في المربع وترى علامات التحذير.',date:'آخر تحديث للقائمة: ديسمبر 2026',btn:'افحص هذا المثال',
+ items:[
+ ['رسالة رسوم طريق غير مدفوعة','جهات رسوم الطرق لا ترسل رابطاً في رسالة لتدفع فوراً. ادخل إلى حسابك بنفسك من الموقع الرسمي.',"إشعار خدمات رسوم الطرق: على سيارتك رسوم طريق غير مدفوعة بقيمة $4.15. ادفع قبل الليلة لتجنب غرامة تأخير $45 وتعليق رخصة القيادة: https://tollpay-notice.top/pay"],
+ ['رسوم توصيل طرد','شركات التوصيل لا تطلب منك برسالة دفع رسوم صغيرة. الرسوم الصغيرة طريقة لأخذ رقم بطاقتك.',"فشلت محاولة التوصيل: طردك محجوز في المستودع. ادفع رسوم إعادة التوصيل $1.99 خلال 24 ساعة وإلا سيُعاد إلى المرسل. ادفع هنا: https://parcel-redeliver.info/fee"],
+ ['تنبيه احتيال من البنك','لا تتصل بالرقم الموجود في الرسالة ولا تعطِ أي رمز لأحد. اتصل بالرقم الموجود على ظهر بطاقتك.',"تنبيه احتيال من بنكك: هل قمت بعملية شراء بقيمة $892.40 من ElectroMart؟ إذا لم تكن أنت، اتصل فوراً بفريق مكافحة الاحتيال على 555-014-2290. لا تعطِ الرمز الذي سنرسله لأي شخص."],
+ ['عمل عبر الإنترنت بالمهام','العمل الحقيقي لا يطلب منك أبداً أن تدفع أو تودع مالاً لتحصل على أجرك.',"مرحباً، أنا إيمي، مسؤولة توظيف. عمل من المنزل بدوام جزئي: تربح من $200 إلى $500 يومياً مقابل تقييم المنتجات، بدون خبرة. لفتح المجموعة التالية من المهام وسحب عمولتك، اشحن أولاً 100 USDT. راسلني على واتساب."],
+ ['رقم خطأ يتحول إلى عملات رقمية','الغريب اللطيف الذي يبدأ سريعاً بالحديث عن أرباح العملات الرقمية محتال، حتى لو تحدثتما أسابيع.',"مرحباً، هل أنت ديفيد؟ آسفة، رقم خطأ! لكنك تبدو لطيفاً. أنا ليندا، أتداول العملات الرقمية على منصة عمي وأربح 30% كل أسبوع، ربح مضمون. هل تريد أن أعلمك؟"],
+ ['حالة طارئة في العائلة','أغلق الخط واتصل بقريبك على الرقم الذي تعرفه.',"جدي، هذا أنا. تعرضت لحادث سيارة وأنا في مركز الشرطة. أحتاج $3,000 للكفالة الآن. أرجوك لا تخبر أمي وأبي. محاميّ سيتصل بك ليخبرك كيف ترسل المال نقداً."],
+ ['نافذة تحذير على الكمبيوتر','التحذيرات الحقيقية لا تطلب منك أبداً الاتصال برقم. أغلق المتصفح أو أعد تشغيل الكمبيوتر.',"تحذير! تم حظر جهاز الكمبيوتر الخاص بك. تم العثور على فيروس، وكلمات المرور وبياناتك البنكية في خطر. لا تطفئ الكمبيوتر. اتصل الآن بالدعم الفني على 1-800-555-0199 لفك الحظر."],
+ ['منتحل صفة جهة حكومية','مصلحة الضرائب (IRS) والضمان الاجتماعي لا تهددان بالاعتقال ولا تطلبان بطاقات هدايا.',"إدارة الضمان الاجتماعي: تم إيقاف رقم الضمان الاجتماعي الخاص بك بسبب نشاط مشبوه. لتجنب الاعتقال، اتصل اليوم بموظفنا على 555-018-2234. يمكنك دفع الغرامة ببطاقات هدايا."],
+ ['ربحت جائزة','إذا كان عليك أن تدفع لتحصل على جائزة، فلا توجد جائزة.',"مبروك! ربحت $850,000 وسيارة جديدة في السحب الوطني. لاستلام جائزتك، ادفع رسوم معالجة $250 خلال 48 ساعة. اتصل بمكتب الجوائز على 555-017-7321."],
+ ['متجر إلكتروني مزيف','التخفيضات الضخمة والدفع عبر Zelle أو بطاقة هدايا علامات على متجر مزيف.',"تصفية بسبب الإغلاق! أحذية ماركات بخصم 85%، فقط $19.99 اليوم. الكمية محدودة: https://bootsoutlet-sale.shop ادفع عبر Zelle أو ببطاقة هدايا واحصل على خصم إضافي 10%."]
+]},
+ht:{offer:'Ekriti a twò piti oswa gen twòp bouton? Mòd senp lan gen pi gwo ekriti ak mwens bouton.',yes:'Wi, chanje',no:'Non mèsi',
+ now:'Eskwokri k ap fè wonn kounye a',nowNote:'Sa yo se egzanp nou envante, se pa vre mesaj. Peze “Tcheke egzanp sa a” pou mete l nan bwat la epi wè siy danje yo.',date:'Lis la mete ajou an desanm 2026',btn:'Tcheke egzanp sa a',
+ items:[
+ ['Tèks sou peyaj ou pa peye','Ajans peyaj yo pa voye yon lyen pa tèks pou w peye touswit. Ale sou sit ofisyèl la ou menm pou gade kont ou.',"Avi Sèvis Peyaj: Machin ou gen yon peyaj ou pa peye ki se $4.15. Peye anvan aswè a pou evite yon penalite $45 ak sispansyon lisans ou: https://peyaj-avi.top/peye"],
+ ['Frè pou livrezon pake','Konpayi livrezon yo pa voye tèks pou mande w peye yon ti frè. Ti frè a se yon fason pou yo pran nimewo kat ou.',"Nou pa t ka livre pake ou a, li bloke nan depo nou. Ou dwe peye yon frè $1.99 pou nou relivre l nan 24 èdtan, sinon n ap voye l tounen. Peye la a: https://pake-livrezon.info/fre"],
+ ['Alèt fwod labank','Pa rele nimewo ki nan mesaj la, pa bay okenn kòd. Rele nimewo ki dèyè kat ou.',"Alèt fwod labank ou: Èske se ou ki fè yon acha $892.40 nan ElectroMart? Si se pa ou, rele ekip fwod nou an touswit nan 555-014-2290. Pa bay pèsonn kòd nou pral voye ba ou a."],
+ ['Travay sou entènèt ak tach','Yon vre travay pa janm mande w peye oswa depoze lajan pou w ka touche.',"Bonjou, se Amy, rekritè. Travay sou entènèt nou an peye $200 rive $500 pa jou pou bay nòt sou pwodui lakay ou. Pou debloke pwochen tach yo, ou dwe rechaje 100 USDT anvan, apre sa w ka retire komisyon ou. Ekri m sou WhatsApp."],
+ ['Move nimewo ki tounen kripto','Yon etranje janti ki byen vit kòmanse pale de benefis ak kripto se yon eskwokri, menm si nou gen plizyè semèn n ap pale.',"Bonjou, se David? Oh eskize m, move nimewo! Men ou sanble ou janti. Mwen se Linda, m ap fè komès kripto sou platfòm tonton m nan e m fè 30% chak semèn, benefis garanti. Ou vle m montre w kijan?"],
+ ['Ijans nan fanmi','Rakwoche epi rele fanmi ou sou nimewo ou deja genyen an.',"Granpè, se mwen. Mwen fè yon aksidan machin e m nan pòs lapolis. Mwen bezwen $3,000 pou kosyon kounye a menm. Tanpri pa di manman m ak papa m. Avoka m ap rele w pou di w kijan pou voye lajan kach la."],
+ ['Fenèt avètisman sou òdinatè','Vre avètisman pa janm mande w rele yon nimewo. Fèmen navigatè a oswa rekòmanse òdinatè a.',"AVÈTISMAN! Nou jwenn yon viris sou òdinatè ou e li bloke. Modpas ou ak enfòmasyon labank ou an danje. Pa etenn òdinatè a. Rele sipò teknik kounye a nan 1-800-555-0199 pou debloke l."],
+ ['Moun ki pran pòz gouvènman','IRS ak Social Security pa menase w ak arestasyon e yo pa mande kat kado.',"Administrasyon Sekirite Sosyal: Yo sispann nimewo Sekirite Sosyal ou akoz aktivite sispèk. Pou evite arestasyon, rele ofisye nou an jodi a nan 555-018-2234. Ou ka peye amann lan ak kat kado."],
+ ['Ou genyen yon pri','Si ou dwe peye pou w resevwa yon pri, pa gen okenn pri.',"Konpliman! Ou genyen $850,000 ak yon machin nèf nan Tiraj Nasyonal la. Pou reklame pri ou, peye yon frè tretman $250 nan 48 èdtan. Rele biwo pri nou an nan 555-017-7321."],
+ ['Fo boutik sou entènèt','Gwo rabè ak peye pa Zelle oswa kat kado se siy yon fo boutik.',"Gwo vant paske n ap fèmen! Bòt mak 85% rabè, sèlman $19.99 jodi a. Rete kèk grenn: https://bootsoutlet-sale.shop Peye pa Zelle oswa kat kado pou jwenn 10% rabè anplis."]
+]},
+hi:{offer:'क्या अक्षर छोटे हैं या बटन बहुत ज़्यादा हैं? आसान मोड में अक्षर बड़े और बटन कम होते हैं।',yes:'हाँ, बदलें',no:'नहीं, धन्यवाद',
+ now:'आजकल चल रहे धोखे',nowNote:'ये बनाए हुए उदाहरण हैं, असली संदेश नहीं। “यह उदाहरण जाँचें” दबाएँ, ताकि यह बॉक्स में आ जाए और आप इसके चेतावनी संकेत देख सकें।',date:'सूची दिसंबर 2026 में अपडेट की गई',btn:'यह उदाहरण जाँचें',
+ items:[
+ ['बकाया टोल का मैसेज','टोल एजेंसियाँ तुरंत पैसे भरने के लिए मैसेज में लिंक नहीं भेजतीं। आधिकारिक वेबसाइट पर खुद अपना खाता देखें।',"टोल सर्विस सूचना: आपकी गाड़ी पर $4.15 का टोल बकाया है। आज रात तक भुगतान करें, नहीं तो $45 लेट फीस लगेगी और आपका ड्राइविंग लाइसेंस रोक दिया जाएगा: https://tollpay-notice.top/pay"],
+ ['पार्सल डिलीवरी फीस','डिलीवरी कंपनियाँ मैसेज भेजकर छोटी फीस नहीं माँगतीं। छोटी फीस आपके कार्ड का नंबर लेने का तरीका है।',"डिलीवरी नहीं हो पाई: आपका पार्सल हमारे गोदाम में रुका है। 24 घंटे के अंदर $1.99 री-डिलीवरी फीस भरें, नहीं तो पार्सल भेजने वाले को लौटा दिया जाएगा। यहाँ भुगतान करें: https://parcel-redeliver.info/fee"],
+ ['बैंक का फ्रॉड अलर्ट','मैसेज में दिए नंबर पर कॉल न करें और किसी को कोड न बताएँ। अपने कार्ड के पीछे लिखे नंबर पर कॉल करें।',"आपके बैंक का फ्रॉड अलर्ट: क्या आपने ElectroMart पर $892.40 की खरीदारी की है? अगर यह आपने नहीं की, तो तुरंत हमारी फ्रॉड टीम को 555-014-2290 पर कॉल करें। हम जो कोड भेजेंगे, वह किसी को न बताएँ।"],
+ ['टास्क वाली ऑनलाइन नौकरी','असली नौकरी कभी तनख्वाह पाने के लिए पैसे भरने या जमा करने को नहीं कहती।',"नमस्ते, मैं एमी हूँ, रिक्रूटर। हमारी ऑनलाइन नौकरी में घर बैठे प्रोडक्ट को रेटिंग देने के रोज़ $200 से $500 मिलते हैं। अगले टास्क खोलने के लिए पहले 100 USDT टॉप-अप करें, फिर आप अपना कमीशन निकाल सकते हैं। मुझे WhatsApp पर मैसेज करें।"],
+ ['गलत नंबर से क्रिप्टो तक','दोस्ताना अजनबी जो जल्दी ही क्रिप्टो से कमाई की बात करने लगे, वह धोखेबाज़ है, चाहे हफ़्तों से बात हो रही हो।',"नमस्ते, क्या आप डेविड हैं? ओह माफ़ कीजिए, गलत नंबर! वैसे आप अच्छे इंसान लगते हैं। मैं लिंडा हूँ, अपने चाचा के प्लेटफ़ॉर्म पर क्रिप्टो ट्रेडिंग करती हूँ और हर हफ़्ते 30% कमाती हूँ, गारंटीड मुनाफ़ा। आप सीखना चाहेंगे?"],
+ ['परिवार में इमरजेंसी','फ़ोन रखें और अपने रिश्तेदार को उस नंबर पर कॉल करें जो आपके पास पहले से है।',"दादाजी, मैं बोल रहा हूँ। मेरा कार एक्सीडेंट हो गया है और मैं पुलिस स्टेशन में हूँ। ज़मानत के लिए मुझे अभी $3,000 चाहिए। प्लीज़ मम्मी-पापा को मत बताना। मेरे वकील आपको फ़ोन करके बताएँगे कि नकद पैसे कैसे भेजने हैं।"],
+ ['कंप्यूटर पर चेतावनी वाली विंडो','असली चेतावनी कभी किसी नंबर पर कॉल करने को नहीं कहती। ब्राउज़र बंद करें या कंप्यूटर रीस्टार्ट करें।',"चेतावनी! आपके कंप्यूटर में वायरस है और उसे ब्लॉक कर दिया गया है। आपके पासवर्ड और बैंक की जानकारी खतरे में है। कंप्यूटर बंद न करें। अनलॉक करने के लिए अभी टेक्निकल सपोर्ट को 1-800-555-0199 पर कॉल करें।"],
+ ['सरकारी अधिकारी बनकर धोखा','IRS और सोशल सिक्योरिटी गिरफ़्तारी की धमकी नहीं देते और गिफ्ट कार्ड नहीं माँगते।',"सोशल सिक्योरिटी एडमिनिस्ट्रेशन: संदिग्ध गतिविधि के कारण आपका सोशल सिक्योरिटी नंबर निलंबित कर दिया गया है। गिरफ़्तारी से बचने के लिए आज ही हमारे अधिकारी को 555-018-2234 पर कॉल करें। जुर्माना गिफ्ट कार्ड से भरा जा सकता है।"],
+ ['इनाम जीतने का मैसेज','अगर इनाम पाने के लिए पैसे देने पड़ें, तो कोई इनाम नहीं है।',"बधाई हो! आपने नेशनल लकी ड्रॉ में $850,000 और एक नई कार जीती है। इनाम पाने के लिए 48 घंटे के अंदर $250 प्रोसेसिंग फीस भरें। हमारे इनाम दफ़्तर को 555-017-7321 पर कॉल करें।"],
+ ['नकली ऑनलाइन दुकान','बहुत भारी छूट और Zelle या गिफ्ट कार्ड से भुगतान माँगना नकली दुकान के संकेत हैं।',"दुकान बंद होने की सेल! ब्रांडेड बूट्स पर 85% छूट, आज सिर्फ़ $19.99। थोड़ा ही स्टॉक बचा है: https://bootsoutlet-sale.shop Zelle या गिफ्ट कार्ड से भुगतान करें और 10% की अतिरिक्त छूट पाएँ।"]
+]},
+fr:{offer:'Le texte est petit ou il y a trop de boutons ? Le mode simple a un texte plus grand et moins de boutons.',yes:'Oui, changer',no:'Non merci',
+ now:'Arnaques qui circulent en ce moment',nowNote:'Ce sont des exemples inventés, pas de vrais messages. Touchez « Vérifier cet exemple » pour le mettre dans la case et voir ses signes d’alerte.',date:'Liste mise à jour en décembre 2026',btn:'Vérifier cet exemple',
+ items:[
+ ['SMS de péage impayé','Les services de péage n’envoient pas de lien par SMS pour payer tout de suite. Consultez vous-même votre compte sur le site officiel.',"Avis des Services de péage : Votre véhicule a un péage impayé de 4,15 $. Payez avant ce soir pour éviter des frais de retard de 45 $ et la suspension de votre permis de conduire : https://peage-avis.top/payer"],
+ ['Frais de livraison de colis','Les sociétés de livraison ne demandent pas par SMS de payer de petits frais. Ces petits frais servent à obtenir le numéro de votre carte.',"Échec de livraison : votre colis est bloqué dans notre entrepôt. Des frais de nouvelle livraison de 1,99 $ sont à payer sous 24 heures, sinon il sera renvoyé à l’expéditeur. Payez ici : https://colis-relivraison.info/frais"],
+ ['Alerte fraude de la banque','N’appelez pas le numéro du message et ne donnez aucun code. Appelez le numéro au dos de votre carte.',"Alerte fraude de votre banque : Avez-vous fait un achat de 892,40 $ chez ElectroMart ? Si ce n’était pas vous, appelez immédiatement notre service antifraude au 555-014-2290. Ne donnez à personne le code que nous allons vous envoyer."],
+ ['Emploi en ligne avec des tâches','Un vrai travail ne vous demande jamais de payer ou de déposer de l’argent pour être payé.',"Bonjour, je suis Amy, recruteuse. Notre emploi en ligne paie de 200 $ à 500 $ par jour pour noter des produits depuis chez vous. Pour retirer votre commission, rechargez d’abord 100 USDT et débloquez les tâches suivantes. Écrivez-moi sur WhatsApp."],
+ ['Erreur de numéro qui finit en crypto','Un inconnu sympathique qui parle vite de gains en crypto est un arnaqueur, même après des semaines de discussion.',"Bonjour, c’est David ? Oh pardon, erreur de numéro ! Mais vous avez l’air gentil. Je m’appelle Linda, je fais du trading de crypto sur la plateforme de mon oncle et je gagne 30 % par semaine, profit garanti. Vous voulez que je vous montre ?"],
+ ['Urgence dans la famille','Raccrochez et appelez votre proche au numéro que vous avez déjà.',"Papi, c’est moi. J’ai eu un accident de voiture et je suis au poste de police. J’ai besoin de 3 000 $ pour la caution tout de suite. S’il te plaît, ne dis rien à maman et papa. Mon avocat va t’appeler pour t’expliquer comment envoyer l’argent en liquide."],
+ ['Fenêtre d’alerte sur l’ordinateur','Les vraies alertes ne demandent jamais d’appeler un numéro. Fermez le navigateur ou redémarrez l’ordinateur.',"ATTENTION ! Votre ordinateur a été bloqué. Un virus a été détecté et vos mots de passe et données bancaires sont en danger. N’éteignez pas votre ordinateur. Appelez le support technique maintenant au 1-800-555-0199 pour le débloquer."],
+ ['Faux agent du gouvernement','L’IRS et la Social Security ne menacent pas d’arrestation et ne demandent pas de cartes-cadeaux.',"Administration de la Sécurité sociale : Votre numéro de Sécurité sociale a été suspendu pour activité suspecte. Pour éviter une arrestation, appelez notre agent aujourd’hui au 555-018-2234. Vous pouvez payer l’amende avec des cartes-cadeaux."],
+ ['Vous avez gagné un prix','Si vous devez payer pour recevoir un prix, il n’y a pas de prix.',"Félicitations ! Vous avez gagné 850 000 $ et une voiture neuve au Grand Tirage National. Pour réclamer votre prix, payez des frais de dossier de 250 $ sous 48 heures. Appelez notre bureau des gains au 555-017-7321."],
+ ['Fausse boutique en ligne','Des réductions énormes et un paiement par Zelle ou carte-cadeau sont des signes de fausse boutique.',"Liquidation avant fermeture ! Bottes de marque à -85 %, seulement 19,99 $ aujourd’hui. Stock limité : https://bottes-outlet.shop Payez par Zelle ou carte-cadeau et obtenez 10 % de réduction en plus."]
+]}};
+const R12BK='scamcheck-simple-offer';
+const R12BCSS='.r12b-offer.on{margin:16px 0 0;padding:12px 16px;border:2px solid var(--ink);border-radius:12px;background:var(--panel);max-width:40em}'+
+ '.r12b-offer p{margin:0;font-weight:700;overflow-wrap:anywhere}'+
+ '.r12b-obtns{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}.r12b-obtns[hidden]{display:none}'+
+ '.r12b-obtns button{min-height:48px;padding:8px 18px;font-weight:700;border-radius:10px;overflow-wrap:anywhere;max-width:100%}'+
+ '#r12b-yes{background:var(--btn);color:var(--btnink);border:2px solid var(--btn)}#r12b-no{background:var(--bg);color:var(--ink);border:2px solid var(--ctl)}'+
+ '.r12b-now{margin-top:18px;border:2px solid var(--line);border-radius:12px;background:var(--panel);max-width:40em}'+
+ '.r12b-now summary{cursor:pointer;padding:12px 16px;font-weight:700;min-height:48px;box-sizing:border-box;overflow-wrap:anywhere}'+
+ '.r12b-body{padding:0 16px 14px}.r12b-body .note{margin:0 0 10px;overflow-wrap:anywhere}'+
+ '.r12b-list{list-style:none;margin:0;padding:0;display:grid;gap:12px}.r12b-list li{border-top:1px solid var(--line);padding-top:10px}'+
+ '.r12b-list b{display:block;overflow-wrap:anywhere}.r12b-list p{margin:4px 0 8px;overflow-wrap:anywhere}'+
+ '.r12b-list button{min-height:44px;max-width:100%;overflow-wrap:anywhere;text-align:start}.r12b-date{margin:12px 0 0!important}'+
+ '#simple .r12b-now{margin-top:24px;border-width:3px;border-color:var(--ink);background:var(--bg)}#simple .r12b-now summary{min-height:64px;font-size:clamp(22px,6.5vw,26px)}'+
+ '#simple .r12b-body,#simple .r12b-body .note{font-size:clamp(20px,6vw,24px);line-height:1.35}#simple .r12b-list button{min-height:60px;font-weight:700;font-size:clamp(20px,6vw,24px);border:3px solid var(--ink)}'+
+ '@media print{.r12b-offer,.r12b-now{display:none!important}}';
+const RB={offered:false,hand:false,empty:0};
+function r12bT(){return R12BT[lang]||R12BT.en}
+// may the offer be shown now? (once, never in simple mode, never after simple mode was switched by hand)
+function r12bCan(){
+ if(!R12B||RB.offered||RB.hand||SM.on)return false;
+ try{if(localStorage.getItem(SMK)!==null||localStorage.getItem(R12BK)!==null)return false}catch(e){}
+ return true;
+}
+function r12bOffer(){
+ const box=$('#r12b-offer');if(!box||!r12bCan())return;
+ RB.offered=true;try{localStorage.setItem(R12BK,'shown')}catch(e){}
+ box.classList.add('on');$('#r12b-obtns').hidden=false;r12bLang();
+}
+function r12bHide(answer){
+ const box=$('#r12b-offer');if(!box||!box.classList.contains('on'))return;
+ const had=box.contains(document.activeElement);
+ box.classList.remove('on');$('#r12b-obtns').hidden=true;setT($('#r12b-offer-t'),'');
+ if(answer)try{localStorage.setItem(R12BK,answer)}catch(e){}
+ return had;
+}
+// the list, for the full page (sfx '') and for simple mode (sfx '-s')
+function r12bList(sfx){
+ const d=document.createElement('details');d.className='r12b-now';d.id='r12b-now'+sfx;
+ d.innerHTML='<summary id="r12b-now'+sfx+'-h"></summary><div class="r12b-body"><p class="note" id="r12b-now'+sfx+'-n"></p><ol class="r12b-list" id="r12b-now'+sfx+'-l"></ol><p class="note r12b-date" id="r12b-now'+sfx+'-d"></p></div>';
+ d.querySelector('ol').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b)r12bUse(+b.dataset.i,!!sfx)});
+ return d;
+}
+function r12bFill(sfx){
+ const T=r12bT(),d=$('#r12b-now'+sfx);if(!d)return;
+ setT($('#r12b-now'+sfx+'-h'),T.now);setT($('#r12b-now'+sfx+'-n'),T.nowNote);setT($('#r12b-now'+sfx+'-d'),T.date);
+ const ol=$('#r12b-now'+sfx+'-l');ol.textContent='';
+ T.items.forEach((it,i)=>{const li=document.createElement('li'),b=document.createElement('b'),p=document.createElement('p'),k=document.createElement('button');
+  b.id='r12b-now'+sfx+'-t'+i;b.textContent=it[0];p.textContent=it[1];k.type='button';k.className='plain';k.dataset.i=i;k.textContent=T.btn;k.setAttribute('aria-describedby',b.id);
+  li.append(b,p,k);ol.append(li)});
+}
+// "Check this example": the made-up message goes in the box and is checked, as if it had been pasted
+function r12bUse(i,simple){
+ const it=r12bT().items[i];if(!it)return;
+ if(simple){$('#smpl-msg').value=it[2];smplCheck();return}
+ $('#msg').value=it[2];pressed=-1;document.querySelectorAll('#chips .chip').forEach(c=>c.setAttribute('aria-pressed','false'));clearTimeout(t);
+ $('#f').requestSubmit?$('#f').requestSubmit():render();
+}
+// called from applyLang
+function r12bLang(){
+ if(!R12B||!$('#r12b-offer'))return;
+ const T=r12bT();
+ if($('#r12b-offer').classList.contains('on')){setT($('#r12b-offer-t'),T.offer);setT($('#r12b-yes'),T.yes);setT($('#r12b-no'),T.no)}
+ r12bFill('');r12bFill('-s');
+}
+{
+ const s=$('#simple'),head=s&&s.parentNode,ex=document.querySelector('#f')&&document.querySelector('#f').parentNode.querySelector('.ex');
+ if(R12B&&s&&head&&ex){
+  const st=document.createElement('style');st.id='r12b-css';st.textContent=R12BCSS;const ms=document.querySelector('style');if(ms)ms.after(st);else document.head.appendChild(st); // right after the page's own style, so that one stays the first
+  const box=document.createElement('div');box.className='r12b-offer';box.id='r12b-offer';
+  box.innerHTML='<p id="r12b-offer-t" role="status"></p><div class="r12b-obtns" id="r12b-obtns" hidden><button type="button" id="r12b-yes"></button><button type="button" id="r12b-no"></button></div>';
+  head.insertBefore(box,s.nextSibling);
+  ex.parentNode.insertBefore(r12bList(''),ex.nextSibling);
+  s.insertBefore(r12bList('-s'),s.querySelector('.smpl-more'));
+  $('#r12b-yes').addEventListener('click',()=>{r12bHide('yes');smplGo(true);try{$('#smpl-msg').focus()}catch(e){}});
+  $('#r12b-no').addEventListener('click',()=>{if(r12bHide('no'))try{$('#msg').focus()}catch(e){}});
+  // simple mode switched by hand: the offer is not needed any more
+  $('#smplbtn').addEventListener('click',()=>{RB.hand=true;r12bHide('')});
+  // the signals: Check pressed twice with an empty box; the Bigger text button turned on
+  $('#f').addEventListener('submit',()=>{if(!$('#msg').value.trim()&&++RB.empty>=2)r12bOffer()});
+  {const b=$('#big');if(b)b.addEventListener('click',()=>{if(document.documentElement.hasAttribute('data-big'))r12bOffer()})}
+  // pinch-zoomed in (phones), read when the visual viewport changes
+  try{const v=window.visualViewport;if(v&&v.addEventListener)v.addEventListener('resize',()=>{if(v.scale>=1.5)r12bOffer()})}catch(e){}
+  // at load: a large default text size in the browser, or Bigger text already on
+  let big=document.documentElement.hasAttribute('data-big');
+  try{const f=getComputedStyle(document.documentElement).fontSize;if(/px$/.test(f)&&parseFloat(f)>=20)big=true}catch(e){}
+  if(big)r12bOffer();
+ }
+}
+// end r12b
 applyLang();
 $('#msg').value=EX[lang][0][1];pressed=0;document.querySelector('#chips .chip').setAttribute('aria-pressed','true');
 render();announce=true;

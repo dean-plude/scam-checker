@@ -1,5 +1,5 @@
 // Is this a scam? phone app: the page text in ht. Made by apps/build-apps.js from page.html; do not edit.
-SCLANG("ht","8c1c4a5e85",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,XL,ES_HTML,ARI){
+SCLANG("ht","da5ae42ea3",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,XL,ES_HTML,ARI){
 XL.ht={
 EX:[
  ["Mesaj peyaj","EZDriveMA: Ou gen yon peyaj ki pa peye sou machin ou ($6.99). Pou evite yon amann reta $50, peye nan 12 èdtan: https://ezdrivema-tolls.top/pay"],
@@ -210,9 +210,23 @@ VCT.ht={h:'Fo apèl ki sonnen tankou yon moun ou renmen',p:'Eskwo yo ka kopye yo
 SWW.ht={a:['mango','zaboka','kokoye','papiyon','zwazo','lalin','zetwal','flè','chat','lapen','pwason','bannann','sitwon','kann','anana','tanbou','gita','kabrit','poul','sèvolan'],b:['jaden','chapo','soulye','pen','kafe','mayi','kalbas','lanp','nwaj','bato','lanmè','mòn','solèy','bisiklèt','pyano','bourik','rasin','plim','bokit','ponm'],f:(a,b)=>a+' '+b};
 SMPL.ht={btn:'Mòd senp',full:'Tout paj la',label:'Kole mesaj la la a',check:'Tcheke l',empty:'Kole yon mesaj nan bwat la anvan.',why:'Poukisa:',all:'Montre tout',
  v:[['Nou pa jwenn siy danje','Li ka toujou yon eskwokri. Si yo mande lajan, tcheke anvan.'],['Fè yon ti atansyon','Tcheke yon lòt fason anvan ou fè anyen.'],['Gen siy danje','Pa reponn, pa klike, pa peye jiskaske ou tcheke.'],['Sa sanble yon eskwokri','Pa reponn, pa klike, pa peye.']]};
+R12BT.ht={offer:'Ekriti a twò piti oswa gen twòp bouton? Mòd senp lan gen pi gwo ekriti ak mwens bouton.',yes:'Wi, chanje',no:'Non mèsi',
+ now:'Eskwokri k ap fè wonn kounye a',nowNote:'Sa yo se egzanp nou envante, se pa vre mesaj. Peze “Tcheke egzanp sa a” pou mete l nan bwat la epi wè siy danje yo.',date:'Lis la mete ajou an desanm 2026',btn:'Tcheke egzanp sa a',
+ items:[
+ ['Tèks sou peyaj ou pa peye','Ajans peyaj yo pa voye yon lyen pa tèks pou w peye touswit. Ale sou sit ofisyèl la ou menm pou gade kont ou.',"Avi Sèvis Peyaj: Machin ou gen yon peyaj ou pa peye ki se $4.15. Peye anvan aswè a pou evite yon penalite $45 ak sispansyon lisans ou: https://peyaj-avi.top/peye"],
+ ['Frè pou livrezon pake','Konpayi livrezon yo pa voye tèks pou mande w peye yon ti frè. Ti frè a se yon fason pou yo pran nimewo kat ou.',"Nou pa t ka livre pake ou a, li bloke nan depo nou. Ou dwe peye yon frè $1.99 pou nou relivre l nan 24 èdtan, sinon n ap voye l tounen. Peye la a: https://pake-livrezon.info/fre"],
+ ['Alèt fwod labank','Pa rele nimewo ki nan mesaj la, pa bay okenn kòd. Rele nimewo ki dèyè kat ou.',"Alèt fwod labank ou: Èske se ou ki fè yon acha $892.40 nan ElectroMart? Si se pa ou, rele ekip fwod nou an touswit nan 555-014-2290. Pa bay pèsonn kòd nou pral voye ba ou a."],
+ ['Travay sou entènèt ak tach','Yon vre travay pa janm mande w peye oswa depoze lajan pou w ka touche.',"Bonjou, se Amy, rekritè. Travay sou entènèt nou an peye $200 rive $500 pa jou pou bay nòt sou pwodui lakay ou. Pou debloke pwochen tach yo, ou dwe rechaje 100 USDT anvan, apre sa w ka retire komisyon ou. Ekri m sou WhatsApp."],
+ ['Move nimewo ki tounen kripto','Yon etranje janti ki byen vit kòmanse pale de benefis ak kripto se yon eskwokri, menm si nou gen plizyè semèn n ap pale.',"Bonjou, se David? Oh eskize m, move nimewo! Men ou sanble ou janti. Mwen se Linda, m ap fè komès kripto sou platfòm tonton m nan e m fè 30% chak semèn, benefis garanti. Ou vle m montre w kijan?"],
+ ['Ijans nan fanmi','Rakwoche epi rele fanmi ou sou nimewo ou deja genyen an.',"Granpè, se mwen. Mwen fè yon aksidan machin e m nan pòs lapolis. Mwen bezwen $3,000 pou kosyon kounye a menm. Tanpri pa di manman m ak papa m. Avoka m ap rele w pou di w kijan pou voye lajan kach la."],
+ ['Fenèt avètisman sou òdinatè','Vre avètisman pa janm mande w rele yon nimewo. Fèmen navigatè a oswa rekòmanse òdinatè a.',"AVÈTISMAN! Nou jwenn yon viris sou òdinatè ou e li bloke. Modpas ou ak enfòmasyon labank ou an danje. Pa etenn òdinatè a. Rele sipò teknik kounye a nan 1-800-555-0199 pou debloke l."],
+ ['Moun ki pran pòz gouvènman','IRS ak Social Security pa menase w ak arestasyon e yo pa mande kat kado.',"Administrasyon Sekirite Sosyal: Yo sispann nimewo Sekirite Sosyal ou akoz aktivite sispèk. Pou evite arestasyon, rele ofisye nou an jodi a nan 555-018-2234. Ou ka peye amann lan ak kat kado."],
+ ['Ou genyen yon pri','Si ou dwe peye pou w resevwa yon pri, pa gen okenn pri.',"Konpliman! Ou genyen $850,000 ak yon machin nèf nan Tiraj Nasyonal la. Pou reklame pri ou, peye yon frè tretman $250 nan 48 èdtan. Rele biwo pri nou an nan 555-017-7321."],
+ ['Fo boutik sou entènèt','Gwo rabè ak peye pa Zelle oswa kat kado se siy yon fo boutik.',"Gwo vant paske n ap fèmen! Bòt mak 85% rabè, sèlman $19.99 jodi a. Rete kèk grenn: https://bootsoutlet-sale.shop Peye pa Zelle oswa kat kado pou jwenn 10% rabè anplis."]
+]};
 },
 // the engine's sign texts in this language
-function(AI,AN,AR,Cap,ES,FR,FRN,HI,HIN,HN,HT,KIN_TR,KN,KO,PN,PT,R11_TR,RN,RU,SHOP_TR,ST,STORY_T,TL,TN,VI,VN,ZH,ZN,aN,deN,deP,nom,place){
+function(AI,AN,AR,Cap,ES,FR,FRN,HI,HIN,HN,HT,KIN_TR,KN,KO,PN,PT,R11_TR,R12_TR,RN,RU,SHOP_TR,ST,STORY_T,TL,TN,VI,VN,ZH,ZN,aN,deN,deP,nom,place){
 Object.assign(HT, {
  safeacct:{t:'Li mande w deplase lajan w nan yon kont “an sekirite”',y:'Pa gen okenn vrè bank, biwo gouvènman oswa polisye ki mande w deplase lajan w pou pwoteje l. Se toujou yon eskwokri.'},
  ticket:{t:'Li di ou dwe yon kontravansyon oswa yon amann DMV',y:'FTC avèti mesaj sou kontravansyon an reta, amann DMV oswa lisans sispann se eskwokri. Tribinal ak DMV pa mande w peye pa yon lyen nan mesaj. Tcheke ak DMV oswa tribinal eta w la nan yon nimewo ou deja konnen.'},
@@ -302,6 +316,7 @@ R11_TR.ht = {
   taskpay: {t:'Li mande w peye oswa rechaje anvan ou ka jwenn lajan ou fè', y:'Eskwokri “tach” ak “travay sou entènèt” montre w fo lajan ou fè, epi yo di fòk ou rechaje, depoze oswa peye yon frè oswa yon taks pou debloke tach yo oswa pou retire lajan. Ou pèdi chak peman, epi yo toujou mande plis. Yon vrè travay pa janm fè w peye pou w jwenn peman w.'},
   jobmule: {t:'“Travay” la mande w okipe lajan oswa koli pou yo', y:'Fo travay voye yon chèk pou w depoze epi mande w voye lajan bay yon “founisè”, oswa resevwa koli epi voye yo ankò, oswa fè peman pase nan kont ou. Chèk la ap rebondi apre e w ap dwe bank lan, epi koli yo oswa lajan an souvan se vòlè yo vòlè l, sa ka mete w nan pwoblèm ak lalwa. Pa depoze chèk ni voye lajan oswa koli pou yon patwon ou pa janm rankontre.'}
  };
+R12_TR.ht = {shopsite: {t:'Lyen an se yon magazen sou yon adrès sit ki bon mache e ki dwòl', y:'Fo magazen mete mo tankou “outlet” oswa “sale” sou adrès sit ki bon mache ki fini ak .vip, .top oswa .shop, epi yo ofri pri ki twò bon pou yo vre. Anvan ou achte, chèche non magazen an ak mo “scam” (eskwokri) epi li sa moun di, oswa achte sou yon sit ou deja konnen.'}};
 ST.ht = {
  met:{t:'Li kòmanse ak yon etranje: yon “move nimewo” oswa yon mesaj sou entènèt',y:'Anpil nan eskwokri sa yo kòmanse ak yon mesaj yo voye “pa erè” oswa yon bonjou janti nan men yon moun ou pa janm wè.'},
  affection:{t:'Mo damou ak ti non dous, twò bonè',y:'Lè yo rele w “lanmou mwen” oswa “cheri” apre kèk jou sèlman, sa fè w fè konfyans vit.'},

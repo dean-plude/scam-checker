@@ -2746,6 +2746,96 @@ function r11aKeep(fired, xon, src){
   fired.push({id: to, w: R11W[to], t: o.t, y: o.y, spans: f.spans});
  }
 }
+// r12a: fewer false alarms and misses on payment-app, job and shop messages. Everything r12a adds is behind R12A
+// (same-r12a.js turns it off through r12a-off.js and shows the engine is then exactly engine.pre-r12a.js).
+//  - job: a job sign that rests only on one everyday job phrase ("remote job", "part-time job", "work from home",
+//    "trabajo de medio tiempo") with no money, link, chat app or other warning sign counts 1, not 3 (job news, job fairs).
+//    New: "earn $5 for every 10 products you rate" (pay per product, video, review...).
+//  - payment apps: a shared bill ("your share", "each", "split", "tu parte", "cada uno") is not a sale or a rental, so it
+//    doesn't make the payment-app sign count more; "I'll send the details/tracking/pictures" is not the writer paying; and
+//    a message that only says the writer already sent, or will pay back, counts 1 (no other sign, no ask to pay).
+//  - "payment only in" crypto or gift cards counts 3: honest sellers never insist on these.
+//  - task scams (taskpay): "to withdraw your commission, top up / make a deposit" (English, Spanish, Portuguese, French),
+//    and withdrawals that need a minimum balance you add yourself.
+//  - a new sign, shopsite: a link on a cheap ending (.vip, .top, .shop ...) whose name has a shop word ("outlet", "sale",
+//    "clearance"), in a message about a sale, or any cheap-ending link with a 70-95% discount. Not when the link already
+//    gives the shopname sign (a known brand).
+// Patterns run like the other sign rules. Every gap is bounded.
+const R12A = true;
+const R12_EN = {
+ shopsite: {t:'The link is a shop on a cheap, unusual web address', y:'Fake shops put words like “outlet” or “sale” on cheap web address endings such as .vip, .top or .shop, and offer prices that are too good to be true. Before you buy, look up the shop’s name with the word “scam” and read reviews, or shop on a website you already know.'}
+};
+const R12_TR = {
+ es: {shopsite: {t:'El enlace es una tienda en una dirección web barata e inusual', y:'Las tiendas falsas ponen palabras como “outlet” o “sale” en direcciones web baratas que terminan en .vip, .top o .shop, y ofrecen precios demasiado buenos para ser verdad. Antes de comprar, busque el nombre de la tienda junto con la palabra “estafa” y lea opiniones, o compre en un sitio web que usted ya conoce.'}},
+ vi: {shopsite: {t:'Đường link là một cửa hàng trên địa chỉ web rẻ tiền và lạ', y:'Cửa hàng giả gắn những chữ như “outlet” hay “sale” vào địa chỉ web rẻ tiền có đuôi như .vip, .top hay .shop, và đưa ra giá rẻ khó tin. Trước khi mua, hãy tìm tên cửa hàng kèm chữ “scam” (lừa đảo) và đọc nhận xét, hoặc mua ở trang web quý vị đã biết.'}},
+ zh: {shopsite: {t:'链接是一个用便宜、少见网址的商店', y:'假网店会在.vip、.top或.shop这类便宜的网址结尾上加“outlet”或“sale”之类的词，价格低得令人难以置信。购买前请在网上搜索店名加上“scam”（诈骗）并看看评价，或者到您已经熟悉的网站购物。'}},
+ tl: {shopsite: {t:'Ang link ay isang shop sa mura at kakaibang web address', y:'Naglalagay ang mga pekeng shop ng mga salitang gaya ng “outlet” o “sale” sa murang web address na nagtatapos sa .vip, .top o .shop, at nag-aalok ng presyong napakaganda para maging totoo. Bago bumili, i-search ang pangalan ng shop kasama ang salitang “scam” at basahin ang mga review, o bumili sa website na kilala na ninyo.'}},
+ ko: {shopsite: {t:'링크가 값싸고 흔치 않은 웹 주소에 있는 쇼핑몰입니다', y:'가짜 쇼핑몰은 .vip, .top, .shop 같은 값싼 웹 주소에 “outlet”이나 “sale” 같은 말을 붙이고, 믿기 어려울 만큼 싼 가격을 내세웁니다. 사기 전에 쇼핑몰 이름과 “scam”(사기)을 함께 검색하고 후기를 읽어 보거나, 이미 알고 있는 웹사이트에서 사세요.'}},
+ pt: {shopsite: {t:'O link é uma loja em um endereço de site barato e incomum', y:'Lojas falsas colocam palavras como “outlet” ou “sale” em endereços de site baratos que terminam em .vip, .top ou .shop, e oferecem preços bons demais para ser verdade. Antes de comprar, pesquise o nome da loja junto com a palavra “golpe” e leia avaliações, ou compre em um site que você já conhece.'}},
+ ru: {shopsite: {t:'Ссылка ведёт в магазин на дешёвом, необычном адресе', y:'Поддельные магазины добавляют слова вроде «outlet» или «sale» к дешёвым адресам с окончаниями .vip, .top или .shop и предлагают слишком хорошие цены. Перед покупкой поищите название магазина вместе со словом «мошенники» и почитайте отзывы, или покупайте на сайте, который вы уже знаете.'}},
+ ar: {shopsite: {t:'الرابط متجر على عنوان موقع رخيص وغير مألوف', y:'المتاجر المزيفة تضع كلمات مثل «outlet» أو «sale» على عناوين مواقع رخيصة تنتهي بـ .vip أو .top أو .shop، وتعرض أسعاراً أجمل من أن تكون حقيقية. قبل الشراء، ابحث عن اسم المتجر مع كلمة «scam» (احتيال) واقرأ التقييمات، أو اشترِ من موقع تعرفه.'}},
+ ht: {shopsite: {t:'Lyen an se yon magazen sou yon adrès sit ki bon mache e ki dwòl', y:'Fo magazen mete mo tankou “outlet” oswa “sale” sou adrès sit ki bon mache ki fini ak .vip, .top oswa .shop, epi yo ofri pri ki twò bon pou yo vre. Anvan ou achte, chèche non magazen an ak mo “scam” (eskwokri) epi li sa moun di, oswa achte sou yon sit ou deja konnen.'}},
+ hi: {shopsite: {t:'लिंक किसी सस्ते और अनोखे वेब पते पर बनी दुकान का है', y:'नकली दुकानें .vip, .top या .shop जैसे सस्ते वेब पतों पर “outlet” या “sale” जैसे शब्द लगाती हैं, और ऐसे दाम दिखाती हैं जो सच होने के लिए बहुत अच्छे हैं। खरीदने से पहले दुकान का नाम “धोखा” शब्द के साथ खोजें और समीक्षाएँ पढ़ें, या किसी जानी-पहचानी साइट से खरीदें।'}},
+ fr: {shopsite: {t:'Le lien mène à une boutique sur une adresse web bon marché et inhabituelle', y:'Les fausses boutiques ajoutent des mots comme « outlet » ou « sale » à des adresses web bon marché qui finissent par .vip, .top ou .shop, et offrent des prix trop beaux pour être vrais. Avant d’acheter, cherchez le nom de la boutique avec le mot « arnaque » et lisez les avis, ou achetez sur un site que vous connaissez.'}}
+};
+// the patterns: [id, weight, English, Spanish, {other languages}], merged into the sign of that id when it is there
+const R12RE = [
+ ['job', 3, [
+  "\\b(earn|get paid|receive)\\w* (up to )?\\$ ?\\d[\\d,.]*\\+? ?(usd |dollars )?(per|for (each|every)|each|every) (\\d+ )?(products?|items?|hotels?|posts?|reviews?|ratings?|videos?|clips?|apps?|likes?|movies?|restaurants?)\\b"
+ ], [
+  "\\bgan(e|a|ar|as) \\$ ?\\d[\\d,.]* (dolares )?(por|por cada|cada) (\\d+ )?(productos?|articulos?|hoteles|publicaciones|resenas|calificaciones|videos?|aplicaciones|likes?)\\b"
+ ], {}],
+ ['taskpay', 4, [
+  "\\b(to|in order to|before you can|so (that )?you can) (withdraw|cash out|unlock|release|claim|collect|receive|get)( out)? (all )?(of )?(your |the |my )?(commissions?|earnings|profits?|funds|payouts?|salary|income|winnings)\\b[^.!?\\n]{0,40}\\b(top ?up|top-up|recharge|make (a|an) (deposit|top-?up|recharge)|(?<!direct )deposit|add (funds|money|\\$ ?\\d+))\\b(?! (form|info|information|details|slip|it|them|the (check|cheque)|your (pay)?(check|cheque)))",
+  "\\b(withdraw\\w*|cash(ing)? out|payouts?)\\b[^.!?\\n]{0,60}\\b(minimum|min\\.?|starting|initial|opening) (account |wallet |task )?(balance|deposit|top-?up)\\b[^.!?\\n]{0,80}\\b((you|yourself) (add|deposit|fund|top up|put in|load)|(add|deposit|fund|top up|load|put in)(ed)? (it )?yourself|from your own (money|pocket|funds))\\b"
+ ], [
+  "\\bpara (poder )?(retirar|cobrar|sacar|desbloquear|liberar|recibir)( sus| tus| la| el| las| los| su| tu)? (ganancias|comision(es)?|saldo|dinero|fondos|sueldo|premio)\\b[^.!?\\n]{0,40}\\b(recargu?e\\w*|recarga\\w*|deposite|depositar|haga un deposito|realice un deposito|agregue (fondos|saldo|dinero))\\b"
+ ], {
+  pt:["\\bpara (poder )?(sacar|retirar|resgatar|liberar|desbloquear|receber)( a| o| sua| seu| suas| seus)? (comissao|comissoes|ganhos|saldo|dinheiro|lucros?|salario|premio)\\b"+G+"{0,40}\\b((faca|fazer|realize|efetue) (uma |um )?(recarga|deposito)|recarregue|deposite)\\b"],
+  fr:["\\bpour (pouvoir )?(retirer|debloquer|recuperer|toucher|recevoir)( vos| tes| votre| ton| la| le| les)? (gains|commissions?|argent|fonds|solde|salaire)\\b"+FG+"{0,40}\\b(rechargez|deposez|effectuez un depot|faites un depot|versez)\\b"]
+ }]
+];
+const r12text = id => R12_EN[id] || R11_EN[id] || RULES.find(r => r.id === id);
+if (R12A) for (const [id, w, en, es, x] of R12RE) {
+ const o = r12text(id);
+ const r = {id, w, t: o.t, y: o.y, re: en.map(R).concat(es.map(E))};
+ for (const lg of ['vi','zh','tl','ko','pt','ru','ar','ht','hi','fr']) if (x[lg]) r.re.push(...x[lg].map(s => XL(lg === 'ru' ? RB + '(?:' + s + ')' : lg === 'ar' ? AB + '(?:' + afs(s) + ')' : lg === 'ht' || lg === 'fr' ? fold(s) : lg === 'hi' ? hfs(s) : s, lg)));
+ RULES.push(r);
+}
+// job: an everyday job phrase on its own (each highlight one of these, and only one of them)
+const R12PLAIN = /^(work(ing)? from home|remote (job|position|opportunity)|part[- ]time (job|work|position)|flexible hours|(trabajo|empleo) (de|a) medio tiempo|horario flexible|trabaje desde (su )?casa)$/i;
+const R12MONEY = /(\$|€|£|₹|₱|r\$|usd|usdt) ?\d|\d ?(\$|€|usd|usdt|dollars|dolares|bucks)\b|\b(earn\w*|commissions?|income|salary|per (hour|day|week|task)|a day|daily|weekly|paid|payout|withdraw\w*|crypto|bitcoin|gan(a|e|ar|as|ancias)|comision\w*|ingresos?|sueldo|salario|al dia|por dia|diario)\b/i;
+function r12plainJob(f, text, ft, L, fired){
+ if (L.length || fired.some(g => g !== f && (g.w >= 2 || g.id === 'app'))) return false;
+ const seen = new Set();
+ for (const [a, b] of f.spans) { const s = fold(text.slice(a, b)).toLowerCase().replace(/\s+/g, ' '); if (!R12PLAIN.test(s)) return false; seen.add(s); }
+ return seen.size === 1 && !R12MONEY.test(text) && !R12MONEY.test(ft);
+}
+// payment apps: a shared bill
+const R12SPLIT = {en: /\b(your (share|half|part|portion|cut)|each|apiece|per (person|head)|split (it|the|this)|everyone owes)\b/i, es: /\b((tu|su) (parte|mitad)|cada (uno|una|quien)|por (persona|cabeza)|entre (todos|todas))\b/i};
+// the writer is the one who paid or will pay back (the old exclusion, without "I'll send" followed by things that aren't money)
+const R12PAYER = /\b(i('ll| will)|we('ll| will)|i just|i already) (send|pay|venmo|zelle)\b(?! (you |ya )?(the |my |our |a |an |some |more )?(transport|tracking|details|info|information|pictures?|photos?|pics|address|link|location|keys?|videos?|contract|lease|paperwork|puppy|pup|dog|kitten|item|tickets?|it (to you|over|out)|them (to you|over|out)))/i;
+const R12PAID = {
+ en: s => /\b(i('ve)?|we('ve)?) (just |already )?(sent|paid|zelled|venmoed|venmo'd|transferred)( you| ya| it| the| that| my| our| \$| \d)|\bjust sent (you|ya)\b|\b(i'?ll|i will|let me|can|gonna) pay you back\b|\bsending (it|you)( \$?\d+)? (on|by|via|through|over) (zelle|venmo|cash ?app)\b/i.test(s) && !/\b(send|pay|zelle|venmo|cash ?app|transfer|wire)( it)? (me|us)\b|\bcan you (send|pay|zelle|venmo)\b/i.test(s),
+ es: s => /\b(ya )?(te|le|les) (lo |la |los |las )?(mande|envie|pague|transferi|deposite|pase)\b|\bya (mande|envie|pague|transferi|deposite)\b/i.test(s) && !/\b(mand|envi|pag|transfier|pas|deposit)\w*(me|nos)\b|\bme (puedes|puede|podrias) (mandar|enviar|pagar|pasar)\b/i.test(s),
+ pt: s => /\b(ja )?(te |lhe )?(mandei|enviei|paguei|transferi|fiz (o|um) pix)\b/i.test(s),
+ fr: s => /\bje (t'|vous |lui )?ai (envoye|paye|vire|transfere|fait (le|un) virement)\b/i.test(s),
+ vi: s => /\b(gui|chuyen|tra)\b[^.!?\n]{0,50}\broi\s*(nha|nhe|a|do|ha|nghe|me|[.!,]|$)/i.test(s),
+ zh: s => /我(已经|刚刚?)?(转|付|打|汇)(了)?(给)?(你|您)|已经(转|付)(给)?(你|您)/.test(s),
+ tl: s => /\b(nag-?send|nagpadala|nagbayad|nag-?transfer)\b na (ako|kami)\b|\b(na-?send|naipadala|nabayaran|na-?transfer) ko na\b/i.test(s),
+ ko: s => /(보냈|송금했|이체했|입금했)/.test(s)
+};
+// "payment only in" crypto or gift cards
+const R12HARD = /bitcoin|\bbtc\b|usdt|tether|crypto|cripto|ethereum|gift ?cards?|tarjetas? de regalo|比特币|礼品卡|비트코인|기프트카드|биткоин|крипт|بيتكوين|kat kado|cartes? cadeaux?|cart(ão|ao|ões|oes)[- ]presente/i;
+// shopsite: a shop word in the site's name (alone, or joined to another word), and a sale in the message
+const R12SHOPJ = /^[a-z0-9]{2,}(outlet|outlets|clearance|discount|discounts|deals|factory|sale|sales|official|warehouse)$|^(outlet|clearance|discount|deals|factory|official|warehouse)[a-z0-9]{2,}$/;
+const R12SALE = /\b(sale|sales|clearance|discount|deals?|liquidation|outlet|oferta|ofertas|descuento|rebaja|remate|liquidacion|promocao|desconto|liquidacao|soldes|rabais|promo|giam gia)\b|\d ?%|скидк|распродаж|折|할인|세일|خصم|تخفيض|छूट/i;
+const R12BIG = /\b(7\d|8\d|9[0-5]) ?%/;
+function r12shopSite(l, text, ft){
+ const toks = l.h.split('.').slice(0, -1).join('.').split(/[.-]/);
+ const named = toks.some(t => shopTok(t) || t === 'warehouse' || R12SHOPJ.test(t));
+ return (named && (R12SALE.test(text) || R12SALE.test(ft))) || R12BIG.test(text);
+}
 const KINSQR = {}; for (const lg of Object.keys(KINSQ)) KINSQR[lg] = new RegExp(lg === 'ar' ? afs(KINSQ[lg]) : lg === 'ht' || lg === 'fr' ? fold(KINSQ[lg]) : lg === 'hi' ? hfs(KINSQ[lg]) : KINSQ[lg], 'gi');
 const KINRELF = Object.assign({}, KINREL, {ar: new RegExp(afs(KINREL.ar.source)), hi: new RegExp(hfs(KINREL.hi.source), 'i')});
 // after the sign rules: keep the kintrouble sign only with a relative and secrecy, and only when the family sign didn't fire
@@ -3285,6 +3375,7 @@ for (const lg of Object.keys(TR)) TR[lg].story = STORY_T[lg];
 for (const lg of Object.keys(TR)) Object.assign(TR[lg], SHOP_TR[lg]); // r9a
 for (const lg of Object.keys(TR)) TR[lg].kintrouble = KIN_TR[lg]; // r10a
 if (R11A) for (const lg of Object.keys(TR)) Object.assign(TR[lg], R11_TR[lg]); // r11a
+if (R12A) for (const lg of Object.keys(TR)) Object.assign(TR[lg], R12_TR[lg]); // r12a
 function check(text,lang){
  // Phones type curly quotes (’ “ ”) and no-break spaces; match them like plain ones. Same length, so highlights still line up.
  const NQ=t=>t.replace(/[\u2018\u2019\u201B\u02BC\u2032]/g,"'").replace(/[\u201C\u201D\u201E\u2033]/g,'"').replace(/[\u00A0\u202F]/g,' ');
@@ -3335,6 +3426,8 @@ function check(text,lang){
    else add('lookalike',4,'The link pretends to be '+b[0]+'’s website','It uses the name '+b[0]+' but the website is really '+l.r+'. '+b[0]+'’s real site is '+b[3][0]+'.',sp,{b:b[0],r:l.r,real:b[3][0]});}
   // r9a: a famous brand's name with shop words (nike-outlet.shop) on a site that isn't the brand's
   if(!bl&&!IPV4.test(l.h)&&!NUMHOST.test(l.h)){const sh=shopLook(l.h,l.r,l.tld);if(sh){const a={b:sh[0],r:l.r},o=SHOP_EN.shopname(a);add('shopname',3,o.t,o.y,sp,a);}}
+  // r12a: a shop-like site on a cheap ending, in a message about a sale (not a known brand: that is shopname)
+  if(R12A&&!bl&&TLDS.includes(l.tld)&&!IPV4.test(l.h)&&!NUMHOST.test(l.h)&&!shopLook(l.h,l.r,l.tld)&&r12shopSite(l,text,ft))add('shopsite',2,R12_EN.shopsite.t,R12_EN.shopsite.y,sp);
   if(asks&&!SHORT.includes(l.r)&&!has('lookalike')&&!has('fakename')){
    const mb=brandsInText.find(b=>!b[3].includes(l.r));
    if(mb&&!brandsInText.some(b=>b[3].includes(l.r)))add('mismatch',3,'It says it’s from '+mb[0]+', but the link goes somewhere else','The message names '+mb[0]+' but the link goes to '+l.r+', not '+mb[3][0]+'.',sp,{b:mb[0],r:l.r,real:mb[3][0]});
@@ -3362,7 +3455,7 @@ function check(text,lang){
    const claims=BRANDS.find(b=>b[2].some(k=>local.includes(k)))||(brandsInText.length&&asks?brandsInText[0]:null);
    if(claims||(gov&&asks))add('freemail',3,'It claims to be a company or agency but uses a free email account','The sender is a personal '+r+' address. Real companies and government offices email from their own domain.',sp,{r});
    // r9a: a shop (other shop signs in the text) whose contact is a free email address
-   else if(SHOPIDS.some(has))add('shopmail',1,SHOP_EN.shopmail.t,SHOP_EN.shopmail.y,sp);
+   else if(SHOPIDS.some(has)||(R12A&&has('shopsite')))add('shopmail',1,SHOP_EN.shopmail.t,SHOP_EN.shopmail.y,sp);
   }
  }
  if(H0)for(const f of H0.findings){
@@ -3374,6 +3467,9 @@ function check(text,lang){
  const sto=storyOf(text,lang,{ft,xon,vf,zt,kf,rf,af,hf});
  if(sto.w)add('story',sto.w,STORY_T.en.t,STORY_T.en.y,sto.stages.map(s=>s.span));
  // weights that depend on context
+ // r12a: an everyday job phrase on its own counts 1; "payment only in" crypto or gift cards counts 3
+ if(R12A){const j=fired.find(f=>f.id==='job');if(j&&j.w===3&&r12plainJob(j,text,ft,L,fired))j.w=1;
+  const o=fired.find(f=>f.id==='onlypay');if(o&&o.w<3&&o.spans.some(([a,b])=>R12HARD.test(text.slice(a,b))))o.w=3;}
  const strong=fired.some(f=>f.w>=2&&!['urgent','app','stranger','generic','click','call'].includes(f.id));
  for(const f of fired){
   if(f.id==='urgent'&&(asks&&fired.length>1||L.length))f.w=2;
@@ -3382,7 +3478,7 @@ function check(text,lang){
   if(f.id==='qr'&&(asks&&fired.length>1))f.w=2;
   if(f.id==='notmine'&&(/\b(you can|please)( safely)? ignore (this|it)\b|password (won'?t|will not) (change|be changed)/i.test(text)||/\bpuede ignorar (este|el) (mensaje|correo)\b/i.test(ft)||(xon.ar&&/(يمكنك|بامكانك|يرجي) (تجاهل|ان تتجاهل)/.test(af.s))||(xon.ht&&/\b(ou|w) (ka|mèt|met) (inyore|ignore)\b/i.test(ft))||(xon.hi&&/(ignore kar sakte|अनदेखा कर सकते|इग्नोर कर सकते|नजरअंदाज कर सकते)/i.test(hf.s))||(xon.fr&&/\b(vous pouvez|tu peux) (ignorer|ne pas tenir compte)/i.test(ft))))f.w=0;
   if(f.id==='newnum'&&(has('p2p')||has('gift')||has('wire')||has('crypto')||has('secret')||/\b(mom|mum|mama|dad|papa|grandma|grandpa|granny|nana|auntie?|uncle)\b/i.test(text)||/\b(mami|papi|abuel[oa]|abuelit[oa]|abue|tia|tio)\b/i.test(ft)||(xon.vi&&XFAM.vi.test(vf.s))||(xon.zh&&XFAM.zh.test(zt))||(xon.tl&&XFAM.tl.test(ft))||(xon.ko&&XFAM.ko.test(kf.s))||(xon.pt&&XFAM.pt.test(ft))||(xon.ru&&XFAM.ru.test(rf))||(xon.ar&&XFAM.ar.test(af.s))||(xon.ht&&XFAM.ht.test(ft))||(xon.hi&&XFAM.hi.test(hf.s))||(xon.fr&&XFAM.fr.test(ft))))f.w=3;
-  if(f.id==='p2p'&&(has('rental')||has('pet')||has('onlypay')||/\b(tickets?|for sale|still available|deposit|puppy|puppies|kitten|rent is)\b/i.test(text)||/\b(boletos?|entradas|se vende|en venta|todavia (esta )?disponible|deposito|cachorros?|perritos?|gatitos?|la renta)\b/i.test(ft))&&!/\b(i('ll| will)|we('ll| will)|i just|i already) (send|pay|venmo|zelle)\b/i.test(text)&&!/\b(ya )?(te|le) (lo |los |las )?(mande|envie|pague|pago|devuelvo|hago)\b/i.test(ft))f.w=3;
+  if(f.id==='p2p'&&(has('rental')||has('pet')||has('onlypay')||/\b(tickets?|for sale|still available|deposit|puppy|puppies|kitten|rent is)\b/i.test(text)||/\b(boletos?|entradas|se vende|en venta|todavia (esta )?disponible|deposito|cachorros?|perritos?|gatitos?|la renta)\b/i.test(ft))&&!(R12A?R12PAYER:/\b(i('ll| will)|we('ll| will)|i just|i already) (send|pay|venmo|zelle)\b/i).test(text)&&!/\b(ya )?(te|le) (lo |los |las )?(mande|envie|pague|pago|devuelvo|hago)\b/i.test(ft)&&!(R12A&&!has('rental')&&!has('pet')&&!has('onlypay')&&!has('sellerpay')&&(R12SPLIT.en.test(text)||R12SPLIT.es.test(ft))))f.w=3;
   if(f.id==='invoice'&&(/\b(geek ?squad|norton|mcafee|lifelock|avast)\b/i.test(text)||/\b(did ?n'?t|did not|not) (authori[sz]e|order|make|recogni[sz]e)|\b(refund|cancel|dispute)\b/i.test(text)||/\bno (autorizo|reconoce|hizo|realizo)\b|\b(reembolso|cancelar\w*|disputa\w*)\b/i.test(ft))&&(has('call')||/\b\d{3}[-. )]\d{3}[-. ]\d{4}\b|\b1 ?8\d\d ?\d{3} ?\d{4}\b/.test(text)))f.w=3;
   if(f.id==='charity'&&(/(?<![\w$])\$[A-Za-z][A-Za-z0-9]{3,}\b|cash ?app|gift card|bitcoin|crypto/i.test(text)||/tarjetas? de regalo|cripto/i.test(ft)))f.w=3;
   if(f.id==='stranger'&&(has('invest')||has('crypto')||has('romance')))f.w=2;
@@ -3399,6 +3495,9 @@ function check(text,lang){
   if(f.id==='stranger'&&xon.fr&&/\b(investi\w*|placement\w*|bitcoin|crypto\w*|trading|profit\w*|rendement\w*)\b/i.test(ft))f.w=3;
   if(f.id==='secrecy'&&(has('gift')||has('wire')||has('crypto')||has('p2p')||has('family')||has('kintrouble')||(R11A&&(has('sellerpay')||has('taskpay')))))f.w=3;
  }
+ // r12a: a payment-app sign in a message that only says the writer paid (or will pay back) counts 1
+ if(R12A){const p=fired.find(f=>f.id==='p2p');if(p&&p.w===2&&!fired.some(g=>g!==p&&g.w>=2)){const src=lg=>lg==='en'?text:lg==='vi'?vf.s:lg==='zh'?zt:lg==='ko'?kf.s:ft;
+  if(['en','es'].concat(Object.keys(xon)).some(lg=>R12PAID[lg]&&R12PAID[lg](src(lg))))p.w=1;}}
  const sig=fired.filter(f=>f.w>0||f.note).sort((a,b)=>b.w-a.w);
  const score=sig.reduce((a,f)=>a+f.w,0);
  const max=sig.length?sig[0].w:0;

@@ -1,5 +1,5 @@
 // Is this a scam? phone app: the page text in vi. Made by apps/build-apps.js from page.html; do not edit.
-SCLANG("vi","8c1c4a5e85",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,XL,ES_HTML,ARI){
+SCLANG("vi","da5ae42ea3",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,XL,ES_HTML,ARI){
 XL.vi={
 EX:[
  ['Tin nhắn phí cầu đường',"Massachusetts EZDriveMA: Xe của quý vị còn nợ phí cầu đường $6.99. Để tránh phí trễ hạn $50, hãy thanh toán trong vòng 12 giờ: https://ezdrivema-tolls.top/pay"],
@@ -183,9 +183,23 @@ VCT.vi={h:'Cuộc gọi giả nghe giống giọng người thân',p:'Kẻ gian 
 SWW.vi={a:['đỏ','vàng','xanh','tím','hồng','trắng','nhỏ','vui','ngoan','xinh','thơm','ngọt','tròn','mềm','sáng','hiền','nâu','bạc'],b:['mèo','hoa','sao','trăng','mây','lá','chim','bánh','cam','chuối','đào','sen','ngựa','thỏ','ếch','nấm','xoài','dừa'],f:(a,b)=>b+' '+a};
 SMPL.vi={btn:'Chế độ đơn giản',full:'Trang đầy đủ',label:'Dán tin nhắn vào đây',check:'Kiểm tra',empty:'Hãy dán một tin nhắn vào ô trước.',why:'Vì sao:',all:'Xem tất cả',
  v:[['Không thấy dấu hiệu cảnh báo','Vẫn có thể là lừa đảo. Nếu bị đòi tiền, hãy kiểm tra trước.'],['Hãy cẩn thận một chút','Hãy kiểm tra bằng cách khác trước khi làm gì.'],['Có dấu hiệu cảnh báo','Đừng trả lời, đừng bấm, đừng trả tiền cho đến khi kiểm tra.'],['Có lẽ là lừa đảo','Đừng trả lời, đừng bấm vào, đừng trả tiền.']]};
+R12BT.vi={offer:'Chữ quá nhỏ hay có quá nhiều nút? Chế độ đơn giản có chữ to hơn và ít nút hơn.',yes:'Có, chuyển',no:'Không, cảm ơn',
+ now:'Các kiểu lừa đảo đang phổ biến',nowNote:'Đây là ví dụ bịa ra, không phải tin nhắn thật. Bấm “Kiểm tra ví dụ này” để đưa ví dụ vào ô và xem các dấu hiệu cảnh báo.',date:'Danh sách cập nhật tháng 12 năm 2026',btn:'Kiểm tra ví dụ này',
+ items:[
+ ['Tin nhắn đòi phí cầu đường','Cơ quan thu phí không nhắn tin gửi đường link bắt trả tiền ngay. Hãy tự vào trang chính thức để xem tài khoản.',"Thông báo phí cầu đường: Xe của quý khách còn nợ phí cầu đường $4.15. Hãy thanh toán trước tối nay để tránh phí trễ hạn $45 và bị treo bằng lái: https://phi-cauduong.top/thanhtoan"],
+ ['Phí giao hàng','Công ty giao hàng không nhắn tin đòi trả một khoản phí nhỏ. Khoản phí nhỏ đó là để lấy số thẻ của bạn.',"Giao hàng không thành công: bưu kiện của quý khách đang bị giữ tại kho. Vui lòng trả phí giao lại $1.99 trong vòng 24 giờ, nếu không sẽ bị trả lại người gửi. Thanh toán tại: https://giaohang-lai.info/phi"],
+ ['Cảnh báo gian lận từ ngân hàng','Đừng gọi số trong tin nhắn và đừng đưa mã cho ai. Hãy gọi số ở mặt sau thẻ của bạn.',"Cảnh báo gian lận từ ngân hàng của quý khách: Quý khách có mua hàng $892.40 tại ElectroMart không? Nếu không phải quý khách, hãy gọi ngay bộ phận chống gian lận số 555-014-2290. Không được cho ai biết mã chúng tôi gửi."],
+ ['Việc làm online làm nhiệm vụ','Việc làm thật không bao giờ bắt bạn trả tiền hay nạp tiền để được trả lương.',"Chào bạn, mình là Amy, bên tuyển dụng. Việc làm online của chúng tôi trả $200 đến $500 mỗi ngày để đánh giá sản phẩm tại nhà. Để mở khóa nhiệm vụ tiếp theo, bạn cần nạp trước 100 USDT, sau đó mới rút được hoa hồng. Nhắn mình qua WhatsApp nhé."],
+ ['Nhắn nhầm số rồi rủ đầu tư tiền ảo','Người lạ thân thiện rồi sớm nói chuyện lời lãi tiền ảo là lừa đảo, dù đã nhắn tin nhiều tuần.',"Chào anh, có phải anh David không? Ôi xin lỗi, em nhắn nhầm số! Nhưng anh có vẻ dễ thương. Em là Linda, em đầu tư tiền ảo trên nền tảng của chú em, lời 30% mỗi tuần, bảo đảm có lời. Anh muốn em chỉ cho không?"],
+ ['Người nhà gặp nạn','Hãy cúp máy và gọi người nhà theo số bạn đã có.',"Ông ơi, con đây. Con bị tai nạn xe và đang ở đồn cảnh sát. Con cần $3,000 tiền bảo lãnh ngay bây giờ. Ông đừng nói với ba mẹ con nha. Luật sư của con sẽ gọi ông để chỉ cách gửi tiền mặt."],
+ ['Cửa sổ cảnh báo trên máy tính','Cảnh báo thật không bao giờ bắt bạn gọi một số điện thoại. Hãy đóng trình duyệt hoặc khởi động lại máy.',"CẢNH BÁO! Máy tính của bạn đã bị khóa. Phát hiện virus, mật khẩu và thông tin ngân hàng của bạn đang gặp nguy hiểm. Không được tắt máy. Hãy gọi ngay hỗ trợ kỹ thuật số 1-800-555-0199 để mở khóa."],
+ ['Giả danh cơ quan chính phủ','IRS và Sở An Sinh Xã Hội không dọa bắt và không đòi trả bằng thẻ quà tặng.',"Sở An Sinh Xã Hội: Số An Sinh Xã Hội của quý vị đã bị đình chỉ vì có hoạt động đáng ngờ. Để tránh bị bắt, hãy gọi nhân viên của chúng tôi hôm nay số 555-018-2234. Quý vị có thể trả tiền phạt bằng thẻ quà tặng."],
+ ['Trúng thưởng','Nếu phải trả tiền mới nhận được giải thì không có giải nào cả.',"Chúc mừng! Quý khách đã trúng thưởng $850,000 và một chiếc xe mới trong chương trình Rút Thăm Quốc Gia. Để nhận giải, hãy trả phí thủ tục $250 trong vòng 48 giờ. Gọi văn phòng giải thưởng số 555-017-7321."],
+ ['Cửa hàng online giả','Giảm giá quá nhiều và bắt trả bằng Zelle hay thẻ quà tặng là dấu hiệu cửa hàng giả.',"Xả kho đóng cửa! Giày bốt hàng hiệu giảm 85%, chỉ $19.99 hôm nay. Sắp hết hàng: https://giay-giamgia.shop Trả bằng Zelle hoặc thẻ quà tặng được giảm thêm 10%."]
+]};
 },
 // the engine's sign texts in this language
-function(AI,AN,AR,Cap,ES,FR,FRN,HI,HIN,HN,HT,KIN_TR,KN,KO,PN,PT,R11_TR,RN,RU,SHOP_TR,ST,STORY_T,TL,TN,VI,VN,ZH,ZN,aN,deN,deP,nom,place){
+function(AI,AN,AR,Cap,ES,FR,FRN,HI,HIN,HN,HT,KIN_TR,KN,KO,PN,PT,R11_TR,R12_TR,RN,RU,SHOP_TR,ST,STORY_T,TL,TN,VI,VN,ZH,ZN,aN,deN,deP,nom,place){
 Object.assign(VI, {
  safeacct:{t:'Bảo quý vị chuyển tiền sang một tài khoản “an toàn”',y:'Không có ngân hàng, cơ quan hay cảnh sát thật nào bảo quý vị chuyển tiền để bảo vệ tiền. Đây luôn là lừa đảo.'},
  ticket:{t:'Nói quý vị còn nợ tiền phạt giao thông hoặc tiền phạt của DMV',y:'FTC cảnh báo rằng tin nhắn về giấy phạt quá hạn, tiền phạt DMV hay bị treo bằng lái là lừa đảo. Tòa án và DMV không đòi trả tiền qua đường link trong tin nhắn. Hãy hỏi DMV hoặc tòa án của tiểu bang qua số điện thoại quý vị đã biết.'},
@@ -279,6 +293,7 @@ R11_TR.vi = {
   taskpay: {t:'Bảo quý vị trả tiền hoặc nạp tiền trước rồi mới rút được tiền kiếm được', y:'Lừa đảo “làm nhiệm vụ” và “việc làm online” cho quý vị thấy tiền lời giả, rồi nói phải nạp tiền, đặt cọc hoặc trả phí hay thuế để mở khóa nhiệm vụ hoặc rút tiền. Mỗi lần trả là mất, và họ luôn đòi thêm. Việc làm thật không bao giờ bắt quý vị trả tiền để được trả lương.'},
   jobmule: {t:'“Công việc” bảo quý vị nhận tiền hoặc hàng rồi chuyển đi giúp họ', y:'Việc làm giả gửi cho quý vị một tấm séc để gửi vào ngân hàng rồi bảo chuyển tiền cho “nhà cung cấp”, hoặc nhận và gửi lại hàng hóa, hoặc cho tiền đi qua tài khoản của quý vị. Tấm séc sau đó bị trả lại và quý vị nợ ngân hàng; hàng và tiền thường là đồ ăn cắp, có thể làm quý vị gặp rắc rối pháp lý. Đừng gửi séc hay chuyển tiền, hàng hóa giúp chủ mà quý vị chưa gặp mặt.'}
  };
+R12_TR.vi = {shopsite: {t:'Đường link là một cửa hàng trên địa chỉ web rẻ tiền và lạ', y:'Cửa hàng giả gắn những chữ như “outlet” hay “sale” vào địa chỉ web rẻ tiền có đuôi như .vip, .top hay .shop, và đưa ra giá rẻ khó tin. Trước khi mua, hãy tìm tên cửa hàng kèm chữ “scam” (lừa đảo) và đọc nhận xét, hoặc mua ở trang web quý vị đã biết.'}};
 ST.vi = {
   met:{t:'Bắt đầu từ một người lạ: “nhắn nhầm số” hoặc làm quen trên mạng',y:'Nhiều vụ lừa kiểu này bắt đầu bằng một tin nhắn nhầm hoặc lời chào thân thiện từ người quý vị chưa từng gặp.'},
   affection:{t:'Lời ngọt ngào và gọi tên thân mật rất sớm',y:'Mới vài ngày đã gọi “em yêu”, “anh yêu” hay “người thương” để lấy lòng tin thật nhanh.'},
