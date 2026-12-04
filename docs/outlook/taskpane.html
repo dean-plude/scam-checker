@@ -579,6 +579,145 @@ for (const r of RULES) if (XRE.ht[r.id]) r.re.push(...XRE.ht[r.id].map(s => XL(f
 NEGX.ht = /(\bpa|\bpa janm|\bpesonn|\bjanm)\s+((janm|bay|voye|pataje|di|pesonn|ka|dwe)\s+)*$/;
 // Haitian words that English, Spanish, Portuguese and Tagalog don't use (checked on the folded copy)
 const HTW = /\b(mwen|nou|yon|kounye|lajan|kob|tanpri|mesi|anpil|bezwen|konnen|voye|peye|labank|jodi|demen|rele|travay|lakay|avek|epi|kijan|poukisa|fanmi|pitit|manmi|nimewo|dola|kont|kod|pou|ki|sa a|ou a|ap|bonjou|felisitasyon|edtan|frè|fre|pake|ozetazini|ayiti)\b/gi;
+// r10b: Hindi and French. Hindi patterns run on a folded copy of the accent-folded text: no nukta (क़ → क, ड़ → ड),
+// chandrabindu → anusvara (हूँ → हूं), no zero-width joiners, Devanagari digits → 0-9, with a map back to the original
+// positions for highlights. Each pattern is written in ordinary spelling and folded the same way when it is added. Hindi
+// patterns cover Devanagari and the common Romanized Hindi (Hinglish) spellings ("aapka account block ho gaya", "OTP share
+// karein"). French patterns run on the accent-folded copy like Spanish and Haitian Creole (é è ê à ç fold to e a c) and
+// are written without accents; they cover US and Canadian French (Interac, Agence du revenu). Each set runs only when the
+// page is in that language or the text is written in it, so other results never change. Every gap is bounded.
+function hfold(t){
+ let s='',map=[];
+ for(let i=0;i<t.length;i++){
+  const c=t.charCodeAt(i);
+  if(c===0x93C||c===0x200C||c===0x200D)continue;
+  let o=t[i];
+  if(c>=0x958&&c<=0x95F)o='कखगजडढफय'[c-0x958];
+  else if(c===0x901)o='ं';
+  else if(c>=0x966&&c<=0x96F)o=String.fromCharCode(48+c-0x966);
+  s+=o;map.push(i);
+ }
+ return {s,map};
+}
+const hfs = s => hfold(s).s;
+const IG = '[^.!?।\\n]';
+// a gap that doesn't cross a "don't" (मत, न, नहीं, mat, na, nahi): "OTP किसी को न बताएं" is the safe kind
+const IGN = '(?:(?!मत|नही|(?<![\\u0900-\\u097F])न(?![\\u0900-\\u097F])|\\bmat\\b|\\bnahi|\\bna\\b)[^.!?।\\n])';
+const IV_SEND = 'भेजें|भेजो|भेजिए|भेजिये|भेज दो|भेज दें|भेज दीजिए|भेज दीजिये|भेज देना|bhejo|bhejein|bhejen|bhejiye|bhej do|bhej dein|bhej dijiye|bhej dena|send karo|send karein|send kar do';
+const IV_TELL = 'बताएं|बताओ|बताइए|बताइये|बता दो|बता दें|बता दीजिए|बता दीजिये|बोलो|बोलिए|पढ़कर सुनाइए|batao|bataiye|bataye|batayein|bata do|bata dein|bata dijiye|bolo|boliye|padh ke sunao|padhkar sunao';
+const IV_SHARE = 'शेयर करें|शेयर करो|शेयर कीजिए|शेयर कीजिये|शेयर कर दें|शेयर कर दो|साझा करें|साझा कीजिए|share karein|share karen|share kare|share karo|share kijiye|share kar do|share kar dein|share kar dijiye';
+const IV_GIVE = 'दीजिए|दीजिये|दे दो|दे दें|दे दीजिए|दे दीजिये|dijiye|de do|de dein|de dijiye';
+const ICODE = 'ओटीपी|otp|कोड|code|पिन|pin|पासवर्ड|password|सीवीवी|cvv|कार्ड नंबर|card number|card no|आधार नंबर|aadhaar number|aadhar number|पैन नंबर|ssn|सोशल सिक्योरिटी नंबर|social security number';
+const IMONEY = '(पैसे|पैसा|रुपये|रुपए|रुपया|डॉलर|paise|paisa|pese|rupaye|rupay|rupees|rs\\.?|dollar|dollars|\\$ ?\\d|₹ ?\\d)';
+XRE.hi = {
+ safeacct:["(सुरक्षित|सेफ|safe|secure|सरकारी|sarkari|आरबीआई|rbi)( के| ke)? (खाते|खाता|अकाउंट|account)"+IG+"{0,30}(ट्रांसफर|जमा|भेज|डाल|transfer|jama|bhej|daal|dal)","(ट्रांसफर|जमा|भेज|transfer|jama|bhej)"+IG+"{0,40}(सुरक्षित|सेफ|safe|secure|सरकारी|आरबीआई|rbi) (खाते|खाता|अकाउंट|account)","(पैसे|पैसा|paise|रकम|rakam|raqam)"+IG+"{0,30}(सुरक्षित|safe) (रखने|करने|rakhne|karne) (के लिए|ke liye)"],
+ official:["(पुलिस|police|सीबीआई|cbi|क्राइम ब्रांच|crime branch|कस्टम्स|कस्टम|customs|नारकोटिक्स|narcotics|एनसीबी|ncb|आयकर विभाग|income tax|irs|uscis|इमिग्रेशन|immigration|दूतावास|एम्बेसी|embassy|ट्राई|trai|साइबर सेल|cyber cell|साइबर क्राइम|cyber crime)"+IG+"{0,60}(मनी लॉन्ड्रिंग|money laundering|ड्रग्स|drugs|गिरफ्तार|giraftar|giraftaar|arrest|अरेस्ट|वारंट|warrant|केस दर्ज|case darj|case file|एफआईआर|fir|जांच|jaanch|janch|investigation|डिपोर्ट|deport|अवैध|illegal|डिजिटल अरेस्ट|digital arrest|गड़बड़ी|gadbadi)","(डिजिटल अरेस्ट|digital arrest)","(पार्सल|parcel|पैकेट|packet|कूरियर|courier)"+IG+"{0,60}(ड्रग्स|drugs|पासपोर्ट|passport|अवैध|illegal|ज़ब्त|jabt|zabt|seize)","(मैं|main|mai|हम|hum) (सीबीआई|cbi|पुलिस|police|कस्टम्स|customs|आयकर|income tax|irs|uscis|ट्राई|trai)"+IG+"{0,30}(से|se|अधिकारी|officer|ऑफिसर|inspector|इंस्पेक्टर)"],
+ secret:["("+ICODE+")"+IGN+"{0,40}("+IV_SEND+"|"+IV_TELL+"|"+IV_SHARE+"|"+IV_GIVE+")","("+IV_SEND+"|"+IV_TELL+"|"+IV_SHARE+") (वह |वो |wo |woh |apna |अपना )?(ओटीपी|otp|कोड|code|पिन|pin|पासवर्ड|password)"],
+ gift:["(गिफ्ट कार्ड|गिफ्ट कार्ड्स|gift card|gift cards|giftcard|गूगल प्ले|google play|आईट्यून्स|itunes|steam|स्टीम|ऐप्पल कार्ड|एप्पल कार्ड|apple card)"+IG+"{0,60}(खरीदें|खरीदो|खरीदिए|खरीद कर|खरीदकर|khareedo|kharido|khareed kar|kharid kar|khareedein|kharidein|khareed ke|kharid ke|भेजें|भेजो|भेजिए|bhejo|bhejiye|bhejein|से करें|से भुगतान|se karein|se pay|के नंबर|ke number|का कोड|ka code|के कोड|ke code)","(भुगतान|पेमेंट|payment|pay)"+IG+"{0,30}(गिफ्ट कार्ड|gift card)","(कार्ड|card) (के|का|ke|ka) (पीछे|peeche|piche|pichhe)"+IG+"{0,30}(कोड|code|फोटो|photo)","(कार्ड|card) (के|का|ke|ka) (पीछे|peeche|piche|pichhe)"+IG+"{0,15}(नंबर|number)"+IG+"{0,15}(भेज|bhej|बता|bata|फोटो|photo)"],
+ crypto:["(बिटकॉइन|bitcoin) (एटीएम|atm|मशीन|machine)","(निवेश करें|निवेश करो|invest karein|invest karo|invest kare|जमा करें|jama karein|jama karo|भेजें|bhejo|bhejein|खरीदें|khareedo|kharido|deposit karein|deposit karo)"+IG+"{0,30}(बिटकॉइन|bitcoin|btc|क्रिप्टो|crypto|usdt|यूएसडीटी|tether)","(बिटकॉइन|bitcoin|btc|क्रिप्टो|crypto|usdt|यूएसडीटी)"+IG+"{0,40}(में निवेश करें|mein invest karein|mein invest karo|में भेजें|mein bhejo|me bhejo|में जमा करें|mein jama karein|deposit karein|deposit karo|jama karein|jama karo)"],
+ wire:["(वेस्टर्न यूनियन|मनीग्राम)","(कूरियर|courier|आदमी|aadmi|बंदा|banda)"+IG+"{0,30}(पैसे|paise|कैश|cash|नकद|nakad) (लेने|lene) (आएगा|aayega|ayega|aaega)","(सारे|सारा|saare|sare|पूरे|poore|pure) (पैसे|paise|पैसा|paisa) (निकाल|nikal)"],
+ threat:["(गिरफ्तार|giraftar|giraftaar|arrest|अरेस्ट)"+IG+"{0,20}(कर लिया जाएगा|किया जाएगा|किया जायेगा|हो जाएंगे|हो जाओगे|करेगी|करेंगे|कर लेंगे|karegi|karenge|kar lenge|ho jaoge|ho jayenge|kiya jayega|kar liya jayega)","(डिपोर्ट|deport|निर्वासित)"+IG+"{0,20}(कर दिया जाएगा|किया जाएगा|कर दिए जाएंगे|kar diya jayega|kiya jayega|ho jaoge|कर देंगे|kar denge|हो जाएंगे|ho jayenge)","(खाता|खाते|अकाउंट|account|सिम|sim|नंबर|number|कनेक्शन|connection)"+IG+"{0,30}(ब्लॉक|block|बंद|band|निलंबित|suspend|फ्रीज|freeze)"+IG+"{0,10}(हो जाएगा|हो जाएगी|हो गया|हो गयी|हो गई|कर दिया|कर दी|किया जाएगा|ho jayega|ho jaayega|ho jayegi|ho gaya|ho gayi|kar diya|kar di|kiya jayega)","(वारंट|warrant)","(डिजिटल अरेस्ट|digital arrest)"],
+ delivery:["(पार्सल|parcel|पैकेज|package|शिपमेंट|shipment|ऑर्डर|order)"+IG+"{0,50}(रुका|रोका|रोक दिया|अटका|ruka|roka|atka|पता अधूरा|अधूरे पते|adhura|गलत पता|galat pata|डिलीवर नहीं|deliver nahi|कस्टम ड्यूटी|custom duty|डिलीवरी शुल्क|डिलीवरी चार्ज|delivery charge|delivery fee|redelivery|री-डिलीवरी)"],
+ toll:["(टोल|toll|ई-?जेड ?पास|ez ?pass|sunpass)"+IG+"{0,40}(बकाया|bakaya|बाकी|baki|baaki|जुर्माना|jurmana|unpaid|अदा नहीं)","(फास्टैग|fastag)"+IG+"{0,40}(केवाईसी|kyc|ब्लॉक|block|बंद|band)"],
+ ticket:["(चालान|challan|ट्रैफिक टिकट|traffic ticket)"+IG+"{0,40}(भुगतान|भरें|भर दें|bharein|bhar do|pay|लाइसेंस|license|निलंबित|suspend|बकाया|pending|लंबित)","(लाइसेंस|license|ड्राइविंग लाइसेंस) (निलंबित|रद्द|suspend|cancel)"],
+ prize:["(आपने|aapne|apne|आप ने|aap)"+IG+"{0,30}(लॉटरी|lottery|इनाम|inaam|prize|प्राइज|लाख|lakh|करोड़|crore|रुपये|rupaye|rupay|\\$|डॉलर|dollar|आईफोन|iphone|कार|car)"+IG+"{0,20}(जीते|जीता|जीती|जीत लिए|जीत लिया|jeete|jeeta|jeeti|jite|jita|jeet liye|jeet liya)","(लॉटरी|lottery|kbc|केबीसी|कौन बनेगा करोड़पति|kaun banega crorepati|lucky draw|लकी ड्रॉ|इनामी)"+IG+"{0,60}(जीत|jeet|jit|विजेता|winner|लगी|lagi|निकली|nikli|चुने गए|chune gaye|selected)","(बधाई|badhai|मुबारक|mubarak|congratulations|congrats)"+IG+"{0,60}(लॉटरी|lottery|इनाम|inaam|prize|प्राइज|लाख|lakh|करोड़|crore|cash prize|चुने गए|chune gaye|selected|lucky)"],
+ fee:["(पाने|लेने|प्राप्त करने|निकालने|छुड़ाने|पाने|paane|pane|lene|nikalne|prapt karne|chhudane|release karne|unlock karne)"+IG+"{0,10}(के लिए|ke liye|ke liy)"+IG+"{0,40}(फीस|fee|शुल्क|shulk|चार्ज|charge|टैक्स|tax|जीएसटी|gst)","(फीस|fee|शुल्क|shulk|चार्ज|charge|टैक्स|tax)"+IG+"{0,40}(पाने|लेने|प्राप्त करने|निकालने|paane|lene|nikalne|prapt karne) (के लिए|ke liye)","(लॉटरी|lottery|इनाम|inaam|prize|लोन|loan|नौकरी|naukri|job|रिफंड|refund|वीज़ा|visa|ग्रीन कार्ड|green card)"+IG+"{0,60}(प्रोसेसिंग फीस|processing fee|registration fee|रजिस्ट्रेशन फीस|शुल्क|shulk)"+IG+"{0,30}(जमा|jama|भरें|bharein|भेजें|bhejein|bhejo|पे करें|pay karein|pay karo)"],
+ family:["(मम्मी|माँ|मां|पापा|नानी|नाना|दादी|दादा|mummy|mumma|mom|maa|papa|nani|dadi|dada|nana)[, ]+(मैं हूं|मैं हूँ|मैं बोल रहा|मैं बोल रही|main hoon|main hun|main hu|mai hu|mai hoon|main bol raha|main bol rahi)","(मैं|main|mai) (मुसीबत|musibat|museebat|परेशानी|pareshani|problem|प्रॉब्लम|जेल|jail|अस्पताल|hospital|थाने|thane|हवालात|lockup)( में| mein| me)[^\\n]{0,100}(पैसे|पैसा|paise|रुपये|rupaye|\\$|डॉलर|dollar|भेज|bhej|चाहिए|chahiye|जमानत|zamanat|jamanat|वकील|vakil|wakil)","(एक्सीडेंट|accident|दुर्घटना)[^\\n]{0,100}(पैसे|paise|\\$|चाहिए|chahiye|भेज|bhej|जमानत|jamanat|zamanat)","(पुलिस|police) (ने )?(पकड़ लिया|पकड़ा|गिरफ्तार कर|pakad liya|pakda|arrest kar)[^\\n]{0,100}(पैसे|paise|\\$|चाहिए|chahiye|भेज|bhej|जमानत|jamanat|zamanat)"],
+ newnum:["(नया नंबर|नए नंबर|naya number|naye number|naya no)","(मेरा|mera) (फोन|फ़ोन|phone|mobile|मोबाइल)"+IG+"{0,10}(खो गया|टूट गया|गिर गया|चोरी हो गया|खराब हो गया|kho gaya|toot gaya|tut gaya|gir gaya|chori ho gaya|kharab ho gaya)"],
+ invest:["\\d+([.,]\\d+)?\\s?%"+IG+"{0,20}(रोज़|रोज|roz|rozana|daily|प्रतिदिन|हर दिन|har din|हर हफ्ते|har hafte|har week|weekly|साप्ताहिक|हर महीने|har mahine|monthly|रिटर्न|return|मुनाफा|munafa|profit)","(गारंटीड|गारंटी|guaranteed|guarantee|पक्का|pakka|फिक्स्ड|fixed)"+IG+"{0,20}(रिटर्न|return|मुनाफा|munafa|profit|प्रॉफिट|लाभ|labh|कमाई|kamai)","(कोई|koi|zero|ज़ीरो|बिना|bina|no) (रिस्क|risk|जोखिम|jokhim)","(स्टॉक|stock|शेयर मार्केट|share market|ट्रेडिंग|trading|आईपीओ|ipo|क्रिप्टो|crypto|निवेश|investment|vip)"+IG+"{0,20}(ग्रुप|group|क्लब|club)"],
+ job:["(लाइक|like|सब्सक्राइब|subscribe|रिव्यू|review|रेटिंग|rating|वीडियो देख|video dekh)"+IG+"{0,60}(रुपये|रुपए|rupaye|rupay|rs|₹|\\$|डॉलर|dollar|कमाएं|kamayein|kamaye|kamao|कमाओ|कमाई|kamai)","(घर बैठे|ghar baithe|ghar se kaam|work from home|पार्ट टाइम|part time|part-time)"+IG+"{0,80}(रुपये|rupaye|₹|\\$|कमाएं|kamayein|kamao|कमाओ|कमाई|kamai|अनुभव नहीं|anubhav nahi|experience nahi|no experience)","(हर|har|प्रति|prati|per) (टास्क|task|लाइक|like|वीडियो|video|रिव्यू|review)"+IG+"{0,20}(\\d|रुपये|rupaye|\\$)"],
+ recovery:["(खोए|खोया|डूबे|डूबा|ठगे|लूटे|khoye|khoya|dube|doobe|thage)"+IG+"{0,20}(पैसे|paise|रकम|rakam|फंड|funds)"+IG+"{0,30}(वापस|wapas|vapas|रिकवर|recover)","(पैसे|paise|रकम|funds)"+IG+"{0,20}(वापस दिला|wapas dila|vapas dila|रिकवर कर|recover kar)"],
+ overpay:["(गलती से|galti se|ज़्यादा|ज्यादा|zyada|jyada|extra|एक्स्ट्रा)"+IG+"{0,40}"+IMONEY+IG+"{0,40}(भेज दिए|भेजे|bhej diye|transfer|ट्रांसफर|आ गए|aa gaye)[^\\n]{0,80}(वापस|wapas|vapas|लौटा|lauta|return)"],
+ tech:["(वायरस|virus|हैक|hack|मैलवेयर|malware)"+IG+"{0,40}(कंप्यूटर|computer|मोबाइल|mobile|फोन|phone|डिवाइस|device|अकाउंट|account|लैपटॉप|laptop)","(कंप्यूटर|computer|मोबाइल|फोन|phone|device|डिवाइस|लैपटॉप|laptop)"+IG+"{0,30}(वायरस|virus|हैक|hack)","(माइक्रोसॉफ्ट|microsoft|एप्पल|ऐप्पल|apple|विंडोज|windows) (सपोर्ट|support|टेक्निकल|technical|टेक सपोर्ट|tech support)"],
+ remote:["(एनीडेस्क|anydesk|टीमव्यूअर|teamviewer|quick ?support|क्विक सपोर्ट|rustdesk|स्क्रीन शेयर|screen share)"],
+ p2p:["(zelle|cash ?app|venmo|कैश ऐप|वेनमो)"+IG+"{0,20}(कर दो|कर दीजिए|कर दें|करें|kar do|kar dijiye|kar dein|karein|karo|से भेजें|से भेजो|se bhejo|se bhejein|se bhej do|पर भेजें|par bhejo|se pay karo|se payment karo|se payment karein)","(भेजें|भेजो|bhejo|bhejein|bhej do|पे करें|pay karo|pay karein)"+IG+"{0,30}(zelle|cash ?app|venmo)"],
+ fraud:["(संदिग्ध|sandigdh|suspicious|अनधिकृत|unauthorized|असामान्य|unusual) (गतिविधि|गतिविधियों|लेनदेन|लेन-देन|ट्रांजैक्शन|transaction|activity|लॉगिन|login|खरीद)","(गतिविधि|लेनदेन|ट्रांजैक्शन|transaction|activity)"+IG+"{0,10}(संदिग्ध|suspicious)"],
+ notmine:["(अगर|agar|यदि|yadi)"+IG+"{0,20}(आपने नहीं|आप ने नहीं|aapne nahi|apne nahi|aapne nahin)"+IG+"{0,10}(किया|की|किए|kiya|ki|kiye)"],
+ verify:["(केवाईसी|kyc)"+IG+"{0,30}(अपडेट|update|पूरा करें|पूरी करें|verify|वेरिफाई|सत्यापित)","(अपनी|apni|आपकी|aapki) (जानकारी|jankari|jaankari|details|डिटेल्स|पहचान|pehchan)"+IG+"{0,20}(सत्यापित|verify|वेरिफाई|अपडेट|update|confirm|कन्फर्म)","(खाता|खाते|अकाउंट|account)"+IG+"{0,20}(सत्यापित करें|verify karein|verify karo|वेरिफाई करें)"],
+ secrecy:["(किसी को|kisi ko|किसी से|kisi se)"+IG+"{0,10}(मत|न|नहीं|nahi|mat|na) ?(बताना|बताइए|बताइये|बताएं|बताओ|batana|bataiye|batao|bataye|कहना|kehna|बोलना|bolna)","(मम्मी|पापा|घर वालों|घरवालों|परिवार|बैंक|mummy|papa|ghar walon|gharwalon|parivar|bank|family)"+IG+"{0,15}(को|ko|से|se)"+IG+"{0,5}(मत|न|mat|na|nahi) ?(बताना|बताइए|बताएं|बताओ|batana|bataiye|batao|kehna|bolna)","(गुप्त|gupt|secret|सीक्रेट) (रखें|रखना|रखिए|रखो|rakhna|rakhein|rakho|rakhiye)"],
+ relief:["(सरकारी|sarkari|government)"+IG+"{0,10}(योजना|yojana|सहायता|sahayata|मदद|madad|grant|ग्रांट|सब्सिडी|subsidy)"+IG+"{0,40}(पात्र|eligible|मिलेगी|milegi|मिलेगा|milega|स्वीकृत|approved|पंजीकरण|registration)"],
+ romance:["(सैनिक|फौजी|fauji|soldier|आर्मी ऑफिसर|army officer|डॉक्टर|doctor|इंजीनियर|engineer)"+IG+"{0,40}(विदेश|videsh|abroad|सीरिया|syria|यूएन मिशन|un mission|ऑयल रिग|oil rig)","(वीडियो कॉल|video call) (नहीं कर सकता|नहीं कर सकती|nahi kar sakta|nahi kar sakti)"],
+ utility:["(बिजली|bijli|इलेक्ट्रिसिटी|electricity|लाइट|light|गैस|gas|पानी|pani)"+IG+"{0,40}(काट दी जाएगी|काट दी जायेगी|काट दिया जाएगा|काट दिया जायेगा|कट जाएगी|कट जाएगा|काटी जाएगी|kaat di jayegi|kat di jayegi|kat jayegi|kaat diya jayega|kat diya jayega|kat jayega|disconnect)","(बिजली|bijli) (बिल|bill)"+IG+"{0,60}(अपडेट नहीं|update nahi|बकाया|bakaya)"],
+ taxref:["(टैक्स|tax|आयकर|income tax|irs) (रिफंड|refund|वापसी)"+IG+"{0,30}(पेंडिंग|pending|लंबित|तैयार|taiyar|मंजूर|approved|क्लिक|click|claim|क्लेम)"],
+ loan:["(लोन|loan|ऋण)"+IG+"{0,30}(मंजूर|स्वीकृत|approved|approve|pre-?approved|प्री-अप्रूव्ड)"],
+ points:["(पॉइंट्स|points|रिवॉर्ड|reward)"+IG+"{0,30}(एक्सपायर|expire|समाप्त|खत्म|khatam)"],
+ qr:["(क्यूआर|qr) ?(कोड|code)? ?(स्कैन|scan)"],
+ boss:["(मीटिंग|meeting) (में|mein|me) (हूं|हैं|hoon|hu|hain|hai)"+IG+"{0,80}(गिफ्ट|gift|कार्ड|card|खरीद|khareed|kharid)","(सीईओ|ceo|बॉस|boss|डायरेक्टर|director|मैनेजर|manager)"+IG+"{0,40}(गिफ्ट कार्ड|gift card)"],
+ sext:["(वीडियो|video|फोटो|photo)"+IG+"{0,10}(अश्लील|ashleel|प्राइवेट|private|न्यूड|nude|गंदी|gandi)"+IG+"{0,40}(भेज|bhej|वायरल|viral|परिवार|family|दोस्तों|doston|contacts)"],
+ rental:["(घर|मकान|फ्लैट|flat|apartment|अपार्टमेंट)"+IG+"{0,30}(नहीं दिखा सकता|nahi dikha sakta|dikha nahi sakta)"],
+ pet:["(पिल्ला|पिल्ले|puppy|kutta|कुत्ता|बिल्ली|billi|kitten)"+IG+"{0,50}(शिपिंग|shipping|डिलीवरी|delivery|पिंजरा|cage|बीमा|insurance)"],
+ onlypay:["(सिर्फ|केवल|sirf|keval|only) (zelle|cash ?app|venmo|गिफ्ट कार्ड|gift card)"],
+ upgrade:["(बिज़नेस|बिजनेस|business) (अकाउंट|खाते|खाता|account)"+IG+"{0,30}(अपग्रेड|upgrade|भुगतान|pay|शुल्क|fee)","(अपग्रेड|upgrade)"+IG+"{0,30}(बिज़नेस|बिजनेस|business) (अकाउंट|खाते|खाता|account)","(भुगतान|पेमेंट|payment)"+IG+"{0,20}(अटका|रुका|atka|ruka|pending)"+IG+"{0,60}(अपग्रेड|upgrade)"],
+ buyer:["(कूरियर|courier|ड्राइवर|driver)"+IG+"{0,20}(लेने आएगा|lene aayega|lene ayega|pick ?up kar)"],
+ medicare:["(medicare|मेडिकेयर|medicaid|मेडिकेड)"+IG+"{0,40}(नंबर|number|नया कार्ड|naya card|मुफ्त|muft|free|फ्री)"],
+ payroll:["(डायरेक्ट डिपॉजिट|direct deposit|सैलरी अकाउंट|salary account|पेरोल|payroll)"+IG+"{0,20}(बदल|badal|अपडेट|update|change)"],
+ charity:["(दान|daan|donation|डोनेशन|चंदा|chanda)"+IG+"{0,40}(zelle|cash ?app|gift card|गिफ्ट कार्ड|bitcoin|बिटकॉइन|crypto)"],
+ urgent:["(तुरंत|turant|फौरन|fauran|तत्काल|tatkal|आज ही|aaj hi|immediately|अर्जेंट|अंतिम मौका|antim mauka|आखिरी मौका|aakhri mauka|last chance|सीमित समय)","\\d+ ?(घंटे|घंटों|ghante|ghanton|मिनट|minute) (के अंदर|के भीतर|में|mein|ke andar|ke bheetar)"],
+ app:["(व्हाट्सएप|व्हाट्सऐप|whatsapp|टेलीग्राम|telegram|सिग्नल|signal)"+IG+"{0,20}(पर|par|pe) (जुड़ें|जुड़ो|जुड़िए|judein|judiye|judo|join|बात करें|बात करो|baat karein|baat karo|संपर्क करें|sampark karein|मैसेज करें|message karein|message karo)","(ग्रुप|group) (में|mein|me) (जुड़ें|जुड़िए|judiye|judein|join karein|join karo|शामिल हों|shamil ho)"],
+ stranger:["(wrong number|रॉन्ग नंबर|गलत नंबर|galat number)","(आपकी|आपका|aapki|aapka) (प्रोफाइल|profile|फोटो|photo)"+IG+"{0,20}(देखी|देखा|dekhi|dekha|पसंद|pasand)","(क्या आप मुझे|kya aap mujhe) (याद|yaad)"],
+ generic:["(प्रिय|priya) (ग्राहक|उपभोक्ता|सदस्य|उपयोगकर्ता|grahak|customer)"],
+ click:["(लिंक|link)"+IG+"{0,10}(क्लिक|click|टैप|tap)","(क्लिक|click) (करें|करके|कीजिए|karein|karke|kare|karo|kijiye)"],
+ call:["(कॉल|call|फोन|phone|संपर्क|sampark)"+IG+"{0,40}"+ANUM,ANUM+IG+"{0,10}(पर )?(कॉल|call|फोन|phone|संपर्क) (करें|कीजिए|karein|karo|kijiye)"]
+};
+for (const r of RULES) if (XRE.hi[r.id]) r.re.push(...XRE.hi[r.id].map(s => XL(hfs(s), 'hi')));
+NEGX.hi = new RegExp(hfs('(?:^|[^a-z\\u0900-\\u097F])(मत|न|नहीं|कभी|कभी भी|mat|na|nahi|nahin|kabhi|kabhi bhi)\\s+$'));
+const FG = '[^.!?\\n]';
+XRE.fr = {
+ safeacct:["\\b(transferez|virez|deplacez|mettez|deposez|retirez|transferer|virer|deplacer|mettre|deposer|transfere|vire|transfert)\\b"+FG+"{0,40}\\bcompte (securise|protege|temporaire|de securite|sur|special|de protection|tampon)\\b","\\bcompte (securise|protege|de securite) (de la |du |de l')?(banque de france|banque centrale|tresor|gouvernement|police|reserve federale)\\b","\\bpour (proteger|securiser|mettre a l'abri) (votre|ton|vos|tes) (argent|epargne|fonds|economies)\\b"],
+ official:["\\b(police|gendarmerie|fbi|uscis|immigration|irs|ambassade|consulat|tribunal|douane|douanes|interpol|grc|securite sociale|social security)\\b"+FG+"{0,60}\\b(blanchiment|implique|impliquee|enquete|mandat|expulse|expulsee|expulsion|poursuites?|plainte|usurpation|frauduleu\\w*|irregularite|stupefiants|drogue)\\b","\\b(je suis|ici|nous sommes) (l'|le |la )?(agent|agente|inspecteur|inspectrice|officier|commissaire|lieutenant|sergent|enqueteur)\\b"],
+ secret:["\\b(envoyez|renvoyez|envoie|renvoie|envoyer|renvoyer|donnez|donne|donner|communiquez|communique|communiquer|transmettez|transmets|transmettre|dites|dis|indiquez|lisez|lis|lire|partagez|partage|partager|confirmez)\\b(-(moi|nous|le|la|les)(-(moi|nous))?)?"+FG+"{0,40}\\b(code|codes|mot de passe|nip|pin|cvv|cryptogramme|numero de carte|numero d'assurance sociale|nas|numero de securite sociale|ssn|identifiants)\\b","\\b(code|mot de passe|nip|pin)\\b"+FG+"{0,60}\\b((me|nous) (le |la |les )?(renvoyer|envoyer|donner|transmettre|communiquer|dire|lire)|(envoyez|renvoyez|envoie|renvoie|donnez|donne|transmettez|communiquez|dites|dis|lisez|lis)[ -](le[ -]|la[ -])?(moi|nous))\\b","\\b(entrez|saisissez|tapez|entrer|saisir)\\b"+FG+"{0,30}\\b(code|mot de passe|nip)\\b"+FG+"{0,40}\\b(sur (notre|ce|le) (site|lien|page|formulaire)|via (le|ce) lien|ici)\\b"],
+ gift:["\\b(achetez|acheter|achete|achetes|payez|payer|reglez|envoyez|envoyer|envoie|grattez|gratte|photographiez|prenez)\\b"+FG+"{0,40}\\bcartes? (cadeaux?|google play|itunes|apple|steam|amazon|target|walmart|ebay|vanilla|prepayees?)\\b","\\bcartes? (cadeaux?|google play|itunes|steam|apple)\\b"+FG+"{0,40}\\b(code|codes|numero|numeros|photo|dos|verso|gratte)\\b","\\ben cartes? (cadeaux?|google play|itunes|steam|apple)\\b"],
+ crypto:["\\b(guichet|distributeur|atm|machine) (automatique )?(bitcoin|crypto)\\b","\\b(investissez|investir|deposez|deposer|envoyez|envoyer|envoie|achetez|acheter|payez|payer|virez|convertissez|mettez)\\b"+FG+"{0,40}\\b(bitcoin|btc|crypto\\w*|usdt|tether|ethereum)\\b","\\b(adresse|portefeuille) (bitcoin|crypto|usdt|wallet)\\b"],
+ wire:["\\bun (coursier|livreur|agent|chauffeur) (va passer|viendra|passera|va venir) (chercher|recuperer) (l'argent|le liquide|les especes|l'enveloppe|le cash)\\b","\\bretirez (tout )?(votre|ton) argent (en liquide|en especes|en cash)\\b"],
+ threat:["\\b(vous serez|tu seras|vous allez etre|tu vas etre|il sera|elle sera) (arrete|arretee|expulse|expulsee|poursuivi|poursuivie|emprisonne|emprisonnee|detenu|detenue)\\b","\\bmandat d'(arret|amener)\\b|\\bpoursuites (judiciaires|penales)\\b|\\b(arrestation|expulsion)\\b","\\b(compte|carte|acces|ligne|abonnement)\\b"+FG+"{0,30}\\b(bloque|bloquee|suspendu|suspendue|desactive|desactivee|ferme|fermee|gele|gelee|resilie|resiliee)\\b"],
+ delivery:["\\b(colis|paquet|envoi|commande|livraison)\\b"+FG+"{0,50}\\b(en attente|bloque|bloquee|retenu|retenue|suspendu|suspendue|n'a pas pu etre (livre|livree)|ne peut pas etre (livre|livree)|impossible a livrer|adresse incomplete|adresse incorrecte|frais de (livraison|douane|reexpedition|reprogrammation|port)|douane)\\b","\\b(payez|regler|reglez|payer|acquittez)\\b"+FG+"{0,15}\\bfrais de (livraison|douane|reexpedition|port)\\b"],
+ toll:["\\b(peage|peages|ez ?pass|e-?zpass|sunpass|407 etr|autoroute 407)\\b"+FG+"{0,40}\\b(impaye|impayes|impayee|non paye|en retard|solde|amende|penalite|du)\\b"],
+ ticket:["\\b(contravention|amende|infraction|constat) (de stationnement|de circulation|routiere|pour exces de vitesse|de vitesse)\\b"+FG+"{0,50}\\b(payer|payez|reglez|regler|impayee|en retard|suspension|suspendu)\\b","\\b(suspension|retrait|annulation) (de |du )?(votre |ton )?(permis|permis de conduire)\\b"],
+ prize:["\\b(vous avez|tu as) (ete )?(gagne|remporte|selectionne|selectionnee|tire au sort|tiree au sort)\\b","\\b(heureux gagnant|heureuse gagnante|grand gagnant)\\b","\\bfelicitations\\b"+FG+"{0,60}\\b(gagne|remporte|selectionne|selectionnee|cadeau|prix|lot|tirage|gagnant|gagnante)\\b","\\b(loterie|tirage au sort|tombola|jeu concours)\\b"+FG+"{0,40}\\b(gagne|remporte|gagnant|gagnante)\\b"],
+ fee:["\\b(payez|payer|reglez|regler|versez|verser|envoyez|envoyer)\\b"+FG+"{0,30}\\b(frais|taxe|taxes|commission|depot|assurance)\\b"+FG+"{0,40}\\b(recevoir|debloquer|liberer|retirer|traitement|dossier|reserver|expedition|livraison|transfert|cadeau|prix|gain|gains|pret)\\b","\\bpour (recevoir|debloquer|toucher|retirer|obtenir|liberer) (votre|ton|vos|tes|le|la|les) (argent|prix|cadeau|gain|gains|pret|remboursement|fonds|colis|lot)\\b"+FG+"{0,40}\\b(payez|payer|reglez|regler|frais|versez|verser)\\b","\\b(tps|permis de travail|parole|carte verte|green card|asile|visa|immigration|residence permanente)\\b[^\\n]{0,100}\\b(payez|payer|envoyez|envoyer|reglez|regler)\\b"+FG+"{0,30}(\\d|\\$|dollars)"],
+ family:["\\b(maman|papa|mamie|mamy|papi|papy|grand-mere|grand-pere|grand-maman|grand-papa|grand maman|grand papa|tata|tonton|tante|oncle)[, ]+(c'est moi|c est moi|c'est ton|c'est votre)\\b","\\b(j'ai eu un accident|j'ai fait un accident|j'ai eu un accrochage|je suis (en prison|au poste|en garde a vue|arrete|arretee|a l'hopital)|la police m'a (arrete|arretee)|j'ai (un gros |de gros |un )?(probleme|problemes|ennuis|souci|soucis))\\b[^\\n]{0,100}\\b(envoie|envoyer|besoin|dollars|argent|caution|avocat|avocate)\\b"],
+ newnum:["\\b(c'est|voici|voila) mon nouveau numero\\b|\\bnouveau numero\\b","\\bj'ai (change de numero|perdu mon (telephone|tel|portable|cellulaire|cell)|casse mon (telephone|tel|portable|cellulaire|cell))\\b","\\bmon (telephone|tel|portable|cellulaire|cell) (est (casse|tombe|perdu|brise)|a ete vole)\\b"],
+ invest:["\\d+([.,]\\d+)?\\s?%"+FG+"{0,15}\\b(par jour|par semaine|par mois|chaque jour|chaque semaine|quotidien|hebdomadaire)\\b","\\b(rendement|profit|benefice|gain|retour|revenu)s? (garanti|garantie|garantis|garanties|assure|assures)\\b","\\bgaranti\\w*\\b"+FG+"{0,20}\\b(rendement|profit|benefice|gains?)\\b","\\b(sans|aucun|zero|pas de) (aucun )?risques?\\b","\\bplateforme (d'investissement|de trading|crypto|de placement)\\b|\\bgroupe (d'investissement|de trading|vip)\\b"],
+ job:["\\b(aimer|liker|noter|evaluer|regarder) (des |les )?(videos|produits|publications|commentaires|avis)\\b"+FG+"{0,80}(\\$|\\bdollars\\b|\\bpaye|\\bgagne|\\bremuner)","\\b(gagnez|gagner|touchez|toucher)\\b"+FG+"{0,20}\\d+"+FG+"{0,15}\\b(par jour|par heure|chaque jour|par tache|par semaine)\\b","\\btravail (a domicile|en ligne|a distance|depuis chez vous|depuis la maison)\\b"+FG+"{0,80}(\\$|\\bdollars\\b|\\baucune experience\\b|\\bpar jour\\b)"],
+ recovery:["\\b(recuperer|recuperez|recuperation de|recouvrer|recouvrement de)\\b"+FG+"{0,20}\\b(argent|fonds|sommes)\\b"+FG+"{0,20}\\b(perdu|perdus|vole|voles|escroqu\\w*|arnaqu\\w*)\\b"],
+ overpay:["\\b(envoye|paye|verse|vire|transfere|depose)\\b"+FG+"{0,40}(\\$|\\bdollars\\b|\\bargent\\b|\\bsomme\\b|\\bmontant\\b)"+FG+"{0,30}\\b(trop|par erreur|en trop|de plus)\\b[^\\n]{0,60}\\b(rembourser|remboursez|renvoyer|renvoyez|retourner|retournez|renvoie|rends|rendre|rendez)\\b"],
+ tech:["\\b(virus|logiciel malveillant|malware|piratage|pirate|infecte|infectee|compromis)\\b"+FG+"{0,40}\\b(ordinateur|pc|appareil|telephone|compte|mac)\\b","\\b(ordinateur|appareil|pc|telephone)\\b"+FG+"{0,20}\\b(infecte|pirate|compromis)\\b","\\b(support|service|assistance) (technique )?(microsoft|apple|windows)\\b","\\bne l'eteignez pas\\b|\\bn'eteignez pas\\b","\\b(ordinateur|appareil|pc|windows)\\b"+FG+"{0,30}\\b(bloque|verrouille)\\b[^\\n]{0,100}\\b(appelez|contactez|composez)\\b","\\b(microsoft|windows|apple)\\b"+FG+"{0,30}\\b(alerte|avertissement)\\b"],
+ remote:["\\b(anydesk|teamviewer|ultraviewer|rustdesk|quick ?support)\\b","\\b(acces|controle|assistance|prise en main) a distance\\b"],
+ p2p:["\\b(envoyez|envoie|envoyer|payez|payer|paie|virez|transferez|faites|(?:me|nous|lui) faire)\\b"+FG+"{0,40}\\b(zelle|cash ?app|venmo|interac|e-?transfer)\\b","\\b(acceptez|accepter|deposez|reclamez|recevez)\\b"+FG+"{0,20}\\b(virement|transfert) (interac|electronique)\\b","\\b(cliquez|appuyez|touchez)\\b"+FG+"{0,20}\\b(accepter|deposer|recevoir|reclamer) (le |la |votre |ce |cet )?(depot|virement|transfert|paiement|argent|fonds)\\b"],
+ fraud:["\\b(activite|transaction|achat|operation|connexion|tentative de connexion|paiement)s? (suspecte?s?|inhabituelle?s?|frauduleu(x|se|ses)|non autorisee?s?)\\b"],
+ notmine:["\\bsi (ce n'est pas|ce n'etait pas) (vous|toi)\\b|\\bsi vous n'avez pas (effectue|autorise|fait|demande|reconnu)\\b|\\bsi tu n'as pas (fait|autorise|demande)\\b"],
+ verify:["\\b(veuillez|merci de|vous devez|vous devrez)\\b"+FG+"{0,20}\\b(confirmer|verifier|mettre a jour|actualiser|valider|authentifier)\\b","\\b(confirmez|verifiez|validez|actualisez|authentifiez)\\b"+FG+"{0,20}\\b(votre|ton|vos|tes) (identite|compte|informations|coordonnees|donnees|carte)\\b","\\bmettez a jour (vos|votre) (informations|coordonnees|donnees|compte)\\b"],
+ secrecy:["\\b(n'en|ne) (parle|parlez|dis|dites|raconte|racontez)( rien| pas| a personne)?\\b"+FG+"{0,20}\\b(personne|papa|maman|famille|banque|ta femme|ton mari|tes enfants|vos enfants|votre famille|ta famille)\\b","\\bgarde(z)? (ca|cela|le|la) (secret|pour (toi|vous)|entre nous)\\b","\\bne (le|la|lui|leur) (dis|dites) (rien|pas)\\b"],
+ relief:["\\b(subvention|aide|allocation|credit|cheque|remboursement) (gouvernementale?|federale?|du gouvernement|d'urgence)\\b"+FG+"{0,40}\\b(eligible|admissible|recevoir|approuve|approuvee|droit)\\b","\\bvous (etes|avez ete) (eligible|admissible)\\b"+FG+"{0,40}\\b(aide|subvention|allocation|remboursement|argent|prestation)\\b"],
+ romance:["\\b(soldat|militaire|medecin|ingenieur|docteur)\\b"+FG+"{0,40}\\b(plateforme petroliere|a l'etranger|en mission|onu|nations unies|syrie|afghanistan|yemen|irak)\\b","\\b(je ne peux pas|impossible de) (faire )?(d'|un |une |des )?(appel video|appels video|appel en video|videoconference)\\b"],
+ utility:["\\b(facture|paiement|solde|retard)\\b[^\\n]{0,100}\\b(coupe|coupee|couper|coupure|interrompu|interrompue)\\b","\\b(coupe|coupee|couper|coupure)\\b[^\\n]{0,80}\\b(payez|payer|reglez|regler|paiement immediat)\\b"],
+ taxref:["\\bremboursement (d'impot|d'impots|de taxes|fiscal|de l'irs|de l'arc)\\b"+FG+"{0,40}\\b(en attente|disponible|pret|approuve|reclamez|acceptez|cliquez)\\b","\\b(reclamez|acceptez|recevez)\\b"+FG+"{0,30}\\bremboursement (d'impot|d'impots|de taxes|fiscal)\\b"],
+ loan:["\\b(pret|credit|financement)\\b"+FG+"{0,30}\\b(approuve|preapprouve|accorde|accepte)\\b"],
+ points:["\\b(points|milles|recompenses)\\b"+FG+"{0,30}\\b(expirent|expireront|vont expirer|expirera)\\b"],
+ qr:["\\b(scannez|scanner|scanne|numerisez) (le |ce |notre )?(code )?qr\\b"],
+ boss:["\\bje suis (en|a une|dans une) (reunion|conference)\\b"+FG+"{0,80}\\b(achete|achetes|acheter|cartes?|service|faveur)\\b","\\b(peux-tu|pouvez-vous|tu peux|vous pouvez) me rendre (un )?(petit )?service\\b"],
+ sext:["\\b(videos?|photos?) (intimes?|compromettantes?|privees?)\\b"+FG+"{0,60}\\b(envoyer|diffuser|publier|famille|amis|contacts)\\b","\\bj'ai (pirate|hacke) (votre|ton) (appareil|ordinateur|telephone|webcam|camera)\\b"],
+ rental:["\\bje ne (peux|pourrai) pas (vous|te) (faire visiter|montrer) (la maison|l'appartement|le logement)\\b"],
+ pet:["\\b(chiot|chiots|chaton|chatons|chien|chienne)\\b"+FG+"{0,50}\\b(transport|livraison|cage|assurance|vaccins|expedition)\\b"],
+ onlypay:["\\b(seulement|uniquement) (par )?(zelle|cash ?app|venmo|interac|cartes? cadeaux?|bitcoin)\\b","\\bj'accepte (seulement |uniquement )?(zelle|cash ?app|les cartes cadeaux)\\b"],
+ upgrade:["\\bcompte (professionnel|entreprise|business)\\b"+FG+"{0,40}\\b(payez|payer|debloquer|mettre a niveau)\\b","\\b(passer|passez|mettre a niveau|convertir|convertissez)\\b"+FG+"{0,30}\\bcompte (zelle |venmo |cash app )?(affaires|professionnel|entreprise|business)\\b"],
+ buyer:["\\b(j'envoie|je vais envoyer|j'enverrai) (un |mon )?(coursier|chauffeur|livreur|transporteur|cousin|frere|agent)\\b"],
+ medicare:["\\b(medicare|medicaid|ramq|carte soleil)\\b"+FG+"{0,40}\\b(numero|nouvelle carte|gratuit|gratuite|verifier|confirmer)\\b"],
+ payroll:["\\b(changer|modifier|mettre a jour|mettez a jour|modifiez|changez)\\b"+FG+"{0,20}\\b(depot direct|depot de paie|coordonnees bancaires|informations bancaires|rib)\\b"],
+ charity:["\\b(don|dons|donation|contribution)\\b"+FG+"{0,40}\\b(zelle|cash ?app|interac|cartes? cadeaux?|bitcoin|crypto)\\b"],
+ urgent:["\\b(immediatement|tout de suite|de toute urgence|urgent|urgente|derniere chance|dernier avis|dernier rappel|avis final|places limitees|sans delai|des maintenant|au plus vite|le plus vite possible)\\b","\\b(dans|sous|d'ici) (les )?\\d+ ?(heures|h|minutes|min)\\b"],
+ app:["\\b(ecrivez|ecris|contactez|contacte|ajoutez|ajoute|rejoignez|rejoins|parlons|continuons|discutons|ecrire|contacter|joindre|retrouvez|parler|discuter|montrer)\\b"+FG+"{0,30}\\b(whatsapp|telegram|signal|wechat)\\b"],
+ stranger:["\\b(mauvais numero|faux numero|erreur de numero|je me suis trompe de numero|je me suis trompee de numero)\\b","\\bj'ai (vu|trouve) (votre|ton) (profil|compte|photo)\\b","\\b(vous vous souvenez|tu te souviens) de moi\\b"],
+ generic:["\\b(cher|chere) (client|cliente|utilisateur|utilisatrice|membre|abonne|abonnee|titulaire)\\b","\\b(chers clients|madame, monsieur|madame/monsieur)\\b"],
+ click:["\\b(cliquez|clique|cliquer|appuyez|touchez|ouvrez)\\b"+FG+"{0,15}\\b(lien|ici|bouton)\\b","\\b(cliquez|appuyez|touchez) (pour|sur)\\b"],
+ call:["\\b(appelez|appelle|appeler|contactez|composez|joignez|telephonez)\\b"+FG+"{0,40}"+ANUM]
+};
+for (const r of RULES) if (XRE.fr[r.id]) r.re.push(...XRE.fr[r.id].map(s => XL(fold(s), 'fr')));
+NEGX.fr = /(?:^|[^a-z])(ne|n'|jamais|personne)\s*((le|la|les|lui|leur|jamais|pas|ce|cet|cette|votre|vos|ton|tes|ni|a)\s+)*$/;
+// Hindi words that the other languages don't use (Romanized Hindi, checked on the folded copy), and French words that
+// English, Spanish, Portuguese and Haitian Creole don't use
+const HIW = /\b(aap|aapka|aapki|aapke|aapko|apka|apki|apke|apko|hai|hain|nahi|nahin|kya|kripya|turant|karein|kijiye|kariye|karo|bhejo|bhejein|bhejiye|mera|meri|mujhe|paise|rupaye|jaldi|chahiye|gaya|raha|rahi|hoga|liye|jayega|hoon|batana|bhai|didi|dadi)\b/gi;
+const FRW = /\b(vous|votre|vos|veuillez|nous|avec|merci|bonjour|compte|colis|cliquez|maintenant|aujourd'hui|c'est|n'est|j'ai|sont|avez|etes|dans|je|moi|toi|chez|suis)\b/gi;
 // Korean: take out the spaces between two Hangul letters; keep a map back to the original positions for highlights
 const HANGUL = /[가-힣ㄱ-ㆎ]/;
 function kfold(t){
@@ -624,10 +763,17 @@ function xlangs(text, lang, ft){
  if (lang === 'ru' || new Set((text.match(/[а-яё]{2,}/gi) || []).filter(w => RUC.test(w)).map(w => w.toLowerCase())).size >= 2) on.ru = true;
  if (lang === 'ar' || (text.match(/[\u0621-\u064A]{2,}/g) || []).length >= 2) on.ar = true;
  if (lang === 'ht' || distinct(HTW, f()) >= 2) on.ht = true;
+ if (lang === 'hi' || (text.match(/[\u0900-\u097F]{2,}/g) || []).length >= 2 || distinct(HIW, f()) >= 2) on.hi = true;
+ if (lang === 'fr' || distinct(FRW, f()) >= 2) on.fr = true;
  return on;
 }
 const XFAM = {vi:/\b(me|bo|ong|ba noi|ba ngoai|chau|con day|con ne)\b/i, zh:/(爸|妈|爷爷|奶奶|外婆|外公|姥姥|姥爷)/, tl:/\b(ma|mama|pa|papa|lola|lolo|nanay|tatay|inay|itay|tita|tito)\b/i, ko:/(엄마|아빠|어머니|아버지|할머니|할아버지|이모|고모|삼촌|손주|손자|손녀)/, pt:/\b(mae|mamae|pai|papai|vo|vovo|vozinha|avo|tia|tio)\b/i, ru:/(?<![а-я])(мама|мам|мамочка|папа|пап|бабушка|бабуля|бабуль|дедушка|деда|тетя|дядя)(?![а-я])/i, ar:/(ماما|يما|يمه|امي|بابا|يابا|ابي|جدتي|جدي|تيتا|ستي|خالتي|عمتي)(?![ء-ي])/, ht:/\b(manmi|manman|papi|papa|grann|granpapa|tonton|matant)\b/i};
 const XGOV = {vi:/\b(chinh phu|cong an|canh sat|so thue|so di tru|so an sinh|toa an|dmv|lanh su quan|dai su quan)\b/i, zh:/(政府|国税局|移民局|社安局|社会安全局|警察|公安|法院|车管局|大使馆|领事馆)/, tl:/\b(gobyerno|pulis|korte|embahada|konsulado)\b/i, ko:/(정부|검찰|지검|경찰|국세청|법원|대사관|영사관|이민국|사회보장국|사회보장청|차량국|주정부|연방)/, pt:/\b(governo|policia|irs|uscis|imigracao|receita federal|tribunal|seguro social|previdencia social|consulado|embaixada|dmv)\b/i, ru:/(?<![а-я])(правительств|полици|налогов[а-я]* служб|иммиграц|uscis|irs|суд|консульств|посольств|госуслуг|dmv)/i, ar:/(الحكومه|الشرطه|مصلحه الضرائب|دائره الضرائب|irs|uscis|الهجره|المحكمه|السفاره|القنصليه|الضمان الاجتماعي)/i, ht:/\b(gouvenman|polis|lapolis|irs|uscis|imigrasyon|tribinal|anbasad|konsila|sekirite sosyal|dmv)\b/i};
+// Hindi (on its folded copy) and French (r10b)
+XFAM.hi = new RegExp(hfs('(?<![\\u0900-\\u097Fa-z])(मम्मी|माँ|मां|पापा|नानी|नाना|दादी|दादा|mummy|mumma|mom|maa|papa|nani|nana|dadi|dada)(?![\\u0900-\\u097Fa-z])'), 'i');
+XFAM.fr = /\b(maman|papa|papi|papy|mamie|mamy|grand-mere|grand-pere|grand-maman|grand-papa|tata|tonton|tante|oncle)\b/i;
+XGOV.hi = new RegExp(hfs('(सरकार|सरकारी|पुलिस|सीबीआई|आयकर विभाग|इमिग्रेशन|अदालत|कोर्ट|दूतावास|सोशल सिक्योरिटी|(?<![a-z])(police|cbi|income tax|irs|uscis|immigration|court|embassy|social security|dmv|sarkar|sarkari)(?![a-z]))'), 'i');
+XGOV.fr = /\b(gouvernement|police|gendarmerie|tribunal|ambassade|consulat|irs|uscis|immigration|securite sociale)\b/i;
 const BRANDS = [
  ['MetaMask',/\bmeta ?mask\b/i,['metamask'],['metamask.io']],
  ['Regions',/\bregions (bank|alert|fraud)\b/i,['regions'],['regions.com']],
@@ -1088,7 +1234,9 @@ const PLACES = {
 {const X={'268':['Antígua e Barbuda','Антигуа и Барбуда'],'284':['Ilhas Virgens Britânicas','Британские Виргинские острова'],'473':['Granada','Гренада'],'649':['Ilhas Turcas e Caicos','острова Теркс и Кайкос'],'664':['Montserrat','Монтсеррат'],'767':['Dominica','Доминика'],'809':['República Dominicana','Доминиканская Республика'],'829':['República Dominicana','Доминиканская Республика'],'849':['República Dominicana','Доминиканская Республика'],'876':['Jamaica','Ямайка']};for(const c in X)PLACES[c].push(...X[c]);}
 // Arabic and Haitian Creole names (r9b) are added as the 9th and 10th
 {const X={'268':['أنتيغوا وبربودا','Antigua ak Babouda'],'284':['جزر العذراء البريطانية','Zile Vyèj Britanik yo'],'473':['غرينادا','Grenad'],'649':['جزر تركس وكايكوس','Zile Tik ak Kaykòs'],'664':['مونتسيرات','Monsera'],'767':['دومينيكا','Dominik'],'809':['جمهورية الدومينيكان','Repiblik Dominikèn'],'829':['جمهورية الدومينيكان','Repiblik Dominikèn'],'849':['جمهورية الدومينيكان','Repiblik Dominikèn'],'876':['جامايكا','Jamayik']};for(const c in X)PLACES[c].push(...X[c]);}
-const PLX = {en:0, es:1, vi:2, zh:3, tl:4, ko:5, pt:6, ru:7, ar:8, ht:9};
+// Hindi and French names (r10b) are added as the 11th and 12th
+{const X={'268':['एंटीगुआ और बारबुडा','Antigua-et-Barbuda'],'284':['ब्रिटिश वर्जिन द्वीप समूह','îles Vierges britanniques'],'473':['ग्रेनाडा','Grenade'],'649':['टर्क्स और कैकोस द्वीप समूह','îles Turques-et-Caïques'],'664':['मोंटसेराट','Montserrat'],'767':['डोमिनिका','Dominique'],'809':['डोमिनिकन गणराज्य','République dominicaine'],'829':['डोमिनिकन गणराज्य','République dominicaine'],'849':['डोमिनिकन गणराज्य','République dominicaine'],'876':['जमैका','Jamaïque']};for(const c in X)PLACES[c].push(...X[c]);}
+const PLX = {en:0, es:1, vi:2, zh:3, tl:4, ko:5, pt:6, ru:7, ar:8, ht:9, hi:10, fr:11};
 const THE_EN = ['284','649','809','829','849'], ART_ES = {'284':'las ','649':'las ','809':'la ','829':'la ','849':'la '};
 function place(code, lang, withArticle){
  const p = PLACES[code]; if (!p) return null;
@@ -1477,7 +1625,7 @@ function headers(text, lang){
  const H = hparse(T);
  if (!H) return null;
  const decoded = mrebuild(T, H) != null;
- const D = {es: ES, vi: VI, zh: ZH, tl: TL, ko: KO, pt: PT, ru: RU, ar: AR, ht: HT}[lang];
+ const D = {es: ES, vi: VI, zh: ZH, tl: TL, ko: KO, pt: PT, ru: RU, ar: AR, ht: HT, hi: HI, fr: FR}[lang];
  const findings = H.findings.map(f => { const e = (D && D[f.id]) || HDR_EN[f.id], o = e(f.args); return {id: f.id, w: f.w, note: !!f.note, t: o.t, y: o.y, args: f.args, spans: f.spans}; });
  return {from: H.from, replyTo: H.replyTo, returnPath: H.returnPath, subject: H.subject, auth: H.auth, blocks: H.blocks, findings, decoded};
 }
@@ -1905,6 +2053,161 @@ const HT = {
  http: {t:'Lyen an pa an sekirite epi li sanble yon paj pou konekte oswa peye', y:'Li kòmanse ak http, pa https. Paj pou konekte ak peye sèvi ak https nòmalman. Pou kont li se yon ti siy.'},
  odd: {t:'Non sit la twò long oswa li sanble o aza', y:'Eskwo yo souvan sèvi ak non long oswa an dezòd yo ka kreye vit. Pou kont li se yon ti siy.'}
 };
+// r10b: Hindi and French sign texts, keyed like the others
+const HIN = b => ({'the IRS':'IRS (अमेरिका का टैक्स विभाग)','Social Security':'सोशल सिक्योरिटी (Social Security)'})[b] || b;
+const HI = {
+ safeacct:{t:'यह आपसे पैसे किसी “सुरक्षित” खाते में डालने को कहता है',y:'कोई असली बैंक, सरकारी दफ़्तर या पुलिस अधिकारी कभी आपके पैसे बचाने के लिए उन्हें दूसरे खाते में डालने को नहीं कहता। यह हमेशा धोखा होता है।'},
+ ticket:{t:'यह कहता है कि आप पर ट्रैफ़िक चालान या DMV जुर्माना बाकी है',y:'FTC चेतावनी देता है कि बकाया चालान, DMV जुर्माने या लाइसेंस निलंबन वाले मैसेज धोखा हैं। अदालतें और DMV मैसेज के लिंक से भुगतान नहीं माँगते। अपने राज्य के DMV या अदालत से उस नंबर पर पूछें जो आपको पहले से पता है।'},
+ upgrade:{t:'यह कहता है कि भुगतान तब तक अटका है जब तक आप खाता अपग्रेड न करें या शुल्क न दें',y:'नकली “पेमेंट ऐप” ईमेल कहते हैं कि पैसा तब तक रुका है जब तक आप बिज़नेस खाते में न बदलें या खरीदार को पैसे वापस न करें। Zelle, Venmo और Cash App ऐसे काम नहीं करते। असली ऐप में अपना बैलेंस देखें।'},
+ buyer:{t:'इसमें नकली खरीदार के लक्षण हैं',y:'नकली खरीदार माँगी कीमत से ज़्यादा देते हैं, आमने-सामने नहीं मिल सकते, सामान लेने किसी और को भेजते हैं, या “आप असली हैं यह साबित करने” के लिए कोड माँगते हैं। आमने-सामने मिलें और नकद लें, या साइट का अपना भुगतान तरीका इस्तेमाल करें।'},
+ taxref:{t:'यह कहता है कि आपका टैक्स रिफ़ंड इंतज़ार कर रहा है',y:'IRS और राज्य के टैक्स दफ़्तर रिफ़ंड लेने के लिए मैसेज या ईमेल में लिंक नहीं भेजते। irs.gov या अपने राज्य की टैक्स साइट खुद टाइप करके अपना रिफ़ंड देखें।'},
+ points:{t:'यह कहता है कि आपके रिवॉर्ड पॉइंट्स खत्म होने वाले हैं',y:'खत्म होते पॉइंट्स वाले लिंक के मैसेज एक आम फ़िशिंग चाल है। अपने बैंक या दुकान के अपने ऐप में पॉइंट्स देखें।'},
+ loan:{t:'यह कहता है कि आपका लोन मंज़ूर हो गया, जबकि आपने आवेदन नहीं किया',y:'अचानक लोन मंज़ूरी के पीछे अक्सर “पहले फ़ीस” की माँग होती है। असली लोन देने वाले लोन देने से पहले फ़ीस नहीं लेते।'},
+ utility:{t:'यह कहता है कि आपकी बिजली, पानी या गैस काट दी जाएगी',y:'बिजली-पानी की कंपनियाँ पहले लिखित नोटिस भेजती हैं और गिफ़्ट कार्ड, ऐप या लिंक से तुरंत भुगतान नहीं माँगतीं। अपने बिल पर छपे नंबर पर कॉल करें।'},
+ medicare:{t:'यह Medicare या मुफ़्त मेडिकल सामान के बारे में है',y:'Medicare आपका नंबर माँगने या मुफ़्त सामान या टेस्ट देने के लिए कॉल, मैसेज या ईमेल नहीं करता। 1-800-MEDICARE पर कॉल करें या medicare.gov खुद खोलें।'},
+ boss:{t:'यह किसी “बॉस” या दोस्त की अजीब मदद की माँग है',y:'धोखेबाज़ बॉस, पंडित-पुजारी या दोस्त बनकर कहते हैं कि वे “मीटिंग में हैं” और जल्दी एक काम चाहिए, अक्सर गिफ़्ट कार्ड। उनके जाने-पहचाने नंबर पर कॉल करके पूछें।'},
+ notmine:{t:'यह कहता है कि आपसे किसी ऐसी चीज़ के पैसे लिए गए जो आपने नहीं खरीदी',y:'नकली बिल और रसीदें चाहती हैं कि आप घबराकर उनके “सपोर्ट” नंबर पर कॉल करें। इसके बजाय असली ऐप या वेबसाइट में अपना खाता देखें।'},
+ qr:{t:'यह आपसे QR कोड स्कैन करने को कहता है',y:'QR कोड एक छिपा हुआ लिंक है। धोखेबाज़ पार्किंग मीटर और मैसेज में नकली QR कोड लगाते हैं। इसके बजाय वेबसाइट खुद टाइप करें।'},
+ newnum:{t:'यह किसी नए नंबर से है और कहता है कि यह कोई जान-पहचान वाला है',y:'जवाब देने या कुछ भेजने से पहले, उस व्यक्ति से उस नंबर पर पूछें जो आपके पास पहले से है।'},
+ rental:{t:'मकान मालिक घर आमने-सामने नहीं दिखा सकता',y:'किराये के नकली विज्ञापन असली घर की फ़ोटो इस्तेमाल करते हैं। “मालिक” हमेशा बाहर होता है और अंदर देखने से पहले डिपॉज़िट माँगता है। अंदर जाकर देखने और असली मालिक की जाँच करने के बाद ही पैसे दें।'},
+ pet:{t:'यह ऐसा पालतू जानवर बेचता है जिसे आप खुद नहीं देख सकते',y:'पिल्लों वाले धोखे चुराई गई फ़ोटो इस्तेमाल करते हैं, फिर “शिपिंग”, “पिंजरे” या “बीमे” की फ़ीस जोड़ते हैं। कुछ भी देने से पहले जानवर को खुद या वीडियो कॉल पर देखें।'},
+ onlypay:{t:'यह सिर्फ़ ऐसा भुगतान लेता है जो वापस नहीं हो सकता',y:'ईमानदार विक्रेता खरीदार की सुरक्षा वाले आम भुगतान लेते हैं। किसी अनजान से “सिर्फ़ Zelle, Cash App या गिफ़्ट कार्ड” नकली बिक्री का आम लक्षण है।'},
+ fee:{t:'यह कुछ पाने से पहले फ़ीस माँगता है',y:'इनाम, सरकारी मदद, लोन, नौकरी या रिफ़ंड पाने के लिए फ़ीस देना ही असल धोखा है। असली चीज़ें लेने के लिए कभी पैसे नहीं लगते।'},
+ invoice:{t:'यह फ़ोन नंबर के साथ अचानक आया बिल या रिन्यूअल है',y:'“Norton”, “Geek Squad”, “PayPal” या “Amazon” के नकली बिल चाहते हैं कि आप रिफ़ंड के लिए कॉल करें। फ़ोन उठाने वाला आपके कंप्यूटर या बैंक में घुसने की कोशिश करेगा। इसके बजाय असली वेबसाइट पर अपना खाता देखें।'},
+ payroll:{t:'यह आपसे डायरेक्ट डिपॉज़िट या सैलरी की जानकारी बदलने को कहता है',y:'अपराधी तनख़्वाह चुराने के लिए नकली “HR” या “पेरोल” ईमेल भेजते हैं। कुछ भी बदलने से पहले HR से आमने-सामने या पहले से पता नंबर पर पूछें।'},
+ charity:{t:'यह पेमेंट ऐप से दान माँगता है',y:'असली संस्थाओं की अपनी वेबसाइट होती है और वे रसीद देती हैं। आपदा के नाम पर Cash App, Zelle, गिफ़्ट कार्ड या क्रिप्टो से दान माँगना आम धोखा है। ऐसी संस्था को दान दें जिसे आप पहले से जानते हैं।'},
+ remote:{t:'यह आपसे रिमोट एक्सेस ऐप इंस्टॉल करवाना चाहता है',y:'AnyDesk या TeamViewer जैसे ऐप से अनजान व्यक्ति आपका कंप्यूटर और बैंक खाते चला सकता है। असली सपोर्ट टीमें अचानक संपर्क करके यह नहीं माँगतीं।'},
+ sext:{t:'यह दावा करता है कि उसके पास आपका शर्मनाक वीडियो है',y:'ये ब्लैकमेल ईमेल लाखों लोगों को भेजे जाते हैं। उनके पास लगभग कभी कुछ नहीं होता। जवाब न दें और पैसे न दें।'},
+ crypto:{t:'यह क्रिप्टोकरेंसी या बिटकॉइन मशीन से भुगतान माँगता है',y:'सिर्फ़ धोखेबाज़ ही क्रिप्टो में भुगतान या बिटकॉइन ATM में नकद डालने को कहते हैं। एक बार भेजा तो पैसा गया।'},
+ gift:{t:'यह गिफ़्ट कार्ड से भुगतान माँगता है',y:'कोई असली कंपनी, बैंक या सरकारी दफ़्तर गिफ़्ट कार्ड से भुगतान नहीं लेता। जो भी गिफ़्ट कार्ड के नंबर माँगे, वह धोखेबाज़ है।'},
+ secret:{t:'यह निजी जानकारी माँगता है',y:'असली बैंक और कंपनियाँ आपका पासवर्ड, PIN, Social Security नंबर या उनके भेजे OTP कोड नहीं माँगतीं। कोड माँगने वाला आपके खाते में घुसना चाहता है।'},
+ wire:{t:'यह वायर ट्रांसफ़र या नकद भेजने को कहता है',y:'वायर से भेजा पैसा और कूरियर या डाक से भेजा नकद लगभग कभी वापस नहीं मिलता। इसी वजह से धोखेबाज़ इन्हें माँगते हैं।'},
+ threat:{t:'यह आपको धमकी देता है',y:'गिरफ़्तारी, मुक़दमे या खाता बंद करने की बातें आपको डराकर जल्दी कुछ करवाने के लिए होती हैं। पुलिस और सरकारी विभाग मैसेज, ईमेल या फ़ोन पर लोगों को धमकाते नहीं, और “डिजिटल अरेस्ट” जैसी कोई चीज़ नहीं होती।'},
+ delivery:{t:'यह कहता है कि किसी पार्सल में समस्या है',y:'नकली डिलीवरी मैसेज सबसे आम धोखों में से हैं। डिलीवरी कंपनियाँ फ़ीस भरने या पता ठीक करने के लिए लिंक नहीं भेजतीं। कंपनी के अपने ऐप या वेबसाइट पर ट्रैकिंग देखें।'},
+ toll:{t:'यह कहता है कि आप पर टोल बकाया है',y:'FTC चेतावनी देता है कि टोल वाले ये मैसेज लगभग हमेशा धोखा होते हैं। अपनी टोल एजेंसी की वेबसाइट खुद टाइप करके अपना खाता देखें।'},
+ prize:{t:'यह कहता है कि आपने कुछ जीता है',y:'अगर आपने हिस्सा नहीं लिया, तो आप जीते नहीं। असली इनाम लेने के लिए कभी फ़ीस या बैंक की जानकारी नहीं माँगी जाती।'},
+ family:{t:'यह कहता है कि यह परिवार का कोई है, नए नंबर से या मुसीबत में',y:'धोखेबाज़ पोता-पोती या किसी रिश्तेदार बनकर मुसीबत का बहाना करते हैं। कुछ भी भेजने से पहले उस व्यक्ति को उस नंबर पर कॉल करें जो आपके पास पहले से है, या परिवार के किसी और को कॉल करें।'},
+ invest:{t:'यह आसान कमाई वाले निवेश का वादा करता है',y:'गारंटी वाला या बहुत ऊँचा मुनाफ़ा निवेश धोखे की पहचान है, और यह सबसे महँगा धोखा है। असली निवेश कभी नुकसान न होने का वादा नहीं करते।'},
+ job:{t:'यह आसान काम के बदले आसान पैसे देता है',y:'बिना आवेदन मिली नौकरी, जिसमें वीडियो लाइक करने या प्रोडक्ट को रेटिंग देने के बहुत पैसे मिलें, “टास्क” धोखा है। अंत में अपनी कमाई “अनलॉक” करने के लिए आपसे पैसे माँगे जाते हैं। पैसे पाने के लिए कभी पैसे न दें।'},
+ recovery:{t:'यह खोए हुए पैसे वापस दिलाने का दावा करता है',y:'जिन लोगों ने किसी धोखे में पैसे गँवाए, उन्हें नकली “रिकवरी” सेवाएँ फिर से निशाना बनाती हैं। असली सरकारी विभाग पैसे वापस दिलाने की फ़ीस नहीं लेते।'},
+ overpay:{t:'यह कहता है कि आपको ज़्यादा पैसे मिल गए और आपको वापस भेजने हैं',y:'ऐसे धोखे में पहला भुगतान बाद में वापस हो जाता है, और आपने जो पैसे लौटाए वे आपके अपने थे। कुछ भी लौटाने से पहले बैंक में पैसा पक्का होने का इंतज़ार करें।'},
+ tech:{t:'यह कहता है कि आपके डिवाइस में वायरस है या आपसे पैसे काटे गए',y:'नकली वायरस चेतावनी और नकली रिन्यूअल बिल चाहते हैं कि आप “सपोर्ट” को कॉल करें। Microsoft, Apple और दुकानें आपका कंप्यूटर ठीक करने के लिए खुद संपर्क नहीं करतीं।'},
+ p2p:{t:'यह पेमेंट ऐप से भुगतान माँगता है',y:'Zelle, Cash App या Venmo से भुगतान नकद जैसा है और वापस होना मुश्किल है। इन्हें सिर्फ़ अच्छी तरह जानने वालों के साथ इस्तेमाल करें।'},
+ fraud:{t:'यह “संदिग्ध लेनदेन” की चेतावनी है',y:'असली बैंक भी ऐसी चेतावनी भेजते हैं, इसीलिए धोखेबाज़ इनकी नकल करते हैं। मैसेज में दिया कोई नंबर या लिंक इस्तेमाल न करें। अपने कार्ड के पीछे लिखे नंबर पर कॉल करें।'},
+ verify:{t:'यह आपसे खाता “वेरिफ़ाई” या KYC “अपडेट” करने को कहता है',y:'फ़िशिंग मैसेज अपने लिंक से जानकारी पक्की करवाते हैं। बैंक लिंक भेजकर KYC अपडेट नहीं करवाते। इसके बजाय कंपनी का ऐप खोलें या उसकी वेबसाइट खुद टाइप करें।'},
+ secrecy:{t:'यह आपसे बात छिपाने को कहता है',y:'धोखेबाज़ कहते हैं कि परिवार या बैंक से बात न करें, क्योंकि वे धोखा पहचान लेंगे। पहले किसी भरोसेमंद व्यक्ति से बात करें।'},
+ relief:{t:'यह सरकारी पैसे या कर्ज़ माफ़ी का वादा करता है',y:'सरकारी विभाग अनुदान देने के लिए मैसेज या कॉल नहीं करते, और उसे देने की कभी फ़ीस नहीं लेते।'},
+ romance:{t:'इसमें प्रेम-जाल वाले धोखे के लक्षण हैं',y:'धोखेबाज़ विदेश में तैनात सैनिक, डॉक्टर या कर्मचारी बनकर भरोसा जीतते हैं, वीडियो कॉल से बचते हैं, फिर फ़ीस या सफ़र के लिए पैसे माँगते हैं।'},
+ official:{t:'यह पुलिस, CBI, दूतावास या किसी सरकारी दफ़्तर से होने का दावा करता है',y:'धोखेबाज़ पुलिस, CBI, कस्टम्स, दूतावास और सरकारी विभाग बनकर कहते हैं कि आपका पहचान पत्र, पासपोर्ट, पार्सल या बैंक खाता किसी अपराध से जुड़ा है। असली अधिकारी पैसे या निजी जानकारी माँगने के लिए कॉल या मैसेज नहीं करते। फ़ोन रखें और दफ़्तर का नंबर खुद ढूँढें।'},
+ urgent:{t:'यह आपको जल्दबाज़ी करवाता है',y:'धोखेबाज़ जल्दी करवाते हैं ताकि आप रुककर जाँच न करें। असली कंपनियाँ आपको समय देती हैं।'},
+ app:{t:'यह बातचीत किसी दूसरे ऐप पर ले जाना चाहता है',y:'WhatsApp या Telegram पर जाने से आप उस प्लेटफ़ॉर्म से दूर हो जाते हैं जो आपको चेतावनी दे सकता था या धोखेबाज़ को ब्लॉक कर सकता था।'},
+ stranger:{t:'यह किसी अनजान व्यक्ति का दोस्ताना मैसेज है',y:'कुछ धोखे “रॉन्ग नंबर” या अचानक नमस्ते से शुरू होते हैं, फिर दोस्ती बनती है, फिर निवेश की बात आती है। जवाब न देना सबसे सुरक्षित है।'},
+ generic:{t:'इसमें आपका नाम नहीं है',y:'“प्रिय ग्राहक” वाले मैसेज एक साथ हज़ारों लोगों को जाते हैं। जिन कंपनियों से आपका काम है, वे आम तौर पर आपका नाम जानती हैं।'},
+ click:{t:'यह आपको लिंक पर टैप करने के लिए उकसाता है',y:'टैप न करें। कंपनी का ऐप खोलें या उसकी वेबसाइट खुद टाइप करें।'},
+ call:{t:'यह आपसे मैसेज में दिए नंबर पर कॉल करने को कहता है',y:'धोखेबाज़ मैसेज में अपना ही नंबर डालते हैं। नंबर खुद ढूँढें: स्टेटमेंट, अपने कार्ड या असली वेबसाइट से।'},
+ ip:{t:'लिंक वेबसाइट का नाम नहीं, बस अंकों की कतार है',y:'असली कंपनियाँ अपनी वेबसाइट का नाम इस्तेमाल करती हैं, सिर्फ़ अंकों वाला पता नहीं। इससे छिपता है कि लिंक के पीछे कौन है।'},
+ puny:{t:'लिंक में छिपे हुए अक्षर हैं',y:'वेब पते में ऐसे खास अक्षर हैं जो बिल्कुल असली साइट के नाम जैसे दिख सकते हैं।'},
+ atsign:{t:'लिंक आँखों को धोखा देने के लिए बनाया गया है',y:'लिंक में @ से पहले का सब कुछ अनदेखा होता है। असली साइट @ के बाद वाला हिस्सा है।'},
+ short:{t:'लिंक छोटा किया गया है, इसलिए पता नहीं चलता कि वह कहाँ जाता है',y:'छोटे लिंक असली पता छिपाते हैं। कंपनियाँ खाते या भुगतान वाले मैसेज में शायद ही इन्हें भेजती हैं।'},
+ tld:a=>({t:'वेब पते का अंत अजीब है',y:'.'+a.tld+' जैसे अंत सस्ते होते हैं और धोखेबाज़ों को पसंद हैं। बड़ी कंपनियाँ और सरकारी विभाग पहचाने हुए पते इस्तेमाल करते हैं, जैसे .com या .gov।'}),
+ fakename:a=>({t:'लिंक में किसी कंपनी का नाम गलत लिखा है',y:'यह पता अक्षर या अंक बदलकर '+HIN(a.b)+' की नकल करता है। यह असली दिखाने के लिए बनाई गई नकली साइट है।'}),
+ lookalike:a=>({t:'लिंक '+HIN(a.b)+' की वेबसाइट होने का दिखावा करता है',y:'इसमें '+HIN(a.b)+' का नाम है, लेकिन असल वेबसाइट '+a.r+' है। '+HIN(a.b)+' की असली साइट '+a.real+' है।'}),
+ mismatch:a=>({t:'यह कहता है कि यह '+HIN(a.b)+' से है, लेकिन लिंक कहीं और जाता है',y:'मैसेज में '+HIN(a.b)+' का नाम है, लेकिन लिंक '+a.real+' पर नहीं, '+a.r+' पर जाता है।'}),
+ govlink:a=>({t:'यह सरकारी विभाग से होने का दावा करता है, लेकिन लिंक .gov साइट नहीं है',y:'अमेरिकी सरकार की वेबसाइटें .gov पर खत्म होती हैं। यह लिंक '+a.r+' पर जाता है।'}),
+ fakesender:a=>({t:'ईमेल पते में किसी कंपनी का नाम गलत लिखा है',y:'भेजने वाले का पता अक्षर या अंक बदलकर '+HIN(a.b)+' की नकल करता है।'}),
+ lookalikesender:a=>({t:'यह ईमेल असल में '+HIN(a.b)+' से नहीं है',y:'इसमें '+HIN(a.b)+' का नाम है, लेकिन यह '+a.r+' से भेजा गया। '+HIN(a.b)+' के ईमेल '+a.real+' से आते हैं।'}),
+ freemail:a=>({t:'यह कंपनी या सरकारी विभाग होने का दावा करता है, लेकिन मुफ़्त ईमेल खाता इस्तेमाल करता है',y:'भेजने वाले का पता निजी '+a.r+' पता है। असली कंपनियाँ और सरकारी दफ़्तर अपने डोमेन से ईमेल भेजते हैं।'}),
+ intlcode:a => a.code === '+222'
+  ? {t:'इसमें +222 देश कोड वाला फ़ोन नंबर है, जो पश्चिम अफ़्रीका का है', y:'FCC देर रात +222 देश कोड से आने वाली कॉल के बारे में चेतावनी देता है। यह अंतरराष्ट्रीय नंबर है, इसलिए वापस कॉल करने में आपके पैसे लग सकते हैं। अनजान नंबर पर वापस कॉल न करें।'}
+  : {t:'इसमें एरिया कोड ' + a.code + ' वाला फ़ोन नंबर है (' + place(a.code, 'hi', true) + ')', y:'एरिया कोड ' + a.code + ' अमेरिकी नंबर जैसा दिखता है, लेकिन यह अंतरराष्ट्रीय नंबर है। FTC ऐसे एरिया कोड से आने वाली “एक घंटी” वाली धोखेबाज़ कॉल के बारे में चेतावनी देता है, जो अक्सर कैरिबियन से होती हैं। वापस कॉल करने में आपके पैसे लग सकते हैं। अनजान नंबर पर वापस कॉल न करें।'},
+ hdrfail: a => ({t: 'ईमेल उन जाँचों में फ़ेल हुआ जो बताती हैं कि इसे असल में किसने भेजा', y: 'छिपी जानकारी दिखाती है कि यह ' + a.which.join(' और ') + ' में फ़ेल हुआ। ये जाँचें पक्का करती हैं कि ईमेल सच में “From” (भेजने वाला) लाइन के पते से आया। फ़ेल होने का मतलब अक्सर यह होता है कि कोई उस भेजने वाले का दिखावा कर रहा है।'}),
+ hdrweak: a => ({t: 'भेजने वाले की एक जाँच पूरी तरह पास नहीं हुई', y: 'छिपी जानकारी में ' + a.which.join(' और ') + ' का नतीजा कमज़ोर है। कुछ असली ईमेल में भी ऐसा होता है, इसलिए अकेले यह छोटा संकेत है।'}),
+ hdrreply: a => ({t: 'जवाब किसी दूसरे पते पर जाएँगे', y: 'यह ' + a.from + ' से आया है, लेकिन जवाब देने पर आपका जवाब ' + a.reply + ' पर जाएगा। धोखेबाज़ ऐसा करते हैं ताकि आपका जवाब उन तक पहुँचे।'}),
+ hdrbrand: a => ({t: 'भेजने वाले का नाम ' + HIN(a.b) + ' बताता है, लेकिन ईमेल पता अलग है', y: 'दिखने वाला नाम ' + HIN(a.b) + ' है, लेकिन ईमेल ' + a.d + ' से आया। ' + HIN(a.b) + ' के ईमेल ' + a.real + ' से आते हैं। “From” (भेजने वाला) लाइन में कोई भी कोई भी नाम लिख सकता है।'}),
+ hdrreturn: a => ({t: 'न पहुँचने वाले ईमेल किसी दूसरे पते पर लौटते हैं', y: 'जो कॉपी नहीं पहुँचतीं वे ' + a.from + ' पर नहीं, ' + a.ret + ' पर जाती हैं। बड़े पैमाने पर ईमेल भेजने वाली सेवाएँ अक्सर ऐसा करती हैं, इसलिए अकेले यह आम तौर पर ठीक है।'}),
+ idn: {t:'वेबसाइट के नाम में अंग्रेज़ी वर्णमाला के बाहर के अक्षर हैं', y:'दूसरी भाषाओं की कई असली वेबसाइटें ऐसे ही लिखी जाती हैं। बस पक्का करें कि नाम वही है जिसकी आपको उम्मीद है। अकेले यह छोटा संकेत है।'},
+ script: {t:'यह आम वेब पता नहीं है', y:'“javascript:” या “data:” से शुरू होने वाले लिंक किसी वेबसाइट पर नहीं जाते। वे छिपा हुआ कोड चला सकते हैं या आपकी स्क्रीन पर ही नकली पेज दिखा सकते हैं।'},
+ brandpath: a => ({t:'लिंक में '+HIN(a.b)+' का नाम है, लेकिन यह दूसरी वेबसाइट पर जाता है', y:'यह लिंक असल में '+a.r+' पर जाता है। लिंक में आगे '+HIN(a.b)+' का नाम होने से यह उस कंपनी की वेबसाइट नहीं बन जाती।'}),
+ http: {t:'लिंक सुरक्षित नहीं है, और यह लॉग-इन या भुगतान पेज जैसा दिखता है', y:'यह https से नहीं, http से शुरू होता है। लॉग-इन और भुगतान पेज आम तौर पर https इस्तेमाल करते हैं। अकेले यह छोटा संकेत है।'},
+ odd: {t:'वेबसाइट का नाम बहुत लंबा है या बेतरतीब दिखता है', y:'धोखेबाज़ अक्सर लंबे या उलझे नाम इस्तेमाल करते हैं जो जल्दी बनाए जा सकते हैं। अकेले यह छोटा संकेत है।'}
+};
+const FRN = b => ({'the IRS':'l’IRS (le fisc américain)','Social Security':'la Sécurité sociale américaine (Social Security)'})[b] || b;
+const FR = {
+ safeacct:{t:'Il vous demande de déplacer votre argent vers un compte « sécurisé »',y:'Aucune vraie banque, aucun organisme ni aucun policier ne vous demande de déplacer votre argent pour le protéger. C’est toujours une arnaque.'},
+ ticket:{t:'Il dit que vous devez une contravention ou une amende du DMV',y:'La FTC prévient que les textos au sujet de contraventions impayées, d’amendes du DMV ou de permis suspendu sont des arnaques. Les tribunaux et le DMV ne demandent pas de payer par un lien dans un texto. Vérifiez auprès du DMV ou du tribunal de votre État, à un numéro que vous connaissez déjà.'},
+ upgrade:{t:'Il dit qu’un paiement est bloqué tant que vous ne changez pas de compte ou ne payez pas des frais',y:'De faux courriels d’« appli de paiement » prétendent que l’argent est bloqué jusqu’à ce que vous passiez à un compte professionnel ou remboursiez un acheteur. Zelle, Venmo et Cash App ne fonctionnent pas ainsi. Vérifiez votre solde dans la vraie appli.'},
+ buyer:{t:'Il montre des signes d’un faux acheteur',y:'Les faux acheteurs offrent plus que le prix demandé, ne peuvent pas se déplacer, envoient quelqu’un d’autre chercher l’objet ou demandent un code pour « prouver que vous êtes réel ». Rencontrez l’acheteur en personne et prenez de l’argent comptant, ou utilisez le paiement du site.'},
+ taxref:{t:'Il dit qu’un remboursement d’impôt vous attend',y:'L’IRS, l’Agence du revenu et les bureaux d’impôt des États n’envoient pas de lien par texto ou courriel pour réclamer un remboursement. Vérifiez votre remboursement sur irs.gov (ou canada.ca) en tapant l’adresse vous-même.'},
+ points:{t:'Il dit que vos points de récompense vont expirer',y:'Les textos avec un lien au sujet de points qui expirent sont un piège courant. Vérifiez vos points dans l’appli de votre banque ou du magasin.'},
+ loan:{t:'Il dit qu’un prêt que vous n’avez pas demandé est approuvé',y:'Les approbations de prêt inattendues mènent souvent à des « frais à payer d’avance ». Les vrais prêteurs ne demandent pas de frais avant de vous prêter.'},
+ utility:{t:'Il dit que votre électricité, votre eau ou votre gaz sera coupé',y:'Les fournisseurs envoient d’abord un avis écrit et n’exigent pas de paiement immédiat par carte cadeau, appli ou lien. Appelez le numéro imprimé sur votre facture.'},
+ medicare:{t:'Il parle de Medicare ou de matériel médical gratuit',y:'Medicare n’appelle pas, n’envoie pas de texto ni de courriel pour demander votre numéro ou offrir du matériel ou des tests gratuits. Appelez le 1-800-MEDICARE ou allez vous-même sur medicare.gov.'},
+ boss:{t:'C’est une demande de service bizarre, peut-être d’un « patron » ou d’un ami',y:'Les escrocs se font passer pour un patron, un pasteur ou un ami qui est « en réunion » et a besoin d’un petit service, souvent des cartes cadeaux. Appelez la personne à son numéro habituel pour vérifier.'},
+ notmine:{t:'Il dit qu’on vous a facturé un achat que vous n’avez pas fait',y:'Les fausses factures et faux reçus veulent vous faire paniquer pour que vous appeliez leur « service client ». Vérifiez plutôt votre compte dans la vraie appli ou le vrai site.'},
+ qr:{t:'Il vous demande de scanner un code QR',y:'Un code QR est un lien caché. Les escrocs en collent de faux sur les parcomètres et en mettent dans des messages. Tapez plutôt l’adresse du site vous-même.'},
+ newnum:{t:'Il vient d’un nouveau numéro et dit être quelqu’un que vous connaissez',y:'Avant de répondre ou d’envoyer quoi que ce soit, vérifiez auprès de la personne au numéro que vous avez déjà.'},
+ rental:{t:'Le propriétaire ne peut pas faire visiter le logement en personne',y:'Les fausses annonces de location utilisent les photos d’un vrai logement. Le « propriétaire » est toujours absent et demande un dépôt avant la visite. Ne payez qu’après être entré et avoir vérifié à qui appartient le logement.'},
+ pet:{t:'Il vend un animal que vous ne pouvez pas voir en personne',y:'Les arnaques aux chiots utilisent des photos volées, puis ajoutent des frais de « transport », de « cage » ou d’« assurance ». Voyez l’animal en personne, ou par appel vidéo, avant de payer quoi que ce soit.'},
+ onlypay:{t:'Il n’accepte que des paiements impossibles à annuler',y:'Les vendeurs honnêtes acceptent des paiements normaux avec protection de l’acheteur. « Seulement Zelle, Cash App ou cartes cadeaux » de la part d’un inconnu est un signe courant de fausse vente.'},
+ fee:{t:'Il demande des frais avant de vous donner quelque chose',y:'Payer des frais pour recevoir un prix, une aide, un prêt, un emploi ou un remboursement, c’est justement l’arnaque. Les vrais ne font jamais payer pour les recevoir.'},
+ invoice:{t:'C’est une facture ou un renouvellement surprise avec un numéro de téléphone',y:'Les fausses factures de « Norton », « Geek Squad », « PayPal » ou « Amazon » veulent que vous appeliez pour un remboursement. La personne qui répond essaiera d’entrer dans votre ordinateur ou votre compte bancaire. Vérifiez plutôt votre compte sur le vrai site.'},
+ payroll:{t:'Il vous demande de changer votre dépôt direct ou vos informations de paie',y:'Des criminels envoient de faux courriels « RH » ou « paie » pour voler des salaires. Vérifiez auprès des RH en personne ou à un numéro que vous connaissez avant de changer quoi que ce soit.'},
+ charity:{t:'Il demande des dons par une appli de paiement',y:'Les vrais organismes de bienfaisance ont leur propre site et donnent des reçus. Les appels aux dons après une catastrophe par Cash App, Zelle, cartes cadeaux ou crypto sont une arnaque courante. Donnez à un organisme que vous connaissez déjà.'},
+ remote:{t:'Il veut que vous installiez une appli de contrôle à distance',y:'Des applis comme AnyDesk ou TeamViewer permettent à un inconnu de contrôler votre ordinateur et vos comptes bancaires. Les vrais services d’assistance ne vous contactent pas à l’improviste pour demander cela.'},
+ sext:{t:'Il prétend avoir une vidéo gênante de vous',y:'Ces courriels de chantage sont envoyés à des millions de personnes. Ils n’ont presque jamais rien. Ne répondez pas et ne payez pas.'},
+ crypto:{t:'Il demande des cryptomonnaies ou un guichet Bitcoin',y:'Seuls les escrocs vous demandent de payer en crypto ou de mettre de l’argent comptant dans un guichet Bitcoin. Une fois envoyé, l’argent est perdu.'},
+ gift:{t:'Il vous demande de payer avec des cartes cadeaux',y:'Aucune vraie entreprise, banque ou administration n’accepte de paiement en cartes cadeaux. Quiconque demande des numéros de cartes cadeaux est un escroc.'},
+ secret:{t:'Il demande des informations privées',y:'Les vraies banques et entreprises ne demandent pas votre mot de passe, votre NIP, votre numéro de Social Security ou les codes qu’elles vous envoient par texto. Quiconque demande un code essaie d’entrer dans votre compte.'},
+ wire:{t:'Il vous demande de faire un virement ou d’envoyer de l’argent comptant',y:'L’argent viré et l’argent comptant envoyé par coursier ou par la poste sont presque impossibles à récupérer. C’est pour ça que les escrocs les demandent.'},
+ threat:{t:'Il vous menace',y:'Parler d’arrestation, de poursuites ou de fermeture de compte sert à vous faire peur pour que vous agissiez vite. La police et les administrations ne menacent pas les gens par texto, courriel ou téléphone.'},
+ delivery:{t:'Il dit qu’il y a un problème avec un colis',y:'Les faux textos de livraison sont parmi les arnaques les plus courantes. Les transporteurs n’envoient pas de lien pour payer des frais ou corriger votre adresse. Suivez le colis dans l’appli ou sur le site du transporteur.'},
+ toll:{t:'Il dit que vous devez un péage impayé',y:'La FTC prévient que ces textos de péage sont presque toujours des arnaques. Vérifiez votre compte de péage en tapant vous-même le site de votre agence de péage.'},
+ prize:{t:'Il dit que vous avez gagné quelque chose',y:'Si vous n’avez pas participé, vous n’avez pas gagné. Les vrais prix ne demandent jamais de payer des frais ni de donner vos informations bancaires pour les recevoir.'},
+ family:{t:'Il dit être de la famille, avec un nouveau numéro ou en difficulté',y:'Les escrocs se font passer pour un petit-enfant ou un autre proche en détresse. Appelez la personne au numéro que vous avez déjà, ou un autre membre de la famille, avant d’envoyer quoi que ce soit.'},
+ invest:{t:'Il promet de l’argent facile en investissant',y:'Les rendements garantis ou très élevés sont la marque des arnaques à l’investissement, les plus coûteuses. Les vrais placements ne promettent jamais qu’on ne peut pas perdre.'},
+ job:{t:'Il offre de l’argent facile pour un travail simple',y:'Les offres d’emploi que vous n’avez pas demandées, qui paient beaucoup pour aimer des vidéos ou noter des produits, sont des arnaques aux tâches. Elles finissent par vous faire payer pour « débloquer » vos gains. Ne payez jamais pour être payé.'},
+ recovery:{t:'Il propose de récupérer de l’argent perdu',y:'Les personnes qui ont perdu de l’argent dans une arnaque sont souvent ciblées de nouveau par de faux services de « récupération ». Les vrais organismes ne font pas payer pour récupérer votre argent.'},
+ overpay:{t:'Il dit qu’on vous a trop payé et que vous devez renvoyer de l’argent',y:'Dans ces arnaques, le premier paiement est annulé plus tard, et l’argent que vous avez renvoyé était le vôtre. Attendez que votre banque confirme le dépôt avant de rendre de l’argent.'},
+ tech:{t:'Il dit que votre appareil est infecté ou qu’on vous a facturé',y:'Les fausses alertes de virus et les fausses factures de renouvellement veulent que vous appeliez le « support ». Microsoft, Apple et les magasins ne vous contactent pas pour réparer votre ordinateur.'},
+ p2p:{t:'Il vous demande de payer par une appli de paiement',y:'Les paiements par Zelle, Cash App, Venmo ou virement Interac fonctionnent comme de l’argent comptant et sont difficiles à annuler. Utilisez-les seulement avec des gens que vous connaissez bien.'},
+ fraud:{t:'C’est une alerte de « transaction suspecte »',y:'Les vraies banques en envoient aussi, c’est pour ça que les escrocs les copient. N’utilisez aucun numéro ni lien du message. Appelez le numéro au dos de votre carte.'},
+ verify:{t:'Il vous demande de « vérifier » ou de « mettre à jour » votre compte',y:'Les messages d’hameçonnage vous demandent de confirmer vos informations par leur lien. Ouvrez plutôt l’appli de l’entreprise ou tapez son site vous-même.'},
+ secrecy:{t:'Il vous demande de garder le secret',y:'Les escrocs vous disent de ne pas en parler à votre famille ou à votre banque, parce qu’elles repéreraient l’arnaque. Parlez d’abord à quelqu’un de confiance.'},
+ relief:{t:'Il offre de l’argent du gouvernement ou un allègement de dettes',y:'Les administrations n’envoient pas de texto et n’appellent pas pour distribuer des subventions, et ne font jamais payer de frais pour en recevoir.'},
+ romance:{t:'Il montre des signes d’une arnaque sentimentale',y:'Des escrocs se font passer pour des militaires, des médecins ou des travailleurs à l’étranger, gagnent votre confiance, évitent les appels vidéo, puis ont besoin d’argent pour des frais ou un voyage.'},
+ official:{t:'Il prétend venir de la police, d’une ambassade ou d’une administration',y:'Les escrocs se font passer pour la police, des consulats ou des administrations, et disent souvent que votre identité, votre passeport ou votre compte bancaire est lié à un crime. Les vrais agents n’appellent pas et n’écrivent pas pour exiger de l’argent ou des informations privées. Raccrochez et cherchez vous-même le numéro du bureau.'},
+ urgent:{t:'Il vous presse',y:'Les escrocs vous poussent à agir vite pour que vous ne preniez pas le temps de vérifier. Les vraies entreprises vous laissent du temps.'},
+ app:{t:'Il veut continuer la conversation sur une autre appli',y:'Passer sur WhatsApp ou Telegram vous éloigne de la plateforme qui pourrait vous avertir ou bloquer l’escroc.'},
+ stranger:{t:'C’est un message amical d’un inconnu',y:'Certaines arnaques commencent par un « mauvais numéro » ou un bonjour inattendu, deviennent une amitié, puis une proposition d’investissement. Le plus sûr est de ne pas répondre.'},
+ generic:{t:'Il n’utilise pas votre nom',y:'Les messages « Cher client » sont envoyés à des milliers de personnes à la fois. Les entreprises avec qui vous faites affaire connaissent d’habitude votre nom.'},
+ click:{t:'Il vous pousse à toucher un lien',y:'Ne touchez pas. Ouvrez l’appli de l’entreprise ou tapez son site vous-même.'},
+ call:{t:'Il vous demande d’appeler un numéro donné dans le message',y:'Les escrocs mettent leur propre numéro dans le message. Cherchez le numéro vous-même sur un relevé, votre carte ou le site officiel.'},
+ ip:{t:'Le lien est une suite de chiffres, pas un nom de site',y:'Les vraies entreprises utilisent le nom de leur site, pas une adresse faite seulement de chiffres. Cela cache qui est derrière le lien.'},
+ puny:{t:'Le lien utilise des lettres déguisées',y:'L’adresse utilise des caractères spéciaux qui peuvent ressembler exactement au nom d’un vrai site.'},
+ atsign:{t:'Le lien est fait pour tromper l’œil',y:'Tout ce qui est avant le signe @ dans un lien est ignoré. Le vrai site est la partie après.'},
+ short:{t:'Le lien est raccourci, vous ne pouvez pas voir où il mène',y:'Les liens courts cachent la vraie adresse. Les entreprises en envoient rarement dans les messages de compte ou de paiement.'},
+ tld:a=>({t:'L’adresse du site a une fin inhabituelle',y:'Les fins comme .'+a.tld+' coûtent peu et plaisent aux escrocs. Les grandes entreprises et les administrations utilisent des adresses que vous reconnaîtriez, comme .com ou .gov.'}),
+ fakename:a=>({t:'Le lien écrit mal le nom d’une entreprise',y:'L’adresse imite '+FRN(a.b)+' en changeant des lettres ou des chiffres. C’est un faux site fait pour avoir l’air vrai.'}),
+ lookalike:a=>({t:'Le lien se fait passer pour le site de '+FRN(a.b),y:'Il utilise le nom '+FRN(a.b)+', mais le site est en réalité '+a.r+'. Le vrai site de '+FRN(a.b)+' est '+a.real+'.'}),
+ mismatch:a=>({t:'Il dit venir de '+FRN(a.b)+', mais le lien mène ailleurs',y:'Le message nomme '+FRN(a.b)+', mais le lien mène à '+a.r+', pas à '+a.real+'.'}),
+ govlink:a=>({t:'Il dit venir d’une administration, mais le lien n’est pas un site .gov',y:'Les sites du gouvernement américain se terminent par .gov. Ce lien mène à '+a.r+'.'}),
+ fakesender:a=>({t:'L’adresse courriel écrit mal le nom d’une entreprise',y:'L’adresse de l’expéditeur imite '+FRN(a.b)+' en changeant des lettres ou des chiffres.'}),
+ lookalikesender:a=>({t:'Ce courriel ne vient pas vraiment de '+FRN(a.b),y:'Il utilise le nom '+FRN(a.b)+', mais il a été envoyé depuis '+a.r+'. '+FRN(a.b)+' envoie ses courriels depuis '+a.real+'.'}),
+ freemail:a=>({t:'Il prétend être une entreprise ou une administration, mais utilise une adresse courriel gratuite',y:'L’expéditeur a une adresse personnelle '+a.r+'. Les vraies entreprises et administrations écrivent depuis leur propre nom de domaine.'}),
+ intlcode:a => a.code === '+222'
+  ? {t:'Il contient un numéro avec l’indicatif +222, en Afrique de l’Ouest', y:'La FCC met en garde contre les appels de nuit venant de l’indicatif +222. C’est un numéro international : rappeler peut vous coûter de l’argent. Ne rappelez pas un numéro que vous ne connaissez pas.'}
+  : {t:'Il contient un numéro avec l’indicatif régional ' + a.code + ' (' + place(a.code, 'fr', true) + ')', y:'L’indicatif ' + a.code + ' ressemble à un numéro américain, mais c’est un numéro international. La FTC met en garde contre les appels « à une sonnerie » venant d’indicatifs comme celui-ci, souvent dans les Caraïbes. Rappeler peut vous coûter de l’argent. Ne rappelez pas un numéro que vous ne connaissez pas.'},
+ hdrfail: a => ({t: 'Le courriel a échoué aux vérifications qui montrent qui l’a vraiment envoyé', y: 'Les détails cachés montrent un échec de ' + a.which.join(' et ') + '. Ces vérifications confirment qu’un courriel vient vraiment de l’adresse de la ligne « From » (expéditeur). Un échec veut souvent dire que quelqu’un se fait passer pour cet expéditeur.'}),
+ hdrweak: a => ({t: 'Une vérification de l’expéditeur n’a pas complètement réussi', y: 'Les détails cachés montrent un résultat faible pour ' + a.which.join(' et ') + '. Certains vrais courriels l’ont aussi, donc à lui seul ce n’est qu’un petit signe.'}),
+ hdrreply: a => ({t: 'Les réponses iraient à une autre adresse', y: 'Il vient de ' + a.from + ', mais si vous répondez, votre réponse ira à ' + a.reply + '. Les escrocs font cela pour que votre réponse leur parvienne.'}),
+ hdrbrand: a => ({t: 'Le nom de l’expéditeur dit ' + FRN(a.b) + ', mais pas l’adresse courriel', y: 'Le nom affiché est ' + FRN(a.b) + ', mais le courriel vient de ' + a.d + '. ' + FRN(a.b) + ' envoie ses courriels depuis ' + a.real + '. N’importe qui peut écrire n’importe quel nom dans la ligne « From » (expéditeur).'}),
+ hdrreturn: a => ({t: 'Les courriels non livrés reviennent à une autre adresse', y: 'Les copies qui ne peuvent pas être livrées vont à ' + a.ret + ', pas à ' + a.from + '. Les services d’envoi en masse font souvent cela, donc à lui seul c’est d’habitude normal.'}),
+ idn: {t:'Le nom du site utilise des lettres hors de l’alphabet anglais', y:'Beaucoup de vrais sites dans d’autres langues s’écrivent ainsi. Assurez-vous simplement que c’est le nom que vous attendez. À lui seul, c’est un petit signe.'},
+ script: {t:'Le lien n’est pas une adresse web normale', y:'Les liens qui commencent par « javascript: » ou « data: » ne mènent pas à un site. Ils peuvent lancer du code caché ou afficher une fausse page directement sur votre écran.'},
+ brandpath: a => ({t:'Le lien mentionne '+FRN(a.b)+', mais mène à un autre site', y:'Ce lien mène en réalité à '+a.r+'. Avoir '+FRN(a.b)+' plus loin dans le lien n’en fait pas le site de cette entreprise.'}),
+ http: {t:'Le lien n’est pas sécurisé et ressemble à une page de connexion ou de paiement', y:'Il commence par http, pas https. Les pages de connexion et de paiement utilisent normalement https. À lui seul, c’est un petit signe.'},
+ odd: {t:'Le nom du site est très long ou semble pris au hasard', y:'Les escrocs utilisent souvent des noms longs ou mélangés qu’ils peuvent créer vite. À lui seul, c’est un petit signe.'}
+};
 // r9a: fake online shops. Signs, not verdicts: a huge "closing" sale, a countdown clock, a discount for paying in a way that
 // can't be undone (or "card payments unavailable"), a free email as the only contact, and a link that puts a well-known
 // brand's name together with shop words (nike-outlet.shop, uggclearance.top) on a site that isn't the brand's. These rules
@@ -2020,12 +2323,26 @@ SHOP_TR.ht = ({
  shopname: a => ({t:'Lyen an sanble yon magazen '+HN(a.b)+', men se pa sit '+HN(a.b), y:'Fo magazen mete yon non ki popilè ansanm ak mo tankou “outlet”, “sale” oswa “official”. An reyalite sit sa a se '+a.r+'. Pou achte nan '+HN(a.b)+', ou menm tape adrès sit yo oswa sèvi ak aplikasyon yo.'}),
  shopmail: {t:'Sèl kontak magazen an se yon imèl gratis', y:'Fo magazen souvan bay sèlman yon adrès Gmail oswa Outlook, san adrès magazen. Chèche non magazen an ak mo “scam” (eskwokri) epi li sa moun di anvan ou achte.'}
 });
+SHOP_TR.hi = ({
+ shopsale: {t:'यह बहुत बड़ी सेल का वादा करता है, जैसे दुकान बंद हो रही हो', y:'नकली ऑनलाइन दुकानें अक्सर कहती हैं कि वे बंद हो रही हैं, या हर चीज़ पर 70 से 90% छूट देती हैं, ताकि आप जल्दी करें। जानी-पहचानी साइटों से खरीदें, और खरीदने से पहले दुकान का नाम “धोखा” शब्द के साथ खोजें।'},
+ shoptimer: {t:'उल्टी गिनती वाली घड़ी आपको अभी खरीदने के लिए दबाव डालती है', y:'नकली दुकानें उल्टी गिनती वाली घड़ी लगाती हैं ताकि आप जाँचने से पहले खरीद लें। अपना समय लें: दुकान का नाम “धोखा” शब्द के साथ खोजें और पहले समीक्षाएँ पढ़ें।'},
+ shoppay: {t:'यह चाहता है कि आप ऐसे तरीके से भुगतान करें जिसे वापस लेना मुश्किल है', y:'बैंक ट्रांसफ़र, Zelle, Cash App, क्रिप्टो या गिफ़्ट कार्ड से भुगतान पर छूट, या यह कहना कि कार्ड से भुगतान “उपलब्ध नहीं” है, नकली दुकान का आम लक्षण है। इन तरीकों से भेजा पैसा वापस पाना मुश्किल है। क्रेडिट कार्ड से भुगतान करें, ताकि कुछ गड़बड़ होने पर आप कार्ड कंपनी से भुगतान रद्द करवा सकें।'},
+ shopname: a => ({t:'लिंक '+HIN(a.b)+' की दुकान जैसा दिखता है, लेकिन यह '+HIN(a.b)+' की साइट नहीं है', y:'नकली दुकानें किसी मशहूर नाम के साथ “outlet”, “sale” या “official” जैसे शब्द जोड़ देती हैं। असल में यह साइट '+a.r+' है। '+HIN(a.b)+' से खरीदने के लिए उनकी वेबसाइट खुद टाइप करें या उनका ऐप इस्तेमाल करें।'}),
+ shopmail: {t:'दुकान से संपर्क का एकमात्र तरीका मुफ़्त ईमेल है', y:'नकली दुकानें अक्सर सिर्फ़ Gmail या Outlook का पता देती हैं, दुकान का कोई पता नहीं। खरीदने से पहले दुकान का नाम “धोखा” शब्द के साथ खोजें और समीक्षाएँ पढ़ें।'}
+});
+SHOP_TR.fr = ({
+ shopsale: {t:'Il promet des soldes énormes, comme un magasin qui ferme', y:'Les fausses boutiques en ligne disent souvent qu’elles ferment, ou offrent de 70 à 90 % de rabais sur tout, pour vous presser. Achetez sur des sites que vous connaissez et, avant d’acheter, cherchez le nom de la boutique avec le mot « arnaque ».'},
+ shoptimer: {t:'Un compte à rebours vous pousse à acheter maintenant', y:'Les fausses boutiques affichent un compte à rebours pour que vous achetiez avant de vérifier. Prenez votre temps : cherchez le nom de la boutique avec le mot « arnaque » et lisez d’abord les avis.'},
+ shoppay: {t:'Il veut que vous payiez d’une façon difficile à annuler', y:'Un rabais pour payer par virement, Zelle, Cash App, virement Interac, crypto ou cartes cadeaux, ou dire que le paiement par carte est « indisponible », est un signe courant de fausse boutique. L’argent envoyé ainsi est difficile à récupérer. Payez par carte de crédit, pour pouvoir demander à l’émetteur d’annuler le paiement en cas de problème.'},
+ shopname: a => ({t:'Le lien ressemble à une boutique '+FRN(a.b)+', mais ce n’est pas le site de '+FRN(a.b), y:'Les fausses boutiques associent un nom connu à des mots comme « outlet », « sale » ou « official ». Ce site est en réalité '+a.r+'. Pour acheter chez '+FRN(a.b)+', tapez vous-même l’adresse de leur site ou utilisez leur appli.'}),
+ shopmail: {t:'Le seul contact de la boutique est une adresse courriel gratuite', y:'Les fausses boutiques donnent souvent seulement une adresse Gmail ou Outlook, sans adresse de magasin. Cherchez le nom de la boutique avec le mot « arnaque » et lisez les avis avant d’acheter.'}
+});
 // the sign rules: English on the text, Spanish, Tagalog and Portuguese on the accent-folded copy, the others on their own copies
 {
  const P = '(?:7\\d|8\\d|9[0-5]) ?%', CLK = '\\d{1,2}:\\d{2}:\\d{2}\\b';
  const rule = (id, w, en, es, x) => {
   const r = {id, w, t: SHOP_EN[id].t, y: SHOP_EN[id].y, re: en.map(R).concat(es.map(E))};
-  for (const lg of ['vi','zh','tl','ko','pt','ru','ar','ht']) if (x[lg]) r.re.push(...x[lg].map(s => XL(lg === 'ru' ? RB + '(?:' + s + ')' : lg === 'ar' ? AB + '(?:' + afs(s) + ')' : lg === 'ht' ? fold(s) : s, lg)));
+  for (const lg of ['vi','zh','tl','ko','pt','ru','ar','ht','hi','fr']) if (x[lg]) r.re.push(...x[lg].map(s => XL(lg === 'ru' ? RB + '(?:' + s + ')' : lg === 'ar' ? AB + '(?:' + afs(s) + ')' : lg === 'ht' || lg === 'fr' ? fold(s) : lg === 'hi' ? hfs(s) : s, lg)));
   RULES.push(r);
  };
  rule('shopsale', 2, [
@@ -2044,6 +2361,8 @@ SHOP_TR.ht = ({
   pt:["\\b(queima (total )?de estoque|liquidacao (total|final|de fechamento|por fechamento)|fechamento (da loja|definitivo)|a loja vai fechar|vamos fechar (a loja|as portas)|fechando as portas|encerramento das atividades)\\b[^\\n]{0,120}?\\b"+P+" ?(de desconto|off)|\\btudo (com |a |por )?(ate )?"+P+" ?(de desconto|off)|\\b"+P+" ?(de desconto|off) em (tudo|toda a loja|todos os produtos)\\b"],
   ar:["(تصفية|تخفيضات الإغلاق|إغلاق المحل|اغلاق المحل|إغلاق المتجر|اغلاق المتجر|المحل سيغلق|المتجر سيغلق|نغلق المحل|نغلق المتجر)[^\\n]{0,120}?(خصم|تخفيض|تخفيضات) (حتى |يصل إلى |يصل الى )?(7\\d|8\\d|9[0-5]) ?%|(خصم|تخفيض) (حتى )?(7\\d|8\\d|9[0-5]) ?% (على )?(كل|جميع) (المنتجات|شيء|القطع|البضائع)"],
   ht:["\\b(magazen an ap fèmen|n ap fèmen magazen an|lavant fèmti|likidasyon total)\\b[^\\n]{0,120}?"+P+" ?(rabè|diskont|off)|\\b"+P+" ?(rabè|diskont|off) sou tout\\b"],
+  hi:["(दुकान बंद|स्टोर बंद|दुकान बंद हो रही|क्लोजिंग सेल|closing sale|dukan band|store band|स्टॉक क्लियरेंस|stock clearance)[^\\n]{0,120}?"+P+" ?(छूट|डिस्काउंट|ऑफ|off|chhoot|chhut|discount)|(सब कुछ|सभी सामान|हर चीज|sab kuch|sabhi saman|har cheez) (पर |par )?"+P+" ?(छूट|डिस्काउंट|ऑफ|off|chhoot|discount)"],
+  fr:["\\b(liquidation (totale|avant fermeture)|fermeture (definitive|du magasin|de la boutique)|le magasin ferme|nous fermons|tout doit disparaitre)\\b[^\\n]{0,120}?"+P+" ?(de rabais|de reduction|de remise|off)|\\b"+P+" ?(de rabais|de reduction|de remise|off) sur tout\\b|\\btout (a |est a )?-? ?"+P],
   ru:["(распродаж[а-я]* в связи с закрытием|в связи с закрытием магазин|закрыти[а-я]* магазин|магазин закрывается|ликвидаци[а-я]* (товар|магазин|склад|остатк)|тотальн[а-я]* распродаж)[^\\n]{0,120}?(скидк[а-я]* (до )?(7\\d|8\\d|9[0-5]) ?%|(7\\d|8\\d|9[0-5]) ?% скидк)|скидк[а-я]* (до )?(7\\d|8\\d|9[0-5]) ?% на (все|весь ассортимент)"]
  });
  rule('shoptimer', 1, [
@@ -2058,7 +2377,9 @@ SHOP_TR.ht = ({
   pt:["\\b(a )?(oferta|promocao|liquidacao|desconto) (termina|acaba|encerra)( em)?:? ?"+CLK+"|\\b(corra|aproveite|restam|tempo restante)\\b[^.!?\\n]{0,30}\\b"+CLK],
   ru:["(осталось|успейте|до конца (акции|распродажи))[^.!?\\n]{0,30}\\d{1,2}:\\d{2}:\\d{2}"],
   ar:["(ينتهي العرض|العرض ينتهي|ينتهي التخفيض|بقي|تبقى|متبقي|الوقت المتبقي|أسرع|اسرع)"+AG+"{0,30}"+CLK],
-  ht:["\\b(òf la fini|lavant lan fini|rete|fè vit|prese w)\\b[^.!?\\n]{0,30}\\b"+CLK]
+  ht:["\\b(òf la fini|lavant lan fini|rete|fè vit|prese w)\\b[^.!?\\n]{0,30}\\b"+CLK],
+  hi:["(ऑफर खत्म|सेल खत्म|बचे हैं|बचा समय|जल्दी करें|offer khatam|sale khatam|jaldi karein|bacha samay)"+IG+"{0,30}"+CLK],
+  fr:["\\b(l'offre|la promo|la promotion|la vente|les soldes) (se termine|prend fin|expire)( dans)?:? ?"+CLK+"|\\b(depechez-vous|vite|plus que|temps restant|il reste)\\b[^.!?\\n]{0,30}\\b"+CLK]
  });
  rule('shoppay', 3, [
   "\\b(pay|paying|payment|pays)\\b[^.!?\\n]{0,30}\\b(bank transfer|wire( transfer)?|zelle|cash ?app|venmo|crypto\\w*|bitcoin|gift cards?|paypal friends( (and|&) family)?)\\b[^.!?\\n]{0,50}\\b(discount|\\d+ ?% off|save \\d+ ?%|extra \\d+ ?%|\\d+ ?% (extra|more|cheaper|discount))",
@@ -2076,14 +2397,113 @@ SHOP_TR.ht = ({
   pt:["\\b(pague|pagar|paga|pagamento|pagando)\\b[^.!?\\n]{0,30}\\b(transferencia( bancaria)?|zelle|cash ?app|venmo|bitcoin|cripto\\w*|cart(ao|oes)[- ]presente|gift cards?)\\b[^.!?\\n]{0,50}\\b(desconto|\\d+ ?% (a mais|extra|de desconto|off)|mais \\d+ ?%)|\\bpagamentos? (com|no|por) cartao (esta |estao )?(temporariamente )?(indisponive(l|is)|suspensos?|desativados?)\\b"],
   ru:["(оплат[а-я]*|плат[а-я]*|заплат[а-я]*)[^.!?\\n]{0,30}(банковск[а-я]* перевод|переводом|zelle|cash ?app|биткоин|криптовалют[а-я]*|подарочн[а-я]* карт[а-я]*)[^.!?\\n]{0,50}(скидк|дешевле)|оплата картой (временно )?(недоступна|не работает|невозможна)"],
   ar:["(ادفع|الدفع|دفع|ادفعي)"+AG+"{0,30}(تحويل بنكي|حوالة|zelle|زيل|cash ?app|كاش ?اب|بيتكوين|عملات رقمية|بطاقات هدايا)"+AG+"{0,50}(خصم|تخفيض|\\d+ ?% إضافي)|الدفع بالبطاقة (غير متاح|متوقف|معطل|لا يعمل)"],
-  ht:["\\b(peye|peman)\\b[^.!?\\n]{0,30}\\b(transfè bank|zelle|cash ?app|bitcoin|kripto|kat kado)\\b[^.!?\\n]{0,50}\\b(rabè|diskont|\\d+ ?% (rabè|anplis))|\\bpeman ak kat (pa disponib|sispann|pa mache)\\b"]
+  ht:["\\b(peye|peman)\\b[^.!?\\n]{0,30}\\b(transfè bank|zelle|cash ?app|bitcoin|kripto|kat kado)\\b[^.!?\\n]{0,50}\\b(rabè|diskont|\\d+ ?% (rabè|anplis))|\\bpeman ak kat (pa disponib|sispann|pa mache)\\b"],
+  hi:["(भुगतान|पेमेंट|payment|pay|bhugtan)"+IG+"{0,30}(बैंक ट्रांसफर|bank transfer|zelle|ज़ेल|cash ?app|बिटकॉइन|bitcoin|क्रिप्टो|crypto|गिफ्ट कार्ड|gift card)"+IG+"{0,50}(छूट|डिस्काउंट|discount|chhoot|\\d+ ?% (अतिरिक्त|extra|ज्यादा))|(कार्ड|card) (से |se )?(भुगतान|पेमेंट|payment) (अभी |abhi )?(उपलब्ध नहीं|बंद है|नहीं हो रहा|available nahi|band hai)"],
+  fr:["\\b(payez|payer|paiement|paiements|payant)\\b[^.!?\\n]{0,30}\\b(virement( bancaire| interac)?|interac|zelle|cash ?app|venmo|bitcoin|crypto\\w*|cartes? cadeaux?)\\b[^.!?\\n]{0,50}\\b(rabais|reduction|remise|\\d+ ?% (de rabais|de reduction|de plus|supplementaire))|\\b(les )?paiements? par carte (est |sont )?(temporairement )?(indisponibles?|suspendus?|desactives?)\\b"]
  });
 }
+// r10a: a relative "in trouble" (often a copied voice on a call or a voice message) who needs money for bail, a lawyer or an
+// accident, and wants it kept quiet. The family rule above already catches most of these; this one closes the gap where
+// its words miss ("needs money for the lawyer", "bail money", "변호사 비용"). It counts only when all three are there: a
+// relative, money for that kind of trouble, and secrecy (the secrecy sign, or a few more ways of saying it, below), and
+// only when the family sign didn't fire, so a message the family rule already reads gives the same result as before.
+// Patterns run like the other sign rules: English on the text, Spanish on the accent-folded copy, the others on their
+// own copies and only when that language is on. Every gap is bounded.
+const KIN_EN = {t:'A relative in trouble needs money and asks you to keep it quiet', y:'Scammers can copy a loved one’s voice from a short clip online, then call in a panic about an arrest, a lawyer or an accident. Hang up and call the person on the number you already have, or ask something only they would know. A family safe word, agreed ahead of time, helps.'};
+const KIN_TR = {
+ es:{t:'Un familiar en apuros necesita dinero y le pide que no diga nada', y:'Los estafadores pueden copiar la voz de un ser querido con un audio corto de internet, y luego llamar con urgencia por un arresto, un abogado o un accidente. Cuelgue y llame a esa persona al número que usted ya tiene, o pregúntele algo que solo ella sabría. Ayuda tener una palabra clave familiar acordada de antemano.'},
+ vi:{t:'Người thân gặp nạn cần tiền và dặn quý vị giữ kín', y:'Kẻ gian có thể giả giọng người thân từ một đoạn ghi âm ngắn trên mạng, rồi gọi đến hốt hoảng về chuyện bị bắt, cần luật sư hay bị tai nạn. Hãy cúp máy và gọi lại cho người đó qua số quý vị đã có, hoặc hỏi một điều chỉ người đó mới biết. Thống nhất trước một mật khẩu gia đình sẽ giúp ích.'},
+ zh:{t:'亲人出事要钱，还让您保密', y:'骗子能用网上的一小段录音模仿亲人的声音，然后慌慌张张地打来，说被抓了、要请律师或出了车祸。请挂断电话，打您已有的号码给本人，或者问一个只有本人才知道的问题。事先和家人约好一个暗号会有帮助。'},
+ tl:{t:'May kamag-anak na nasa gipit, nanghihingi ng pera at gustong ilihim ninyo', y:'Kayang gayahin ng mga scammer ang boses ng mahal ninyo sa buhay mula sa maikling clip online, saka tatawag nang takot na takot tungkol sa pagkakahuli, abogado o aksidente. Ibaba ang tawag at tawagan ang tao sa numerong mayroon na kayo, o magtanong ng bagay na siya lang ang nakakaalam. Makakatulong ang family safe word na napagkasunduan ninyo noon pa.'},
+ ko:{t:'곤란한 일을 당한 가족이 돈을 보내 달라며 비밀로 해 달라고 합니다', y:'사기꾼은 인터넷에 올라온 짧은 영상만으로 가족의 목소리를 흉내 낼 수 있습니다. 그리고 체포, 변호사, 사고 이야기를 하며 다급하게 전화합니다. 전화를 끊고 이미 알고 있는 번호로 본인에게 직접 전화하거나, 본인만 아는 것을 물어보세요. 가족끼리 미리 정해 둔 암호가 도움이 됩니다.'},
+ pt:{t:'Um parente em apuros pede dinheiro e pede segredo', y:'Golpistas conseguem copiar a voz de alguém querido a partir de um trecho curto na internet, e depois ligam desesperados falando de prisão, advogado ou acidente. Desligue e ligue para a pessoa no número que você já tem, ou pergunte algo que só ela saberia. Ajuda ter uma palavra-senha da família combinada antes.'},
+ ru:{t:'Родственник в беде просит денег и просит никому не говорить', y:'Мошенники могут подделать голос близкого человека по короткой записи из интернета, а потом звонить в панике: задержание, адвокат, авария. Положите трубку и позвоните этому человеку по номеру, который у вас уже есть, или спросите то, что знает только он. Помогает заранее условленное семейное кодовое слово.'},
+ ar:{t:'قريب في ورطة يطلب مالاً ويطلب منك الكتمان', y:'يستطيع المحتالون تقليد صوت شخص تحبه من مقطع قصير على الإنترنت، ثم يتصلون بذعر بسبب قبض أو محامٍ أو حادث. أغلق الخط واتصل بالشخص على الرقم الذي لديك مسبقاً، أو اسأل سؤالاً لا يعرف جوابه إلا هو. كلمة سر عائلية متفق عليها مسبقاً تساعد.'},
+ ht:{t:'Yon fanmi nan pwoblèm bezwen lajan epi li mande w pa di pèsonn', y:'Eskwo yo ka kopye vwa yon moun ou renmen ak yon ti klip kout sou entènèt, epi yo rele tou pè pou yon arestasyon, yon avoka oswa yon aksidan. Rakwoche epi rele moun nan nan nimewo ou genyen deja a, oswa poze l yon kesyon se li sèlman ki konn repons lan. Yon mo sekrè fanmi nou dakò davans ede.'},
+ hi:{t:'मुसीबत में फँसे किसी रिश्तेदार को पैसे चाहिए और वह बात छिपाने को कहता है', y:'धोखेबाज़ इंटरनेट की एक छोटी क्लिप से आपके किसी अपने की आवाज़ की नकल कर सकते हैं, फिर गिरफ़्तारी, वकील या दुर्घटना की बात करके घबराहट में फ़ोन करते हैं। फ़ोन रखें और उस व्यक्ति को उस नंबर पर कॉल करें जो आपके पास पहले से है, या कुछ ऐसा पूछें जो सिर्फ़ वही जानता हो। परिवार का पहले से तय किया हुआ एक गुप्त शब्द मदद करता है।'},
+ fr:{t:'Un proche en difficulté a besoin d’argent et vous demande de ne rien dire', y:'Les escrocs peuvent copier la voix d’un proche à partir d’un court extrait trouvé en ligne, puis appeler en panique au sujet d’une arrestation, d’un avocat ou d’un accident. Raccrochez et appelez la personne au numéro que vous avez déjà, ou posez une question dont elle seule connaît la réponse. Un mot de passe familial convenu à l’avance aide.'}
+};
+const KINM = '(money|cash|\\$ ?\\d|\\d[\\d,]{2,} ?(dollars|bucks)|gift cards?|bitcoin|crypto|zelle|cash ?app|venmo|wire)';
+const KINRE = {
+ en:["\\b(bail|bail money|bond money|lawyer|attorney|public defender|legal fees?|court fees?|lawyer'?s fees?|attorney'?s fees?|damages)\\b[^.!?\\n]{0,40}?(\\b(money|cash|fees?|retainer|dollars|bucks|gift cards?|bitcoin|crypto|zelle|venmo|wire)\\b|\\$ ?\\d|\\b\\d[\\d,]{2,})",
+  "(\\b(money|cash)\\b|\\$ ?\\d[\\d,.]*|\\b\\d[\\d,]{2,} ?(dollars|bucks)\\b)[^.!?\\n]{0,30}\\b(for|to pay|to cover|to get) (the |my |his |her |a |their )?(bail|bond|lawyer|attorney|public defender|legal fees?|court fees?|damages)\\b",
+  "\\b(need|needs|needed|send|sent|wire|pay|bring|withdraw)\\b[^.!?\\n]{0,40}\\b(bail|for (the |a |my |his |her )?(lawyer|attorney|public defender))\\b",
+  "\\b(car (accident|crash|wreck)|a (bad )?(accident|crash|wreck)|hit (someone|somebody|a (man|woman|kid|child|pedestrian|pregnant woman))|(at|in) the police station|in jail|locked up|got arrested|been arrested)\\b[^\\n]{0,80}?\\b(need|needs|needed|send|wire|pay)\\b[^.!?\\n]{0,30}?(\\b(money|cash)\\b|\\$ ?\\d|\\b\\d[\\d,]{2,})"],
+ es:["\\b(fianza|abogad[oa]|defensor publico|honorarios|danos)\\b[^.!?\\n]{0,40}?(\\b(dinero|efectivo|dolares|tarjetas? de regalo|bitcoin|cripto\\w*|zelle)\\b|\\$ ?\\d|\\b\\d[\\d,.]{2,})",
+  "(\\b(dinero|efectivo)\\b|\\$ ?\\d[\\d,.]*)[^.!?\\n]{0,30}\\bpara (pagar )?(la |el |al |un |una |mi |su )?(fianza|abogad[oa]|defensor publico|multa|danos)\\b",
+  "\\b(necesit\\w*|mand\\w*|envi\\w*|pag\\w*|deposit\\w*)\\b[^.!?\\n]{0,40}\\b(fianza|para (el |un |mi |su )?abogad[oa])\\b"],
+ vi:["\\b(luat su|bao lanh|tai ngoai|tien phat|boi thuong)\\b[^.!?\\n]{0,40}?(\\btien\\b|\\d[\\d.,]* ?(do|usd|trieu)\\b|\\$ ?\\d)",
+  "\\b(can|gui|chuyen|thue|tra|nop)\\b[^.!?\\n]{0,30}\\b(luat su|tien bao lanh|tien tai ngoai|tien boi thuong)\\b"],
+ zh:["(律师|保释|罚款|赔偿|医药费)[^。！？!?\\n]{0,20}(钱|费|美元|\\$ ?\\d|\\d{3,})","(请律师|律师费|保释金|赔偿金|赔偿费)"],
+ tl:["\\b(abogado|abugado|piyansa|multa|danyos)\\b[^.!?\\n]{0,40}?(\\b(pera|bayad|pambayad|dolyar|piso)\\b|\\$ ?\\d)",
+  "\\b(pera|pambayad|bayad)\\b[^.!?\\n]{0,30}\\b(sa|para sa|ng|pang) ?(abogado|abugado|piyansa|multa)\\b"],
+ ko:["(변호사|보석금|합의금|벌금|선임비)[^.!?。\\n]{0,20}(비용|돈|필요|보내|송금|입금|\\d+만원|\\$ ?\\d)"],
+ pt:["\\b(advogad[oa]|fianca|multa|indenizacao)\\b[^.!?\\n]{0,40}?(\\b(dinheiro|pix|reais|dolares|zelle)\\b|r?\\$ ?\\d)",
+  "\\b(dinheiro|pix)\\b[^.!?\\n]{0,30}\\b(para|pro|pra) (pagar )?(o |a )?(advogad[oa]|fianca|multa)\\b"],
+ ru:["(адвокат|залог|штраф|компенсац)[а-я]*"+RG+"{0,40}(деньги|денег|долларов|рубл|\\$|перевед|отправ)"],
+ ar:["(محامي|المحامي|للمحامي|كفالة|الكفالة|غرامة|تعويض)"+AG+"{0,40}(فلوس|مال|مالا|مبلغ|دولار|\\$)",
+  "(فلوس|مالا|مال|مبلغ)"+AG+"{0,20}(للمحامي|المحامي|محامي|للكفالة|الكفالة|كفالة)"],
+ ht:["\\b(avoka|kosyon|amann)\\b[^.!?\\n]{0,40}?(\\b(lajan|kòb|dola)\\b|\\$ ?\\d)","\\b(lajan|kòb)\\b[^.!?\\n]{0,30}\\bpou (peye )?(avoka|kosyon|amann)\\b"],
+ hi:["(वकील|vakil|wakil|lawyer|जमानत|zamanat|jamanat|bail|जुर्माना|jurmana|मुआवजा|muavza|muaavza)"+IG+"{0,40}(पैसे|पैसा|paise|paisa|pese|रुपये|rupaye|डॉलर|dollar|\\$ ?\\d|\\d{3,})", IMONEY+IG+"{0,30}(वकील|vakil|wakil|lawyer|जमानत|jamanat|zamanat|bail)"],
+ fr:["\\b(caution|cautionnement|avocat|avocate|amende|frais d'avocat|frais de justice|dommages)\\b[^.!?\\n]{0,40}?(\\b(argent|comptant|dollars|cartes? cadeaux?|bitcoin|crypto\\w*|zelle|interac)\\b|\\$ ?\\d|\\b\\d[\\d ,.]{2,})","\\b(argent|comptant)\\b[^.!?\\n]{0,30}\\bpour (payer )?(la |l'|un |une |mon |ma |son |sa )?(caution|cautionnement|avocat|avocate|amende)\\b"]
+};
+// who: a relative named anywhere in the text
+const KINREL = {
+ en:/\b(grand(son|daughter|child|children|kid|kids|ma|pa|mother|father|mom|dad)s?|granny|nana|nanna|papa|mom|mommy|mum|mother|dad|daddy|father|son|daughter|nephew|niece|brother|sister|cousin|aunt|auntie|uncle|husband|wife|parents)\b/i,
+ es:/\b(abuel[oa]s?|abuelit[oa]|abue|mama|mami|papa|papi|hij[oa]s?|niet[oa]s?|sobrin[oa]|herman[oa]|prim[oa]|tia|tio|espos[oa]|madre|padre)\b/i,
+ vi:/\b(me|bo|ong|ba noi|ba ngoai|ong noi|ong ngoai|chau|con day|con ne|con trai|con gai|chau trai|chau gai|bo me|ba me|cha me)\b/i,
+ zh:/(爸|妈|爷爷|奶奶|外婆|外公|姥姥|姥爷|儿子|女儿|孙子|孙女|外孙|侄子|侄女|老公|老婆)/,
+ tl:/\b(ma|mama|pa|papa|lola|lolo|nanay|tatay|inay|itay|tita|tito|apo|anak|pamangkin|asawa)\b/i,
+ ko:/(엄마|아빠|어머니|아버지|할머니|할아버지|이모|고모|삼촌|손주|손자|손녀|아들|딸|조카|남편|아내)/,
+ pt:/\b(mae|mamae|pai|papai|vo|vovo|vozinha|avo|tia|tio|net[oa]|filh[oa]|sobrinh[oa]|marido|esposa|esposo)\b/i,
+ ru:/(?<![а-я])(мама|мам|мамочка|папа|пап|бабушка|бабуля|бабуль|дедушка|деда|тетя|дядя|сын|сынок|дочь|дочка|внук|внучка|внучек|племянник|племянница|муж|жена)(?![а-я])/i,
+ ar:/(ماما|يما|يمه|امي|بابا|يابا|ابي|جدتي|جدي|تيتا|ستي|خالتي|عمتي|حفيدك|حفيدتك|ابنك|بنتك|حفيدي|حفيدتي|ابني|بنتي)(?![ء-ي])/,
+ ht:/\b(manmi|manman|papi|papa|grann|granpapa|tonton|matant|pitit|neve|nyes|mari|madanm)\b/i,
+ hi:/(?<![ऀ-ॿa-z])(मम्मी|माँ|मां|पापा|नानी|नाना|दादी|दादा|बेटा|बेटी|पोता|पोती|नाती|नातिन|भतीजा|भतीजी|भांजा|भांजी|पति|पत्नी|mummy|mumma|maa|papa|nani|nana|dadi|dada|beta|beti|pota|poti|bhatija|bhatiji|bhanja|bhanji|pati|patni)(?![ऀ-ॿa-z])/i,
+ fr:/\b(maman|papa|papi|papy|mamie|mamy|grand-mere|grand-pere|grand-maman|grand-papa|fils|fille|petit-fils|petite-fille|neveu|niece|frere|soeur|cousin|cousine|tante|oncle|mari|femme)\b/i
+};
+// more ways to say "don't tell", used only when the secrecy sign didn't fire (they are highlighted as part of this sign)
+const KINSQ = {
+ en:"\\b(not to|n'?t|never) (tell|mention (it|this|anything) to|say anything to) (anyone|anybody|(my|his|her|your|their|our) (mom|mum|mother|dad|father|parents|family|wife|husband|kids|children)|the family)\\b|\\bkeep (it|this) (quiet|between (us|you and me)|a secret|secret|to yourself)\\b|\\b(begged|asked|told) me not to tell\\b",
+ es:"\\bno (le |les )?(digas?|diga|dijera|dijeras|cuentes?|cuente|contara) (nada )?a (nadie|mis? (mama|papa|madre|padre|esposa|esposo|familia|padres|papas)|sus? (padres|papas|mama|papa))\\b|\\bque no se entere nadie\\b",
+ vi:"\\b(dung|khong duoc) (de|cho) (bo me|ba me|cha me|ai) (chau |con )?biet\\b",
+ zh:"(别|不要|千万别)(让)?(我)?(爸妈|父母|家里人|任何人)知道",
+ tl:"\\b(walang dapat makaalam|huwag ipaalam kahit kanino)\\b",
+ ko:"(아무도|아무한테도)모르게|비밀로해",
+ pt:"\\b(nao|nem) (conta|conte|fala|fale|diga|diz)\\b[^.!?\\n]{0,6}\\b(pra|para|a|ao)( a| o)? (minha mae|meu pai|meus pais|mae|pai|ninguem)\\b",
+ ru:"(маме|папе|родителям|никому)"+RG+"{0,6}(ни слова|не говори|не рассказывай)",
+ ar:"(لا|ما) (تخبري|تخبر|تقولي|تقول) (امي|ابي|امك|ابوك|اهلي|اهلك)",
+ ht:"\\bpa di (manman|papa) (m|mwen) (anyen)?\\b",
+ hi:"(किसी को|मम्मी को|पापा को|घर पर|घर में|kisi ko|mummy ko|papa ko|ghar par|ghar pe|ghar mein) (भी |bhi )?(मत|न|mat|na) (बताना|बताओ|बताएं|बोलना|batana|batao|bolna)|(किसी को|kisi ko) (पता नहीं चलना चाहिए|pata nahi chalna chahiye)",
+ fr:"\\bne (le |lui |leur )?(dis|dites) (rien )?a (personne|maman|papa|mes parents|ma mere|mon pere|la famille)\\b|\\b(garde|gardez) (ca|cela|le) (pour toi|pour vous|secret)\\b|\\bpersonne ne doit (le )?savoir\\b"
+};
+{
+ const r = {id:'kintrouble', w:3, t:KIN_EN.t, y:KIN_EN.y, re: KINRE.en.map(R).concat(KINRE.es.map(E))};
+ for (const lg of ['vi','zh','tl','ko','pt','ru','ar','ht','hi','fr']) r.re.push(...KINRE[lg].map(s => XL(lg === 'ru' ? RB + '(?:' + s + ')' : lg === 'ar' ? AB + '(?:' + afs(s) + ')' : lg === 'ht' || lg === 'fr' ? fold(s) : lg === 'hi' ? hfs(s) : s, lg)));
+ RULES.push(r);
+}
+const KINSQR = {}; for (const lg of Object.keys(KINSQ)) KINSQR[lg] = new RegExp(lg === 'ar' ? afs(KINSQ[lg]) : lg === 'ht' || lg === 'fr' ? fold(KINSQ[lg]) : lg === 'hi' ? hfs(KINSQ[lg]) : KINSQ[lg], 'gi');
+const KINRELF = Object.assign({}, KINREL, {ar: new RegExp(afs(KINREL.ar.source)), hi: new RegExp(hfs(KINREL.hi.source), 'i')});
+// after the sign rules: keep the kintrouble sign only with a relative and secrecy, and only when the family sign didn't fire
+function kinKeep(fired, text, xon, src){
+ const k = fired.findIndex(f => f.id === 'kintrouble'); if (k < 0) return;
+ const on = ['en','es'].concat(Object.keys(xon));
+ const drop = () => { fired.splice(k, 1); };
+ if (fired.some(f => f.id === 'family')) return drop();
+ if (!on.some(lg => KINRELF[lg].test(src(lg).s))) return drop();
+ if (fired.some(f => f.id === 'secrecy')) return;
+ const sp = [];
+ for (const lg of on) { const s = src(lg), re = KINSQR[lg]; re.lastIndex = 0; let m;
+  while ((m = re.exec(s.s))) { if (!m[0].length) { re.lastIndex++; continue; } const a = s.map ? s.map[m.index] : m.index, b = s.map ? s.map[m.index + m[0].length - 1] + 1 : m.index + m[0].length; sp.push([a, b]); } }
+ if (!sp.length) return drop();
+ // the secrecy is part of this sign, so it counts as much as this sign and the secrecy sign together
+ fired[k].spans.push(...sp); fired[k].w = 4;
+}
 const SHOPIDS = ['shopsale','shoptimer','shoppay','shopname'];
-const BRANDNAME = {es: nom, vi: VN, zh: ZN, tl: TN, ko: KN, pt: PN, ru: RN, ar: AN, ht: HN};
+const BRANDNAME = {es: nom, vi: VN, zh: ZN, tl: TN, ko: KN, pt: PN, ru: RN, ar: AN, ht: HN, hi: HIN, fr: FRN};
 const LOGINISH = /(log-?in|sign-?in|signon|verif|account|passw|billing|payment|pay|wallet|bank|secure|update|confirm|checkout|card|ssn|refund)/i;
 function link(str, lang){
- const D = {es: ES, vi: VI, zh: ZH, tl: TL, ko: KO, pt: PT, ru: RU, ar: AR, ht: HT}[lang];
+ const D = {es: ES, vi: VI, zh: ZH, tl: TL, ko: KO, pt: PT, ru: RU, ar: AR, ht: HT, hi: HI, fr: FR}[lang];
  const done = (base, F) => {
   F.sort((a, b) => b.w - a.w);
   const score = F.reduce((a, f) => a + f.w, 0), max = F.length ? F[0].w : 0;
@@ -2491,6 +2911,64 @@ ST.ht = {
 STORY_T.ar = {t:'المحادثة تسير على خطوات احتيال عاطفي أو استثماري',y:'هذه الاحتيالات تمتد لأسابيع. الخطوات التي وُجدت مذكورة تحت «كيف تسير هذه المحادثة».'};
 STORY_T.ht = {t:'Konvèsasyon an swiv etap yon eskwokri damou oswa envestisman',y:'Eskwokri sa yo pran plizyè semèn. Etap nou jwenn yo nan “Kijan konvèsasyon sa a ap mache”.'};
 STORY_T.ru = {t:'Разговор идёт по шагам романтической или инвестиционной аферы',y:'Такие аферы тянутся неделями. Найденные шаги перечислены в разделе «Как развивается этот разговор».'};
+// Hindi and French story patterns (r10b): Hindi on its folded copy, French on the accent-folded copy, each only when that
+// language is on
+STRE.hi = {
+ met:["(गलत नंबर|wrong number|galat number|rong number)|(आपकी|आपका|aapki|aapka|apki|apka) (प्रोफाइल|profile|फोटो|photo) (देखी|देखा|dekhi|dekha)"],
+ affection:["(?<![a-z\\u0900-\\u097F])(मेरी जान|मेरी जानू|जानू|बेबी|डार्लिंग|मेरा प्यार|मेरी प्यारी|meri jaan|jaanu|janu|my love|mera pyaar|mera pyar|meri pyari|sweetheart)(?![a-z\\u0900-\\u097F])"],
+ moveapp:["(व्हाट्सएप|व्हाट्सऐप|whatsapp|टेलीग्राम|telegram|सिग्नल|signal)"+IG+"{0,25}(पर बात|पे बात|par baat|pe baat|पर आइए|पर आओ|par aao|pe aao|पर जुड़|par jud|join karo|join karein|ऐड करो|add karo|पर मैसेज|par message|pe message|डाउनलोड|download|इंस्टॉल|install)"],
+ noface:["(तेल रिग|ऑयल रिग|oil rig|यूएन मिशन|un mission|पीसकीपिंग|peacekeeping|सेना|फौज|army)"+IG+"{0,30}(तैनात|तैनाती|duty|ड्यूटी|मिशन|mission|posted)","(वीडियो कॉल|video call) (नहीं कर सकता|नहीं कर सकती|nahi kar sakta|nahi kar sakti|नहीं हो सकती|nahi ho sakti)|(कैमरा|camera) (खराब|kharab|टूटा|toota|tuta)"],
+ mentor:["(मामा|चाचा|मौसी|बुआ|ताऊ|अंकल|गुरु|मेंटर|mama|chacha|mausi|bua|uncle|guru|mentor)"+IG+"{0,40}(एनालिस्ट|analyst|ट्रेडर|trader|एक्सपर्ट|expert|फंड मैनेजर|fund manager|ब्रोकर|broker)"],
+ platform:["(ट्रेडिंग|trading|निवेश|इन्वेस्टमेंट|investment|क्रिप्टो|crypto) (प्लेटफॉर्म|platform|ऐप|app|वेबसाइट|website|ग्रुप|group)|(usdt|यूएसडीटी|फॉरेक्स|forex|mt4|mt5)"],
+ profits:["(मैंने|मैने|maine|mene)"+IG+"{0,25}(कमाए|कमाया|kamaye|kamaya|मुनाफा|munafa|प्रॉफिट|profit)"],
+ deposit:["(छोटी रकम|थोड़े पैसे|थोड़ा पैसा|chhoti rakam|thode paise|thoda paisa) (से |se )?(शुरू|शुरुआत|shuru)","(और|ज्यादा|aur|zyada|jyada) (पैसे |paise )?(जमा|डालें|डालो|निवेश|invest|jama|daalo|dalo) (करें|करो|karein|karo|kijiye)","(?<![a-z])vip(?![a-z])"],
+ fees:["(निकालने|निकासी|withdraw|withdrawal|nikalne|nikasi)"+IG+"{0,40}(टैक्स|tax|फीस|fees|fee|शुल्क|shulk|कमीशन|commission|डिपॉजिट|deposit)","(खाता|अकाउंट|account) (फ्रीज|freeze|ब्लॉक|block|फ्रोजन|frozen) (हो गया|ho gaya|है|hai)"],
+ money:["(भेजो|भेज दो|भेजिए|उधार|bhejo|bhej do|bhejiye|udhar|udhaar|पैसे चाहिए|paise chahiye)"+IG+"{0,40}(टिकट|ticket|कस्टम|custom|अस्पताल|hospital|ऑपरेशन|operation|वीजा|visa)","(टिकट|ticket|कस्टम|custom|अस्पताल|hospital|ऑपरेशन|operation|वीजा|visa)"+IG+"{0,30}(के लिए पैसे|ke liye paise|ke liye pese)"],
+ secret:["(परिवार|घरवालों|बच्चों|बैंक|किसी|family|gharwalon|bachchon|bank|kisi) (को|से|ko|se) (मत|न|mat|na) (बताना|बताएं|बताओ|बोलना|batana|batao|bolna)"]
+};
+STRE.fr = {
+ met:["\\b(mauvais numero|faux numero|erreur de numero|je me suis trompee? de numero)\\b|\\bj'ai (vu|trouve) (votre|ton) (profil|photo)\\b"],
+ affection:["\\b(mon amour|ma cherie|mon cheri|ma belle|mon coeur|ma reine|mon ange|mon bebe|ma puce)\\b"],
+ moveapp:["\\b(ecris|ecrivez|ecris-moi|ecrivez-moi|parlons|ajoute|ajoutez|ajoute-moi|ajoutez-moi|continuons|telecharge|telechargez|installe|installez)\\b"+SG+"{0,25}\\b(whatsapp|telegram|signal)\\b"],
+ noface:["\\b(plateforme petroliere|mission de l'onu|base militaire|mission militaire|casque bleu)\\b|\\b(je ne peux pas|je peux pas|impossible de) (faire )?(d'appel video|un appel video|appel video|allumer la camera|de video)\\b"],
+ mentor:["\\b(mon oncle|ma tante|mon cousin|ma cousine|mon professeur|mon prof|mon mentor)\\b"+SG+"{0,40}\\b(analyste|trader|courtier|expert|gestionnaire)\\b"],
+ platform:["\\bplateforme (de trading|d'investissement|crypto|de placement)\\b|\\b(usdt|forex|mt4|mt5)\\b"],
+ profits:["\\b(j'ai gagne|j'ai fait|j'ai touche)\\b"+SG+"{0,25}(\\$|\\bdollars\\b|\\bprofit|\\d)"],
+ deposit:["\\bcommence(r|z)? (avec|par) (un petit montant|une petite somme|peu|\\d+)\\b|\\b(depose|deposez|mets|mettez|investis|investissez) (plus|davantage|encore)\\b|\\bvip\\b"],
+ fees:["\\b(retirer|retrait)\\b"+SG+"{0,40}\\b(taxe|impot|frais|commission|depot|caution)\\b","\\bcompte (est )?(gele|bloque)\\b"],
+ money:["\\b(envoie|envoyez|prete|pretez|j'ai besoin)\\b"+SG+"{0,40}\\b(billet d'avion|billet|douane|hopital|operation|visa)\\b"],
+ secret:["\\bn'en (parle|parlez|dis|dites) (rien|pas) a (ta famille|votre famille|tes enfants|vos enfants|personne|ta banque|votre banque)\\b|\\bne (le )?(dis|dites) (rien )?a (personne|ta famille|votre famille|tes enfants|vos enfants)\\b"]
+};
+for (const id of Object.keys(STRE.hi)) for (const s of STRE.hi[id]) STR.push({id, lg: 'hi', s: hfs(s), re: null});
+for (const id of Object.keys(STRE.fr)) for (const s of STRE.fr[id]) STR.push({id, lg: 'fr', s: fold(s), re: null});
+ST.hi = {
+ met:{t:'शुरुआत किसी अनजान से हुई: “गलत नंबर” या ऑनलाइन कोई मैसेज',y:'इनमें से कई धोखे गलती से भेजे गए मैसेज या किसी ऐसे व्यक्ति के दोस्ताना नमस्ते से शुरू होते हैं जिससे आप कभी नहीं मिले।'},
+ affection:{t:'बहुत जल्दी मीठी बातें और प्यार भरे नाम',y:'कुछ ही दिनों में “मेरी जान” या “डियर” कहना जल्दी भरोसा बनाता है।'},
+ moveapp:{t:'बातचीत किसी दूसरे ऐप पर ले जाना',y:'WhatsApp, Telegram या ऐसे किसी ऐप पर जाने से आप उस साइट से दूर हो जाते हैं जो आपको चेतावनी दे सकती थी या उस व्यक्ति को ब्लॉक कर सकती थी।'},
+ noface:{t:'वीडियो कॉल या मिलने से बचने के बहाने',y:'सेना का मिशन, तेल रिग पर नौकरी, विदेश में डॉक्टर या खराब कैमरा, ये सब आपको यह देखने से रोकते हैं कि वह व्यक्ति असल में कौन है।'},
+ mentor:{t:'कोई रिश्तेदार या “गुरु” जो निवेश समझता है',y:'“अंदर की” सलाह देने वाले मामा, मौसी या टीचर निवेश वाली कहानी का आम हिस्सा हैं।'},
+ platform:{t:'उनका चुना हुआ निवेश ऐप या साइट',y:'जिस क्रिप्टो, सोने या विदेशी मुद्रा “प्लेटफ़ॉर्म” पर वे आपको भेजते हैं, वह नकली आँकड़े दिखा सकता है।'},
+ profits:{t:'कमाई का दिखावा',y:'बड़े मुनाफ़े वाले स्क्रीनशॉट इसलिए होते हैं कि आप भी इसमें आना चाहें।'},
+ deposit:{t:'पहले थोड़े पैसे, फिर और ज़्यादा',y:'शुरू में थोड़ी रकम सुरक्षित लगती है और बढ़ती हुई दिखती है। फिर और डालने का दबाव आता है।'},
+ fees:{t:'पैसे निकालने से पहले टैक्स या फ़ीस',y:'अगर अपने ही पैसे निकालने के लिए भुगतान माँगा जाए, तो यह साफ़ संकेत है कि प्लेटफ़ॉर्म नकली है।'},
+ money:{t:'किसी इमरजेंसी, कस्टम्स या सफ़र के लिए पैसे माँगना',y:'अस्पताल के बिल, कस्टम्स फ़ीस, हवाई टिकट या फ़्रीज़ खाता पैसे माँगने के आम बहाने हैं।'},
+ secret:{t:'परिवार से बात छिपाने को कहना',y:'आपका परिवार या बैंक शायद धोखा पहचान लेगा, इसलिए वे कहते हैं कि उन्हें न बताएँ।'}
+};
+ST.fr = {
+ met:{t:'Ça a commencé avec un inconnu : un « mauvais numéro » ou un message en ligne',y:'Beaucoup de ces arnaques commencent par un texto envoyé « par erreur » ou un bonjour amical de quelqu’un que vous n’avez jamais rencontré.'},
+ affection:{t:'Des mots doux et des petits noms, très tôt',y:'Vous appeler « mon amour » ou « mon cœur » après quelques jours seulement crée vite la confiance.'},
+ moveapp:{t:'La conversation passe sur une autre appli',y:'Passer sur WhatsApp, Telegram ou une appli semblable vous éloigne du site qui pourrait vous avertir ou bloquer la personne.'},
+ noface:{t:'Des excuses pour éviter les appels vidéo ou les rencontres',y:'Une mission militaire, un emploi sur une plateforme pétrolière, un médecin à l’étranger ou une caméra brisée vous empêchent de voir qui est vraiment la personne.'},
+ mentor:{t:'Un proche ou un « mentor » qui s’y connaît en placements',y:'Un oncle, une tante ou un professeur avec des conseils « d’initié » fait souvent partie de l’histoire de placement.'},
+ platform:{t:'Une appli ou un site de placement choisi par la personne',y:'Une « plateforme » de crypto, d’or ou de devises où on vous envoie peut afficher de faux chiffres.'},
+ profits:{t:'Se vante de ses gains',y:'Les captures d’écran avec de gros gains sont là pour vous donner envie d’embarquer aussi.'},
+ deposit:{t:'Un petit dépôt d’abord, puis davantage',y:'Une petite somme au début semble sans risque et semble grossir. Ensuite, on vous pousse à en mettre plus.'},
+ fees:{t:'Une taxe ou des frais avant de pouvoir retirer votre argent',y:'Si on vous demande de payer pour retirer votre propre argent, c’est un signe clair que la plateforme est fausse.'},
+ money:{t:'Demande de l’argent pour une urgence, la douane ou un voyage',y:'Des frais d’hôpital, des frais de douane, des billets d’avion ou un compte gelé sont des raisons courantes pour vous demander de l’argent.'},
+ secret:{t:'Vous demande de garder le secret envers votre famille',y:'Votre famille ou votre banque reconnaîtraient sans doute l’arnaque, alors on vous demande de ne rien leur dire.'}
+};
+STORY_T.hi = {t:'बातचीत प्रेम-जाल या निवेश वाले धोखे के कदमों पर चल रही है',y:'ये धोखे कई हफ़्तों तक चलते हैं। जो कदम मिले वे “यह बातचीत कैसे चल रही है” में दिए गए हैं।'};
+STORY_T.fr = {t:'La conversation suit les étapes d’une arnaque sentimentale ou de placement',y:'Ces arnaques se déroulent sur des semaines. Les étapes trouvées sont listées sous « Comment se déroule cette conversation ».'};
 // chat-like: a line starting with a time stamp ([3/2/26, 8:41 PM] or 3/2/26, 8:41 PM - ) or with a short name and a colon
 const CHATTS = /^[ \t]*(?:\[\s*\d{1,4}[\/.-]\d{1,2}[\/.-]\d{1,4},?\s+\d{1,2}:\d{2}[^\]\n]{0,14}\]|\d{1,4}[\/.-]\d{1,2}[\/.-]\d{1,4},?\s+\d{1,2}:\d{2}(?::\d{2})?\s?(?:[AaPp]\.?\s?[Mm]\.?)?\s+-\s)/;
 const CHATNAME = /^[ \t]*[^\s:：\d][^:：\n]{0,30}[:：][ \t]*[^\s\/]/;
@@ -2518,11 +2996,11 @@ function storyOf(text, lang, P){
  const first = {};
  for (const x of STR) {
   if (x.lg !== 'en' && x.lg !== 'es' && !P.xon[x.lg]) continue;
-  const src = x.lg === 'en' ? text : x.lg === 'vi' ? P.vf.s : x.lg === 'zh' ? P.zt : x.lg === 'ko' ? P.kf.s : x.lg === 'ru' ? P.rf : x.lg === 'ar' ? P.af.s : P.ft;
+  const src = x.lg === 'en' ? text : x.lg === 'vi' ? P.vf.s : x.lg === 'zh' ? P.zt : x.lg === 'ko' ? P.kf.s : x.lg === 'ru' ? P.rf : x.lg === 'ar' ? P.af.s : x.lg === 'hi' ? P.hf.s : P.ft;
   const re = x.re || (x.re = new RegExp(x.s, 'gim'));
   re.lastIndex = 0; const m = re.exec(src); if (!m) continue;
   let a = m.index, b = a + m[0].length;
-  if (x.lg === 'vi') { a = P.vf.map[a]; b = b < P.vf.s.length ? P.vf.map[b] : text.length; } else if (x.lg === 'ko') { a = P.kf.map[a]; b = P.kf.map[b - 1] + 1; } else if (x.lg === 'ar') { a = P.af.map[a]; b = P.af.map[b - 1] + 1; }
+  if (x.lg === 'vi') { a = P.vf.map[a]; b = b < P.vf.s.length ? P.vf.map[b] : text.length; } else if (x.lg === 'ko') { a = P.kf.map[a]; b = P.kf.map[b - 1] + 1; } else if (x.lg === 'ar') { a = P.af.map[a]; b = P.af.map[b - 1] + 1; } else if (x.lg === 'hi') { a = P.hf.map[a]; b = P.hf.map[b - 1] + 1; }
   if (!first[x.id] || a < first[x.id][0]) first[x.id] = [a, b];
  }
  const T = ST[lang] || ST.en;
@@ -2536,11 +3014,12 @@ function story(text, lang){
  const NQ = t => t.replace(/[‘’‛ʼ′]/g, "'").replace(/[“”„″]/g, '"').replace(/[  ]/g, ' ');
  text = NQ(String(text == null ? '' : text));
  const ft = fold(text), xon = xlangs(text, lang, ft);
- return storyOf(text, lang, {ft, xon, vf: xon.vi ? vfold(text) : null, zt: xon.zh ? zfold(text) : null, kf: xon.ko ? kfold(text) : null, rf: xon.ru ? ruf(text) : null, af: xon.ar ? afold(text) : null});
+ return storyOf(text, lang, {ft, xon, vf: xon.vi ? vfold(text) : null, zt: xon.zh ? zfold(text) : null, kf: xon.ko ? kfold(text) : null, rf: xon.ru ? ruf(text) : null, af: xon.ar ? afold(text) : null, hf: xon.hi ? hfold(ft) : null});
 }
-const TR = {es:ES, vi:VI, zh:ZH, tl:TL, ko:KO, pt:PT, ru:RU, ar:AR, ht:HT};
+const TR = {es:ES, vi:VI, zh:ZH, tl:TL, ko:KO, pt:PT, ru:RU, ar:AR, ht:HT, hi:HI, fr:FR};
 for (const lg of Object.keys(TR)) TR[lg].story = STORY_T[lg];
 for (const lg of Object.keys(TR)) Object.assign(TR[lg], SHOP_TR[lg]); // r9a
+for (const lg of Object.keys(TR)) TR[lg].kintrouble = KIN_TR[lg]; // r10a
 function check(text,lang){
  // Phones type curly quotes (’ “ ”) and no-break spaces; match them like plain ones. Same length, so highlights still line up.
  const NQ=t=>t.replace(/[\u2018\u2019\u201B\u02BC\u2032]/g,"'").replace(/[\u201C\u201D\u201E\u2033]/g,'"').replace(/[\u00A0\u202F]/g,' ');
@@ -2551,26 +3030,28 @@ function check(text,lang){
  if(H0){const M=mrebuild(raw,H0);if(M!=null){shown=M;text=NQ(M);H0=hparse(text);}if(H0)text=H0.masked;}
  const fired=[],args={};const add=(id,w,t,y,spans,a)=>{const f=fired.find(x=>x.id===id);if(f){f.spans.push(...spans);return}fired.push({id,w,t,y,spans:[...spans]});if(a)args[id]=a;};
  const ft=fold(text);
- const xon=xlangs(text,lang,ft),vf=xon.vi?vfold(text):null,zt=xon.zh?zfold(text):null,kf=xon.ko?kfold(text):null,rf=xon.ru?ruf(text):null,af=xon.ar?afold(text):null;
+ const xon=xlangs(text,lang,ft),vf=xon.vi?vfold(text):null,zt=xon.zh?zfold(text):null,kf=xon.ko?kfold(text):null,rf=xon.ru?ruf(text):null,af=xon.ar?afold(text):null,hf=xon.hi?hfold(ft):null;
  for(const r of RULES){
   // r8c: each highlight once; a set of the ones already kept instead of a search through them (a long paste can have thousands)
   const spans=[],kept=new Set();
-  for(let re of r.re){if(re.x){if(!xon[re.x])continue;re=xre(re);}const src=re.x==='vi'?vf.s:re.x==='zh'?zt:re.x==='ko'?kf.s:re.x==='ru'?rf:re.x==='ar'?af.s:(re.es||re.x)?ft:text;re.lastIndex=0;let m;while((m=re.exec(src))){if(!m[0].length){re.lastIndex++;continue}
+  for(let re of r.re){if(re.x){if(!xon[re.x])continue;re=xre(re);}const src=re.x==='vi'?vf.s:re.x==='zh'?zt:re.x==='ko'?kf.s:re.x==='ru'?rf:re.x==='ar'?af.s:re.x==='hi'?hf.s:(re.es||re.x)?ft:text;re.lastIndex=0;let m;while((m=re.exec(src))){if(!m[0].length){re.lastIndex++;continue}
    if(r.neg&&!re.es&&!re.x){const pre=text.slice(Math.max(0,m.index-14),m.index).toLowerCase();if(/(not|never|n't|no one|nobody|will never)\s*$/.test(pre))continue;if(/wi-?fi|garage|door|gate|locker|alarm|guest network/i.test(m[0]))continue;}
    if(r.neg&&re.es){const pre=ft.slice(Math.max(0,m.index-24),m.index).toLowerCase();if(/(\bno|\bnunca|\bjamas|\bnadie|\bni)\s+((le|les|te|se|lo|la|nos|me|lo|vamos a|va a|debe|debes)\s+)*$/.test(pre))continue;if(/wi-?fi|garaje|puerta|porton|candado|casillero|alarma|red de invitados/i.test(m[0]))continue;}
    if(r.neg&&re.x&&NEGX[re.x].test(src.slice(Math.max(0,m.index-24),m.index).toLowerCase()))continue;
    if(r.neg&&re.x==='ko'&&NEGKA.test(src.slice(m.index+m[0].length,m.index+m[0].length+6)))continue;
-   let a=m.index,b=m.index+m[0].length;if(re.x==='vi'){a=vf.map[a];b=b<vf.s.length?vf.map[b]:text.length;}else if(re.x==='ko'){a=kf.map[a];b=kf.map[b-1]+1;}else if(re.x==='ar'){a=af.map[a];b=af.map[b-1]+1;}
+   let a=m.index,b=m.index+m[0].length;if(re.x==='vi'){a=vf.map[a];b=b<vf.s.length?vf.map[b]:text.length;}else if(re.x==='ko'){a=kf.map[a];b=kf.map[b-1]+1;}else if(re.x==='ar'){a=af.map[a];b=af.map[b-1]+1;}else if(re.x==='hi'){a=hf.map[a];b=hf.map[b-1]+1;}
    const sk=a+','+b;if(!kept.has(sk)){kept.add(sk);spans.push([a,b]);}}}
   if(spans.length)add(r.id,r.w,r.t,r.y,spans);
  }
+ // r10a: the kintrouble sign stays only with a relative and secrecy, and only when the family sign didn't fire
+ kinKeep(fired,text,xon,lg=>lg==='en'?{s:text}:lg==='vi'?vf:lg==='zh'?{s:zt}:lg==='ko'?kf:lg==='ru'?{s:rf}:lg==='ar'?af:lg==='hi'?hf:{s:ft});
  phoneSigns(text,(code,sp)=>{const o=INTL_EN({code});add('intlcode',3,o.t,o.y,[sp],{code});});
  const has=id=>fired.some(f=>f.id===id);
  const L=links(text);
  const brandsInText=BRANDS.filter(b=>b[1].test(text));
  const asks=ASKS.some(has);
  const officialAll=BRANDS.flatMap(b=>b[3]);
- const xgov=Object.keys(xon).some(lg=>XGOV[lg].test(lg==='vi'?vf.s:lg==='zh'?zt:lg==='ko'?kf.s:lg==='ru'?rf:lg==='ar'?af.s:ft)),gov=GOV.test(text)||xgov;
+ const xgov=Object.keys(xon).some(lg=>XGOV[lg].test(lg==='vi'?vf.s:lg==='zh'?zt:lg==='ko'?kf.s:lg==='ru'?rf:lg==='ar'?af.s:lg==='hi'?hf.s:ft)),gov=GOV.test(text)||xgov;
  for(const l of L){
   const sp=[[l.i,l.e]];
   if(/^\d+\.\d+\.\d+\.\d+$/.test(l.h)||NUMHOST.test(l.h))add('ip',3,'The link is a string of numbers, not a website name','Real companies use their own website name, not a bare number address. This hides who is behind the link.',sp);
@@ -2623,7 +3104,7 @@ function check(text,lang){
   const o=HDR_EN[f.id](f.args);add(f.id,f.w,o.t,o.y,f.spans,f.args);if(f.note)fired.find(x=>x.id===f.id).note=true;
  }
  // r8a: a long or chat-like text is also read as a story (romance and investment scams); a short message never is
- const sto=storyOf(text,lang,{ft,xon,vf,zt,kf,rf,af});
+ const sto=storyOf(text,lang,{ft,xon,vf,zt,kf,rf,af,hf});
  if(sto.w)add('story',sto.w,STORY_T.en.t,STORY_T.en.y,sto.stages.map(s=>s.span));
  // weights that depend on context
  const strong=fired.some(f=>f.w>=2&&!['urgent','app','stranger','generic','click','call'].includes(f.id));
@@ -2632,8 +3113,8 @@ function check(text,lang){
   if(f.id==='app'&&(has('job')||has('invest')||has('romance')||has('stranger')||has('prize')))f.w=2;
   if((f.id==='call'||f.id==='click'||f.id==='generic')&&!strong&&!L.length&&f.id!=='generic')f.w=0;
   if(f.id==='qr'&&(asks&&fired.length>1))f.w=2;
-  if(f.id==='notmine'&&(/\b(you can|please)( safely)? ignore (this|it)\b|password (won'?t|will not) (change|be changed)/i.test(text)||/\bpuede ignorar (este|el) (mensaje|correo)\b/i.test(ft)||(xon.ar&&/(يمكنك|بامكانك|يرجي) (تجاهل|ان تتجاهل)/.test(af.s))||(xon.ht&&/\b(ou|w) (ka|mèt|met) (inyore|ignore)\b/i.test(ft))))f.w=0;
-  if(f.id==='newnum'&&(has('p2p')||has('gift')||has('wire')||has('crypto')||has('secret')||/\b(mom|mum|mama|dad|papa|grandma|grandpa|granny|nana|auntie?|uncle)\b/i.test(text)||/\b(mami|papi|abuel[oa]|abuelit[oa]|abue|tia|tio)\b/i.test(ft)||(xon.vi&&XFAM.vi.test(vf.s))||(xon.zh&&XFAM.zh.test(zt))||(xon.tl&&XFAM.tl.test(ft))||(xon.ko&&XFAM.ko.test(kf.s))||(xon.pt&&XFAM.pt.test(ft))||(xon.ru&&XFAM.ru.test(rf))||(xon.ar&&XFAM.ar.test(af.s))||(xon.ht&&XFAM.ht.test(ft))))f.w=3;
+  if(f.id==='notmine'&&(/\b(you can|please)( safely)? ignore (this|it)\b|password (won'?t|will not) (change|be changed)/i.test(text)||/\bpuede ignorar (este|el) (mensaje|correo)\b/i.test(ft)||(xon.ar&&/(يمكنك|بامكانك|يرجي) (تجاهل|ان تتجاهل)/.test(af.s))||(xon.ht&&/\b(ou|w) (ka|mèt|met) (inyore|ignore)\b/i.test(ft))||(xon.hi&&/(ignore kar sakte|अनदेखा कर सकते|इग्नोर कर सकते|नजरअंदाज कर सकते)/i.test(hf.s))||(xon.fr&&/\b(vous pouvez|tu peux) (ignorer|ne pas tenir compte)/i.test(ft))))f.w=0;
+  if(f.id==='newnum'&&(has('p2p')||has('gift')||has('wire')||has('crypto')||has('secret')||/\b(mom|mum|mama|dad|papa|grandma|grandpa|granny|nana|auntie?|uncle)\b/i.test(text)||/\b(mami|papi|abuel[oa]|abuelit[oa]|abue|tia|tio)\b/i.test(ft)||(xon.vi&&XFAM.vi.test(vf.s))||(xon.zh&&XFAM.zh.test(zt))||(xon.tl&&XFAM.tl.test(ft))||(xon.ko&&XFAM.ko.test(kf.s))||(xon.pt&&XFAM.pt.test(ft))||(xon.ru&&XFAM.ru.test(rf))||(xon.ar&&XFAM.ar.test(af.s))||(xon.ht&&XFAM.ht.test(ft))||(xon.hi&&XFAM.hi.test(hf.s))||(xon.fr&&XFAM.fr.test(ft))))f.w=3;
   if(f.id==='p2p'&&(has('rental')||has('pet')||has('onlypay')||/\b(tickets?|for sale|still available|deposit|puppy|puppies|kitten|rent is)\b/i.test(text)||/\b(boletos?|entradas|se vende|en venta|todavia (esta )?disponible|deposito|cachorros?|perritos?|gatitos?|la renta)\b/i.test(ft))&&!/\b(i('ll| will)|we('ll| will)|i just|i already) (send|pay|venmo|zelle)\b/i.test(text)&&!/\b(ya )?(te|le) (lo |los |las )?(mande|envie|pague|pago|devuelvo|hago)\b/i.test(ft))f.w=3;
   if(f.id==='invoice'&&(/\b(geek ?squad|norton|mcafee|lifelock|avast)\b/i.test(text)||/\b(did ?n'?t|did not|not) (authori[sz]e|order|make|recogni[sz]e)|\b(refund|cancel|dispute)\b/i.test(text)||/\bno (autorizo|reconoce|hizo|realizo)\b|\b(reembolso|cancelar\w*|disputa\w*)\b/i.test(ft))&&(has('call')||/\b\d{3}[-. )]\d{3}[-. ]\d{4}\b|\b1 ?8\d\d ?\d{3} ?\d{4}\b/.test(text)))f.w=3;
   if(f.id==='charity'&&(/(?<![\w$])\$[A-Za-z][A-Za-z0-9]{3,}\b|cash ?app|gift card|bitcoin|crypto/i.test(text)||/tarjetas? de regalo|cripto/i.test(ft)))f.w=3;
@@ -2646,7 +3127,10 @@ function check(text,lang){
   // Arabic and Haitian Creole (r9b): the same
   if(f.id==='stranger'&&xon.ar&&/استثمار|تداول|عملات رقميه|العملات الرقميه|بيتكوين|bitcoin|ارباح|الربح/i.test(af.s))f.w=3;
   if(f.id==='stranger'&&xon.ht&&/\b(envesti\w*|bitcoin|kripto|pwofi|fe lajan)\b/i.test(ft))f.w=3;
-  if(f.id==='secrecy'&&(has('gift')||has('wire')||has('crypto')||has('p2p')||has('family')))f.w=3;
+  // Hindi and French (r10b): the same
+  if(f.id==='stranger'&&xon.hi&&/(निवेश|इन्वेस्ट|invest|क्रिप्टो|crypto|ट्रेडिंग|trading|मुनाफा|munafa|profit|प्रॉफिट|बिटकॉइन|bitcoin)/i.test(hf.s))f.w=3;
+  if(f.id==='stranger'&&xon.fr&&/\b(investi\w*|placement\w*|bitcoin|crypto\w*|trading|profit\w*|rendement\w*)\b/i.test(ft))f.w=3;
+  if(f.id==='secrecy'&&(has('gift')||has('wire')||has('crypto')||has('p2p')||has('family')||has('kintrouble')))f.w=3;
  }
  const sig=fired.filter(f=>f.w>0||f.note).sort((a,b)=>b.w-a.w);
  const score=sig.reduce((a,f)=>a+f.w,0);
@@ -2658,7 +3142,7 @@ function check(text,lang){
  if(sto.w)res.story=sto.stages;
  return res;
 }
-return {check,phone,place,headers,link,story,ES,VI,ZH,TL,KO,PT,RU,AR,HT};
+return {check,phone,place,headers,link,story,ES,VI,ZH,TL,KO,PT,RU,AR,HT,HI,FR};
 })();
 
 (function(){
@@ -2674,6 +3158,9 @@ LV.ru=["Обычных тревожных признаков не найдено
 // Arabic (right to left) and Haitian Creole (r9b). The FTC report site is in English only, and the link says so.
 LV.ar=["لم نجد علامات تحذير شائعة", "انتبه قليلاً", "وُجدت علامات تحذير", "علامات احتيال واضحة"];TX.ar={"signs": "ما لاحظناه", "todo": "ماذا تفعل الآن", "steps": ["لا تضغط على الروابط ولا تتصل بالأرقام الموجودة في هذا البريد.", "تحقق بطريقة أخرى: افتح تطبيق الشركة، أو اكتب عنوان موقعها بنفسك، أو اتصل بالرقم المكتوب على بطاقتك أو فاتورتك.", "لا ترسل أبداً مالاً أو بطاقات هدايا أو عملات رقمية أو رموزاً لشخص تواصل معك فجأة دون أن تتوقع ذلك."], "none": "هذا لا يثبت أنه آمن. إذا طلب مالاً أو رموزاً أو كلمات مرور، فتحقق بطريقة أخرى أولاً.", "report": "أبلغ عنه على ⁦reportfraud.ftc.gov⁩ (موقع باللغة الإنجليزية)", "rurl": "https://reportfraud.ftc.gov", "foot": "هذه أداة مساعدة، وليست حكماً نهائياً. تفحص البريد داخل ⁦Outlook⁩ على جهازك ولا ترسله إلى أي مكان.", "err": "تعذّرت قراءة هذا البريد."};
 LV.ht=["Nou pa jwenn siy danje nou konn wè yo", "Fè yon ti atansyon", "Nou jwenn siy danje", "Gwo siy eskwokri"];TX.ht={"signs": "Sa nou remake", "todo": "Sa pou w fè kounye a", "steps": ["Pa klike sou lyen yo epi pa rele nimewo ki nan imèl sa a.", "Verifye yon lòt jan: louvri aplikasyon konpayi a, tape sit entènèt li a ou menm, oswa rele nimewo ki sou kat ou oswa sou bòdwo ou.", "Pa janm voye lajan, kat kado, kripto oswa kòd bay yon moun ki kontakte w san ou pa t ap tann."], "none": "Sa pa pwouve li san danje. Si l mande lajan, kòd oswa modpas, verifye yon lòt jan anvan.", "report": "Rapòte l sou reportfraud.ftc.gov (sit an angle)", "rurl": "https://reportfraud.ftc.gov", "foot": "Sa a se yon èd, se pa yon jijman final. Li tcheke imèl la andedan Outlook sou aparèy ou epi li pa voye l okenn kote.", "err": "Nou pa ka li imèl sa a."};
+// Hindi and French (r10b). The FTC report site is in English only, and the link says so.
+LV.hi=["कोई आम चेतावनी संकेत नहीं मिला", "थोड़ी सावधानी रखें", "चेतावनी संकेत मिले", "धोखे के पक्के संकेत"];TX.hi={"signs": "हमें क्या दिखा", "todo": "अब क्या करें", "steps": ["इस ईमेल के लिंक न खोलें और इसमें दिए नंबरों पर कॉल न करें।", "किसी दूसरे तरीके से पक्का करें: कंपनी का ऐप खोलें, उसकी वेबसाइट खुद टाइप करें, या अपने कार्ड या बिल पर लिखे नंबर पर कॉल करें।", "अचानक संपर्क करने वाले किसी को कभी पैसे, गिफ़्ट कार्ड, क्रिप्टो या कोड न भेजें।"], "none": "इससे यह साबित नहीं होता कि यह सुरक्षित है। अगर इसमें पैसे, कोड या पासवर्ड माँगे गए हैं, तो पहले किसी दूसरे तरीके से पक्का करें।", "report": "reportfraud.ftc.gov पर रिपोर्ट करें (अंग्रेज़ी में साइट)", "rurl": "https://reportfraud.ftc.gov", "foot": "यह एक मदद है, फ़ैसला नहीं। यह ईमेल को आपके डिवाइस पर Outlook के अंदर ही जाँचता है और उसे कहीं नहीं भेजता।", "err": "यह ईमेल पढ़ा नहीं जा सका।"};
+LV.fr=["Aucun signe d’alerte courant trouvé", "Un peu de prudence", "Signes d’alerte trouvés", "Signes nets d’arnaque"];TX.fr={"signs": "Ce que nous avons remarqué", "todo": "Que faire maintenant", "steps": ["N’ouvrez pas les liens et n’appelez pas les numéros de ce courriel.", "Vérifiez par un autre moyen : ouvrez l’application de l’entreprise, tapez vous-même son site, ou appelez le numéro indiqué sur votre carte ou votre facture.", "N’envoyez jamais d’argent, de cartes-cadeaux, de crypto ou de codes à quelqu’un qui vous a contacté sans prévenir."], "none": "Cela ne prouve pas qu’il est sans danger. S’il demande de l’argent, des codes ou des mots de passe, vérifiez d’abord par un autre moyen.", "report": "Signaler sur reportfraud.ftc.gov (site en anglais)", "rurl": "https://reportfraud.ftc.gov", "foot": "C’est une aide, pas un verdict. Il vérifie le courriel dans Outlook, sur votre appareil, et ne l’envoie nulle part.", "err": "Impossible de lire ce courriel."};
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function fromHtml(html){
   var d=new DOMParser().parseFromString(html||'','text/html');
@@ -2704,7 +3191,7 @@ function render(r,lang){
 window.__scamCheck={check:check,render:render};
 function run(){
   var item=Office.context.mailbox.item;
-  var L=Office.context.displayLanguage||'',lang=/^es/i.test(L)?'es':/^vi/i.test(L)?'vi':/^zh/i.test(L)?'zh':/^(tl|fil)/i.test(L)?'tl':/^ko/i.test(L)?'ko':/^pt/i.test(L)?'pt':/^ru/i.test(L)?'ru':/^ar/i.test(L)?'ar':/^ht/i.test(L)?'ht':'en';
+  var L=Office.context.displayLanguage||'',lang=/^es/i.test(L)?'es':/^vi/i.test(L)?'vi':/^zh/i.test(L)?'zh':/^(tl|fil)/i.test(L)?'tl':/^ko/i.test(L)?'ko':/^pt/i.test(L)?'pt':/^ru/i.test(L)?'ru':/^ar/i.test(L)?'ar':/^ht/i.test(L)?'ht':/^hi/i.test(L)?'hi':/^fr/i.test(L)?'fr':'en';
   var from=item.from?(item.from.displayName+' <'+item.from.emailAddress+'>'):'';
   item.body.getAsync(Office.CoercionType.Html,function(res){
     if(res.status!==Office.AsyncResultStatus.Succeeded){document.getElementById('out').textContent=TX[lang].err;return}
