@@ -1,5 +1,5 @@
 // Is this a scam? phone app: the page text in ht. Made by apps/build-apps.js from page.html; do not edit.
-SCLANG("ht","5a1593a117",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,XL,ES_HTML,ARI){
+SCLANG("ht","8c1c4a5e85",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,XL,ES_HTML,ARI){
 XL.ht={
 EX:[
  ["Mesaj peyaj","EZDriveMA: Ou gen yon peyaj ki pa peye sou machin ou ($6.99). Pou evite yon amann reta $50, peye nan 12 èdtan: https://ezdrivema-tolls.top/pay"],
@@ -208,4 +208,112 @@ SELF.ht={link:'Èske sa a mache sou telefòn mwen?',intro:'Gen kèk pati nan paj
 HLPT.ht={h:'Moun mwen fè konfyans',q:'Ki moun ou mande konsèy anvan ou voye lajan?',p:'Anrejistre non moun nan ak nimewo telefòn li. Lè yon tchèk jwenn siy danje, yon bouton pou rele l oswa ekri l ap parèt la menm.',priv:'Li anrejistre sèlman sou telefòn oswa òdinatè sa a, epi li pa janm voye ale okenn kote. Mesaj ou tcheke yo pa janm anrejistre.',name:'Non',phone:'Nimewo telefòn',save:'Anrejistre',savedL:'Moun ou fè konfyans:',change:'Chanje',remove:'Retire',okSaved:'Li anrejistre sou aparèy sa a.',okTemp:'Li anrejistre pou kounye a. Navigatè sa a p ap sonje l lè ou fèmen paj la.',okRemoved:'Li retire sou aparèy sa a.',errName:'Tanpri ekri yon non.',errPhone:'Sa pa sanble yon nimewo telefòn. Tape chif yo, tankou 555-123-4567.',call:'Rele {n}',text:'Ekri {n}',resLead:'Anvan ou reponn, peye oswa rele nenpòt moun, mande {n} konsèy.',paidLead:'Rakonte {n} sa k te pase. Li ka ede w fè apèl sa yo.',callLead:'Rakwoche, epi rele {n}.'};
 VCT.ht={h:'Fo apèl ki sonnen tankou yon moun ou renmen',p:'Eskwo yo ka kopye yon vwa ak yon ti klip kout sou entènèt, tankou yon videyo yon moun te poste. Apre sa, yon “pitit pitit”, yon “pitit gason” oswa yon “bòs” rele oswa kite yon mesaj vokal, tou boulvèse epi prese.',sh:'Siy danje yo',signs:['Li di li nan pwoblèm: lapolis arete l, yon aksidan oswa lopital.','Li bezwen lajan vit: kosyon, frè avoka, kat kado, kripto oswa lajan kach.','Li mande w kenbe sa an sekrè.'],dh:'Sa pou w fè',steps:['Rakwoche epi rele moun nan tounen nan nimewo ou deja genyen an.','Poze yon kesyon se sèlman vrè moun nan ki ta konnen repons lan.','Dakò davans sou yon mo sekrè fanmi, epi mande l li.'],sw:'Fè yon mo sekrè',swp:'Chwazi de mo òdinè fanmi w ka sonje fasil men lòt moun ap gen difikilte pou devine. Bouton an ap pwopoze kèk.',swb:'Pwopoze mo sekrè',swb2:'Lòt ide',swn:'Chwazi youn, oswa fè pa w. Pataje l fas a fas, pa pa tèks oswa imèl. Paj sa a pa anrejistre l.',swl:'Gen nouvo ide ki parèt.',swno:'Navigatè sa a pa ka chwazi mo o aza. Chwazi de mo òdinè ansanm, fas a fas.',callTip:h=>'Si fanmi w gen yon mo sekrè, mande l li. Poko genyen? Gade “'+h+'” sou paj sa a.'};
 SWW.ht={a:['mango','zaboka','kokoye','papiyon','zwazo','lalin','zetwal','flè','chat','lapen','pwason','bannann','sitwon','kann','anana','tanbou','gita','kabrit','poul','sèvolan'],b:['jaden','chapo','soulye','pen','kafe','mayi','kalbas','lanp','nwaj','bato','lanmè','mòn','solèy','bisiklèt','pyano','bourik','rasin','plim','bokit','ponm'],f:(a,b)=>a+' '+b};
+SMPL.ht={btn:'Mòd senp',full:'Tout paj la',label:'Kole mesaj la la a',check:'Tcheke l',empty:'Kole yon mesaj nan bwat la anvan.',why:'Poukisa:',all:'Montre tout',
+ v:[['Nou pa jwenn siy danje','Li ka toujou yon eskwokri. Si yo mande lajan, tcheke anvan.'],['Fè yon ti atansyon','Tcheke yon lòt fason anvan ou fè anyen.'],['Gen siy danje','Pa reponn, pa klike, pa peye jiskaske ou tcheke.'],['Sa sanble yon eskwokri','Pa reponn, pa klike, pa peye.']]};
+},
+// the engine's sign texts in this language
+function(AI,AN,AR,Cap,ES,FR,FRN,HI,HIN,HN,HT,KIN_TR,KN,KO,PN,PT,R11_TR,RN,RU,SHOP_TR,ST,STORY_T,TL,TN,VI,VN,ZH,ZN,aN,deN,deP,nom,place){
+Object.assign(HT, {
+ safeacct:{t:'Li mande w deplase lajan w nan yon kont “an sekirite”',y:'Pa gen okenn vrè bank, biwo gouvènman oswa polisye ki mande w deplase lajan w pou pwoteje l. Se toujou yon eskwokri.'},
+ ticket:{t:'Li di ou dwe yon kontravansyon oswa yon amann DMV',y:'FTC avèti mesaj sou kontravansyon an reta, amann DMV oswa lisans sispann se eskwokri. Tribinal ak DMV pa mande w peye pa yon lyen nan mesaj. Tcheke ak DMV oswa tribinal eta w la nan yon nimewo ou deja konnen.'},
+ upgrade:{t:'Li di yon peman bloke jiskaske ou chanje kont ou oswa peye yon frè',y:'Fo imèl “aplikasyon peman” di lajan an bloke jiskaske ou pase nan yon kont biznis oswa ou ranbouse yon achtè. Zelle, Venmo ak Cash App pa mache konsa. Tcheke balans ou nan vrè aplikasyon an.'},
+ buyer:{t:'Li gen siy yon fo achtè',y:'Fo achtè ofri plis pase sa ou mande, yo pa ka rankontre w, yo voye yon lòt moun vin pran bagay la, oswa yo mande yon kòd pou “pwouve ou se yon vrè moun”. Rankontre an pèsòn epi pran lajan kach, oswa sèvi ak peman sou sit la menm.'},
+ taxref:{t:'Li di gen yon ranbousman taks k ap tann ou',y:'IRS ak biwo taks eta yo pa voye lyen nan mesaj pou w resevwa yon ranbousman. Tcheke ranbousman w sou irs.gov oswa sou sit taks eta w la, ou menm tape adrès la.'},
+ points:{t:'Li di pwen rekonpans ou yo pral ekspire',y:'Mesaj sou pwen k ap ekspire ak yon lyen se yon ke trik pou vòlè enfòmasyon. Tcheke pwen ou yo nan aplikasyon bank ou oswa magazen an menm.'},
+ loan:{t:'Li di yo apwouve yon prè ou pa t mande',y:'Yon prè apwouve san ou pa t mande souvan fini ak yon “frè davans”. Vrè moun ki prete lajan pa mande frè anvan yo ba w prè a.'},
+ utility:{t:'Li di yo pral koupe kouran, dlo oswa gaz ou',y:'Konpayi sèvis yo voye yon avi alekri anvan, epi yo pa mande peman touswit ak kat kado, aplikasyon oswa lyen. Rele nimewo ki sou bòdwo w la.'},
+ medicare:{t:'Se sou Medicare oswa bagay medikal gratis',y:'Medicare pa rele, pa voye tèks ni imèl pou mande nimewo w oswa pou ofri w aparèy oswa tès gratis. Ou menm rele 1-800-MEDICARE oswa ale sou medicare.gov.'},
+ boss:{t:'Se yon demann sèvis ki dwòl, petèt nan men yon “bòs” oswa yon zanmi',y:'Eskwo yo fè tankou yon bòs, yon pastè oswa yon zanmi ki “nan reyinyon” epi ki bezwen yon ti sèvis vit, souvan achte kat kado. Rele moun nan nan yon nimewo ou konnen pou w verifye.'},
+ notmine:{t:'Li di yo debite w pou yon bagay ou pa t achte',y:'Fo fakti ak fo resi vle fè w pè pou w rele “sèvis kliyan” pa yo. Pito tcheke kont ou nan vrè aplikasyon an oswa sou vrè sit la.'},
+ qr:{t:'Li mande w eskane yon kòd QR',y:'Yon kòd QR se yon lyen kache. Eskwo yo mete fo kòd sou pakmèt ak nan mesaj. Pito ou menm tape adrès sit la.'},
+ newnum:{t:'Li soti nan yon nouvo nimewo epi li di se yon moun ou konnen',y:'Anvan ou reponn oswa voye anyen, verifye ak moun nan nan nimewo ou te genyen deja a.'},
+ rental:{t:'Mèt kay la pa ka montre w kay la an pèsòn',y:'Fo anons lokasyon sèvi ak foto vrè kay. “Mèt kay la” toujou lwen epi li mande yon depo anvan ou wè anndan kay la. Pa peye anyen anvan ou antre anndan epi verifye kiyès ki mèt li.'},
+ pet:{t:'Li vann yon bèt ou pa ka wè an pèsòn',y:'Eskwo ti chen yo sèvi ak foto yo vòlè, epi yo ajoute frè “transpò”, “kaj” oswa “asirans”. Gade bèt la an pèsòn oswa nan yon apèl videyo anvan ou peye anyen.'},
+ onlypay:{t:'Li aksepte sèlman peman ou pa ka anile',y:'Vandè onèt aksepte peman nòmal ki pwoteje achtè a. “Zelle, Cash App oswa kat kado sèlman” nan men yon moun ou pa konnen se yon siy fo vant.'},
+ fee:{t:'Li mande yon frè anvan ou resevwa yon bagay',y:'Peye yon frè pou resevwa yon pri, yon sibvansyon, yon prè, yon travay oswa yon ranbousman se eskwokri a menm. Vrè bagay pa janm mande frè pou w resevwa yo.'},
+ invoice:{t:'Se yon fakti oswa yon renouvèlman ou pa t atann ak yon nimewo telefòn',y:'Fo fakti “Norton”, “Geek Squad”, “PayPal” oswa “Amazon” vle pou w rele pou yon ranbousman. Moun ki reponn nan ap eseye antre nan òdinatè w oswa nan bank ou. Pito tcheke kont ou sou vrè sit la.'},
+ payroll:{t:'Li mande w chanje enfòmasyon pou salè w oswa depo dirèk',y:'Kriminèl voye fo imèl “resous imen” oswa “pewòl” pou vòlè salè. Verifye ak resous imen an pèsòn oswa nan yon nimewo ou konnen anvan ou chanje anyen.'},
+ charity:{t:'Li mande don pa yon aplikasyon peman',y:'Vrè òganizasyon charitab gen pwòp sit pa yo epi yo bay resi. Apèl pou katastwòf ki mande Cash App, Zelle, kat kado oswa kripto se yon eskwokri komen. Bay don nan yon òganizasyon ou deja konnen.'},
+ remote:{t:'Li vle ou enstale yon aplikasyon pou kontwole aparèy ou a distans',y:'Aplikasyon tankou AnyDesk oswa TeamViewer kite yon etranje kontwole òdinatè w ak kont bank ou. Vrè sèvis sipò pa kontakte w konsa pou mande sa.'},
+ sext:{t:'Li di yo gen yon videyo ki ka fè w wont',y:'Imèl chantaj sa yo ale bay plizyè milyon moun. Prèske toujou yo pa gen anyen. Pa reponn epi pa peye.'},
+ crypto:{t:'Li mande kripto oswa yon machin Bitcoin',y:'Se sèlman eskwo ki mande w peye ak kripto oswa mete lajan kach nan yon machin Bitcoin. Yon fwa ou voye l, li pèdi.'},
+ gift:{t:'Li mande w peye ak kat kado',y:'Pa gen okenn vrè biznis, bank oswa biwo gouvènman ki aksepte peman ak kat kado. Nenpòt moun ki mande nimewo kat kado se yon eskwo.'},
+ secret:{t:'Li mande enfòmasyon prive',y:'Vrè bank ak konpayi pa mande modpas ou, PIN ou, nimewo Sekirite Sosyal ou oswa kòd yo voye ba ou. Moun ki mande kòd la ap eseye antre nan kont ou.'},
+ wire:{t:'Li mande w fè yon transfè lajan oswa voye lajan kach',y:'Lajan ou transfere ak lajan kach ou bay yon kourye oswa voye pa lapòs prèske enposib pou jwenn tounen. Se pou sa eskwo yo mande l.'},
+ threat:{t:'Li menase w',y:'Pale sou arestasyon, pwosè oswa fèmen kont ou se pou fè w pè pou w aji vit. Polis ak biwo gouvènman pa menase moun pa tèks, imèl oswa telefòn.'},
+ delivery:{t:'Li di gen yon pwoblèm ak yon pake',y:'Fo mesaj livrezon se youn nan eskwokri ki pi komen. Konpayi livrezon pa voye lyen pou w peye yon frè oswa korije adrès ou. Swiv pake a nan aplikasyon oswa sit konpayi livrezon an menm.'},
+ toll:{t:'Li di ou dwe yon peyaj wout',y:'FTC avèti mesaj peyaj sa yo prèske toujou se eskwokri. Tcheke kont peyaj ou, ou menm tape sit ajans peyaj ou a.'},
+ prize:{t:'Li di ou genyen yon bagay',y:'Si ou pa t patisipe, ou pa genyen. Vrè pri pa janm mande w peye yon frè oswa bay enfòmasyon bank pou w resevwa l.'},
+ family:{t:'Li di se yon fanmi ak yon nouvo nimewo oswa ki nan pwoblèm',y:'Eskwo yo fè tankou se yon pitit pitit oswa yon lòt fanmi ki nan pwoblèm. Rele moun nan nan nimewo ou genyen deja a, oswa yon lòt fanmi, anvan ou voye anyen.'},
+ invest:{t:'Li pwomèt lajan fasil nan envestisman',y:'Pwofi garanti oswa pwofi ki twò wo se siy eskwokri envestisman, kalite ki koute pi chè a. Vrè envestisman pa janm pwomèt ou p ap pèdi.'},
+ job:{t:'Li ofri lajan fasil pou yon travay senp',y:'Òf travay ou pa t aplike pou yo, ki peye anpil pou like videyo oswa bay nòt pwodwi, se eskwokri “tach”. Nan fen yo mande w peye pou “debloke” lajan ou fè. Pa janm peye pou resevwa lajan.'},
+ recovery:{t:'Li ofri jwenn lajan ou te pèdi tounen',y:'Moun ki te pèdi lajan nan yon eskwokri souvan vin sib fo sèvis “rekiperasyon”. Vrè ajans pa mande frè pou yo remèt ou lajan w.'},
+ overpay:{t:'Li di yo peye w twòp epi ou dwe voye diferans lan tounen',y:'Nan eskwokri sa a, premye peman an anile apre, e lajan ou te voye tounen an se pa w li te ye. Tann bank ou konfime nenpòt peman anvan ou voye anyen tounen.'},
+ tech:{t:'Li di aparèy ou gen viris oswa yo debite w',y:'Fo avètisman viris ak fo fakti renouvèlman vle pou w rele “sipò”. Microsoft, Apple ak magazen pa kontakte w pou ranje òdinatè w.'},
+ p2p:{t:'Li mande w peye pa yon aplikasyon peman',y:'Peman pa Zelle, Cash App oswa Venmo se tankou lajan kach, li difisil pou anile. Sèvi ak yo sèlman ak moun ou byen konnen.'},
+ fraud:{t:'Se yon alèt “aktivite sispèk”',y:'Vrè bank voye alèt sa yo tou, se pou sa eskwo yo kopye yo. Pa sèvi ak okenn nimewo oswa lyen ki nan mesaj la. Rele nimewo ki dèyè kat ou.'},
+ verify:{t:'Li mande w “verifye” oswa “mete ajou” kont ou',y:'Mesaj pou vòlè enfòmasyon mande w konfime done ou pa lyen pa yo. Pito louvri aplikasyon konpayi an oswa ou menm tape adrès sit li.'},
+ secrecy:{t:'Li mande w kenbe sa an sekrè',y:'Eskwo yo di w pa di fanmi w ni bank ou anyen, paske yo ta wè se yon eskwokri. Pale ak yon moun ou fè konfyans anvan.'},
+ relief:{t:'Li ofri lajan gouvènman oswa èd pou dèt',y:'Biwo gouvènman pa voye tèks ni rele pou bay sibvansyon, epi yo pa janm mande frè pou w resevwa youn.'},
+ romance:{t:'Li gen siy yon eskwokri damou',y:'Eskwo ki fè tankou yo se sòlda, doktè oswa travayè lòt bò dlo genyen konfyans ou, evite apèl videyo, epi apre sa yo bezwen lajan pou frè oswa vwayaj.'},
+ official:{t:'Li di se polis, yon anbasad oswa yon biwo gouvènman',y:'Eskwo yo fè tankou se polis, konsila ak biwo gouvènman, epi souvan yo di kat idantite w, paspò w oswa kont bank ou mele nan yon krim. Vrè ofisyèl pa rele ni ekri pou mande lajan oswa enfòmasyon pèsonèl. Rakwoche epi ou menm chèche nimewo biwo a.'},
+ urgent:{t:'Li prese w',y:'Eskwo yo prese w pou w pa kanpe tcheke. Vrè konpayi ba w tan.'},
+ app:{t:'Li vle mennen konvèsasyon an nan yon lòt aplikasyon',y:'Ale sou WhatsApp oswa Telegram retire w sou platfòm ki ta ka avèti w oswa bloke eskwo a.'},
+ stranger:{t:'Se yon mesaj janti nan men yon etranje',y:'Gen eskwokri ki kòmanse ak yon “move nimewo” oswa yon bonjou sanzatann, ki vin tounen amitye, epi apre sa yon pwopozisyon envestisman. Pi bon bagay se pa reponn.'},
+ generic:{t:'Li pa sèvi ak non w',y:'Mesaj “Chè kliyan” yo ale bay plizyè milye moun an menm tan. Konpayi ou fè biznis avè yo konn non w nòmalman.'},
+ click:{t:'Li pouse w peze yon lyen',y:'Pa peze. Louvri aplikasyon konpayi an oswa ou menm tape adrès sit li.'},
+ call:{t:'Li mande w rele yon nimewo ki nan mesaj la',y:'Eskwo yo mete pwòp nimewo pa yo nan mesaj la. Chèche nimewo a ou menm sou yon relve, sou kat ou oswa sou sit ofisyèl la.'},
+ ip:{t:'Lyen an se yon pakèt chif, se pa non yon sit',y:'Vrè konpayi sèvi ak non sit yo, pa ak yon adrès ki fèt ak chif sèlman. Sa kache kiyès ki dèyè lyen an.'},
+ puny:{t:'Lyen an gen lèt ki degize',y:'Adrès sit la gen karaktè espesyal ki ka sanble egzakteman ak non yon vrè sit.'},
+ atsign:{t:'Lyen an fèt pou twonpe je w',y:'Nan yon lyen, tout sa ki anvan siy @ la pa konte. Vrè sit la se pati ki apre l la.'},
+ short:{t:'Lyen an kout, kidonk ou pa ka wè kote l ale',y:'Lyen kout kache vrè adrès la. Konpayi raman voye yo nan mesaj sou kont oswa peman.'},
+ tld:a=>({t:'Adrès sit la gen yon fen ki pa nòmal',y:'Fen tankou .'+a.tld+' pa koute chè e eskwo yo renmen yo. Gwo konpayi ak biwo gouvènman sèvi ak adrès ou ta rekonèt, tankou .com oswa .gov.'}),
+ fakename:a=>({t:'Lyen an ekri non yon konpayi mal',y:'Adrès la imite '+HN(a.b)+' ak lèt oswa chif yo chanje. Se yon fo sit yo fè pou l sanble vre.'}),
+ lookalike:a=>({t:'Lyen an fè kòmsi se sit '+HN(a.b),y:'Li sèvi ak non '+HN(a.b)+' men vrè sit la se '+a.r+'. Vrè sit '+HN(a.b)+' se '+a.real+'.'}),
+ mismatch:a=>({t:'Li di li soti nan '+HN(a.b)+', men lyen an ale yon lòt kote',y:'Mesaj la nonmen '+HN(a.b)+' men lyen an ale sou '+a.r+', pa sou '+a.real+'.'}),
+ govlink:a=>({t:'Li di li soti nan yon biwo gouvènman, men lyen an pa yon sit .gov',y:'Sit gouvènman Ozetazini fini ak .gov. Lyen sa a ale sou '+a.r+'.'}),
+ fakesender:a=>({t:'Adrès imèl la ekri non yon konpayi mal',y:'Adrès moun ki voye l la imite '+HN(a.b)+' ak lèt oswa chif yo chanje.'}),
+ lookalikesender:a=>({t:'Imèl sa a pa vrèman soti nan '+HN(a.b),y:'Li sèvi ak non '+HN(a.b)+' men yo voye l soti nan '+a.r+'. '+HN(a.b)+' voye imèl soti nan '+a.real+'.'}),
+ freemail:a=>({t:'Li di se yon konpayi oswa yon biwo gouvènman, men li sèvi ak yon imèl gratis',y:'Moun ki voye l la gen yon adrès pèsonèl '+a.r+'. Vrè konpayi ak biwo gouvènman voye imèl soti nan pwòp domèn pa yo.'}),
+ intlcode:a => a.code === '+222'
+  ? {t:'Li gen yon nimewo telefòn ak kòd peyi +222, ki nan Lafrik de Lwès', y:'FCC avèti sou apèl ta nan nwit ak kòd peyi +222. Se yon nimewo entènasyonal, kidonk si w rele l tounen sa ka koute w lajan. Pa rele nimewo ou pa konnen tounen.'}
+  : {t:'Li gen yon nimewo telefòn ak kòd zòn ' + a.code + ' (' + place(a.code, 'ht', true) + ')', y:'Kòd zòn ' + a.code + ' sanble ak yon nimewo Ozetazini, men se yon nimewo entènasyonal. FTC avèti sou eskwokri “yon sèl kout sonnen” ki soti nan kòd sa yo, souvan nan Karayib la. Si w rele l tounen sa ka koute w lajan. Pa rele nimewo ou pa konnen tounen.'},
+ hdrfail: a => ({t: 'Imèl la pa pase tès ki montre kiyès ki vrèman voye l', y: 'Done kache yo montre li pa pase ' + a.which.join(' ak ') + '. Tès sa yo konfime imèl la vrèman soti nan adrès ki nan liy “From” (moun ki voye l) la. Lè li pa pase, souvan sa vle di yon moun ap fè kòmsi se moun sa a.'}),
+ hdrweak: a => ({t: 'Youn nan tès moun ki voye l la pa pase nèt', y: 'Done kache yo montre yon rezilta fèb pou ' + a.which.join(' ak ') + '. Sa rive vrè imèl tou, kidonk pou kont li se yon ti siy sèlman.'}),
+ hdrreply: a => ({t: 'Repons yo ap ale nan yon lòt adrès', y: 'Imèl la soti nan ' + a.from + ', men si ou reponn, repons ou ap ale nan ' + a.reply + '. Eskwo yo fè sa pou repons ou rive jwenn yo.'}),
+ hdrbrand: a => ({t: 'Non moun ki voye l la di ' + HN(a.b) + ', men adrès imèl la diferan', y: 'Non ki parèt la se ' + HN(a.b) + ', men imèl la soti nan ' + a.d + '. ' + HN(a.b) + ' voye imèl soti nan ' + a.real + '. Nenpòt moun ka ekri nenpòt non nan liy “From” (moun ki voye l) la.'}),
+ hdrreturn: a => ({t: 'Imèl ki pa rive yo retounen nan yon lòt adrès', y: 'Kopi ki pa rive yo ale nan ' + a.ret + ', pa nan ' + a.from + '. Sèvis imèl an mas fè sa souvan, kidonk pou kont li sa nòmal anjeneral.'}),
+ idn: {t:'Non sit la gen lèt ki pa nan alfabè anglè a', y:'Anpil vrè sit nan lòt lang ekri konsa. Jis asire w se non ou t ap tann nan. Pou kont li se yon ti siy.'},
+ script: {t:'Sa a se pa yon adrès sit nòmal', y:'Lyen ki kòmanse ak “javascript:” oswa “data:” pa mennen sou yon sit. Yo ka fè yon kòd kache mache oswa montre yon fo paj dirèkteman sou ekran w.'},
+ brandpath: a => ({t:'Lyen an nonmen '+HN(a.b)+', men li ale sou yon lòt sit', y:'An reyalite lyen sa a ale sou '+a.r+'. Non '+HN(a.b)+' pi lwen nan lyen an pa fè l tounen sit konpayi sa a.'}),
+ http: {t:'Lyen an pa an sekirite epi li sanble yon paj pou konekte oswa peye', y:'Li kòmanse ak http, pa https. Paj pou konekte ak peye sèvi ak https nòmalman. Pou kont li se yon ti siy.'},
+ odd: {t:'Non sit la twò long oswa li sanble o aza', y:'Eskwo yo souvan sèvi ak non long oswa an dezòd yo ka kreye vit. Pou kont li se yon ti siy.'}
+});
+SHOP_TR.ht = ({
+ shopsale: {t:'Li pwomèt yon gwo lavant, tankou yon magazen k ap fèmen', y:'Fo magazen sou entènèt souvan di yo pral fèmen, oswa yo ofri 70 a 90% rabè sou tout bagay, pou prese w. Achte sou sit ou deja konnen, epi anvan ou achte, chèche non magazen an ak mo “scam” (eskwokri).'},
+ shoptimer: {t:'Yon revèy k ap konte desann pouse w achte kounye a', y:'Fo magazen sèvi ak revèy k ap konte desann pou w achte anvan ou tcheke. Pran tan w: chèche non magazen an ak mo “scam” (eskwokri) epi li sa moun di anvan.'},
+ shoppay: {t:'Li vle ou peye yon fason ki difisil pou anile', y:'Yon rabè si w peye pa transfè bank, Zelle, Cash App, kripto oswa kat kado, oswa di peman ak kat “pa disponib”, se yon siy komen fo magazen. Lajan ou voye konsa difisil pou jwenn tounen. Peye ak yon kat kredi, konsa ou ka mande konpayi kat la anile peman an si gen pwoblèm.'},
+ shopname: a => ({t:'Lyen an sanble yon magazen '+HN(a.b)+', men se pa sit '+HN(a.b), y:'Fo magazen mete yon non ki popilè ansanm ak mo tankou “outlet”, “sale” oswa “official”. An reyalite sit sa a se '+a.r+'. Pou achte nan '+HN(a.b)+', ou menm tape adrès sit yo oswa sèvi ak aplikasyon yo.'}),
+ shopmail: {t:'Sèl kontak magazen an se yon imèl gratis', y:'Fo magazen souvan bay sèlman yon adrès Gmail oswa Outlook, san adrès magazen. Chèche non magazen an ak mo “scam” (eskwokri) epi li sa moun di anvan ou achte.'}
+});
+KIN_TR.ht = {t:'Yon fanmi nan pwoblèm bezwen lajan epi li mande w pa di pèsonn', y:'Eskwo yo ka kopye vwa yon moun ou renmen ak yon ti klip kout sou entènèt, epi yo rele tou pè pou yon arestasyon, yon avoka oswa yon aksidan. Rakwoche epi rele moun nan nan nimewo ou genyen deja a, oswa poze l yon kesyon se li sèlman ki konn repons lan. Yon mo sekrè fanmi nou dakò davans ede.'};
+R11_TR.ht = {
+  sellerpay: {t:'Yon vandè oswa yon mèt kay vle w peye yon fason ki difisil pou anile anvan ou resevwa anyen', y:'Fo vandè ak fo mèt kay mande w peye davans pa Zelle, Cash App, Venmo “friends and family”, kat kado, transfè oswa kripto, souvan ak “pa gen ranbousman”. Lajan sa a difisil anpil pou jwenn tounen. Gade atik la oswa kay la ou menm anvan, oswa sèvi ak sistèm peman sit la oswa yon kat kredi.'},
+  taskpay: {t:'Li mande w peye oswa rechaje anvan ou ka jwenn lajan ou fè', y:'Eskwokri “tach” ak “travay sou entènèt” montre w fo lajan ou fè, epi yo di fòk ou rechaje, depoze oswa peye yon frè oswa yon taks pou debloke tach yo oswa pou retire lajan. Ou pèdi chak peman, epi yo toujou mande plis. Yon vrè travay pa janm fè w peye pou w jwenn peman w.'},
+  jobmule: {t:'“Travay” la mande w okipe lajan oswa koli pou yo', y:'Fo travay voye yon chèk pou w depoze epi mande w voye lajan bay yon “founisè”, oswa resevwa koli epi voye yo ankò, oswa fè peman pase nan kont ou. Chèk la ap rebondi apre e w ap dwe bank lan, epi koli yo oswa lajan an souvan se vòlè yo vòlè l, sa ka mete w nan pwoblèm ak lalwa. Pa depoze chèk ni voye lajan oswa koli pou yon patwon ou pa janm rankontre.'}
+ };
+ST.ht = {
+ met:{t:'Li kòmanse ak yon etranje: yon “move nimewo” oswa yon mesaj sou entènèt',y:'Anpil nan eskwokri sa yo kòmanse ak yon mesaj yo voye “pa erè” oswa yon bonjou janti nan men yon moun ou pa janm wè.'},
+ affection:{t:'Mo damou ak ti non dous, twò bonè',y:'Lè yo rele w “lanmou mwen” oswa “cheri” apre kèk jou sèlman, sa fè w fè konfyans vit.'},
+ moveapp:{t:'Li mennen konvèsasyon an nan yon lòt aplikasyon',y:'Ale sou WhatsApp, Telegram oswa yon lòt aplikasyon konsa retire w sou sit ki ta ka avèti w oswa bloke moun nan.'},
+ noface:{t:'Eskiz pou pa fè apèl videyo ni rankontre',y:'Yon misyon militè, yon travay sou yon platfòm petwòl, yon doktè lòt bò dlo oswa yon kamera ki kraze anpeche w wè kiyès moun nan ye vre.'},
+ mentor:{t:'Yon fanmi oswa yon “mantò” ki konn envestisman',y:'Yon tonton, yon matant oswa yon pwofesè ki gen konsèy “anndan” se yon pati komen nan istwa envestisman an.'},
+ platform:{t:'Yon aplikasyon oswa yon sit envestisman li chwazi',y:'Yon “platfòm” kripto, lò oswa lajan etranje yo voye w sou li ka montre fo chif.'},
+ profits:{t:'Li vante pwofi li fè',y:'Foto ekran ak gwo pwofi la pou fè w anvi antre tou.'},
+ deposit:{t:'Yon ti depo anvan, apre sa plis',y:'Yon ti kòb nan kòmansman sanble san danje epi li sanble l ap grandi. Apre sa yo pouse w mete plis.'},
+ fees:{t:'Yon taks oswa yon frè anvan ou ka retire lajan w',y:'Si yo mande w peye pou retire pwòp lajan w, se yon siy klè platfòm nan se fo.'},
+ money:{t:'Li mande lajan pou yon ijans, ladwàn oswa yon vwayaj',y:'Bòdwo lopital, frè ladwàn, tikè avyon oswa yon kont ki bloke se rezon yo souvan bay pou mande w lajan.'},
+ secret:{t:'Li mande w kache sa pou fanmi w',y:'Fanmi w oswa bank ou ta ka wè se yon eskwokri, se pou sa yo mande w pa di yo anyen.'}
+};
+STORY_T.ht = {t:'Konvèsasyon an swiv etap yon eskwokri damou oswa envestisman',y:'Eskwokri sa yo pran plizyè semèn. Etap nou jwenn yo nan “Kijan konvèsasyon sa a ap mache”.'};
 });

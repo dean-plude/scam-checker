@@ -2210,14 +2210,15 @@ const shopTok = u => !!u && SHOPLURES.test(u) && SHOPIN.test(u);
 function shopLook(h, r, tld){
  if (BRANDS.some(b => b[3].includes(r))) return null;
  const toks = h.split('.').slice(0, -1).join('.').split(/[.-]/), cheap = TLDS.includes(tld);
- for (const b of SHOPB.concat(BRANDS.map(x => [x[0], x[2], x[3]]))) {
+ const LU = R11A ? SHOPLURES11 : SHOPLURES; // r11a: product words too (hokaoutletshoes)
+ for (const b of SHOPB.concat(BRANDS.map(x => [x[0], x[2], x[3]]), R11A ? SHOPB11 : [])) {
   if (b[2].includes(r) || b[2].includes(h)) continue;
   for (let i = 0; i < toks.length; i++) {
    const t = toks[i];
    for (const k of b[1]) {
     let rest = null;
     if (t === k) rest = '';
-    else if (k.length >= 3) { const j = t.indexOf(k); if (j >= 0 && SHOPLURES.test(t.slice(0, j)) && SHOPLURES.test(t.slice(j + k.length))) rest = t.slice(0, j) + t.slice(j + k.length); }
+    else if (k.length >= 3) { const j = t.indexOf(k); if (j >= 0 && LU.test(t.slice(0, j)) && LU.test(t.slice(j + k.length))) rest = t.slice(0, j) + t.slice(j + k.length); }
     if (rest == null) continue;
     if (cheap || SHOPIN.test(rest) || toks.some((u, n) => n !== i && shopTok(u))) return b;
    }
@@ -2458,6 +2459,292 @@ const KINSQ = {
  const r = {id:'kintrouble', w:3, t:KIN_EN.t, y:KIN_EN.y, re: KINRE.en.map(R).concat(KINRE.es.map(E))};
  for (const lg of ['vi','zh','tl','ko','pt','ru','ar','ht','hi','fr']) r.re.push(...KINRE[lg].map(s => XL(lg === 'ru' ? RB + '(?:' + s + ')' : lg === 'ar' ? AB + '(?:' + afs(s) + ')' : lg === 'ht' || lg === 'fr' ? fold(s) : lg === 'hi' ? hfs(s) : s, lg)));
  RULES.push(r);
+}
+// r11a: sellers and landlords who want payment that is hard to undo before you get anything (sellerpay), task and "online
+// job" scams that want a top-up, deposit, fee or tax before you can get your earnings (taskpay), and fake jobs that have you
+// pass money or packages on for them: a check to deposit and money sent on to a "vendor", reshipping, payments through
+// your account (jobmule). Also more ways of saying signs that were already there: a shop that can't take cards right now
+// (shoppay), "payment by ... only" (onlypay), pay per task or per order, a pay range per day and a recruiter who wants to
+// talk on WhatsApp or Telegram (job), and more product words and brands in fake-shop web addresses (shopname).
+// Everything r11a adds is behind R11A (same-r11a.js and the older same-*.js checks turn it off through r11a-off.js to show
+// that nothing else changed). Some patterns count only with a second word somewhere in the message (a payment app, a
+// "no refunds", a job word); they are kept as a separate rule and turned into their sign after the rules run (r11aKeep).
+// Patterns run like the other sign rules: English on the text, Spanish on the accent-folded copy, the others on their own
+// copies and only when that language is on. Every gap is bounded.
+const R11A = true;
+const SHOPB11 = [
+ ['Timberland',['timberland'],['timberland.com']],['Oakley',['oakley'],['oakley.com']],['Carhartt',['carhartt'],['carhartt.com']],
+ ['Tory Burch',['toryburch'],['toryburch.com']],['Ralph Lauren',['ralphlauren','polo'],['ralphlauren.com']],['Under Armour',['underarmour'],['underarmour.com']],
+ ['Hydro Flask',['hydroflask'],['hydroflask.com']],['Vitamix',['vitamix'],['vitamix.com']],['Traeger',['traeger'],['traeger.com']],
+ ['Solo Stove',['solostove'],['solostove.com']],['ASICS',['asics'],['asics.com']],['Salomon',['salomon'],['salomon.com']]
+];
+// product words a fake shop's name may join to a brand (hokaoutletshoes, pandorajewelryclearance); a name still needs a shop
+// word or a cheap ending to count, as before
+const SHOPPROD = 'shoes|shoe|sneakers|sneaker|boots|boot|bags|bag|handbags|handbag|purses|purse|jewelry|jewellery|jewels|watches|watch|apparel|clothing|clothes|wear|kicks|jackets|jacket|coats|coat|sunglasses|glasses|eyewear|cookware|kitchen|bottles|tumblers|toys|charms|zapatos|tenis|bolsos|bolsas|ropa|joyas|relojes';
+const SHOPLURES11 = new RegExp('^(?:' + SHOPW + '|' + SHOPPROD + '|' + LURE + '|us|usa|online|\\d)*$');
+const SPAY = '(zelle|cash ?app|venmo|apple pay|paypal|chime|gift ?cards?|(apple|google play|steam|amazon|itunes|ebay|target|walmart) (gift )?cards?|bitcoin|btc|crypto\\w*|usdt|tether|wire( transfer)?|bank transfer|western union|moneygram)';
+// SPAYS: payment apps, gift cards, crypto and wire (not PayPal, Apple Pay or a bank transfer, which honest shops take);
+// SPAYH: only the ones an honest seller almost never asks for
+const SPAYS = '(zelle|cash ?app|venmo|gift ?cards?|(apple|google play|steam|amazon|itunes|ebay|target|walmart) (gift )?cards?|bitcoin|btc|crypto\\w*|usdt|tether|wire( transfer)?|western union|moneygram)';
+const SPAYH = '(gift ?cards?|(apple|google play|steam|amazon|itunes|ebay|target|walmart) (gift )?cards?|bitcoin|btc|crypto\\w*|usdt|tether|wire( transfer)?|western union|moneygram|friends (and|&) family)';
+const SPAYSE = '(zelle|cash ?app|venmo|tarjetas? de regalo|bitcoin|btc|cripto\\w*|usdt|giro( bancario)?|western union|moneygram)';
+const SPAYHE = '(tarjetas? de regalo|bitcoin|btc|cripto\\w*|usdt|giro( bancario)?|western union|moneygram|amigos y familia)';
+const SPAYE = '(zelle|cash ?app|venmo|apple pay|paypal|tarjetas? de regalo|bitcoin|btc|cripto\\w*|usdt|transferencia( bancaria)?|giro( bancario)?|western union|moneygram)';
+const R11_EN = {
+ sellerpay: {t:'A seller or landlord wants payment that’s hard to undo, before you get anything', y:'Fake sellers and landlords ask you to pay first by Zelle, Cash App, Venmo “friends and family”, gift cards, wire or crypto, often with “no refunds”. That money is very hard to get back. See the item or home in person first, or use the site’s own checkout or a credit card.'},
+ taskpay: {t:'It wants you to pay or top up before you can get your earnings', y:'Task and “online job” scams show you fake earnings, then say you must top up, recharge, deposit or pay a fee or tax to unlock tasks or withdraw. You lose every payment, and they keep asking for more. A real job never makes you pay to get paid.'},
+ jobmule: {t:'The “job” has you handle money or packages for them', y:'Fake jobs send you a check to deposit and have you send money on to a “vendor”, or have you receive and reship packages, or pass payments through your account. The check bounces later and you owe the bank, and the packages or money are often stolen, which can get you in legal trouble. Don’t deposit checks or forward money or packages for an employer you haven’t met.'}
+};
+const R11_TR = {
+ es: {
+  sellerpay: {t:'Un vendedor o arrendador quiere un pago difícil de deshacer antes de que usted reciba algo', y:'Los vendedores y arrendadores falsos piden que pague primero por Zelle, Cash App, Venmo “amigos y familia”, tarjetas de regalo, giro o cripto, muchas veces “sin reembolsos”. Ese dinero es muy difícil de recuperar. Vea el artículo o la vivienda en persona primero, o use el sistema de pago del sitio o una tarjeta de crédito.'},
+  taskpay: {t:'Le pide pagar o recargar antes de poder cobrar sus ganancias', y:'Las estafas de “tareas” y “trabajos en línea” le muestran ganancias falsas y luego dicen que debe recargar, depositar o pagar una tarifa o impuesto para desbloquear tareas o retirar. Pierde cada pago y siempre piden más. Un trabajo real nunca le hace pagar para cobrar.'},
+  jobmule: {t:'El “trabajo” le pide manejar dinero o paquetes para ellos', y:'Los trabajos falsos le mandan un cheque para depositar y le piden enviar dinero a un “proveedor”, o recibir y reenviar paquetes, o pasar pagos por su cuenta. El cheque rebota después y usted le debe al banco, y los paquetes o el dinero suelen ser robados, lo que puede meterle en problemas legales. No deposite cheques ni reenvíe dinero o paquetes para un empleador que no conoce en persona.'}
+ },
+ vi: {
+  sellerpay: {t:'Người bán hoặc chủ nhà đòi trả tiền khó lấy lại trước khi quý vị nhận được gì', y:'Người bán và chủ nhà giả bảo quý vị trả trước qua Zelle, Cash App, Venmo “bạn bè và gia đình”, thẻ quà tặng, chuyển khoản hay tiền mã hóa, thường kèm “không hoàn tiền”. Số tiền đó rất khó lấy lại. Hãy xem tận mắt món hàng hoặc căn nhà trước, hoặc trả qua trang thanh toán của trang web hay bằng thẻ tín dụng.'},
+  taskpay: {t:'Bảo quý vị trả tiền hoặc nạp tiền trước rồi mới rút được tiền kiếm được', y:'Lừa đảo “làm nhiệm vụ” và “việc làm online” cho quý vị thấy tiền lời giả, rồi nói phải nạp tiền, đặt cọc hoặc trả phí hay thuế để mở khóa nhiệm vụ hoặc rút tiền. Mỗi lần trả là mất, và họ luôn đòi thêm. Việc làm thật không bao giờ bắt quý vị trả tiền để được trả lương.'},
+  jobmule: {t:'“Công việc” bảo quý vị nhận tiền hoặc hàng rồi chuyển đi giúp họ', y:'Việc làm giả gửi cho quý vị một tấm séc để gửi vào ngân hàng rồi bảo chuyển tiền cho “nhà cung cấp”, hoặc nhận và gửi lại hàng hóa, hoặc cho tiền đi qua tài khoản của quý vị. Tấm séc sau đó bị trả lại và quý vị nợ ngân hàng; hàng và tiền thường là đồ ăn cắp, có thể làm quý vị gặp rắc rối pháp lý. Đừng gửi séc hay chuyển tiền, hàng hóa giúp chủ mà quý vị chưa gặp mặt.'}
+ },
+ zh: {
+  sellerpay: {t:'卖家或房东要您先用难以撤回的方式付款', y:'假卖家和假房东会要您先用Zelle、Cash App、Venmo“朋友和家人”、礼品卡、电汇或加密货币付款，还常说“不退款”。这样付出去的钱很难拿回来。请先亲眼看到东西或房子，或者用网站自己的结账方式或信用卡付款。'},
+  taskpay: {t:'要您先充值或付钱，才能拿到您赚的钱', y:'“做任务”和“网上兼职”诈骗会给您看假的收入，然后说必须充值、存钱或交手续费、税款才能解锁任务或提现。每次付的钱都会损失，他们还会一直要更多。真正的工作绝不会让您付钱才能拿工资。'},
+  jobmule: {t:'这份“工作”要您替他们经手钱或包裹', y:'假工作会寄给您一张支票让您存入，再让您把钱转给“供应商”，或者让您收包裹再转寄，或者让钱经过您的账户。支票之后会被退回，您要欠银行钱；包裹和钱常常是偷来的，可能让您惹上法律麻烦。不要替没见过面的雇主存支票、转钱或转寄包裹。'}
+ },
+ tl: {
+  sellerpay: {t:'Gusto ng nagbebenta o landlord ng bayad na mahirap bawiin bago kayo makatanggap ng kahit ano', y:'Pinapabayad muna kayo ng pekeng nagbebenta at landlord sa Zelle, Cash App, Venmo “friends and family”, gift cards, wire o crypto, madalas may “walang refund”. Napakahirap bawiin ng perang iyon. Tingnan muna nang personal ang item o bahay, o gamitin ang sariling checkout ng site o credit card.'},
+  taskpay: {t:'Pinapabayad o pinapa-top up kayo bago makuha ang kinita ninyo', y:'Nagpapakita ng pekeng kita ang mga “task” at “online job” scam, tapos sasabihing kailangan ninyong mag-top up, mag-deposit o magbayad ng fee o tax para ma-unlock ang tasks o maka-withdraw. Mawawala ang bawat bayad, at lagi silang hihingi pa. Hindi kayo pababayarin ng totoong trabaho para lang mabayaran.'},
+  jobmule: {t:'Pinapahawak kayo ng “trabaho” ng pera o package para sa kanila', y:'Nagpapadala ang pekeng trabaho ng tseke na idedeposito ninyo, tapos papapadalhin kayo ng pera sa isang “vendor”, o papatanggapin at papapadalhin ulit ng mga package, o padadaanin ang bayad sa account ninyo. Tatalbog ang tseke at kayo ang may utang sa bangko, at madalas nakaw ang mga package o pera, kaya puwede kayong magkaproblema sa batas. Huwag magdeposito ng tseke o magpasa ng pera o package para sa employer na hindi pa ninyo nakikita nang personal.'}
+ },
+ ko: {
+  sellerpay: {t:'판매자나 집주인이 물건을 받기 전에 되돌리기 어려운 방법으로 돈을 먼저 보내라고 합니다', y:'가짜 판매자와 가짜 집주인은 Zelle, Cash App, Venmo “친구 및 가족”, 기프트카드, 송금, 암호화폐로 먼저 돈을 보내라고 하고, “환불 불가”라고 하는 일이 많습니다. 이렇게 보낸 돈은 되찾기가 매우 어렵습니다. 물건이나 집을 직접 먼저 보거나, 사이트 자체 결제나 신용카드를 쓰세요.'},
+  taskpay: {t:'번 돈을 받으려면 먼저 돈을 내거나 충전하라고 합니다', y:'“미션”이나 “온라인 부업” 사기는 가짜 수익을 보여 준 다음, 미션을 풀거나 출금하려면 충전, 입금, 수수료나 세금을 내야 한다고 합니다. 낸 돈은 모두 잃고, 계속 더 요구합니다. 진짜 일자리는 돈을 받기 위해 돈을 내라고 하지 않습니다.'},
+  jobmule: {t:'“일자리”가 그들 대신 돈이나 소포를 처리하라고 합니다', y:'가짜 일자리는 수표를 보내 입금하게 한 뒤 “업체”에 돈을 보내라고 하거나, 소포를 받아 다시 보내게 하거나, 내 계좌로 돈을 받아 넘기게 합니다. 수표는 나중에 부도 처리되어 은행에 빚을 지게 되고, 소포나 돈은 훔친 것인 경우가 많아 법적 문제가 생길 수 있습니다. 만나 본 적 없는 고용주를 위해 수표를 입금하거나 돈이나 소포를 넘기지 마세요.'}
+ },
+ pt: {
+  sellerpay: {t:'Um vendedor ou proprietário quer um pagamento difícil de desfazer antes de você receber qualquer coisa', y:'Vendedores e proprietários falsos pedem que você pague antes por Zelle, Cash App, Venmo “amigos e família”, cartão-presente, transferência ou cripto, muitas vezes “sem reembolso”. Esse dinheiro é muito difícil de recuperar. Veja o produto ou o imóvel pessoalmente antes, ou use o pagamento do próprio site ou um cartão de crédito.'},
+  taskpay: {t:'Pede que você pague ou recarregue antes de poder sacar seus ganhos', y:'Golpes de “tarefas” e “trabalho online” mostram ganhos falsos e depois dizem que você precisa recarregar, depositar ou pagar uma taxa ou imposto para liberar tarefas ou sacar. Você perde cada pagamento, e eles sempre pedem mais. Um trabalho de verdade nunca faz você pagar para receber.'},
+  jobmule: {t:'O “trabalho” pede que você movimente dinheiro ou pacotes para eles', y:'Trabalhos falsos mandam um cheque para você depositar e pedem que envie dinheiro a um “fornecedor”, ou que receba e reenvie pacotes, ou que passe pagamentos pela sua conta. O cheque volta depois e você fica devendo ao banco, e os pacotes ou o dinheiro muitas vezes são roubados, o que pode trazer problemas com a justiça. Não deposite cheques nem repasse dinheiro ou pacotes para um empregador que você não conhece pessoalmente.'}
+ },
+ ru: {
+  sellerpay: {t:'Продавец или арендодатель хочет оплату, которую трудно отменить, ещё до того, как вы что-то получите', y:'Поддельные продавцы и арендодатели просят заплатить заранее через Zelle, Cash App, Venmo «друзья и семья», подарочными картами, переводом или криптовалютой и часто пишут «без возврата». Такие деньги очень трудно вернуть. Сначала посмотрите вещь или жильё лично, или платите через оплату на самом сайте или кредитной картой.'},
+  taskpay: {t:'Просит заплатить или пополнить баланс, чтобы получить заработок', y:'Мошенники с «заданиями» и «работой в интернете» показывают ненастоящий заработок, а потом говорят, что нужно пополнить баланс, внести депозит или заплатить комиссию или налог, чтобы открыть задания или вывести деньги. Каждый платёж пропадает, и они всё время просят ещё. Настоящая работа никогда не требует платить, чтобы получить зарплату.'},
+  jobmule: {t:'«Работа» требует, чтобы вы пропускали через себя деньги или посылки', y:'Поддельные работодатели присылают чек, просят внести его на счёт и переслать деньги «поставщику», или принимать и переотправлять посылки, или пропускать платежи через ваш счёт. Чек потом не проходит, и вы остаётесь должны банку, а посылки и деньги часто краденые — это может обернуться проблемами с законом. Не вносите чеки и не пересылайте деньги или посылки для работодателя, которого вы не видели лично.'}
+ },
+ ar: {
+  sellerpay: {t:'بائع أو مؤجر يريد دفعاً يصعب استرجاعه قبل أن تستلم أي شيء', y:'البائعون والمؤجرون المزيفون يطلبون أن تدفع أولاً عبر Zelle أو Cash App أو Venmo «الأصدقاء والعائلة» أو بطاقات هدايا أو حوالة أو عملات رقمية، وكثيراً ما يقولون «لا استرداد». هذا المال يصعب جداً استرجاعه. شاهد الغرض أو المسكن بنفسك أولاً، أو استخدم الدفع في الموقع نفسه أو بطاقة ائتمان.'},
+  taskpay: {t:'يطلب أن تدفع أو تشحن رصيداً قبل أن تحصل على أرباحك', y:'احتيال «المهام» و«العمل عبر الإنترنت» يعرض عليك أرباحاً وهمية، ثم يقول إن عليك أن تشحن رصيداً أو تودع مبلغاً أو تدفع رسوماً أو ضريبة لفتح المهام أو للسحب. كل دفعة تضيع، ويطلبون المزيد دائماً. العمل الحقيقي لا يطلب منك أن تدفع لتحصل على أجرك.'},
+  jobmule: {t:'«الوظيفة» تطلب أن تمرر أموالاً أو طروداً لصالحهم', y:'الوظائف المزيفة ترسل لك شيكاً لتودعه ثم تطلب أن تحول المال إلى «مورد»، أو أن تستلم طروداً وتعيد شحنها، أو أن تمرر مدفوعات عبر حسابك. يُرفض الشيك لاحقاً وتصبح مديناً للبنك، والطرود أو الأموال كثيراً ما تكون مسروقة، وقد يعرضك ذلك لمشاكل قانونية. لا تودع شيكات ولا تحول أموالاً أو طروداً لصاحب عمل لم تقابله.'}
+ },
+ ht: {
+  sellerpay: {t:'Yon vandè oswa yon mèt kay vle w peye yon fason ki difisil pou anile anvan ou resevwa anyen', y:'Fo vandè ak fo mèt kay mande w peye davans pa Zelle, Cash App, Venmo “friends and family”, kat kado, transfè oswa kripto, souvan ak “pa gen ranbousman”. Lajan sa a difisil anpil pou jwenn tounen. Gade atik la oswa kay la ou menm anvan, oswa sèvi ak sistèm peman sit la oswa yon kat kredi.'},
+  taskpay: {t:'Li mande w peye oswa rechaje anvan ou ka jwenn lajan ou fè', y:'Eskwokri “tach” ak “travay sou entènèt” montre w fo lajan ou fè, epi yo di fòk ou rechaje, depoze oswa peye yon frè oswa yon taks pou debloke tach yo oswa pou retire lajan. Ou pèdi chak peman, epi yo toujou mande plis. Yon vrè travay pa janm fè w peye pou w jwenn peman w.'},
+  jobmule: {t:'“Travay” la mande w okipe lajan oswa koli pou yo', y:'Fo travay voye yon chèk pou w depoze epi mande w voye lajan bay yon “founisè”, oswa resevwa koli epi voye yo ankò, oswa fè peman pase nan kont ou. Chèk la ap rebondi apre e w ap dwe bank lan, epi koli yo oswa lajan an souvan se vòlè yo vòlè l, sa ka mete w nan pwoblèm ak lalwa. Pa depoze chèk ni voye lajan oswa koli pou yon patwon ou pa janm rankontre.'}
+ },
+ hi: {
+  sellerpay: {t:'विक्रेता या मकान-मालिक कुछ मिलने से पहले ऐसा भुगतान माँगता है जिसे वापस लेना मुश्किल है', y:'नकली विक्रेता और मकान-मालिक पहले Zelle, Cash App, Venmo “friends and family”, गिफ़्ट कार्ड, वायर या क्रिप्टो से भुगतान माँगते हैं, और अक्सर कहते हैं “रिफ़ंड नहीं होगा”। ऐसे भेजा पैसा वापस मिलना बहुत मुश्किल है। पहले सामान या घर खुद देखें, या साइट के अपने चेकआउट या क्रेडिट कार्ड से भुगतान करें।'},
+  taskpay: {t:'यह कहता है कि अपनी कमाई पाने से पहले पैसे भरें या रिचार्ज करें', y:'“टास्क” और “ऑनलाइन जॉब” वाले धोखेबाज़ नकली कमाई दिखाते हैं, फिर कहते हैं कि टास्क खोलने या पैसे निकालने के लिए रिचार्ज, डिपॉज़िट या फ़ीस या टैक्स भरना होगा। हर भुगतान डूब जाता है, और वे और माँगते रहते हैं। असली नौकरी कभी पैसे पाने के लिए पैसे नहीं माँगती।'},
+  jobmule: {t:'“नौकरी” आपसे उनके लिए पैसे या पार्सल आगे पहुँचाने को कहती है', y:'नकली नौकरियाँ आपको चेक भेजकर जमा करवाती हैं और फिर किसी “वेंडर” को पैसे भेजने को कहती हैं, या पार्सल लेकर दोबारा भेजने को, या आपके खाते से पैसे आगे भिजवाने को। चेक बाद में बाउंस हो जाता है और आप बैंक के कर्ज़दार बन जाते हैं, और पार्सल या पैसे अक्सर चोरी के होते हैं, जिससे आप कानूनी मुसीबत में पड़ सकते हैं। जिस मालिक से कभी मिले नहीं, उसके लिए चेक जमा न करें और न पैसे या पार्सल आगे भेजें।'}
+ },
+ fr: {
+  sellerpay: {t:'Un vendeur ou un propriétaire veut un paiement difficile à annuler avant que vous ne receviez quoi que ce soit', y:'Les faux vendeurs et faux propriétaires demandent de payer d’avance par Zelle, Cash App, Venmo « amis et famille », virement Interac, cartes cadeaux, virement ou crypto, souvent « sans remboursement ». Cet argent est très difficile à récupérer. Voyez l’article ou le logement en personne d’abord, ou payez par le système de paiement du site ou par carte de crédit.'},
+  taskpay: {t:'Il vous demande de payer ou de recharger avant de pouvoir toucher vos gains', y:'Les arnaques aux « tâches » et aux « emplois en ligne » vous montrent de faux gains, puis disent que vous devez recharger, déposer ou payer des frais ou une taxe pour débloquer des tâches ou retirer votre argent. Chaque paiement est perdu, et ils en demandent toujours plus. Un vrai emploi ne vous fait jamais payer pour être payé.'},
+  jobmule: {t:'L’« emploi » vous fait manier de l’argent ou des colis pour eux', y:'Les faux emplois vous envoient un chèque à déposer, puis vous font envoyer de l’argent à un « fournisseur », ou recevoir et réexpédier des colis, ou faire passer des paiements par votre compte. Le chèque est refusé plus tard et vous devez l’argent à la banque, et les colis ou l’argent sont souvent volés, ce qui peut vous causer des ennuis avec la justice. Ne déposez pas de chèques et ne transférez pas d’argent ou de colis pour un employeur que vous n’avez jamais rencontré.'}
+ }
+};
+// the patterns, per rule: [id, weight, English, Spanish, {other languages}]. An id that starts with _r11c_ is a pattern
+// that counts only with its second word (R11CUE below); r11aKeep turns it into its sign or drops it.
+const R11RE = [
+ ['sellerpay', 3, [
+  // gift card codes for an item
+  "\\bsend (me )?(the |your )?(gift ?card )?(codes?|pins?|card numbers?|numbers on the back)\\b[^.!?\\n]{0,40}\\b(and|then|so)\\b[^.!?\\n]{0,10}\\b(i|we)('ll| will| can)? (ship|send|mail|deliver)\\b",
+  // a payment for the full price, and the seller sends it
+  "\\b(wire|zelle|venmo|cash ?app|transfer|send|pay)( me)? (the )?(full|whole|total|entire) (amount|payment|price|balance)\\b[^.!?\\n]{0,30}\\b(and|then)\\b[^.!?\\n]{0,10}\\b(i|we)('ll| will) (ship|send|mail|deliver|courier)\\b",
+  // a payment app to hold or reserve an item or a pet
+  "\\b(zelle|cash ?app|venmo)( me)?\\b[^.!?\\n]{0,40}\\bto (hold|reserve|secure|save) (it|her|him|the (item|puppy|kitten|dog|pet|apartment|house|unit|car|tickets?|couch|sofa|bike|phone|laptop))\\b|\\b(deposit|payment)\\b[^.!?\\n]{0,40}\\b(by|through|via|with|on|over) (zelle|cash ?app|venmo|apple pay|paypal|gift cards?)\\b[^.!?\\n]{0,40}\\bto (hold|reserve|secure|save)\\b",
+  // a shop: pay by app and your order ships
+  "\\b(pay|paying|payment|send|sending|transfer)\\w*\\b[^.!?\\n]{0,40}\\b"+SPAYS+"\\b[^.!?\\n]{0,60}\\b(and|then|so|once)\\b[^.!?\\n]{0,10}\\b(your|the) (order|item|package|purchase|product|parcel)s? (will|can|ships?|goes|is shipped|gets shipped)\\b|\\b"+SPAYS+"\\b[^.!?\\n]{0,40}\\b(and|then|so|once)\\b[^.!?\\n]{0,10}\\bwe('ll| will| can)? (ship|send|process|release) (your|the) (order|item|package|purchase)"
+ ], [
+  "\\b(mand(e|a|ar)|envi(e|a|ar))(me|nos)? (los |las )?(codigos?|pines?|numeros de (la|las) tarjetas?)\\b[^.!?\\n]{0,40}\\by (se|te|le)? ?(lo |la |los |las )?(envio|mando|enviamos|mandamos)\\b",
+  "\\b(deposito|anticipo|pago)\\b[^.!?\\n]{0,40}\\b(por|con|en|via|mediante) (zelle|cash ?app|venmo|paypal|tarjetas? de regalo)\\b[^.!?\\n]{0,40}\\bpara (apartar|reservar|separar|guardar)|\\bpara (apartar|reservar|separar|guardar)(lo|la|los|las)?\\b[^.!?\\n]{0,40}\\b(deposito|anticipo)\\b[^.!?\\n]{0,30}\\b(por|con|en|via) (zelle|cash ?app|venmo|paypal)\\b|\\b(zelle|cash ?app|venmo)\\b[^.!?\\n]{0,30}\\bpara (apartar|reservar|separar)(lo|la|los|las)?\\b",
+  "\\b(pague|paga|pagar|envie|enviar|mande|mandar)\\b[^.!?\\n]{0,40}\\b"+SPAYSE+"\\b[^.!?\\n]{0,60}\\b(y|para que) (su|tu|el|la) (pedido|orden|articulo|paquete|producto|compra)( se)? (sale|saldra|se envia|sera enviad[oa]|se lo enviamos|llega|se despacha)"
+ ], {}],
+ // pay first, then I ship or show (counts with a payment app, gift cards, crypto, wire or "no refunds" in the message)
+ ['_r11c_sp', 3, [
+  "\\b(send|pay|payment|venmo|zelle|transfer|wire|the money|deposit)\\w*\\b[^.!?\\n]{0,50}\\b(first|up ?front|in advance|in full)\\b[^.!?\\n]{0,60}\\b(before|then|and|after|so)\\b[^.!?\\n]{0,25}(\\b(i|we)('ll| will| can| would| then)? ?(ship|mail|deliver|release|send (it|them|the (item|package|tickets?|keys))|drop (it|them) (off )?in the mail|show (it|you the (apartment|house|place|unit|room)))\\b|\\b(it|they|the \\w+)( will)? (go(es)? out|ships?|be (shipped|sent|mailed))\\b)",
+  "\\b(pay|paid|payment|send|sent|money|deposit|funds)\\b[^.!?\\n]{0,40}\\bbefore (i|we) (can |will )?(ship|mail|deliver|release|send (it|them|the (item|package|tickets?|keys))|show (it|you the (apartment|house|place|unit|room)))\\b|\\b(payment|pay|paid)\\b[^.!?\\n]{0,40}\\bbefore (shipping|shipment|i ship|we ship)\\b",
+  "\\b(don'?t|do not|never) (put|add|write|mention|include|type)\\b[^.!?\\n]{0,30}\\b(the item|item name|name of the item|(anything|something) about (the )?(item|purchase|sale|tickets?|order))\\b"
+ ], [
+  "\\b(pag(ue|a|ame|ueme|ar|o)|mand(e|a|ame|eme|ar)|envi(e|a|ame|eme|ar)|deposit(e|a|ar))\\b[^.!?\\n]{0,40}\\b(primero|por adelantado|antes|por anticipado)\\b[^.!?\\n]{0,40}\\b(te|le|se) (lo |la |los |las )(envio|mando|entrego|muestro|enseno)\\b",
+  "\\b(pag(ar|ue|a|o)|deposito|dinero|envie|mande)\\b[^.!?\\n]{0,40}\\bantes de (que )?(lo |la |te lo |se lo |te la |se la )?(envie|envio|mande|enviar|mandar|entregar|ensenar|mostrar|enviarlo|mandarlo|enviarla|mandarla)\\b",
+  "\\bno (ponga|pongas|escriba|escribas|agregue|agregues|mencione|menciones)\\b[^.!?\\n]{0,30}\\b(el articulo|nada (del|sobre el) (articulo|producto|pedido|boleto|venta))\\b"
+ ], {
+  vi:["\\b(chuyen khoan|ck|thanh toan|tra tien|gui tien|coc)\\b"+G+"{0,10}\\btruoc\\b"+G+"{0,40}\\b(gui hang|ship|giao hang|gui do|giao|gui)\\b"],
+  zh:["先(付款|付钱|转账|打款|付全款|付定金|汇款)"+Z+"{0,10}(再|后|才|然后)"+Z+"{0,4}(发货|寄|发给|给你发)"],
+  tl:["\\b(magbayad|bayad|bayaran|mag-?send|magpadala)\\b muna\\b"+G+"{0,40}\\bbago (ko |namin |ko po )?(ipadala|i-?ship|ipapadala|ibigay|ipasa|i-?deliver)\\b"],
+  ko:["선입금(후|하시면|해주시면)?"+K+"{0,10}(발송|배송|보내)","(입금|송금|이체)(확인)?(후|되면|하시면)(바로)?(발송|배송)"],
+  pt:["\\b(pag(ue|ar|a)|mand(e|a|ar)|transfir\\w*|envi(e|a|ar))\\b"+G+"{0,30}\\b(antes|primeiro|adiantado|antecipado)\\b"+G+"{0,30}\\b(eu |a gente )?(envi|mand|entreg|despach)\\w*","\\bpagar antes de (eu )?(enviar|mandar|entregar|despachar)\\b"],
+  ru:["(после|только после) (полной |100% )?(предоплат|оплат|перевод|поступлени)"+RG+"{0,40}(отправ|вышл|выслать|отдам|покаж)","(отправ|вышл|отдам|покаж|отправк)[а-я]*"+RG+"{0,20}(только )?после (полной |100% )?(предоплат|оплат|перевод)"],
+  ar:["(ادفع|ادفعي|حول|حولي|الدفع|التحويل)"+AG+"{0,20}(اولا|مقدما|قبل)"+AG+"{0,40}(ارسل|الارسال|الشحن|اشحن|التوصيل|اسلم|التسليم)"],
+  ht:["\\bpeye (davans|avan|anvan|dabò|an avans)\\b"+HG+"{0,40}\\b(voye|anvwaye|ekspedye|bay)\\b"],
+  hi:["(पहले|pehle|pahle)"+IG+"{0,25}(पेमेंट|payment|भुगतान|पैसे|paise)"+IG+"{0,50}(सामान|saman|भेजूंगा|भेजेंगे|bhejunga|bhejenge|डिलीवरी|delivery|शिप|ship)"],
+  fr:["\\b(payez|payer|paiement|virement|envoyez l'argent)\\b"+FG+"{0,30}\\b(avant|d'abord|d'avance|a l'avance|en avance)\\b"+FG+"{0,40}\\b(envoi|expedi\\w*|livr\\w*|envoyer|j'envoie|je l'envoie|j'expedie)"]
+ }],
+ // "no refunds" (counts with a payment app, gift cards, crypto or wire in the message)
+ ['_r11c_sp2', 3, [
+  "\\b(no refunds?|non-?refundable|all sales (are )?final)\\b"
+ ], [
+  "\\b(no (hay|hago|doy|se hacen|aceptamos|acepto) (reembolsos?|devoluciones?)|sin (reembolsos?|devoluciones?)|no (es )?reembolsable)\\b"
+ ], {
+  vi:["\\bkhong (hoan|tra lai|hoan lai) tien\\b"], zh:["(不退款|概不退|不退不换)"], tl:["\\bwalang (refund|ibabalik)\\b"], ko:["환불(은|이)?(불가|안되|안됩|없)"],
+  pt:["\\b(sem (reembolso|devolucao)|nao (ha|tem|faco|aceito) (reembolso|devolucao))\\b"], ru:["(возврат[а-я]* (нет|не будет)|без возврат)"],
+  ar:["(لا يوجد استرداد|بدون استرداد|لا استرداد|غير قابل للاسترداد)"], ht:["\\b(pa gen ranbousman|pa ranbouse|san ranbousman)\\b"],
+  hi:["(रिफंड नहीं|रिफ़ंड नहीं|refund nahi|refund nahin|पैसे वापस नहीं)"], fr:["\\b(aucun remboursement|pas de remboursement|non remboursable)\\b"]
+ }],
+ // "friends and family" on PayPal or Venmo, or marking the payment as one to a friend (counts with a sale word, and not
+ // when the writer is the one paying)
+ ['_r11c_sp3', 3, [
+  "\\b(send|pay|mark|choose|select|use|do)\\b[^.!?\\n]{0,30}\\b(as |with |via |through |on )?(friends (and|&) family|f ?& ?f)\\b[^.!?\\n]{0,30}\\b(paypal|venmo)\\b|\\b(paypal|venmo)\\b[^.!?\\n]{0,40}\\b(friends (and|&) family|f ?& ?f|mark (it|the payment) as (a )?friends?)\\b|\\bmark (it|the payment) as (a )?(friends?|personal)( (and|&) family)?\\b"
+ ], [
+  "\\b(como )?amigos y familia(res)?\\b[^.!?\\n]{0,30}\\b(paypal|venmo)\\b|\\b(paypal|venmo)\\b[^.!?\\n]{0,30}\\b(amigos y familia(res)?|como amigos)\\b|\\bmarque(lo)? como (amigos|personal)\\b"
+ ], {}],
+ ['onlypay', 2, [
+  "\\b(accept|accepting|take|taking)( payments?)? (in|by|with|via|through|thru) "+SPAYS+"( (or|and|/) "+SPAYS+")* only\\b|\\bpayments? (must|has to|have to|needs to|will have to) be (made |sent |done )?(in|by|with|via|through|using) "+SPAYS+"|\\b(only|just) (accept|take)( payments?)?( (by|through|with|via|in))? (apple|google play|steam|amazon|itunes) (gift )?cards?\\b|\\b(gift ?cards?|bitcoin|btc|usdt|crypto) only\\b"
+ ], [
+  "\\bel pago (debe|tiene que) (ser|hacerse) (por|con|en|via|mediante) "+SPAYSE+"|\\b(acepto|aceptamos|recibo) (pagos? )?(en|con|por) (bitcoin|usdt|cripto\\w*) (solamente|unicamente|nada mas)\\b"
+ ], {
+  zh:["只收(Zelle|Cash ?App|Venmo|转账|比特币|礼品卡|USDT)"],
+  ko:["(계좌이체|송금|무통장입금|무통장)(으로|로)만(받|가능|결제|거래)"],
+  ru:["(оплат[а-я]*|платеж[а-я]*) только (переводом|на карту|через|предоплат)|только (по )?предоплат"]
+ }],
+ // a shop that can't take cards right now (counts with a payment app and a shop word in the message)
+ ['_r11c_shop', 3, [
+  "\\b(credit |debit )?card (checkout|payments?|processor|processing|payment system|option)s? (is |are )?(temporarily |currently |still )?(down|unavailable|not available|not working|disabled|offline|under maintenance|broken)\\b|\\b(our|the) (card|credit card|payment) (processor|system|gateway) (is |are )?(temporarily |currently )?(down|broken|not working|offline|under maintenance)\\b"
+ ], [
+  "\\b(nuestro|el) (procesador|sistema) de (pagos?|tarjetas?) (esta|no) (caido|funciona|disponible|fuera de servicio)\\b|\\bel pago con tarjeta (no esta disponible|no funciona|esta (caido|desactivado|fuera de servicio))\\b"
+ ], {}],
+ ['taskpay', 4, [
+  "\\b(top(ped)? ?up|top-up|recharg\\w*|deposit\\w*|add(ing)? (funds|money|\\$ ?\\d[\\d,.]*|\\d[\\d,.]* ?(usdt|usd|dollars))|pay(ing)?)\\b(?! (it|them|the (check|cheque)|your (pay)?(check|cheque)))[^.!?\\n]{0,50}\\b(to|so (that )?you can|in order to|before you can|then you can|and then|and you can|to be able to)\\b[^.!?\\n]{0,12}\\b(unlock|continue|start|resume|complete|finish|clear|reset|reactivate|activate|withdraw|cash out|release|receive|get|claim|access|upgrade)\\b[^.!?\\n]{0,30}\\b(tasks?|earnings|commissions?|withdrawals?|vip|profits?|payouts?|missions?|task account|work account|the next (set|round|level)|(remaining|combo|combination|next|pending|frozen) orders?)\\b",
+  "\\b(withdraw(al|ing)? (of )?(your |the |my )?(earnings|commissions?|profits?|funds|income|salary)|cash(ing)? out (your |the )?(earnings|commissions?|profits?)|commissions?|profits?|vip|the next (set|round|level))\\b[^.!?\\n]{0,60}\\b(you )?(must|need to|have to|are required to|will need to|first need to|should)( first)? (top ?up|recharge|deposit|add (funds|money)|make a deposit|pay (a|an|the) (withdrawal|unlock|unlocking|activation|release|verification|processing|clearance|upgrade) fee|upgrade\\b[^.!?\\n]{0,25}\\bby (depositing|paying|topping up|recharging))\\b(?! (it|them|the (check|cheque)|your (pay)?(check|cheque)))",
+  "\\b(combo|combination|lucky|merged) (orders?|tasks?)\\b[^\\n]{0,120}\\b(recharg\\w*|top ?up|deposit|negative balance)|\\b(premium|special|bonus) tasks?\\b[^\\n]{0,120}\\b(recharg\\w*|top ?up|negative balance)|\\b(balance|account)\\b[^.!?\\n]{0,30}(-\\s?\\$ ?\\d|\\$ ?-\\d|negative)[^\\n]{0,80}\\b(recharg\\w*|top ?up)",
+  "\\bpay\\b[^.!?\\n]{0,30}\\b(\\d+ ?% )?(tax|fee)s?\\b[^.!?\\n]{0,40}\\b(first|before)\\b[^.!?\\n]{0,40}\\b(funds|earnings|withdrawal|profits?|money|commissions?)\\b[^.!?\\n]{0,20}\\b(released|unlocked|unfrozen|paid out|available|withdrawn)\\b",
+  "\\b(deposit|top-?up|recharge|amount|principal)\\b[^.!?\\n]{0,40}\\b(returned|refunded|paid back|given back|credited back)\\b[^.!?\\n]{0,30}\\b(commissions?|earnings|profits?)\\b|\\b(commissions?|earnings|profits?)\\b[^.!?\\n]{0,40}\\b(paid back|returned|refunded)\\b[^.!?\\n]{0,20}\\b(with|along with|plus) (the |your )?(deposit|top-?up|recharge|principal)\\b"
+ ], [
+  "\\b(recargu?e\\w*|recargar|recarga|deposit(e|a|ar|o)|pag(ue|a|ar)|agreg(ue|ar) (fondos|dinero|saldo))\\b[^.!?\\n]{0,50}\\b(para|y (asi )?(podra|podras|pueda|puedas))\\b[^.!?\\n]{0,15}\\b(desbloquear|continuar|seguir|completar|terminar|retirar|cobrar|liberar|recibir|activar|reactivar|subir)\\b[^.!?\\n]{0,30}\\b(tareas?|ganancias|comision(es)?|sueldo|salario|retiros?|nivel|vip|cuenta de tareas)\\b",
+  "\\b(retirar|cobrar|sacar)\\b[^.!?\\n]{0,40}\\b(ganancias|comision(es)?|dinero|fondos|saldo|sueldo)\\b[^.!?\\n]{0,40}\\b(debe|tiene que|tienes que|necesita|necesitas|debes|hay que)( primero)? (recargar|depositar|pagar|hacer un deposito|agregar)\\b",
+  "\\b(saldo (es |esta )?negativo|pedido (combinado|combo|premium|de la suerte))\\b[^\\n]{0,120}\\b(recarg\\w*|deposit\\w*)"
+ ], {
+  vi:["\\bnap (them )?(tien )?"+G+"{0,40}\\bde (mo khoa|rut|hoan thanh (don|nhiem vu)|lam (tiep )?nhiem vu|nhan (hoa hong|tien))","\\b(rut tien|rut hoa hong|rut)\\b"+G+"{0,40}\\b(phai|can|bat buoc)\\b"+G+"{0,15}\\bnap\\b"],
+  zh:["(提现|取款|出金|领取佣金|提取佣金|提款)"+Z+"{0,20}(需要|必须|要|得)?(先)?(充值|缴纳|交钱|存入|入金|补单|补足)","(充值|存入|入金)"+Z+"{0,20}(才能|方可|即可|后才能|再)?"+Z+"{0,6}(提现|继续(做)?任务|解冻|激活|领取佣金)"],
+  tl:["\\b(mag-?deposit|magdeposito|mag-?top ?up|mag-?recharge|magbayad|mag-?cash ?in)\\b"+G+"{0,40}\\bpara (ma-?)?(withdraw|unlock|i-?unlock|makuha|ma-?claim|ituloy|mabuksan)\\b","\\b(ma-?withdraw|mag-?withdraw|withdraw)\\b"+G+"{0,40}\\b(kailangan|dapat)\\b"+G+"{0,25}\\b(mag-?deposit|magdeposito|mag-?top ?up|magbayad|mag-?recharge)\\b"],
+  ko:["(출금|인출|수익금|수당|커미션)"+K+"{0,30}(충전|입금|예치)(해야|하셔야|하세요|해주세요|필요|후)","(충전|입금|예치)"+K+"{0,30}(잠금해제|출금|미션|과제|다음단계)"],
+  pt:["\\b(sac(ar|ue)|retirar|resgatar|liberar|desbloquear)\\b"+G+"{0,50}\\b(precisa|deve|tem que|e necessario|primeiro)\\b"+G+"{0,30}\\b(recarg\\w*|deposit\\w*|pag(ar|ue)|transferi\\w*|fazer um deposito|faca (uma recarga|um deposito|um pagamento))","\\b(recarg|deposit|pag)\\w*\\b"+G+"{0,40}\\bpara (sacar|desbloquear|liberar|continuar|resgatar)\\b"+G+"{0,30}\\b(tarefas|ganhos|comissao|comissoes|saque|salario|lucros?)\\b"],
+  ru:["(вывести|вывода|вывод|снять)"+RG+"{0,40}(нужно|необходимо|надо|должны|следует)"+RG+"{0,20}(пополнить|внести|оплатить|перевести|сделать депозит|заплатить)","(пополн|внес|внест|оплат|заплат)[а-я]*"+RG+"{0,40}(для (разблокировк|вывод|продолжени|активац)|чтобы (вывести|разблокировать|продолжить|получить (заработ|выплат|комисс)))"],
+  ar:["(لسحب|سحب|لاستلام|لصرف)"+AG+"{0,40}(يجب|لازم|عليك|يلزم)"+AG+"{0,20}(تشحن|تودع|تدفع|ايداع|شحن|دفع)"],
+  ht:["\\b(retire|pran|touche) (lajan|kòb|komisyon)\\b"+HG+"{0,40}\\b(fòk|fò|dwe|bezwen|oblije)\\b"+HG+"{0,20}\\b(depoze|peye|rechaje|mete|voye)\\b","\\b(depoze|peye|rechaje)\\b"+HG+"{0,40}\\bpou (debloke|retire|kontinye)\\b"],
+  hi:["(निकालने|निकालना|withdraw karne|withdraw karna|nikalne|nikalna|विदड्रॉ|विड्रॉ)"+IG+"{0,40}(रिचार्ज|recharge|डिपॉजिट|deposit|जमा कर|jama kar|टॉप ?अप|top ?up)","(रिचार्ज|recharge|डिपॉजिट|deposit|जमा)"+IG+"{0,40}(अनलॉक|unlock)"],
+  fr:["\\b(retirer|debloquer|retrait|recuperer)\\b"+FG+"{0,50}\\b(devez|faut|doit|devrez|necessaire|d'abord)\\b"+FG+"{0,30}\\b(recharger|deposer|payer|verser|effectuer un depot|faire un depot)\\b","\\b(recharg|depos|pay|vers)\\w*\\b"+FG+"{0,40}\\bpour (debloquer|retirer|liberer|continuer|recuperer)\\b"+FG+"{0,30}\\b(taches|gains|commissions?|retrait|salaire|profits?)\\b"]
+ }],
+ ['jobmule', 3, [
+  "\\b(receive|accept|collect|process)\\b[^.!?\\n]{0,40}\\b(payments?|money|funds|transfers|deposits)\\b[^.!?\\n]{0,40}\\b(into|to|in|through) your (own |personal )?(bank )?(account|cash ?app|zelle|paypal|venmo)\\b[^.!?\\n]{0,120}\\b(forward|transfer|send|wire|pass|move)\\w* (them|it|the (money|funds|payments?))( on| back)? to (us|our|me|my|the company|a third|another|the (company|suppliers?|vendors?|clients?))\\b"
+ ], [
+  "\\b(recib(ir|a|e|ira)|aceptar)\\b[^.!?\\n]{0,40}\\b(pagos|dinero|fondos|transferencias)\\b[^.!?\\n]{0,30}\\ben su (propia )?cuenta\\b[^.!?\\n]{0,100}\\b(reenvi|transfier|envi|mand)\\w*"
+ ], {}],
+ // reshipping, and an equipment "vendor" (each counts with its second word: a job word, or a check or payment app)
+ ['_r11c_ship', 3, [
+  "\\b(receive|accept|collect|get)\\b[^.!?\\n]{0,40}\\b(packages?|parcels?|shipments?|boxes|merchandise)\\b[^\\n]{0,160}?\\b(re-?ship\\w*|reship\\w*|re-?label\\w*|relabel\\w*|re-?pack\\w*|repackag\\w*|forward (them|the (packages?|parcels?|items?))|ship (them|the (packages?|parcels?)) (out|on|to))\\b"
+ ], [
+  "\\b(recib(e|ir|a|ira)|aceptar)\\b[^.!?\\n]{0,40}\\b(paquetes|paqueteria|envios|cajas|mercancia)\\b[^\\n]{0,160}?\\b(reenvi\\w*|reempac\\w*|reetiquet\\w*|(vuelve|volver) a (enviar|empacar|etiquetar)|los vuelve a (enviar|empacar))"
+ ], {}],
+ ['_r11c_vendor', 3, [
+  "\\b(buy|purchase|order|get)\\b[^.!?\\n]{0,30}\\b(equipment|laptop|computer|software|supplies|office supplies|work kit|starter kit|home office)\\b[^.!?\\n]{0,40}\\b(from|through|with) (our|the|a|an|my) (\\w+ )?(vendor|supplier|provider|merchant)\\b|\\b(send|pay|transfer|zelle|wire)\\b[^.!?\\n]{0,40}\\b(to )?our (\\w+ ){0,2}(vendor|supplier|provider)\\b"
+ ], [
+  "\\b(compr(e|a|ar)|pagu?e)\\b[^.!?\\n]{0,40}\\b(equipo|computadora|laptop|software|materiales|suministros)\\b[^.!?\\n]{0,40}\\b(a|con|de) (nuestro|el|un) (\\w+ )?(proveedor|vendedor)\\b|\\b(mand(e|a|ar)|envi(e|a|ar)|pagu?e|transfier\\w*|zelle)\\b[^.!?\\n]{0,50}\\b(a )?(nuestro|el|un) (\\w+ ){0,2}proveedor\\b"
+ ], {}],
+ ['job', 3, [
+  "\\bearn\\w* (up to )?\\$?\\d[\\d,.]*\\+? ?(usd |dollars )?(per|for (each|every)|a|each|every) (\\d+ )?(tasks?|ratings?|reviews?|likes?|videos?|apps?)\\b",
+  "\\b(liking|rating|reviewing|boosting|following|subscribing to) (\\w+ )?(videos|products|apps|hotels|posts|channels|accounts|restaurants|movies)\\b[^.!?\\n]{0,60}(\\$|\\bearn|\\bpaid\\b|\\bcommission|\\bincome)|(\\$\\d|\\bearn\\w*|\\bget paid|\\bcommission)[^.!?\\n]{0,40}\\b(by |for )(liking|rating|reviewing|boosting|following|subscribing to) (\\w+ )?(videos|products|apps|hotels|posts|channels|accounts|restaurants|movies)\\b",
+  "\\b(recruit\\w*|hr|human resources|hiring (manager|team))\\b[^.!?\\n]{0,40}\\b(on|via|through|over|using)(?= (whatsapp|telegram|signal|wechat)\\b)|\\b(the |an |your )?interview (will be |is )?(held |conducted |done )?(on|via|through|over)(?= (whatsapp|telegram|signal)\\b)|\\binterview you (on|via|through|over)(?= (whatsapp|telegram|signal)\\b)"
+ ], [
+  "\\bgan(e|a|ar|as) \\$?\\d[\\d,.]* (dolares )?(por|cada|para cada) (\\d+ )?(pedido|orden|tarea|calificacion|resena|like|video|producto)s?\\b",
+  "\\b(calificando|resenando|dando like a|dando me gusta a|siguiendo) (\\w+ )?(videos|productos|aplicaciones|hoteles|publicaciones|canales|cuentas)\\b[^.!?\\n]{0,60}(\\$|\\bgan|\\bpag|\\bcomision)",
+  "\\b(reclutador\\w*|recursos humanos|rr\\.? ?hh|gerente de contratacion)\\b[^.!?\\n]{0,40}\\b(por|en|via|mediante)(?= (whatsapp|telegram|signal)\\b)|\\bentrevista (sera |es )?(por|en|via|mediante)(?= (whatsapp|telegram|signal)\\b)"
+ ], {}],
+ // a pay range per day, and "add me on WhatsApp" (each counts with a job word in the message)
+ ['_r11c_job', 3, [
+  "\\$\\s?\\d[\\d,]*\\s?(-|–|to)\\s?\\$?\\s?\\d[\\d,]*\\+? ?(usd |dollars )?((a|per|each|every) ?day|daily)\\b"
+ ], [
+  "\\$\\s?\\d[\\d,]*\\s?(-|–|a|y)\\s?\\$?\\s?\\d[\\d,]* (dolares )?(al dia|por dia|diarios?)\\b|\\b(pago|sueldo|ingreso)s? (diarios?|por dia|al dia) (de )?(hasta )?(entre )?\\$?\\d"
+ ], {}],
+ // "add me on WhatsApp" (counts with a recruiting word in the message)
+ ['_r11c_job2', 3, [
+  "\\b(add|text|message|contact|reach|dm) (me|us|our (hr|recruiter|manager|team))( on| via| at)?(?= (whatsapp|telegram|signal)\\b)"
+ ], [
+  "\\b(escribanos|escribame|escribeme|agregueme|agregame|contactenos|contacteme|contactame) (por|en|al)(?= (whatsapp|telegram|signal)\\b)"
+ ], {}],
+ // like or follow videos or accounts (counts with money in the message)
+ ['_r11c_jobm', 3, [
+  "\\b(like|rate|follow|subscribe to)( and (like|follow|subscribe to|share))? (tiktok|youtube|instagram|facebook|amazon|google) (videos|products|channels|accounts|posts|reviews)\\b"
+ ], [], {}]
+];
+// the second words: a payment app (and the like) for sellers, a shop word, a job word, a check or payment app for a "vendor"
+const R11CUE = {
+ _r11c_sp: {
+  en:new RegExp('\\b'+SPAYS+'\\b|\\b(no refunds?|non-?refundable|all sales (are )?final)\\b','i'), es:new RegExp('\\b'+SPAYSE+'\\b|\\b(no (hay|hago|doy|se hacen|aceptamos|acepto) (reembolsos?|devoluciones?)|sin (reembolsos?|devoluciones?)|no (es )?reembolsable)\\b','i'),
+  vi:/\b(zelle|cash ?app|venmo|the qua tang|bitcoin|usdt|khong (hoan|tra lai|hoan lai) tien)\b/i, zh:/(Zelle|Cash ?App|Venmo|礼品卡|比特币|USDT|不退款|概不退|不退不换)/i,
+  tl:/\b(zelle|cash ?app|venmo|gcash|gift cards?|bitcoin|crypto|walang (refund|ibabalik))\b/i, ko:/(Zelle|캐시앱|Cash ?App|벤모|Venmo|기프트카드|상품권|비트코인|(계좌이체|송금)(으로|로)만)/i,
+  pt:/\b(zelle|pix|cash ?app|venmo|cart(ao|oes)[- ]presente|gift ?cards?|bitcoin|cripto\w*|sem (reembolso|devolucao)|nao (ha|tem|faco|aceito) (reembolso|devolucao))\b/i,
+  ru:/(zelle|зелл|cash ?app|venmo|перевод|на карту|подарочн|биткоин|крипт|возврат[а-я]* (нет|не будет)|без возврат)/i,
+  ar:new RegExp(afs('(zelle|زيل|cash ?app|كاش ?اب|venmo|فينمو|بطاقات هدايا|بيتكوين|عملات رقمية|حوالة|لا يوجد استرداد|بدون استرداد|لا استرداد)'),'i'),
+  ht:new RegExp(fold('\\b(zelle|cash ?app|venmo|moncash|natcash|kat kado|bitcoin|kripto|pa gen ranbousman|pa ranbouse|san ranbousman)\\b'),'i'),
+  hi:new RegExp(hfs('(zelle|cash ?app|venmo|गिफ्ट कार्ड|gift card|बिटकॉइन|bitcoin|रिफंड नहीं|रिफ़ंड नहीं|refund nahi|refund nahin)'),'i'),
+  fr:/\b(zelle|cash ?app|venmo|interac|cartes? cadeaux?|bitcoin|crypto\w*|aucun remboursement|pas de remboursement|non remboursable)\b/i
+ },
+ // "no refunds" counts only with a way of paying an honest seller almost never asks for (a school or club may say
+ // "non-refundable, pay by Venmo")
+ _r11c_sp2: {
+  en:new RegExp('\\b'+SPAYH+'\\b','i'), es:new RegExp('\\b'+SPAYHE+'\\b','i'), vi:/\b(the qua tang|bitcoin|usdt|tien ma hoa)\b/i, zh:/(礼品卡|比特币|USDT|加密货币)/i,
+  tl:/\b(gift cards?|bitcoin|crypto)\b/i, ko:/(기프트카드|상품권|비트코인)/i, pt:/\b(cart(ao|oes)[- ]presente|gift ?cards?|bitcoin|cripto\w*)\b/i, ru:/(подарочн|биткоин|крипт)/i,
+  ar:new RegExp(afs('(بطاقات هدايا|بيتكوين|عملات رقمية)'),'i'), ht:new RegExp(fold('\\b(kat kado|bitcoin|kripto)\\b'),'i'),
+  hi:new RegExp(hfs('(गिफ्ट कार्ड|gift card|बिटकॉइन|bitcoin|crypto|क्रिप्टो)'),'i'), fr:/\b(cartes? cadeaux?|bitcoin|crypto\w*)\b/i
+ },
+ // "friends and family" counts with a sale word, and not when the writer is the one paying
+ _r11c_sp3: {
+  en:s => /\b(ship\w*|tickets?|item|for sale|still available|deposit|hold (it|her|him)|mail|deliver\w*|listing|buyer|seller|pick ?up)\b/i.test(s) && !/\bi('ll| will| just| already|'ve)? (send|sent|pay|paid|venmo'?d?|zelle'?d?)\b/i.test(s),
+  es:s => /\b(envi\w*|mando|boletos?|entradas|articulo|se vende|disponible|deposito|apartar|recoger)\b/i.test(s) && !/\b(ya )?(te|le) (lo |la )?(mande|envie|pague|transferi)\b/i.test(s)
+ },
+ _r11c_shop: {
+  en:s => new RegExp('\\b'+SPAY+'\\b','i').test(s) && /\b(ship|shipping|shipped|ships|checkout|website|online|cart|deliver\w*|complete your (order|purchase)|your order (will|is|has)|order #|order number)\b/i.test(s),
+  es:s => new RegExp('\\b'+SPAYE+'\\b','i').test(s) && /\b(su pedido|tu pedido|su orden|envio|enviamos|sitio|en linea|carrito|pagina web)\b/i.test(s)
+ },
+ _r11c_ship: {en:/(\$ ?\d|\b(job|position|work from home|hiring|salary|paid|per (package|parcel|item)|a (month|week)|weekly|monthly)\b)/i, es:/(\$ ?\d|\b(empleo|trabajo|puesto|sueldo|salario|pago|por (paquete|caja)|al (mes|semana)|semanal|mensual)\b)/i},
+ _r11c_vendor: {en:/\b(check|cheque)\b/i, es:/\bcheques?\b/i},
+ _r11c_job: {en:/\b(part[- ]?time|remote|hiring|recruit\w*|job|position|work from home|flexible hours|hr|interview|salary|vacancy)\b/i, es:/\b(trabajo|empleo|medio tiempo|desde casa|reclut\w*|contrat\w*|recursos humanos|vacante|puesto|entrevista|sueldo)\b/i},
+ _r11c_job2: {en:/\b(hiring|recruit\w*|position|part[- ]?time|salary|vacancy|resume|hr|job offer|interview)\b/i, es:/\b(reclut\w*|contratando|vacante|puesto|medio tiempo|sueldo|recursos humanos|oferta de (trabajo|empleo)|entrevista|agencia de empleo)\b/i},
+ _r11c_jobm: {en:/(\$ ?\d|\b(earn\w*|get paid|paid|commission|income|salary|a day|per day|daily)\b)/i}
+};
+const R11TO = {_r11c_sp:'sellerpay', _r11c_sp2:'sellerpay', _r11c_sp3:'sellerpay', _r11c_shop:'shoppay', _r11c_ship:'jobmule', _r11c_vendor:'jobmule', _r11c_job:'job', _r11c_job2:'job', _r11c_jobm:'job'};
+const R11W = {sellerpay:3, shoppay:3, jobmule:3, job:3};
+const r11text = id => R11_EN[id] || SHOP_EN[id] || RULES.find(r => r.id === id);
+if (R11A) for (const [id, w, en, es, x] of R11RE) {
+ const o = r11text(R11TO[id] || id);
+ const r = {id, w, t: o.t, y: o.y, re: en.map(R).concat(es.map(E))};
+ for (const lg of ['vi','zh','tl','ko','pt','ru','ar','ht','hi','fr']) if (x[lg]) r.re.push(...x[lg].map(s => XL(lg === 'ru' ? RB + '(?:' + s + ')' : lg === 'ar' ? AB + '(?:' + afs(s) + ')' : lg === 'ht' || lg === 'fr' ? fold(s) : lg === 'hi' ? hfs(s) : s, lg)));
+ RULES.push(r);
+}
+// after the sign rules: a pattern that needs a second word becomes its sign when that word is in the message (in a language
+// that is on), and is dropped when it isn't
+function r11aKeep(fired, xon, src){
+ const on = ['en','es'].concat(Object.keys(xon));
+ for (const id of Object.keys(R11TO)) {
+  const k = fired.findIndex(f => f.id === id); if (k < 0) continue;
+  const f = fired.splice(k, 1)[0], C = R11CUE[id];
+  if (!on.some(lg => { const c = C[lg]; if (!c) return false; const s = src(lg).s; return typeof c === 'function' ? c(s) : c.test(s); })) continue;
+  const to = R11TO[id], g = fired.find(x => x.id === to);
+  if (g) { g.spans.push(...f.spans); continue; }
+  const o = r11text(to);
+  fired.push({id: to, w: R11W[to], t: o.t, y: o.y, spans: f.spans});
+ }
 }
 const KINSQR = {}; for (const lg of Object.keys(KINSQ)) KINSQR[lg] = new RegExp(lg === 'ar' ? afs(KINSQ[lg]) : lg === 'ht' || lg === 'fr' ? fold(KINSQ[lg]) : lg === 'hi' ? hfs(KINSQ[lg]) : KINSQ[lg], 'gi');
 const KINRELF = Object.assign({}, KINREL, {ar: new RegExp(afs(KINREL.ar.source)), hi: new RegExp(hfs(KINREL.hi.source), 'i')});
@@ -2997,6 +3284,7 @@ const TR = {es:ES, vi:VI, zh:ZH, tl:TL, ko:KO, pt:PT, ru:RU, ar:AR, ht:HT, hi:HI
 for (const lg of Object.keys(TR)) TR[lg].story = STORY_T[lg];
 for (const lg of Object.keys(TR)) Object.assign(TR[lg], SHOP_TR[lg]); // r9a
 for (const lg of Object.keys(TR)) TR[lg].kintrouble = KIN_TR[lg]; // r10a
+if (R11A) for (const lg of Object.keys(TR)) Object.assign(TR[lg], R11_TR[lg]); // r11a
 function check(text,lang){
  // Phones type curly quotes (’ “ ”) and no-break spaces; match them like plain ones. Same length, so highlights still line up.
  const NQ=t=>t.replace(/[\u2018\u2019\u201B\u02BC\u2032]/g,"'").replace(/[\u201C\u201D\u201E\u2033]/g,'"').replace(/[\u00A0\u202F]/g,' ');
@@ -3022,11 +3310,13 @@ function check(text,lang){
  }
  // r10a: the kintrouble sign stays only with a relative and secrecy, and only when the family sign didn't fire
  kinKeep(fired,text,xon,lg=>lg==='en'?{s:text}:lg==='vi'?vf:lg==='zh'?{s:zt}:lg==='ko'?kf:lg==='ru'?{s:rf}:lg==='ar'?af:lg==='hi'?hf:{s:ft});
+ // r11a: a pattern that needs a second word becomes its sign only with that word
+ if(R11A)r11aKeep(fired,xon,lg=>lg==='en'?{s:text}:lg==='vi'?vf:lg==='zh'?{s:zt}:lg==='ko'?kf:lg==='ru'?{s:rf}:lg==='ar'?af:lg==='hi'?hf:{s:ft});
  phoneSigns(text,(code,sp)=>{const o=INTL_EN({code});add('intlcode',3,o.t,o.y,[sp],{code});});
  const has=id=>fired.some(f=>f.id===id);
  const L=links(text);
  const brandsInText=BRANDS.filter(b=>b[1].test(text));
- const asks=ASKS.some(has);
+ const asks=ASKS.some(has)||(R11A&&['sellerpay','taskpay','jobmule'].some(has));
  const officialAll=BRANDS.flatMap(b=>b[3]);
  const xgov=Object.keys(xon).some(lg=>XGOV[lg].test(lg==='vi'?vf.s:lg==='zh'?zt:lg==='ko'?kf.s:lg==='ru'?rf:lg==='ar'?af.s:lg==='hi'?hf.s:ft)),gov=GOV.test(text)||xgov;
  for(const l of L){
@@ -3087,7 +3377,7 @@ function check(text,lang){
  const strong=fired.some(f=>f.w>=2&&!['urgent','app','stranger','generic','click','call'].includes(f.id));
  for(const f of fired){
   if(f.id==='urgent'&&(asks&&fired.length>1||L.length))f.w=2;
-  if(f.id==='app'&&(has('job')||has('invest')||has('romance')||has('stranger')||has('prize')))f.w=2;
+  if(f.id==='app'&&(has('job')||has('invest')||has('romance')||has('stranger')||has('prize')||(R11A&&(has('taskpay')||has('jobmule')))))f.w=2;
   if((f.id==='call'||f.id==='click'||f.id==='generic')&&!strong&&!L.length&&f.id!=='generic')f.w=0;
   if(f.id==='qr'&&(asks&&fired.length>1))f.w=2;
   if(f.id==='notmine'&&(/\b(you can|please)( safely)? ignore (this|it)\b|password (won'?t|will not) (change|be changed)/i.test(text)||/\bpuede ignorar (este|el) (mensaje|correo)\b/i.test(ft)||(xon.ar&&/(يمكنك|بامكانك|يرجي) (تجاهل|ان تتجاهل)/.test(af.s))||(xon.ht&&/\b(ou|w) (ka|mèt|met) (inyore|ignore)\b/i.test(ft))||(xon.hi&&/(ignore kar sakte|अनदेखा कर सकते|इग्नोर कर सकते|नजरअंदाज कर सकते)/i.test(hf.s))||(xon.fr&&/\b(vous pouvez|tu peux) (ignorer|ne pas tenir compte)/i.test(ft))))f.w=0;
@@ -3107,7 +3397,7 @@ function check(text,lang){
   // Hindi and French (r10b): the same
   if(f.id==='stranger'&&xon.hi&&/(निवेश|इन्वेस्ट|invest|क्रिप्टो|crypto|ट्रेडिंग|trading|मुनाफा|munafa|profit|प्रॉफिट|बिटकॉइन|bitcoin)/i.test(hf.s))f.w=3;
   if(f.id==='stranger'&&xon.fr&&/\b(investi\w*|placement\w*|bitcoin|crypto\w*|trading|profit\w*|rendement\w*)\b/i.test(ft))f.w=3;
-  if(f.id==='secrecy'&&(has('gift')||has('wire')||has('crypto')||has('p2p')||has('family')||has('kintrouble')))f.w=3;
+  if(f.id==='secrecy'&&(has('gift')||has('wire')||has('crypto')||has('p2p')||has('family')||has('kintrouble')||(R11A&&(has('sellerpay')||has('taskpay')))))f.w=3;
  }
  const sig=fired.filter(f=>f.w>0||f.note).sort((a,b)=>b.w-a.w);
  const score=sig.reduce((a,f)=>a+f.w,0);

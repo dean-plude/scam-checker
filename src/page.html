@@ -216,6 +216,33 @@ textarea::placeholder,input::placeholder{color:var(--soft);opacity:1}
 .swlist li{background:var(--paper);border:2px dashed var(--ctl);border-radius:12px;padding:10px 18px;font-size:22px;font-weight:700}
 @media print{.hlpbar{display:none!important}}
 /* end r10a */
+/* r11b: Simple mode. The toggle (#smplbtn) is in the header; the section #simple is under it. :root[data-simple] is set
+   only while simple mode is on: everything but the header row and #simple is hidden, and the Bigger text button and its
+   zoom are not used (simple mode is already large). High contrast: ink on the page background, 3px ink borders. */
+#simple{margin-top:22px;max-width:40em;color:var(--ink)}#simple[hidden]{display:none}
+:root[data-simple] main>section:not(:first-child),:root[data-simple] footer,:root[data-simple] .skip,:root[data-simple] #big,:root[data-simple] main>section:first-child>.wrap>:not(.head):not(#simple):not(#langstat){display:none!important}
+:root[data-simple] main{zoom:1}
+.smpl-l{display:block;font-weight:700;font-size:clamp(24px,7vw,30px);line-height:1.25;margin:0 0 10px;overflow-wrap:anywhere}
+#smpl-msg{display:block;width:100%;min-height:8em;font-size:clamp(22px,6.5vw,26px);line-height:1.4;border:3px solid var(--ink);border-radius:12px;padding:12px 14px}
+.smpl-btns{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9em),1fr));gap:12px;margin-top:14px}
+.smpl-btns button{min-height:68px;font-weight:700;font-size:clamp(24px,7vw,30px);line-height:1.2;border-radius:14px;padding:10px 16px;overflow-wrap:anywhere}
+#smpl-paste{background:var(--bg);color:var(--ink);border:3px solid var(--ink)}
+#smpl-go{background:var(--btn);color:var(--btnink);border:3px solid var(--btn)}
+.smpl-pnote,.smpl-empty{font-size:clamp(20px,6vw,24px);line-height:1.35;color:var(--ink);margin:12px 0 0;overflow-wrap:anywhere}.smpl-pnote:empty{display:none}
+.smpl-res{margin-top:24px}.smpl-res:empty{display:none}
+.smpl-v{display:flex;gap:14px;align-items:flex-start;background:var(--bg);border:4px solid var(--c);border-inline-start-width:14px;border-radius:14px;padding:14px 16px}
+.smpl-v svg{flex:none;width:48px;height:48px}
+.smpl-v h2{color:var(--c);font-size:clamp(28px,8vw,40px);line-height:1.15;margin:0 0 8px;overflow-wrap:anywhere}
+.smpl-v p{color:var(--ink);font-weight:700;font-size:clamp(22px,6.5vw,28px);line-height:1.3;margin:0;overflow-wrap:anywhere}
+.smpl-why{font-weight:700;font-size:clamp(22px,6.5vw,26px);margin:20px 0 6px}
+.smpl-rs{margin:0;padding-inline-start:1.3em;display:grid;gap:8px;font-size:clamp(22px,6.5vw,26px);line-height:1.35;overflow-wrap:anywhere}
+#simple .hlpbar{border-width:3px;border-color:var(--ink)}#simple .hlplead{font-size:clamp(20px,6vw,24px);overflow-wrap:anywhere}#simple .hlpbtns a{min-height:64px;font-size:clamp(22px,6.5vw,26px);overflow-wrap:anywhere}
+.smpl-say{margin:18px 0 0}.smpl-say button{min-height:60px;font-weight:700;font-size:clamp(20px,6vw,24px);border:3px solid var(--ink);padding:8px 20px;overflow-wrap:anywhere}
+.smpl-nv{font-size:clamp(18px,5.5vw,20px);color:var(--ink)}
+.smpl-more{margin:28px 0 0}
+#smpl-all{background:none;border:0;padding:8px 0;min-height:48px;font-weight:700;font-size:clamp(22px,6.5vw,26px);color:var(--ink);text-decoration:underline;text-underline-offset:4px;overflow-wrap:anywhere;text-align:start}
+@media print{#simple .smpl-btns,#simple .smpl-say,#simple .smpl-more,#simple .hlpbar{display:none!important}}
+/* end r11b */
 </style>
 
 <a class="skip" href="#msg" data-t="skip">Skip to the message checker</a>
@@ -223,8 +250,17 @@ textarea::placeholder,input::placeholder{color:var(--soft);opacity:1}
 <section class="band"><div class="wrap">
   <div class="head">
     <h1 data-t="h1">Is this a scam?</h1>
-    <div class="headbtns"><button type="button" class="plain lang big" id="big" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19l5-13 5 13M4.8 15h6.4M14 19l3.5-9 3.5 9M15.2 16h4.6"/></svg><span id="bigtxt">Bigger text</span></button><label class="plain lang langpick"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2.5 12h19M12 2.5c2.6 2.8 3.8 6 3.8 9.5s-1.2 6.7-3.8 9.5c-2.6-2.8-3.8-6-3.8-9.5s1.2-6.7 3.8-9.5z" fill="none" stroke="currentColor" stroke-width="2"/></svg><select id="langsel" aria-label="Language"><option value="en" lang="en">English</option><option value="es" lang="es">Español</option><option value="vi" lang="vi">Tiếng Việt</option><option value="zh" lang="zh-Hans">中文</option><option value="tl" lang="tl">Tagalog</option><option value="ko" lang="ko">한국어</option><option value="pt" lang="pt-BR">Português</option><option value="ru" lang="ru">Русский</option><option value="ar" lang="ar" dir="rtl">العربية</option><option value="ht" lang="ht">Kreyòl ayisyen</option><option value="hi" lang="hi">हिन्दी</option><option value="fr" lang="fr">Français</option></select></label></div>
-  </div>
+    <div class="headbtns"><button type="button" class="plain lang smplbtn" id="smplbtn"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 9h8M8 14h5"/></svg><span id="smpltxt">Simple mode</span></button><button type="button" class="plain lang big" id="big" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19l5-13 5 13M4.8 15h6.4M14 19l3.5-9 3.5 9M15.2 16h4.6"/></svg><span id="bigtxt">Bigger text</span></button><label class="plain lang langpick"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2.5 12h19M12 2.5c2.6 2.8 3.8 6 3.8 9.5s-1.2 6.7-3.8 9.5c-2.6-2.8-3.8-6-3.8-9.5s1.2-6.7 3.8-9.5z" fill="none" stroke="currentColor" stroke-width="2"/></svg><select id="langsel" aria-label="Language"><option value="en" lang="en">English</option><option value="es" lang="es">Español</option><option value="vi" lang="vi">Tiếng Việt</option><option value="zh" lang="zh-Hans">中文</option><option value="tl" lang="tl">Tagalog</option><option value="ko" lang="ko">한국어</option><option value="pt" lang="pt-BR">Português</option><option value="ru" lang="ru">Русский</option><option value="ar" lang="ar" dir="rtl">العربية</option><option value="ht" lang="ht">Kreyòl ayisyen</option><option value="hi" lang="hi">हिन्दी</option><option value="fr" lang="fr">Français</option></select></label></div>
+  </div><section class="smpl" id="simple" aria-label="Simple mode" hidden>
+    <form id="smpl-f" novalidate>
+      <label class="smpl-l" id="smpl-l" for="smpl-msg">Paste the message here</label>
+      <textarea id="smpl-msg" dir="auto" spellcheck="false"></textarea>
+      <div class="smpl-btns"><button type="button" id="smpl-paste">Paste</button><button type="submit" id="smpl-go">Check it</button></div>
+      <p class="smpl-pnote" id="smpl-pnote" role="status"></p>
+    </form>
+    <div class="smpl-res" id="smpl-res" aria-live="polite"></div>
+    <p class="smpl-more"><button type="button" id="smpl-all">Show everything</button></p>
+  </section>
   <p class="lede" data-t="lede">Paste a text message, email or social media message you aren’t sure about. This page points out common warning signs in plain words and tells you what to do next.</p>
   <p class="private"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg><span data-t="private"><b>Private.</b> Your message is checked right here on your device. Nothing you paste is sent or saved anywhere.</span></p>
   <div class="callrow" id="callrow"><button type="button" class="callbtn" id="callbtn" aria-haspopup="dialog" aria-controls="callhelp" aria-expanded="false"><svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2"/></svg><span id="callbtntxt">On a suspicious call right now?</span></button><p class="note" id="callnote">Answer five quick yes-or-no questions while you’re on the phone.</p></div>
@@ -2645,7 +2681,7 @@ function applyLang(){
  linkRender();
  callRender();
  hlpLang();vcRender(); // r10a
- selfRender();
+ selfRender();smplLang();/*r11b*/
  // a spoken quiz update from the old language would now be read with the wrong voice
  const ql=$('#qlive');if(ql)ql.textContent='';
  try{quizRender();reportRender()}catch(e){}
@@ -3452,6 +3488,109 @@ function vcRender(){
  if(VS.shown)vcMake(false);
 }
 {const b=$('#vc-go');if(b)b.onclick=()=>vcMake(true);}
+// r11b: Simple mode. The toggle in the header (#smplbtn) switches between the full page and #simple: one big box, a big
+// Paste button and a big "Check it" button, then a plain result (a coloured verdict, at most three reasons, read aloud,
+// and the helper's Call/Text when one is saved and the level is 2 or more). While it is on, <html data-simple> hides the
+// rest of the page (CSS between the r11b comments); "Show everything" switches back. The choice is kept in localStorage
+// (scamcheck-simple) in try/catch: with storage blocked it still works until the page is closed. Simple mode only adds
+// its own elements and the data-simple attribute; switched off, the full page is exactly as it was (a message checked in
+// simple mode is put in the full page's box and checked there, as if it had been typed in).
+const SMPL={
+en:{btn:'Simple mode',full:'Full page',label:'Paste the message here',check:'Check it',empty:'First, paste a message in the box.',why:'Why:',all:'Show everything',
+ v:[['No warning signs found','It can still be a scam. If it asks for money, check first.'],['Be a little careful','Check another way before you do anything.'],['Warning signs found','Don’t reply, click or pay until you check.'],['Probably a scam','Don’t reply, don’t click, don’t pay.']]},
+es:{btn:'Modo sencillo',full:'Página completa',label:'Pegue el mensaje aquí',check:'Revisar',empty:'Primero pegue un mensaje en el cuadro.',why:'¿Por qué?',all:'Ver todo',
+ v:[['No se encontraron señales de alerta','Aun así puede ser una estafa. Si le piden dinero, confirme primero.'],['Tenga un poco de cuidado','Confirme de otra forma antes de hacer nada.'],['Hay señales de alerta','No responda, no toque enlaces y no pague hasta confirmar.'],['Probablemente es una estafa','No responda, no toque nada, no pague.']]},
+vi:{btn:'Chế độ đơn giản',full:'Trang đầy đủ',label:'Dán tin nhắn vào đây',check:'Kiểm tra',empty:'Hãy dán một tin nhắn vào ô trước.',why:'Vì sao:',all:'Xem tất cả',
+ v:[['Không thấy dấu hiệu cảnh báo','Vẫn có thể là lừa đảo. Nếu bị đòi tiền, hãy kiểm tra trước.'],['Hãy cẩn thận một chút','Hãy kiểm tra bằng cách khác trước khi làm gì.'],['Có dấu hiệu cảnh báo','Đừng trả lời, đừng bấm, đừng trả tiền cho đến khi kiểm tra.'],['Có lẽ là lừa đảo','Đừng trả lời, đừng bấm vào, đừng trả tiền.']]},
+zh:{btn:'简单模式',full:'完整页面',label:'把消息粘贴在这里',check:'检查',empty:'请先把消息粘贴到框里。',why:'原因：',all:'显示全部',
+ v:[['没有发现警示迹象','仍然可能是诈骗。如果对方要钱，先核实。'],['要小心一点','先用别的方法核实，再做任何事。'],['发现警示迹象','核实之前，不要回复、不要点击、不要付钱。'],['很可能是诈骗','不要回复，不要点击，不要付钱。']]},
+tl:{btn:'Simpleng mode',full:'Buong page',label:'I-paste dito ang mensahe',check:'Suriin',empty:'Mag-paste muna ng mensahe sa kahon.',why:'Bakit:',all:'Ipakita lahat',
+ v:[['Walang nakitang babala','Puwede pa ring scam ito. Kung humihingi ng pera, suriin muna.'],['Mag-ingat nang kaunti','Suriin muna sa ibang paraan bago kumilos.'],['May mga babala','Huwag sumagot, mag-click o magbayad hangga’t hindi nasusuri.'],['Malamang scam ito','Huwag sumagot, huwag mag-click, huwag magbayad.']]},
+ko:{btn:'간단 모드',full:'전체 화면',label:'여기에 메시지를 붙여 넣으세요',check:'확인하기',empty:'먼저 칸에 메시지를 붙여 넣으세요.',why:'이유:',all:'모두 보기',
+ v:[['경고 신호가 없습니다','그래도 사기일 수 있습니다. 돈을 요구하면 먼저 확인하세요.'],['조금 조심하세요','무엇을 하기 전에 다른 방법으로 확인하세요.'],['경고 신호가 있습니다','확인하기 전에는 답장하거나 누르거나 돈을 보내지 마세요.'],['사기일 가능성이 높습니다','답장하지 말고, 누르지 말고, 돈을 보내지 마세요.']]},
+pt:{btn:'Modo simples',full:'Página completa',label:'Cole a mensagem aqui',check:'Verificar',empty:'Primeiro cole uma mensagem na caixa.',why:'Por quê:',all:'Mostrar tudo',
+ v:[['Nenhum sinal de alerta encontrado','Ainda pode ser golpe. Se pedir dinheiro, confira antes.'],['Tenha um pouco de cuidado','Confira de outro jeito antes de fazer qualquer coisa.'],['Há sinais de alerta','Não responda, não clique e não pague até conferir.'],['Provavelmente é golpe','Não responda, não clique, não pague.']]},
+ru:{btn:'Простой вид',full:'Полная страница',label:'Вставьте сообщение сюда',check:'Проверить',empty:'Сначала вставьте сообщение в поле.',why:'Почему:',all:'Показать всё',
+ v:[['Тревожных признаков не найдено','Это всё равно может быть обман. Если просят деньги, сначала проверьте.'],['Будьте немного осторожны','Прежде чем что-то делать, проверьте другим способом.'],['Есть тревожные признаки','Не отвечайте, не нажимайте и не платите, пока не проверите.'],['Скорее всего, это мошенники','Не отвечайте, не нажимайте, не платите.']]},
+ar:{btn:'الوضع البسيط',full:'الصفحة كاملة',label:'الصق الرسالة هنا',check:'افحصها',empty:'الصق رسالة في المربع أولاً.',why:'السبب:',all:'اعرض كل شيء',
+ v:[['لم نجد علامات تحذير','قد تكون احتيالاً مع ذلك. إذا طلبت منك مالاً، فتحقق أولاً.'],['كن حذراً قليلاً','تحقق بطريقة أخرى قبل أن تفعل أي شيء.'],['توجد علامات تحذير','لا ترد ولا تضغط ولا تدفع حتى تتحقق.'],['غالباً هذا احتيال','لا ترد، لا تضغط، لا تدفع.']]},
+ht:{btn:'Mòd senp',full:'Tout paj la',label:'Kole mesaj la la a',check:'Tcheke l',empty:'Kole yon mesaj nan bwat la anvan.',why:'Poukisa:',all:'Montre tout',
+ v:[['Nou pa jwenn siy danje','Li ka toujou yon eskwokri. Si yo mande lajan, tcheke anvan.'],['Fè yon ti atansyon','Tcheke yon lòt fason anvan ou fè anyen.'],['Gen siy danje','Pa reponn, pa klike, pa peye jiskaske ou tcheke.'],['Sa sanble yon eskwokri','Pa reponn, pa klike, pa peye.']]},
+hi:{btn:'आसान मोड',full:'पूरा पेज',label:'संदेश यहाँ चिपकाएँ',check:'जाँचें',empty:'पहले बॉक्स में कोई संदेश चिपकाएँ।',why:'क्यों:',all:'सब दिखाएँ',
+ v:[['कोई चेतावनी संकेत नहीं मिला','फिर भी यह धोखा हो सकता है। अगर पैसे माँगे, तो पहले जाँचें।'],['थोड़ा सावधान रहें','कुछ भी करने से पहले दूसरे तरीके से जाँचें।'],['चेतावनी संकेत मिले','जाँचने तक जवाब न दें, क्लिक न करें, पैसे न दें।'],['शायद यह धोखा है','जवाब न दें, क्लिक न करें, पैसे न दें।']]},
+fr:{btn:'Mode simple',full:'Page complète',label:'Collez le message ici',check:'Vérifier',empty:'Collez d’abord un message dans la case.',why:'Pourquoi :',all:'Tout afficher',
+ v:[['Aucun signe d’alerte trouvé','Ça peut quand même être une arnaque. Si on vous demande de l’argent, vérifiez d’abord.'],['Soyez un peu prudent','Vérifiez autrement avant de faire quoi que ce soit.'],['Il y a des signes d’alerte','Ne répondez pas, ne cliquez pas, ne payez pas avant d’avoir vérifié.'],['C’est sûrement une arnaque','Ne répondez pas, ne cliquez pas, ne payez pas.']]}
+};
+const SMK='scamcheck-simple',SM={on:false,res:false,used:false};
+function smplT(){return SMPL[lang]||SMPL.en}
+// the result: verdict, up to three reasons (the first signs that are not only notes), the helper, read aloud
+function smplShow(){
+ const T=smplT(),U=UI[lang]||UI.en,box=$('#smpl-res'),r=SC.check($('#smpl-msg').value,lang);
+ try{if('speechSynthesis' in window&&speechSynthesis.speaking)speechSynthesis.cancel()}catch(e){}
+ box.textContent='';
+ const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
+ if(r.level<0){box.append(el('p','smpl-empty',T.empty));return r}
+ const V=T.v[r.level],L=(LEVELS[lang]||LEVELS.en)[r.level];
+ const v=el('div','smpl-v l'+r.level);v.style.setProperty('--c',L.c);v.insertAdjacentHTML('afterbegin',ICON[r.level]);
+ const d=el('div');d.append(el('h2',null,V[0]),el('p',null,V[1]));v.append(d);box.append(v);
+ let why=[];if(r.level>0){why=r.signs.filter(s=>!s.note);if(!why.length)why=r.signs;why=why.slice(0,3).map(s=>s.t)}
+ if(why.length){const ul=el('ul','smpl-rs');for(const x of why)ul.append(el('li',null,x));box.append(el('p','smpl-why',T.why),ul)}
+ if(HS.n&&r.level>=2)box.append(hlpBar('res'));
+ if(U.noVoice)box.append(el('p','note smpl-nv',U.noVoice));
+ else if('speechSynthesis' in window){
+  const dot=U.dot||'.',words=V[0]+dot+' '+V[1]+(why.length?' '+T.why+' '+why.join(dot+' ')+dot:'');
+  const p=el('p','smpl-say'),b=el('button','plain',U.say);b.type='button';b.id='smpl-say';
+  b.onclick=()=>{try{const ss=speechSynthesis;if(ss.speaking){ss.cancel();b.textContent=U.say;return}const u=new SpeechSynthesisUtterance(words);u.lang=U.voice;arVoice(u);u.rate=.9;u.onend=()=>{b.textContent=U.say};ss.speak(u);b.textContent=U.stop}catch(e){b.hidden=true}};
+  p.append(b);box.append(p);
+ }
+ return r;
+}
+function smplCheck(){
+ SM.res=true;SM.used=true;setT($('#smpl-pnote'),'');const r=smplShow();
+ if(r.level<0){$('#smpl-msg').focus();return}
+ const box=$('#smpl-res');if(innerWidth<880&&box.scrollIntoView)try{box.scrollIntoView({behavior:matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}catch(e){}
+}
+// called from applyLang: the words in the new language, and the result again if one is showing
+function smplLang(){
+ const T=smplT(),U=UI[lang]||UI.en,s=$('#simple');if(!s)return;
+ setT($('#smpltxt'),SM.on?T.full:T.btn);if(s.getAttribute('aria-label')!==T.btn)s.setAttribute('aria-label',T.btn);
+ setT($('#smpl-l'),T.label);setT($('#smpl-paste'),U.paste);setT($('#smpl-go'),T.check);setT($('#smpl-all'),T.all);setT($('#smpl-pnote'),'');
+ if(SM.res)smplShow();
+}
+function smplSet(on,save){
+ const R=document.documentElement;SM.on=on;
+ if(on)R.setAttribute('data-simple','');else R.removeAttribute('data-simple');
+ $('#simple').hidden=!on;setT($('#smpltxt'),on?smplT().full:smplT().btn);
+ if(save)try{localStorage.setItem(SMK,on?'1':'0')}catch(e){}
+}
+// switching: a message typed in one view goes along to the other (an untouched example on the full page does not, and
+// the simple box goes back to the full page only when it was used since simple mode was turned on)
+function smplGo(on){
+ if(on===SM.on)return;const m=$('#msg'),x=$('#smpl-msg');
+ if(on){const v=m.value;if(v.trim()&&v!==x.value&&!EX[lang].some(e=>e[1]===v)){x.value=v;SM.res=true}}
+ else{const v=x.value;if(SM.used&&v.trim()&&v!==m.value){m.value=v;pressed=-1;document.querySelectorAll('#chips .chip').forEach(c=>c.setAttribute('aria-pressed','false'));clearTimeout(t);render()}}
+ smplSet(on,true);setT($('#smpl-pnote'),'');SM.used=false;
+ if(on&&SM.res)smplShow();
+}
+{
+ const b=$('#smplbtn'),s=$('#simple');
+ if(b&&s){
+  let on=false;try{on=localStorage.getItem(SMK)==='1'}catch(e){}
+  if(on)smplSet(true,false);
+  b.addEventListener('click',()=>smplGo(!SM.on));
+  $('#smpl-all').addEventListener('click',()=>{smplGo(false);b.focus()});
+  $('#smpl-f').addEventListener('submit',e=>{e.preventDefault();smplCheck()});
+  $('#smpl-msg').addEventListener('input',()=>{SM.used=true});
+  $('#smpl-paste').addEventListener('click',async()=>{
+   const U=UI[lang]||UI.en,x=$('#smpl-msg');setT($('#smpl-pnote'),'');
+   try{if(!(navigator.clipboard&&navigator.clipboard.readText))throw 0;const v=await navigator.clipboard.readText();if(!v||!v.trim())throw 0;x.value=v;smplCheck()}
+   catch(e){x.focus();setT($('#smpl-pnote'),U.pasteFail)}
+  });
+  // a message sent to the full page's form while simple mode is on (the phone app's "share to") is checked here too
+  $('#f').addEventListener('submit',()=>{if(SM.on){$('#smpl-msg').value=$('#msg').value;smplCheck()}});
+ }
+}
+// end r11b
 applyLang();
 $('#msg').value=EX[lang][0][1];pressed=0;document.querySelector('#chips .chip').setAttribute('aria-pressed','true');
 render();announce=true;

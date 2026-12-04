@@ -1,10 +1,20 @@
 // Offline support. Caches only this app's own files; checked messages are never stored or sent.
-const CACHE='scamcheck-5a1593a117';
+const CACHE='scamcheck-8c1c4a5e85';
 const FILES=['./','./index.html','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png','./icons/maskable-512.png','./icons/apple-touch-icon.png'];
 // r10c: the page text for each language but English is in lang/<code>.js. Each is kept here the first time it is used
 // (only a file made for this version: it names the version), and then comes from here, also without internet.
-const LANGFILE=/\/lang\/[a-z]{2}\.js$/,TAG='"5a1593a117"';
-self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
+// r11c: the file now also has that language's warning-sign texts. When a new version installs, it also fetches its own
+// file for each language an older version had kept (the languages this phone uses), so an update doesn't leave the
+// phone without its language offline. That is best effort: a file it can't get now is fetched the next time it's used.
+const LANGFILE=/\/lang\/([a-z]{2})\.js$/,TAG='"8c1c4a5e85"';
+function keepLangs(c){
+  return caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE&&k.indexOf('scamcheck-')===0).map(k=>caches.open(k).then(o=>o.keys()))))
+  .then(lists=>{const codes=new Set();for(const reqs of lists)for(const r of reqs){const m=LANGFILE.exec(new URL(r.url).pathname);if(m)codes.add(m[1])}
+    return Promise.all([...codes].map(code=>{const u=new URL('./lang/'+code+'.js?v=8c1c4a5e85',location.href).href;
+      return fetch(u).then(res=>res.ok?res.clone().text().then(t=>t.indexOf(TAG)>=0?c.put(u,res):0):0).catch(()=>{})}))})
+  .catch(()=>{});
+}
+self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES).then(()=>keepLangs(c))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
   const req=e.request;if(req.method!=='GET')return;

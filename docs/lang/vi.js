@@ -1,5 +1,5 @@
 // Is this a scam? phone app: the page text in vi. Made by apps/build-apps.js from page.html; do not edit.
-SCLANG("vi","5a1593a117",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,XL,ES_HTML,ARI){
+SCLANG("vi","8c1c4a5e85",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,XL,ES_HTML,ARI){
 XL.vi={
 EX:[
  ['Tin nhắn phí cầu đường',"Massachusetts EZDriveMA: Xe của quý vị còn nợ phí cầu đường $6.99. Để tránh phí trễ hạn $50, hãy thanh toán trong vòng 12 giờ: https://ezdrivema-tolls.top/pay"],
@@ -181,4 +181,116 @@ SELF.vi={link:'Trang này có dùng được trên điện thoại của tôi kh
 HLPT.vi={h:'Người tôi tin cậy',q:'Trước khi gửi tiền, quý vị tin tưởng hỏi ai?',p:'Lưu tên và số điện thoại của người đó. Khi kiểm tra thấy dấu hiệu cảnh báo, nút gọi hoặc nhắn tin cho người đó sẽ hiện ngay tại chỗ.',priv:'Chỉ lưu trên điện thoại hoặc máy tính này, không bao giờ gửi đi đâu. Tin nhắn quý vị kiểm tra không bao giờ được lưu.',name:'Tên người đó',phone:'Số điện thoại người đó',save:'Lưu',savedL:'Người quý vị tin cậy:',change:'Đổi',remove:'Xóa',okSaved:'Đã lưu trên máy này.',okTemp:'Đã lưu tạm. Trình duyệt này sẽ không nhớ sau khi quý vị đóng trang.',okRemoved:'Đã xóa khỏi máy này.',errName:'Xin nhập tên.',errPhone:'Có vẻ không phải số điện thoại. Hãy nhập các chữ số, ví dụ 555-123-4567.',call:'Gọi {n}',text:'Nhắn tin cho {n}',resLead:'Trước khi trả lời, trả tiền hay gọi cho ai, hãy hỏi {n}.',paidLead:'Hãy kể cho {n} chuyện đã xảy ra. Người đó có thể giúp quý vị gọi những cuộc gọi này.',callLead:'Cúp máy, rồi gọi {n}.'};
 VCT.vi={h:'Cuộc gọi giả nghe giống giọng người thân',p:'Kẻ gian có thể bắt chước một giọng nói từ một đoạn ghi âm ngắn trên mạng, như một video ai đó đã đăng. Rồi một “đứa cháu”, “đứa con” hay “ông chủ” gọi điện hoặc để lại tin nhắn thoại, giọng hốt hoảng và vội vã.',sh:'Dấu hiệu cảnh báo',signs:['Nói đang gặp chuyện: bị bắt, bị tai nạn hoặc đang ở bệnh viện.','Cần tiền gấp: tiền bảo lãnh, tiền luật sư, thẻ quà tặng, tiền mã hóa hoặc tiền mặt.','Dặn quý vị giữ bí mật.'],dh:'Nên làm gì',steps:['Cúp máy và gọi lại cho người đó qua số quý vị đã có.','Hỏi một câu mà chỉ người thật mới biết.','Thống nhất trước một mật khẩu gia đình, và hỏi mật khẩu đó.'],sw:'Tạo mật khẩu gia đình',swp:'Chọn hai từ bình thường, dễ nhớ với gia đình nhưng người ngoài khó đoán. Nút bên dưới sẽ gợi ý vài cụm từ.',swb:'Gợi ý mật khẩu',swb2:'Xem gợi ý khác',swn:'Chọn một cụm, hoặc tự nghĩ ra. Hãy nói trực tiếp cho nhau, đừng gửi bằng tin nhắn hay email. Trang này không lưu lại.',swl:'Đã hiện gợi ý mới.',swno:'Trình duyệt này không chọn ngẫu nhiên được. Hãy cùng nhau chọn hai từ bình thường, nói trực tiếp.',callTip:h=>'Nếu gia đình có mật khẩu, hãy hỏi mật khẩu đó. Chưa có? Xem mục “'+h+'” trên trang này.'};
 SWW.vi={a:['đỏ','vàng','xanh','tím','hồng','trắng','nhỏ','vui','ngoan','xinh','thơm','ngọt','tròn','mềm','sáng','hiền','nâu','bạc'],b:['mèo','hoa','sao','trăng','mây','lá','chim','bánh','cam','chuối','đào','sen','ngựa','thỏ','ếch','nấm','xoài','dừa'],f:(a,b)=>b+' '+a};
+SMPL.vi={btn:'Chế độ đơn giản',full:'Trang đầy đủ',label:'Dán tin nhắn vào đây',check:'Kiểm tra',empty:'Hãy dán một tin nhắn vào ô trước.',why:'Vì sao:',all:'Xem tất cả',
+ v:[['Không thấy dấu hiệu cảnh báo','Vẫn có thể là lừa đảo. Nếu bị đòi tiền, hãy kiểm tra trước.'],['Hãy cẩn thận một chút','Hãy kiểm tra bằng cách khác trước khi làm gì.'],['Có dấu hiệu cảnh báo','Đừng trả lời, đừng bấm, đừng trả tiền cho đến khi kiểm tra.'],['Có lẽ là lừa đảo','Đừng trả lời, đừng bấm vào, đừng trả tiền.']]};
+},
+// the engine's sign texts in this language
+function(AI,AN,AR,Cap,ES,FR,FRN,HI,HIN,HN,HT,KIN_TR,KN,KO,PN,PT,R11_TR,RN,RU,SHOP_TR,ST,STORY_T,TL,TN,VI,VN,ZH,ZN,aN,deN,deP,nom,place){
+Object.assign(VI, {
+ safeacct:{t:'Bảo quý vị chuyển tiền sang một tài khoản “an toàn”',y:'Không có ngân hàng, cơ quan hay cảnh sát thật nào bảo quý vị chuyển tiền để bảo vệ tiền. Đây luôn là lừa đảo.'},
+ ticket:{t:'Nói quý vị còn nợ tiền phạt giao thông hoặc tiền phạt của DMV',y:'FTC cảnh báo rằng tin nhắn về giấy phạt quá hạn, tiền phạt DMV hay bị treo bằng lái là lừa đảo. Tòa án và DMV không đòi trả tiền qua đường link trong tin nhắn. Hãy hỏi DMV hoặc tòa án của tiểu bang qua số điện thoại quý vị đã biết.'},
+ upgrade:{t:'Nói một khoản tiền bị giữ lại cho đến khi quý vị nâng cấp hoặc trả phí',y:'Email giả mạo “ứng dụng thanh toán” nói tiền bị giữ cho đến khi quý vị nâng cấp lên tài khoản doanh nghiệp hoặc hoàn tiền cho người mua. Zelle, Venmo và Cash App không làm như vậy. Hãy xem số dư trong ứng dụng thật.'},
+ buyer:{t:'Có dấu hiệu của người mua giả',y:'Người mua giả trả nhiều hơn giá quý vị đưa ra, không gặp mặt được, nhờ người khác đến lấy hàng, hoặc xin một mã số để “chứng minh quý vị là người thật”. Hãy gặp mặt và nhận tiền mặt, hoặc dùng cách thanh toán của chính trang web đó.'},
+ taxref:{t:'Nói quý vị có tiền hoàn thuế đang chờ',y:'IRS và sở thuế tiểu bang không gửi link qua tin nhắn hay email để nhận tiền hoàn thuế. Hãy tự gõ địa chỉ irs.gov hoặc trang thuế của tiểu bang để kiểm tra.'},
+ points:{t:'Nói điểm thưởng của quý vị sắp hết hạn',y:'Tin nhắn kèm link về điểm thưởng sắp hết hạn là mánh lừa phổ biến để lấy thông tin. Hãy xem điểm trong ứng dụng của ngân hàng hoặc cửa hàng.'},
+ loan:{t:'Nói quý vị được duyệt một khoản vay mà quý vị không xin',y:'Khoản vay được duyệt bất ngờ thường dẫn đến “phí trả trước”. Bên cho vay thật không thu phí trước khi cho vay.'},
+ utility:{t:'Nói sẽ cắt điện, nước hoặc ga của quý vị',y:'Công ty điện, nước, ga gửi thông báo bằng thư trước và không đòi trả ngay bằng thẻ quà tặng, ứng dụng hay link. Hãy gọi số in trên hóa đơn.'},
+ medicare:{t:'Nói về Medicare hoặc dụng cụ y tế miễn phí',y:'Medicare không gọi điện, nhắn tin hay gửi email để hỏi số Medicare của quý vị hay tặng dụng cụ, xét nghiệm miễn phí. Hãy tự gọi 1-800-MEDICARE hoặc vào medicare.gov.'},
+ boss:{t:'Nhờ một việc lạ, có thể giả làm “sếp” hoặc bạn bè',y:'Kẻ gian giả làm sếp, mục sư hoặc bạn bè đang “bận họp” và cần nhờ gấp, thường là mua thẻ quà tặng. Hãy gọi người đó qua số quý vị đã có để hỏi lại.'},
+ notmine:{t:'Nói quý vị bị tính tiền cho món quý vị không mua',y:'Hóa đơn và biên nhận giả muốn quý vị hoảng sợ rồi gọi số “hỗ trợ” của họ. Hãy kiểm tra tài khoản trong ứng dụng hoặc trang web thật.'},
+ qr:{t:'Bảo quý vị quét mã QR',y:'Mã QR là một đường link bị giấu. Kẻ gian dán mã giả lên máy đỗ xe và gửi trong tin nhắn. Hãy tự gõ địa chỉ trang web.'},
+ newnum:{t:'Từ một số mới, tự nhận là người quen của quý vị',y:'Trước khi trả lời hay gửi gì, hãy hỏi lại người đó qua số điện thoại quý vị đã có.'},
+ rental:{t:'Chủ nhà không cho xem nhà tận nơi',y:'Tin cho thuê nhà giả dùng hình của nhà thật. “Chủ nhà” luôn ở xa và đòi tiền cọc trước khi quý vị vào xem. Chỉ trả tiền sau khi đã vào xem nhà và biết chắc ai là chủ.'},
+ pet:{t:'Bán thú cưng mà quý vị không xem tận mắt được',y:'Lừa đảo bán chó con dùng hình ăn cắp, rồi đòi thêm phí “vận chuyển”, “lồng” hay “bảo hiểm”. Hãy xem con vật tận mắt, hoặc gọi video, trước khi trả bất cứ tiền gì.'},
+ onlypay:{t:'Chỉ nhận cách trả tiền không lấy lại được',y:'Người bán đàng hoàng nhận cách trả tiền bình thường có bảo vệ người mua. Người lạ nói “chỉ nhận Zelle, Cash App hoặc thẻ quà tặng” là dấu hiệu thường gặp của vụ bán hàng giả.'},
+ fee:{t:'Đòi trả phí trước khi quý vị nhận được gì đó',y:'Phải trả phí để nhận giải thưởng, trợ cấp, khoản vay, việc làm hay tiền hoàn lại chính là trò lừa. Thứ thật không bao giờ thu phí để quý vị nhận.'},
+ invoice:{t:'Là hóa đơn hoặc gia hạn bất ngờ, kèm số điện thoại',y:'Hóa đơn giả từ “Norton”, “Geek Squad”, “PayPal” hay “Amazon” muốn quý vị gọi để xin hoàn tiền. Người nghe máy sẽ tìm cách vào máy tính hoặc tài khoản ngân hàng của quý vị. Hãy kiểm tra tài khoản trên trang web thật.'},
+ payroll:{t:'Bảo quý vị đổi thông tin nhận lương',y:'Kẻ gian gửi email giả từ “phòng nhân sự” hoặc “bộ phận lương” để lấy cắp tiền lương. Hãy hỏi phòng nhân sự tận mặt hoặc qua số quý vị đã biết trước khi thay đổi gì.'},
+ charity:{t:'Xin quyên góp qua ứng dụng chuyển tiền',y:'Hội từ thiện thật có trang web riêng và có biên nhận. Lời kêu gọi cứu trợ đòi Cash App, Zelle, thẻ quà tặng hay tiền ảo là lừa đảo thường gặp. Hãy quyên góp qua hội từ thiện quý vị đã biết.'},
+ remote:{t:'Muốn quý vị cài ứng dụng điều khiển máy từ xa',y:'Những ứng dụng như AnyDesk hay TeamViewer cho người lạ điều khiển máy tính và tài khoản ngân hàng của quý vị. Bộ phận hỗ trợ thật không tự liên lạc bất ngờ để đòi việc này.'},
+ sext:{t:'Nói có video đáng xấu hổ của quý vị',y:'Những email tống tiền này được gửi cho hàng triệu người. Họ hầu như không có gì cả. Đừng trả lời và đừng trả tiền.'},
+ crypto:{t:'Đòi tiền ảo hoặc bảo dùng máy ATM Bitcoin',y:'Chỉ kẻ lừa đảo mới bảo quý vị trả bằng tiền ảo hoặc nhét tiền mặt vào máy ATM Bitcoin. Gửi đi rồi là mất luôn.'},
+ gift:{t:'Bảo quý vị trả bằng thẻ quà tặng',y:'Không doanh nghiệp, ngân hàng hay cơ quan chính phủ thật nào nhận tiền bằng thẻ quà tặng. Ai đòi số thẻ quà tặng là kẻ lừa đảo.'},
+ secret:{t:'Đòi thông tin riêng tư',y:'Ngân hàng và công ty thật không hỏi mật khẩu, mã PIN, số An Sinh Xã Hội hay mã số họ nhắn cho quý vị. Ai đòi mã số là đang tìm cách vào tài khoản của quý vị.'},
+ wire:{t:'Bảo quý vị chuyển tiền qua đường dây hoặc gửi tiền mặt',y:'Tiền chuyển qua đường dây và tiền mặt gửi qua người giao hay qua bưu điện gần như không thể lấy lại. Vì vậy kẻ gian mới đòi cách này.'},
+ threat:{t:'Đe dọa quý vị',y:'Nói đến bắt giữ, kiện tụng, trục xuất hay khóa tài khoản là để làm quý vị sợ mà làm vội. Cảnh sát và cơ quan chính phủ không đe dọa người dân qua tin nhắn, email hay điện thoại.'},
+ delivery:{t:'Nói có vấn đề với bưu kiện',y:'Tin nhắn giao hàng giả là một trong những trò lừa phổ biến nhất. Hãng vận chuyển không nhắn link để đòi phí hay sửa địa chỉ. Hãy xem tình trạng gói hàng trong ứng dụng hoặc trang web của chính hãng đó.'},
+ toll:{t:'Nói quý vị còn nợ phí cầu đường',y:'FTC cảnh báo tin nhắn về phí cầu đường hầu như luôn là lừa đảo. Hãy kiểm tra tài khoản bằng cách tự gõ trang web của cơ quan thu phí.'},
+ prize:{t:'Nói quý vị trúng thưởng',y:'Không tham gia thì không thể trúng. Giải thưởng thật không bao giờ đòi trả phí hay cho số tài khoản ngân hàng để nhận.'},
+ family:{t:'Tự nhận là người nhà, có số mới hoặc đang gặp chuyện',y:'Kẻ gian giả làm cháu hoặc người thân đang gặp nạn. Hãy gọi người đó qua số quý vị đã có, hoặc gọi một người thân khác, trước khi gửi bất cứ thứ gì.'},
+ invest:{t:'Hứa kiếm tiền dễ dàng từ đầu tư',y:'Lời hứa lãi chắc chắn hoặc lãi rất cao là dấu hiệu của lừa đảo đầu tư, loại làm mất nhiều tiền nhất. Đầu tư thật không bao giờ hứa là không thể lỗ.'},
+ job:{t:'Mời làm việc đơn giản mà kiếm nhiều tiền',y:'Lời mời làm việc quý vị không nộp đơn, trả nhiều tiền chỉ để thả tim video hay đánh giá sản phẩm, là lừa đảo “làm nhiệm vụ”. Cuối cùng quý vị phải nộp tiền để “mở khóa” tiền công. Đừng bao giờ trả tiền để được trả tiền.'},
+ recovery:{t:'Hứa lấy lại tiền đã mất',y:'Người đã mất tiền vì lừa đảo thường bị nhắm lại bằng dịch vụ “lấy lại tiền” giả. Cơ quan thật không thu phí để trả lại tiền cho quý vị.'},
+ overpay:{t:'Nói chuyển dư tiền cho quý vị và bảo gửi trả lại',y:'Trong trò chuyển dư tiền, khoản tiền đầu tiên sau đó bị hủy, và số tiền quý vị gửi trả là tiền của chính quý vị. Hãy chờ ngân hàng xác nhận trước khi trả lại tiền.'},
+ tech:{t:'Nói máy của quý vị bị nhiễm virus hoặc bị tính tiền',y:'Cảnh báo virus giả và hóa đơn gia hạn giả muốn quý vị gọi “hỗ trợ”. Microsoft, Apple và các cửa hàng không tự liên lạc để sửa máy tính cho quý vị.'},
+ p2p:{t:'Bảo quý vị trả tiền qua ứng dụng chuyển tiền',y:'Chuyển tiền qua Zelle, Cash App hay Venmo giống như đưa tiền mặt, rất khó lấy lại. Chỉ dùng với người quý vị biết rõ.'},
+ fraud:{t:'Là thông báo “giao dịch đáng ngờ”',y:'Ngân hàng thật cũng gửi những thông báo này, nên kẻ gian bắt chước. Đừng dùng số điện thoại hay link nào trong tin nhắn. Hãy gọi số ở mặt sau thẻ của quý vị.'},
+ verify:{t:'Bảo quý vị “xác minh” hoặc “cập nhật” tài khoản',y:'Tin nhắn lừa lấy thông tin bảo quý vị xác nhận chi tiết qua link của họ. Hãy mở ứng dụng của công ty hoặc tự gõ địa chỉ trang web.'},
+ secrecy:{t:'Bảo quý vị giữ bí mật',y:'Kẻ gian bảo quý vị đừng nói với gia đình hay ngân hàng, vì họ sẽ nhận ra trò lừa. Hãy nói với người quý vị tin trước đã.'},
+ relief:{t:'Hứa cho tiền chính phủ hoặc xóa nợ',y:'Cơ quan chính phủ không nhắn tin hay gọi điện để phát tiền trợ cấp, và không bao giờ thu phí để quý vị nhận.'},
+ romance:{t:'Có dấu hiệu lừa đảo tình cảm',y:'Kẻ gian giả làm lính, bác sĩ hay người làm việc ở nước ngoài để lấy lòng tin, tránh gọi video, rồi cần tiền đóng phí hoặc đi lại.'},
+ official:{t:'Tự xưng là công an, lãnh sự quán hoặc cơ quan chính phủ',y:'Kẻ gian giả làm công an, lãnh sự quán và cơ quan nhà nước, thường nói giấy tờ hay tài khoản ngân hàng của quý vị dính đến tội phạm. Người làm việc cho cơ quan thật không gọi điện hay nhắn tin để đòi tiền hay thông tin riêng. Hãy cúp máy và tự tìm số điện thoại của cơ quan đó.'},
+ urgent:{t:'Hối thúc quý vị',y:'Kẻ gian hối thúc để quý vị không kịp dừng lại kiểm tra. Công ty thật cho quý vị thời gian.'},
+ app:{t:'Muốn chuyển cuộc trò chuyện sang ứng dụng khác',y:'Chuyển sang WhatsApp, Telegram hay Zalo khiến quý vị rời khỏi nơi có thể cảnh báo hoặc chặn kẻ gian.'},
+ stranger:{t:'Là tin nhắn thân thiện từ người lạ',y:'Có trò lừa bắt đầu bằng “nhắn nhầm số” hay một lời chào bất ngờ, rồi thành bạn bè, rồi rủ đầu tư. An toàn nhất là không trả lời.'},
+ generic:{t:'Không gọi tên quý vị',y:'Tin nhắn “Kính gửi quý khách” được gửi cho hàng ngàn người cùng lúc. Công ty quý vị giao dịch thường biết tên quý vị.'},
+ click:{t:'Hối thúc quý vị bấm vào đường link',y:'Đừng bấm. Hãy mở ứng dụng của công ty hoặc tự gõ địa chỉ trang web.'},
+ call:{t:'Bảo quý vị gọi một số có trong tin nhắn',y:'Kẻ gian để số của chính họ trong tin nhắn. Hãy tự tìm số trên bảng sao kê, trên thẻ hoặc trang web chính thức.'},
+ ip:{t:'Đường link là một dãy số, không phải tên trang web',y:'Công ty thật dùng tên trang web của họ, không dùng địa chỉ toàn số. Cách này che giấu ai đứng sau đường link.'},
+ puny:{t:'Đường link dùng chữ cái ngụy trang',y:'Địa chỉ web dùng ký tự đặc biệt có thể trông y hệt tên một trang web thật.'},
+ atsign:{t:'Đường link được làm để đánh lừa mắt',y:'Trong một đường link, mọi thứ trước dấu @ đều không tính. Trang web thật là phần phía sau dấu @.'},
+ short:{t:'Đường link bị rút gọn nên không thấy nó dẫn đến đâu',y:'Link rút gọn che giấu địa chỉ thật. Công ty hiếm khi gửi loại link này trong tin nhắn về tài khoản hay thanh toán.'},
+ tld:a=>({t:'Địa chỉ web có đuôi lạ',y:'Những đuôi như .'+a.tld+' rẻ và được kẻ gian ưa dùng. Công ty lớn và cơ quan chính phủ dùng địa chỉ quý vị nhận ra được, như .com hoặc .gov.'}),
+ fakename:a=>({t:'Đường link viết sai tên một công ty',y:'Địa chỉ này bắt chước '+VN(a.b)+' bằng cách đổi chữ hoặc số. Đó là trang giả làm cho giống thật.'}),
+ lookalike:a=>({t:'Đường link giả làm trang web của '+VN(a.b),y:'Nó dùng tên '+VN(a.b)+' nhưng trang web thật ra là '+a.r+'. Trang thật của '+VN(a.b)+' là '+a.real+'.'}),
+ mismatch:a=>({t:'Nói là từ '+VN(a.b)+', nhưng đường link dẫn đến nơi khác',y:'Tin nhắn nhắc đến '+VN(a.b)+' nhưng đường link dẫn đến '+a.r+', không phải '+a.real+'.'}),
+ govlink:a=>({t:'Nói là từ cơ quan chính phủ, nhưng đường link không phải trang .gov',y:'Trang web của chính phủ Mỹ có đuôi .gov. Đường link này dẫn đến '+a.r+'.'}),
+ fakesender:a=>({t:'Địa chỉ email viết sai tên một công ty',y:'Địa chỉ người gửi bắt chước '+VN(a.b)+' bằng cách đổi chữ hoặc số.'}),
+ lookalikesender:a=>({t:'Email này không thật sự từ '+VN(a.b),y:'Nó dùng tên '+VN(a.b)+' nhưng được gửi từ '+a.r+'. '+VN(a.b)+' gửi email từ '+a.real+'.'}),
+ freemail:a=>({t:'Tự nhận là công ty hoặc cơ quan nhưng dùng email miễn phí',y:'Người gửi dùng địa chỉ cá nhân '+a.r+'. Công ty và cơ quan chính phủ thật gửi email từ tên miền riêng của họ.'}),
+});
+VI.intlcode = a => a.code === '+222'
+ ? {t:'Có số điện thoại mang mã quốc gia +222, ở Tây Phi', y:'FCC cảnh báo về những cuộc gọi lúc khuya từ mã quốc gia +222. Đây là số quốc tế, nên gọi lại có thể làm quý vị tốn tiền. Đừng gọi lại số mà quý vị không biết.'}
+ : {t:'Có số điện thoại mang mã vùng ' + a.code + ', thuộc ' + place(a.code, 'vi', true), y:'Mã vùng ' + a.code + ' trông giống số ở Mỹ, nhưng thật ra là số quốc tế. FTC cảnh báo về các cuộc gọi lừa đảo “đổ chuông một tiếng” từ những mã vùng như thế này, thường ở vùng Caribe. Gọi lại có thể làm quý vị tốn tiền. Đừng gọi lại số mà quý vị không biết.'};
+Object.assign(VI, {
+ hdrfail: a => ({t: 'Email này không vượt qua các bước kiểm tra cho biết ai thật sự gửi nó', y: 'Phần thông tin ẩn cho thấy email không đạt ' + a.which.join(' và ') + '. Các bước kiểm tra này xác nhận email thật sự đến từ địa chỉ ghi ở dòng “From”. Nếu không đạt, thường là có người đang giả làm người gửi đó.'}),
+ hdrweak: a => ({t: 'Một bước kiểm tra người gửi chưa đạt hẳn', y: 'Phần thông tin ẩn cho thấy kết quả yếu ở ' + a.which.join(' và ') + '. Một số email thật cũng bị như vậy, nên riêng điều này chỉ là dấu hiệu nhỏ.'}),
+ hdrreply: a => ({t: 'Thư trả lời sẽ đi đến một địa chỉ khác', y: 'Email này gửi từ ' + a.from + ', nhưng nếu quý vị trả lời, thư sẽ đi đến ' + a.reply + '. Kẻ lừa đảo làm vậy để thư trả lời của quý vị đến tay họ.'}),
+ hdrbrand: a => ({t: 'Tên người gửi ghi là ' + VN(a.b) + ', nhưng địa chỉ email thì không phải', y: 'Tên hiện ra là ' + VN(a.b) + ', nhưng email được gửi từ ' + a.d + '. ' + VN(a.b) + ' gửi email từ ' + a.real + '. Ai cũng có thể gõ bất kỳ tên nào vào dòng “From”.'}),
+ hdrreturn: a => ({t: 'Thư bị trả lại sẽ đi đến một địa chỉ khác', y: 'Những bản không gửi được của email này sẽ đi đến ' + a.ret + ', không phải ' + a.from + '. Các dịch vụ gửi thư hàng loạt thường làm vậy, nên riêng điều này thường không sao.'})
+});
+Object.assign(VI, {
+ idn: {t:'Tên trang web dùng chữ cái không có trong bảng chữ cái tiếng Anh', y:'Nhiều trang web thật bằng ngôn ngữ khác được viết như vậy. Quý vị chỉ cần chắc chắn tên đó đúng là tên quý vị mong đợi. Nếu chỉ có dấu hiệu này thì đây là dấu hiệu nhỏ.'},
+ script: {t:'Đường link không phải là địa chỉ web bình thường', y:'Những đường link bắt đầu bằng “javascript:” hoặc “data:” không dẫn đến trang web nào. Chúng có thể chạy mã ẩn hoặc hiện ra một trang bịa đặt ngay trên màn hình của quý vị.'},
+ brandpath: a => ({t:'Đường link có nhắc đến '+VN(a.b)+', nhưng dẫn đến trang web khác', y:'Đường link này thật ra dẫn đến '+a.r+'. Có tên '+VN(a.b)+' ở phía sau trong link không làm cho nó thành trang web của '+VN(a.b)+'.'}),
+ http: {t:'Đường link không an toàn, mà lại giống trang đăng nhập hoặc thanh toán', y:'Nó bắt đầu bằng http, không phải https. Trang đăng nhập và thanh toán thường dùng https. Riêng điều này chỉ là dấu hiệu nhỏ.'},
+ odd: {t:'Tên trang web rất dài hoặc trông lộn xộn', y:'Kẻ gian thường dùng những tên dài hoặc lộn xộn mà họ có thể tạo ra nhanh chóng. Riêng điều này chỉ là dấu hiệu nhỏ.'}
+});
+SHOP_TR.vi = ({
+ shopsale: {t:'Hứa giảm giá cực lớn, như cửa hàng sắp đóng cửa', y:'Các cửa hàng giả trên mạng thường nói sắp đóng cửa, hoặc giảm 70 đến 90% mọi thứ, để hối thúc quý vị. Hãy mua ở những trang web quý vị đã biết, và tìm tên cửa hàng kèm chữ “scam” (lừa đảo) trước khi mua.'},
+ shoptimer: {t:'Đồng hồ đếm ngược thúc quý vị mua ngay', y:'Cửa hàng giả dùng đồng hồ đếm ngược để quý vị mua trước khi kịp kiểm tra. Cứ từ từ: tìm tên cửa hàng kèm chữ “scam” (lừa đảo) và đọc nhận xét trước đã.'},
+ shoppay: {t:'Muốn quý vị trả tiền theo cách khó lấy lại', y:'Giảm giá khi trả bằng chuyển khoản ngân hàng, Zelle, Cash App, tiền mã hóa hay thẻ quà tặng, hoặc nói thanh toán bằng thẻ “tạm ngưng”, là dấu hiệu thường gặp của cửa hàng giả. Tiền gửi theo cách đó rất khó lấy lại. Hãy trả bằng thẻ tín dụng, để nếu có chuyện gì quý vị có thể nhờ công ty thẻ hoàn lại khoản tiền.'},
+ shopname: a => ({t:'Đường link trông như cửa hàng '+VN(a.b)+', nhưng không phải trang web của '+VN(a.b), y:'Cửa hàng giả ghép tên một hãng nổi tiếng với những chữ như “outlet”, “sale” hay “official”. Trang này thật ra là '+a.r+'. Muốn mua hàng của '+VN(a.b)+', hãy tự gõ địa chỉ trang web của họ hoặc dùng ứng dụng của họ.'}),
+ shopmail: {t:'Cửa hàng chỉ có một địa chỉ email miễn phí để liên lạc', y:'Cửa hàng giả thường chỉ cho địa chỉ Gmail hay Outlook, không có địa chỉ cửa hàng. Hãy tìm tên cửa hàng kèm chữ “scam” (lừa đảo) và đọc nhận xét trước khi mua.'}
+});
+KIN_TR.vi = {t:'Người thân gặp nạn cần tiền và dặn quý vị giữ kín', y:'Kẻ gian có thể giả giọng người thân từ một đoạn ghi âm ngắn trên mạng, rồi gọi đến hốt hoảng về chuyện bị bắt, cần luật sư hay bị tai nạn. Hãy cúp máy và gọi lại cho người đó qua số quý vị đã có, hoặc hỏi một điều chỉ người đó mới biết. Thống nhất trước một mật khẩu gia đình sẽ giúp ích.'};
+R11_TR.vi = {
+  sellerpay: {t:'Người bán hoặc chủ nhà đòi trả tiền khó lấy lại trước khi quý vị nhận được gì', y:'Người bán và chủ nhà giả bảo quý vị trả trước qua Zelle, Cash App, Venmo “bạn bè và gia đình”, thẻ quà tặng, chuyển khoản hay tiền mã hóa, thường kèm “không hoàn tiền”. Số tiền đó rất khó lấy lại. Hãy xem tận mắt món hàng hoặc căn nhà trước, hoặc trả qua trang thanh toán của trang web hay bằng thẻ tín dụng.'},
+  taskpay: {t:'Bảo quý vị trả tiền hoặc nạp tiền trước rồi mới rút được tiền kiếm được', y:'Lừa đảo “làm nhiệm vụ” và “việc làm online” cho quý vị thấy tiền lời giả, rồi nói phải nạp tiền, đặt cọc hoặc trả phí hay thuế để mở khóa nhiệm vụ hoặc rút tiền. Mỗi lần trả là mất, và họ luôn đòi thêm. Việc làm thật không bao giờ bắt quý vị trả tiền để được trả lương.'},
+  jobmule: {t:'“Công việc” bảo quý vị nhận tiền hoặc hàng rồi chuyển đi giúp họ', y:'Việc làm giả gửi cho quý vị một tấm séc để gửi vào ngân hàng rồi bảo chuyển tiền cho “nhà cung cấp”, hoặc nhận và gửi lại hàng hóa, hoặc cho tiền đi qua tài khoản của quý vị. Tấm séc sau đó bị trả lại và quý vị nợ ngân hàng; hàng và tiền thường là đồ ăn cắp, có thể làm quý vị gặp rắc rối pháp lý. Đừng gửi séc hay chuyển tiền, hàng hóa giúp chủ mà quý vị chưa gặp mặt.'}
+ };
+ST.vi = {
+  met:{t:'Bắt đầu từ một người lạ: “nhắn nhầm số” hoặc làm quen trên mạng',y:'Nhiều vụ lừa kiểu này bắt đầu bằng một tin nhắn nhầm hoặc lời chào thân thiện từ người quý vị chưa từng gặp.'},
+  affection:{t:'Lời ngọt ngào và gọi tên thân mật rất sớm',y:'Mới vài ngày đã gọi “em yêu”, “anh yêu” hay “người thương” để lấy lòng tin thật nhanh.'},
+  moveapp:{t:'Chuyển cuộc trò chuyện sang ứng dụng khác',y:'Chuyển sang WhatsApp, Telegram hay ứng dụng tương tự giúp họ tránh xa trang có thể cảnh báo quý vị hoặc chặn họ.'},
+  noface:{t:'Lý do để không gọi video hay gặp mặt',y:'Đang đi lính ở nước ngoài, làm trên giàn khoan, làm bác sĩ ở nước ngoài hay hỏng camera giúp họ khỏi lộ mặt thật.'},
+  mentor:{t:'Có người thân hoặc “thầy” giỏi đầu tư',y:'Một ông chú, bà cô hay người thầy có “tin nội bộ” là phần quen thuộc của câu chuyện đầu tư.'},
+  platform:{t:'Một ứng dụng hay trang đầu tư do họ chọn',y:'“Nền tảng” tiền mã hóa, vàng hay ngoại hối mà họ chỉ cho quý vị có thể hiện những con số bịa ra.'},
+  profits:{t:'Khoe tiền lời',y:'Ảnh chụp tiền lời lớn nhằm làm quý vị muốn tham gia.'},
+  deposit:{t:'Nạp ít lúc đầu, rồi nạp thêm',y:'Số tiền nhỏ lúc đầu có vẻ an toàn và như đang tăng. Sau đó họ thúc quý vị nạp thêm.'},
+  fees:{t:'Phải đóng thuế hay phí mới được rút tiền',y:'Bị đòi trả tiền để rút chính tiền của mình là dấu hiệu rõ ràng nền tảng đó là giả.'},
+  money:{t:'Xin tiền vì chuyện khẩn cấp, hải quan hay đi lại',y:'Viện phí, phí hải quan, vé máy bay hay tài khoản bị khóa là những lý do thường gặp để xin tiền quý vị.'},
+  secret:{t:'Bảo quý vị giấu gia đình',y:'Gia đình hay ngân hàng có lẽ sẽ nhận ra trò lừa, nên họ bảo quý vị đừng nói.'}
+ };
+STORY_T.vi = {t:'Cuộc trò chuyện đi theo các bước của lừa đảo tình cảm hoặc đầu tư',y:'Những vụ lừa này kéo dài nhiều tuần. Các bước tìm thấy được liệt kê ở phần “Cuộc trò chuyện này đang diễn ra thế nào”.'};
 });
