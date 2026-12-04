@@ -405,6 +405,157 @@ XRE.ru = {
 for (const r of RULES) if (XRE.ru[r.id]) r.re.push(...XRE.ru[r.id].map(s => XL(RB + '(?:' + s + ')', 'ru')));
 NEGX.ru = /(?:^|[^а-я])(не|никогда|никому|ни)\s+((не|никому|никогда|этот|его|код)\s+)*$/;
 const ruf = t => t.replace(/ё/g, 'е').replace(/Ё/g, 'Е');
+// r9b: Arabic and Haitian Creole. Arabic patterns run on a folded copy (no tashkeel or tatweel, أ إ آ ٱ → ا, ى → ي, ة → ه,
+// Arabic-Indic digits → 0-9) with a map back to the original positions for highlights. The patterns are written in ordinary
+// spelling and folded the same way when they are added. An Arabic word may carry a joined و ف ب ل ك or ال in front, so a
+// pattern may start after one of those, but not in the middle of a longer word. Haitian Creole patterns run on the
+// accent-folded copy like Spanish and Portuguese (è ò à fold to e o a), and are written with or without accents.
+// Each set runs only when the page is in that language or the text is written in it, so other results never change.
+function afold(t){
+ let s='',map=[];
+ for(let i=0;i<t.length;i++){
+  const c=t.charCodeAt(i);
+  if((c>=0x64B&&c<=0x652)||c===0x670||c===0x640)continue;
+  let o=t[i];
+  if(c===0x623||c===0x625||c===0x622||c===0x671)o='ا';
+  else if(c===0x649||c===0x6CC)o='ي';
+  else if(c===0x629)o='ه';
+  else if(c===0x6A9)o='ك';
+  else if(c>=0x660&&c<=0x669)o=String.fromCharCode(48+c-0x660);
+  else if(c>=0x6F0&&c<=0x6F9)o=String.fromCharCode(48+c-0x6F0);
+  else if(c===0x66A)o='%';
+  else if(c===0x66B)o='.';
+  else if(c===0x66C)o=',';
+  s+=o;map.push(i);
+ }
+ return {s,map};
+}
+const afs = s => afold(s).s;
+const ARL = 'ء-يٱ-ۓ';
+const AG = '[^.!?؟\\n]', AB = '(?<=(?:^|[^'+ARL+'])(?:و|ف|ب|ل|ك|ال|وال|بال|فال|كال|لل|ول|وب|فب|ولل)?)';
+// an Arabic imperative, with the endings it can take (حوّليهم, ابعتلي, أعطني), but not a past or present form (حوّلت, ترسل)
+const AIMP = v => '(?:'+v+')(?:ي|وا|ه|ها|يه|يها|هم|يهم|لي|يلي|ني|نا|ولي|ولنا|لنا)?(?!['+ARL+'])';
+const APAY = AIMP('حول|ارسل|ابعث|ابعت|ادفع|اشحن|انقل|اودع');
+const ANUM = '(\\+?1[\\s.-]?)?\\(?\\d{3}\\)?[\\s.-]?\\d{3}[\\s.-]?\\d{4}';
+XRE.ar = {
+ safeacct:[APAY+AG+"{0,50}حساب (امن|آمن|محمي|احتياطي|مؤقت|خاص|بديل|جديد)|(لحماية|لتأمين|لحفظ) (اموالك|أموالك|مدخراتك|رصيدك|فلوسك)"+AG+"{0,60}"+AIMP('حول|انقل|اسحب|ضع|اودع')+"|"+AIMP('حول|انقل|اسحب|ضع|اودع')+AG+"{0,60}(لحماية|لتأمين|لحفظ) (اموالك|أموالك|مدخراتك|رصيدك|فلوسك)"],
+ official:["(الشرطة|شرطة|المباحث|مكتب التحقيقات|اف بي اي|fbi|uscis|مكتب الهجرة|دائرة الهجرة|مصلحة الهجرة|الهجرة الأمريكية|irs|مصلحة الضرائب|دائرة الضرائب|السفارة|القنصلية|المحكمة|الضمان الاجتماعي|إدارة الضمان)"+AG+"{0,80}(غسيل (اموال|الأموال)|نشاط إجرامي|جريمة|تحقيق|قضية|(فيها|فيه|في|عندك|لديك|يوجد) مشكلة|تعليق|مذكرة|اعتقال|ترحيل|معلق|موقوف|متورط)"],
+ secret:[AIMP('ارسل|ابعث|ابعت|اعط|اعطي|عط|زود|اخبر|قول|قل|بلغ')+AG+"{0,30}(رمز|الرمز|كود|الكود|كلمة المرور|كلمة السر|الرقم السري|رقم البطاقة|cvv|رقم الضمان|الباسورد|باسورد)",
+  "(رمز|كود) (التحقق|التفعيل|الأمان)"+AG+"{0,40}(بالغلط|بالخطأ|عن طريق الخطأ|بالغلطة)|(بالغلط|بالخطأ|عن طريق الخطأ)"+AG+"{0,40}(رمز|كود)"+AG+"{0,40}(ترسله|ترجعه|تبعته|تعطيني|ارسله|ابعته|ارجعه)",
+  "(رمز|الرمز|كود|الكود)"+AG+"{0,40}"+AIMP('ارسل|ابعث|ابعت|اعط|قول|قل'),
+  "(ممكن|أرجو|ارجو|رجاء|من فضلك|لو سمحت|لو سمحتي)"+AG+"{0,10}(ترسل|تبعت|تبعث|تعطي|تعطين|تقول)(ي|ين)?(لي|ني|ه|ها|يه|يها)?"+AG+"{0,20}(الرمز|رمز|الكود|كود|كلمة المرور|الرقم السري)"],
+ gift:[AIMP('ادفع|اشتر|اشتري|ارسل|ابعث|ابعت|صور|امسح|اكشط')+AG+"{0,40}(بطاق|كرت|كروت)"+AG+"{0,6}(هدايا|هدية|جوجل بلاي|google play|ايتونز|آيتونز|itunes|ستيم|steam|أمازون|امازون|amazon|آبل|ابل|apple|target|تارجت|walmart|وولمارت|ebay|visa|فيزا|best buy)",
+  "(بطاقات|بطاقة|كروت|كرت) (هدايا|هدية|جوجل بلاي|google play|ايتونز|آيتونز|itunes|steam|ستيم)"+AG+"{0,40}(الأرقام|ارقام|الرقم|صور|صورة|الكود|اكواد|أكواد|خلف)"],
+ crypto:["(جهاز|صراف|ماكينة|مكينة|آلة) (بيتكوين|البيتكوين|bitcoin|العملات الرقمية|عملات رقمية|الكريبتو)",
+  AIMP('حول|ارسل|ابعث|اودع|ادفع|اشتر|اشتري|استثمر|ضع')+AG+"{0,40}(بيتكوين|bitcoin|btc|usdt|تيثر|عملات رقمية|العملات الرقمية|العملة الرقمية|كريبتو|الكريبتو)|عنوان (المحفظة|محفظة|محفظتك)"],
+ wire:["ويسترن يونيون|western union|موني ?جرام|moneygram|"+AIMP('اسحب')+" (كل )?(اموالك|أموالك|فلوسك|مدخراتك|رصيدك|المبلغ)|(مندوب|موظف|ساعي|شخص|سائق)"+AG+"{0,20}(سيأتي|سيمر|يأتي|جاي|رح ييجي|لاستلام|لأخذ|ياخذ|يستلم) (المبلغ|النقود|الفلوس|الكاش|الأموال)"],
+ threat:["((لتجنب|تجنب|لتفادي|لتفادى) (الترحيل|الاعتقال|السجن|المحكمة)|مذكرة (اعتقال|توقيف|قبض)|إلقاء القبض|القبض عليك|سيتم اعتقالك|اعتقالك|ترحيلك|سيتم ترحيل|دعوى قضائية|ملاحقة قضائية|غسيل (اموال|الأموال))",
+  "(تم|سيتم|سوف يتم|رح يتم) (إيقاف|ايقاف|إغلاق|اغلاق|تجميد|حظر|تعليق|تقييد|إلغاء|الغاء) (حسابك|بطاقتك|رقم|الحساب|البطاقة|اقامتك|إقامتك|البطاقة الخضراء)|(حسابك|بطاقتك)"+AG+"{0,20}(سيتم|سوف يتم) (إيقاف|ايقاف|إغلاق|اغلاق|تجميد|حظر|تعليق)"],
+ delivery:["(شحنتك|طردك|الطرد|الشحنة|طلبك|طرد|شحنة)"+AG+"{0,50}(معلق|معلقة|متوقف|متوقفة|لم يتم توصيل|تعذر (توصيل|تسليم)|عنوان غير (مكتمل|صحيح|كامل)|رسوم (إعادة|اعادة|التوصيل|الشحن|الجمارك)|إعادة (التوصيل|الجدولة)|في الجمارك)",
+  "(دفع|ادفع|سداد|تسديد) رسوم (إعادة |اعادة )?(التوصيل|الشحن|الجمارك)"],
+ toll:["(رسوم|رسم) (طريق|الطريق|الطرق|عبور)"+AG+"{0,40}(غير مدفوعة|متأخرة|مستحقة)|(ez ?pass|sunpass|toll|إي زي باس)"+AG+"{0,40}(غير مدفوع|مستحق|متأخر)"],
+ ticket:["(مخالفة|مخالفات|غرامة) (مرور|مرورية|وقوف|ركن|سير)"+AG+"{0,40}(غير مدفوعة|متأخرة|ادفع|سحب الرخصة)|(سحب|تعليق|إيقاف|ايقاف) (رخصة|الرخصة|رخصتك|رخصة القيادة)"],
+ prize:["(ربحت|فزت|كسبت)"+AG+"{0,15}(جائزة|الجائزة|مبلغ|سيارة|ايفون|آيفون|\\d|بطاقة|رحلة|السحب)|جائزتك|(استلام|لاستلام|استلم|تسلم|لتسلم) (الجائزة|جائزتك|ارباحك|أرباحك)|(مليون|ملايين) (دولار|جنيه|يورو)"+AG+"{0,60}(معك|ميراث|إرث|ارث|تركة|وصية|أستثمرها|استثمرها)"],
+ fee:[AIMP('ادفع|سدد|حول|ارسل|ابعث|ابعت')+AG+"{0,30}(رسوم|رسم|ضريبة|عمولة|تأمين|ايداع)"+AG+"{0,40}(استلام|لاستلام|تحرير|فك|الإفراج|سحب|التحويل|تحويل|تفعيل|التوصيل|توصيل)",
+  "(لاستلام|لتحرير|لفك|للإفراج عن|لسحب|لتفعيل)"+AG+"{0,60}("+AIMP('ادفع|سدد|حول')+"|رسوم|رسم)"],
+ family:["(ماما|يما|يمه|امي|أمي|بابا|يابا|ابي|أبي|جدتي|جدي|تيتا|ستي|خالتي|عمتي)[،, ]+(انا |هذا |هاد |هذه )?(رقمي الجديد|انا ابنك|انا بنتك|انا حفيدك|انا حفيدتك|هذا انا|هاد انا)",
+  "(في ورطة|في مشكلة|انسجنت|مسجون|مسجونة|عملت حادث|صار معي حادث|(الشرطة|البوليس) (مسكتني|ماسكيني|ماسكتني|قبضت علي|اخدتني|أخذتني)|محتاج محامي|محتاجة محامي|(ابنك|بنتك|حفيدك|حفيدتك|ابوك|أبوك|امك|أمك|زوجك|اخوك|أخوك) (تعبان|تعبانة|في المستشفى|بالمستشفى|عمل حادث|مسجون|في مشكلة|في ورطة))[^\\n]{0,100}("+APAY+"|فلوس|المبلغ|مبلغ|دولار|كفالة)",
+  "(انا|أنا) (ابنك|بنتك|حفيدك|حفيدتك|ابن ابنك|بنت بنتك)(?!["+ARL+"])[^\\n]{0,100}(فلوس|المبلغ|مبلغ|دولار|كفالة|محامي|"+APAY+")"],
+ newnum:["رقمي الجديد|هذا رقمي|هاد رقمي|رقم جديد|غيرت (رقمي|الرقم|تلفوني|جوالي)|(تلفوني|جوالي|موبايلي|هاتفي|تلفونه|جواله|موبايله|هاتفه|تلفونها|جوالها)"+AG+"{0,10}(انكسر|ضاع|انسرق|خرب|سقط|طاح|وقع|تعطل|مكسور|مكسورة|ضايع)|"+AIMP('احفظ|سجل')+" (الرقم|رقمي|هذا الرقم)"],
+ invest:["\\d+([.,]\\d+)?\\s?%"+AG+"{0,6}(يوميا|يومياً|في اليوم|باليوم|اسبوعيا|أسبوعياً|في الأسبوع|يومي)|(أرباح|ارباح|ربح|عائد|عوائد|دخل) (مضمون|مضمونة|ثابت|ثابتة|يومي|يومية)|بدون (أي |اي )?(مخاطرة|مخاطر|خسارة)|(منصة|منصات) (تداول|استثمار|العملات الرقمية|الاستثمار)|ضاعف (اموالك|أموالك|فلوسك)"],
+ job:["(كل|لكل) (مهمة|مهمه|طلب|فيديو|تقييم)"+AG+"{0,30}(دولار|\\$)","(تكسب|تكسبك|تربح|تربحك|تكسبي|تربحي|الراتب|راتبك|دخلك)"+AG+"{0,25}\\d+"+AG+"{0,20}(في الأسبوع|اسبوعيا|أسبوعياً|في اليوم|يوميا|يومياً|بالساعة)","(إعجاب|اعجاب|لايك|لايكات|تقييم|مشاهدة)"+AG+"{0,60}(دولار|\\$|اربح|ربح|دخل|عمولة)","(اربح|اكسب|دخل|راتب)"+AG+"{0,20}\\d+"+AG+"{0,20}(يوميا|يومياً|في اليوم|باليوم|يومي|بالساعة|في الساعة)","(عمل|وظيفة|شغل) (من المنزل|من البيت|عن بعد|اونلاين|أونلاين)"+AG+"{0,60}(دولار|\\$|يوميا|يومياً|بدون خبرة)"],
+ recovery:["(استرداد|استرجاع|إعادة|اعادة) (اموالك|أموالك|الأموال|فلوسك) (المسروقة|المفقودة|الضائعة)"],
+ overpay:["(حولت|ارسلت|دفعت|بعتت|بعثت)(لك)?"+AG+"{0,30}(بالغلط|بالخطأ|زيادة|مبلغ زائد)"+AG+"{0,40}"+AIMP('رجع|ارجع|اعد|حول')+"|"+AIMP('ارجع|رجع|اعد')+" (الفرق|المبلغ الزائد|الزيادة)"],
+ tech:["(فيروس|فايروس|اختراق|برنامج ضار|برمجيات خبيثة)"+AG+"{0,40}(جهاز|كمبيوتر|الكمبيوتر|هاتف|حاسوب|الحاسوب)|(جهاز|كمبيوتر|الكمبيوتر|حاسوب|الحاسوب|هاتف|جوال)"+AG+"{0,30}(مصاب|مخترق|تم اختراقه)|(الدعم الفني|الدعم التقني) (ل|لشركة |من )?(مايكروسوفت|microsoft|آبل|ابل|apple)|تم اختراق (حسابك|جهازك|هاتفك|كمبيوترك)[^\\n]{0,80}"+AIMP('اتصل|كلم')+"|لا (تغلق|تطفئ|تقفل) (هذه الصفحة|الصفحة|المتصفح|جهازك|الكمبيوتر)"],
+ remote:["anydesk|teamviewer|اني ?ديسك|ني ?ديسك|تيم ?فيوور|تيم ?فيور|الوصول عن بعد|التحكم عن بعد"],
+ p2p:[APAY+AG+"{0,30}(zelle|زيل|زيلي|cash ?app|كاش ?اب|venmo|فينمو)"],
+ fraud:["(عملية|معاملة|نشاط|حركة|دخول|تسجيل دخول|محاولة دخول|عملية شراء|شراء) (مشبوه|مشبوهة|غير معتاد|غير معتادة|غير مصرح|احتيالي|احتيالية)|(عملية شراء|عملية|معاملة|شراء)"+AG+"{0,60}(على انها|على أنها|كعملية) (مشبوهة|احتيالية|غير معتادة)"],
+ notmine:["(إذا|اذا|ان|إن) (لم تقم|لم تكن انت|لم تطلب|لم تجر|لم تقم انت)"],
+ verify:["(يرجى|الرجاء|يجب|عليك) (تحديث|تأكيد|توثيق|التحقق من)"+AG+"{0,15}(بيانات|معلومات|حساب|هوية)|"+AIMP('حدث|اكد|وثق')+" (بيانات|معلومات|حساب|هوية)|(تحديث|تأكيد) (بياناتك|معلوماتك|حسابك|هويتك)"],
+ secrecy:["(لا|ما|إياك|اياك|بلاش) (تخبر|تخبري|تقول|تقولي|تحكي|تحكيلي|تعلم|تبلغ)"+AG+"{0,15}(أحدا|أحداً|احد|أحد|لأحد|بابا|ماما|لبابا|لماما|البنك|للبنك|موظف البنك|موظفي البنك|عائلتك|أهلك|اهلك|زوجك|زوجتك|اولادك|أولادك|لأمي|لامي|امي|أمي|لأبوي|لابوي|ابوي|لأبي|امك|لأمك|ابوك|لأبوك|لجدك|لجدتك|حدا|لحدا|حد|لحد)"],
+ relief:["(منحة|مساعدة|دعم|تعويض) (حكومية|حكومي|مالية|مالي|فيدرالية|فيدرالي)"+AG+"{0,40}(تستحق|مؤهل|مؤهلة|تمت الموافقة|استلم|لاستلام)"],
+ romance:["(جندي|ضابط|طبيب|مهندس)"+AG+"{0,40}(في الخارج|في سوريا|في اليمن|منصة نفط|منصة بترول|الأمم المتحدة|مهمة)|لا (أستطيع|استطيع|اقدر|أقدر|يمكنني) (عمل |إجراء |اجراء )?(مكالمة فيديو|فيديو|اتصال فيديو|فتح الكاميرا)"],
+ utility:["(الكهرباء|الماء|المياه|الغاز)"+AG+"{0,30}(قطع|فصل|إيقاف|ايقاف)|(قطع|فصل) (الكهرباء|الماء|المياه|الغاز)"],
+ taxref:["(استرداد|استرجاع) (ضريبي|الضرائب|ضريبة)"],
+ loan:["(قرض|تمويل)[ء-ي]*"+AG+"{0,40}(تمت الموافقة|معتمد|موافق عليه)|تمت الموافقة على (قرض|تمويل)"],
+ points:["(نقاط|النقاط)"+AG+"{0,20}(تنتهي|ستنتهي|ستسقط|ستنتهي صلاحيتها)"],
+ qr:[AIMP('امسح')+" (رمز |كود )?(qr|كيو ار|الباركود)"],
+ boss:["(انا|أنا|انني|إنني) (في|ب) (اجتماع|الاجتماع)|خدمة سريعة|أريد منك خدمة|اريد منك خدمة"],
+ sext:["(فيديو|صور|فيديوهات) (فاضح|فاضحة|خاص|خاصة|حميمة|محرج|محرجة)"+AG+"{0,40}(سأنشر|سانشر|سأرسل|سارسل|نشر|أهلك|اهلك|اصدقائك|أصدقائك|جهات الاتصال)"],
+ rental:["لا (أستطيع|استطيع|اقدر|أقدر) (أن )?(أريك|اريك|اوريك|أوريك) (الشقة|البيت|المنزل)|(انا|أنا) (خارج البلد|في الخارج|مسافر)"+AG+"{0,40}(المفتاح|المفاتيح|عربون|تأمين|الإيجار)"],
+ pet:["(جرو|جراء|قطة|قطط|كلب)"+AG+"{0,50}(شحن|توصيل|قفص|تأمين)"],
+ onlypay:["(أقبل|اقبل|نقبل) (فقط )?(zelle|زيل|cash ?app|venmo|بطاقات هدايا|عملات رقمية|بيتكوين) فقط|(الدفع|ادفع) (فقط )?(عن طريق|عبر|ب) (zelle|زيل|cash ?app|بطاقات هدايا|بيتكوين) فقط"],
+ upgrade:["(ترقية|تحويل) (حسابك|الحساب) (إلى|الى) (حساب )?(تجاري|أعمال|اعمال)"],
+ buyer:["(سأرسل|سارسل|ببعت) (مندوب|سائق|أخي|اخي|شخص) (لاستلام|لأخذ|ياخذ)|(لأتأكد|لاتأكد|للتأكد) (أنك|انك) (حقيقي|حقيقية)"],
+ medicare:["(medicare|ميديكير|ميديكيد|medicaid)"+AG+"{0,40}(رقم|بطاقة جديدة|مجاني|مجانية)"],
+ payroll:["(تغيير|تحديث|غير|حدث) (بيانات )?(الإيداع المباشر|direct deposit|حساب الراتب|بيانات الراتب)"],
+ charity:["(تبرع|تبرعات|التبرع|مساعدة المتضررين)"+AG+"{0,40}(zelle|زيل|cash ?app|بطاقات هدايا|بيتكوين|عملات رقمية)"],
+ urgent:["فورا|فوراً|حالا|حالاً|عاجل|على الفور|بأسرع وقت|خلال \\d+ ?(ساعة|ساعات|دقيقة|دقائق|يوم)|آخر (فرصة|تحذير|إنذار)|اخر (فرصة|تحذير|انذار)"],
+ app:[AIMP('تواصل|راسل|كلم|اضف|ضيف|انتقل|حمل|نزل')+AG+"{0,25}(واتساب|واتس اب|واتس|whatsapp|تيليجرام|تلغرام|تليجرام|telegram|سيجنال|signal)|(نتحدث|نتكلم|نحكي|التحدث|الحديث|نكمل|نتواصل) (على|عبر|في|ب) (واتساب|واتس اب|واتس|whatsapp|تيليجرام|تلغرام|تليجرام|telegram|سيجنال|signal)"],
+ stranger:["(وجدت|رأيت|رايت|شفت|لقيت) (ملفك|حسابك|بروفايلك|صفحتك|صورتك)|(رقم|الرقم|للرقم) (خطأ|غلط|الخطأ|الغلط)|هل تتذكرني|تتذكرني|(سعيد|سعيدة) بالتعرف عليك|تشرفت بمعرفتك|(أرسلت|ارسلت) (الرسالة|رسالة|رسالتي) (بالغلط|بالخطأ)"],
+ generic:["عميلنا (العزيز|الكريم)|(عزيزي|عزيزتي) (العميل|المستخدم|المشترك)"],
+ click:[AIMP('اضغط|انقر|افتح|ادخل')+" (على )?(الرابط|الزر|هنا)|(عبر|على|من خلال) الرابط"],
+ call:[AIMP('اتصل|كلم|رن')+AG+"{0,40}"+ANUM]
+};
+for (const r of RULES) if (XRE.ar[r.id]) r.re.push(...XRE.ar[r.id].map(s => XL(AB + '(?:' + afs(s) + ')', 'ar')));
+NEGX.ar = new RegExp(afs('(?:^|[^'+ARL+'])(و?لا|لن|ما|إياك|اياك|ممنوع|عدم|أبدا|ابدا)\\s+((تشارك|تعطي|ترسل|تخبر|هذا|الرمز|الكود|مع|احد|أحد|لأحد|اي|أي|ابدا|أبدا)\\s+)*$'));
+const HG = '[^.!?\\n]';
+// Haitian: the "I sent" forms (m voye, mwen te voye) aren't asks
+const HNOT = '(?<!\\b(?:m|mwen|m te|mwen te|m deja|mwen deja|m fin|mwen fin|m sot|mwen sot|li|li te|m ap|mwen ap|map|m pral|mwen pral|m a|m va|n ap|nou ap)\\s)';
+XRE.ht = {
+ safeacct:["\\b(transfere|voye|mete|depoze|retire)\\b"+HG+"{0,40}\\b(nan|sou) (yon )?kont (sekirite|an sekirite|pwoteje|tanporè|espesyal|apa)\\b|\\bkont (sekirite|an sekirite|pwoteje|tanporè)\\b"+HG+"{0,40}\\b(transfere|voye|mete|depoze)\\b"],
+ official:["\\b(polis|lapolis|fbi|uscis|imigrasyon|irs|anbasad|konsila|tribinal|sekirite sosyal)\\b"+HG+"{0,60}\\b(pwoblèm|depòte|arete|kriminèl|ankèt|lajan sal|sispann|manda|dosye w)\\b"],
+ secret:["\\b(voye|bay|di)\\b"+HG+"{0,30}\\b(kòd|modpas|mo de pas|pin|cvv|nimewo kat)\\b"+HG+"{0,30}\\b(ban|ba|bay) (m|mwen|nou)\\b","\\b(kòd|modpas|pin)\\b"+HG+"{0,60}\\b(voye l|voye li|ban m|ban mwen|ba m|ban nou|ba nou)\\b","\\b(voye|bay)\\b"+HG+"{0,15}\\b(kòd|modpas|pin)\\b"+HG+"{0,30}\\b(ou|w) (jis |fèk |fenk )?resevwa\\b"],
+ gift:["\\b(achte|peye|voye|pran foto)\\b"+HG+"{0,40}\\bkat (kado|google play|itunes|steam|apple|amazon)\\b","\\bkat (kado|google play|itunes|steam)\\b"+HG+"{0,40}\\b(kòd|foto|nimewo|dèyè)\\b"],
+ crypto:["\\b(machin|atm) (bitcoin|kripto)\\b|\\b(envesti|depoze|voye|achte|peye|mete)\\b"+HG+"{0,40}\\b(bitcoin|btc|kripto|usdt|tether)\\b|\\badrès (wallet|bous|pòtfèy)\\b"],
+ wire:["\\b(retire|rale) tout (lajan|kòb) (ou|w)\\b|\\b(kourye|yon moun|mesaje)\\b"+HG+"{0,20}\\b(ap vin pran|pral vin pran|vin chèche) (lajan|kòb)\\b"],
+ threat:["\\b(polis|lapolis)\\b"+HG+"{0,20}\\barete\\b|\\b(arete w|ap arete|depòte w|ap depòte|depòtasyon|manda arestasyon|lajan sal)\\b|\\b(kont|kat)\\b"+HG+"{0,30}\\b(bloke|fèmen|sispann|jele)\\b"],
+ delivery:["\\b(pake|koli|kòmand)\\b"+HG+"{0,50}\\b(bloke|pa ka livre|retni|an reta|pa konplè|frè livrezon|ladwàn)\\b|\\b(peye|frè) (frè )?livrezon\\b"],
+ toll:["\\b(peyaj|peaj|toll|ez ?pass|sunpass)\\b"+HG+"{0,40}\\b(pa peye|ki pa peye|dwe|an reta|amann)\\b"],
+ ticket:["\\b(kontravansyon|tikè|amann) (pakin|sikilasyon|vitès)\\b"+HG+"{0,40}\\b(peye|an reta)\\b|\\b(sispann|retire) (lisans|pèmi kondwi)\\b"],
+ prize:["\\bou (genyen|gagne|te genyen|fèk genyen|fenk genyen)\\b"+HG+"{0,40}\\b(lotri|tiraj|konkou|gwo pri|gayan)\\b|\\b(lotri|tiraj|konkou)\\b"+HG+"{0,40}\\b(genyen|gagne|gayan)\\b|\\bfelisitasyon\\b"+HG+"{0,40}\\b(genyen|gagne|gayan)\\b"],
+ fee:["\\b(peye|voye)\\b"+HG+"{0,30}\\b(frè|taks|komisyon|asirans|depo)\\b"+HG+"{0,40}\\b(resevwa|debloke|libere|retire|tretman|aplikasyon|rezève|livrezon|transfè)\\b","\\bpou ((w|ou|nou) )?(ka )?(resevwa|debloke|touche) (lajan|pri|kòb)\\b"+HG+"{0,40}\\bpeye\\b","\\b(tps|pèmi travay|parol|kat vèt|green card|azil|viza|imigrasyon)\\b[^\\n]{0,100}\\b(peye|voye)\\b"+HG+"{0,30}(\\d|dola|\\$)|\\bpeye\\b"+HG+"{0,60}\\b(tps|parol|imigrasyon|aplikasyon)\\b"],
+ family:["\\b(manmi|manman|papi|papa|grann|granmè|granpapa|tonton|matant)[, ]+(se mwen|se mwen menm|se pitit ou|se pitit pitit ou)\\b","\\b((mwen|m) (te )?fè (yon )?aksidan|(polis|lapolis) (la )?(kenbe|arete|fèmen) (m|mwen)|se pitit pitit ou|(mwen|m) nan prizon)\\b[^\\n]{0,100}\\b(voye|bezwen|dola|lajan|kòb|kosyon)\\b","\\b(mwen|m) (nan|gen yon|gen) (pwoblèm|ka|aksidan|prizon|tèt chaje)\\b"+HG+"{0,60}\\b(voye|bezwen|dola|lajan|kòb|kosyon)\\b"],
+ newnum:["\\b(mwen|m) chanje nimewo\\b|\\bnouvo nimewo\\b|\\btelefòn (mwen|m) (kraze|pèdi|tonbe|vole)\\b|\\bsere nimewo (sa a|mwen)\\b"],
+ invest:["\\d+([.,]\\d+)?\\s?%"+HG+"{0,15}\\b(chak jou|pa jou|chak semèn|pa semèn)\\b|\\b(pwofi|benefis|retou) (garanti|chak jou)\\b|\\bgaranti\\b"+HG+"{0,20}\\bpwofi\\b|\\b(pa gen|san) (okenn )?risk\\b|\\bplatfòm (envestisman|tranzaksyon|kripto|trading)\\b"],
+ job:["\\b(peye|touche|fè)\\b"+HG+"{0,10}(\\d+|\\$) ?(dola )?pou chak (tach|travay|videyo|like|komand)\\b","\\b(like|lay?ke|bay nòt|evalye)\\b"+HG+"{0,60}(dola|\\$|\\btouche\\b|\\bpeye\\b)","\\btouche\\b"+HG+"{0,20}\\d+"+HG+"{0,15}\\b(pa jou|chak jou|pa lè|pa èdtan)\\b","\\btravay (lakay|sou entènèt|a distans)\\b"+HG+"{0,60}(dola|\\$|\\bpa bezwen eksperyans\\b)"],
+ recovery:["\\b(rekipere|jwenn|remèt) (lajan|kòb) (ou|w) (ou te pèdi|yo te vòlè|ki te pèdi)\\b"],
+ overpay:["\\b(voye|peye)\\b"+HG+"{0,40}\\b(twòp|pa erè|an plis)\\b[^\\n]{0,60}\\b(remèt|voye (l|li|yo) tounen|retounen)\\b"],
+ tech:["\\b(viris|virus|pirate|piraj)\\b"+HG+"{0,40}\\b(òdinatè|odinatè|telefòn|aparèy|kont)\\b|\\b(sipò teknik|sèvis teknik) (microsoft|apple)\\b"],
+ remote:["\\b(anydesk|teamviewer)\\b"],
+ p2p:[HNOT+"\\b(voye|peye|transfere)\\b"+HG+"{0,40}\\b(zelle|cash ?app|venmo|moncash|natcash)\\b"],
+ fraud:["\\baktivite (sispèk|dwòl|etranj)\\b|\\b(tranzaksyon|acha) (sispèk|dwòl|ou pa otorize)\\b|\\b(koneksyon|konekte) (sispèk|etranj)\\b|\\b(acha|tranzaksyon|peman)\\b"+HG+"{0,60}\\b(make|konsidere) (kòm|tankou) (sispèk|dwòl|fwod)\\b"],
+ notmine:["\\bsi se pa (ou|w) ki (fè|te fè|mande|te mande|otorize)\\b|\\bsi se pa (ou|w)( menm)?(?=\\s*[,.;:!]|\\s+rele\\b)"],
+ verify:["\\b(mete|met)\\b"+HG+"{0,15}\\b(enfòmasyon|kont)\\b"+HG+"{0,10}\\bajou\\b|\\b(verifye|konfime) (kont|enfòmasyon|idantite|done)\\b"],
+ secrecy:["\\bpa (di|pale ak|pale avè|pale avèk|rakonte)\\b"+HG+"{0,15}\\b(pèsonn|papi|manmi|papa|manman|bank|labank|fanmi|moun)\\b"],
+ relief:["\\b(èd|lajan) (gouvènman|federal)\\b"+HG+"{0,40}\\b(kalifye|resevwa|apwouve)\\b|\\b(ou|w) kalifye pou\\b"+HG+"{0,30}\\b(èd|lajan|sibvansyon|asistans)\\b"],
+ romance:["\\b(sòlda|doktè|enjenyè|enjenye)\\b"+HG+"{0,40}\\b(platfòm petwòl|lòt bò dlo|nasyonzini|misyon)\\b|\\bpa ka fè (apèl|apel) videyo\\b"],
+ utility:["\\b(kouran|limyè|dlo|gaz)\\b"+HG+"{0,30}\\b(koupe|fèmen)\\b"],
+ taxref:["\\b(ranbousman|kòb) taks\\b"],
+ loan:["\\b(prè|kredi) (apwouve|aksepte)\\b"],
+ points:["\\bpwen\\b"+HG+"{0,20}\\b(ap ekspire|pral ekspire)\\b"],
+ qr:["\\b(eskane|skane) (kòd )?qr\\b"],
+ boss:["\\bmwen nan (yon )?reyinyon\\b"+HG+"{0,60}\\b(achte|kat|sèvis)\\b|\\bfè m yon ti sèvis\\b"],
+ sext:["\\b(videyo|foto) (prive|entim|sal)\\b"+HG+"{0,40}\\b(voye bay|pibliye|fanmi|zanmi)\\b"],
+ rental:["\\bmwen pa ka montre w (kay|apatman)\\b"],
+ pet:["\\b(ti chen|chyen|chat)\\b"+HG+"{0,50}\\b(transpò|livrezon|kaj|asirans)\\b"],
+ onlypay:["\\bse (zelle|cash ?app|moncash|kat kado) sèlman\\b"],
+ upgrade:["\\bkont biznis\\b"+HG+"{0,30}\\b(peye|debloke)\\b"],
+ buyer:["\\bvoye (yon )?(kourye|chofè|moun) (vin )?pran\\b"],
+ medicare:["\\b(medicare|medicaid)\\b"+HG+"{0,40}\\b(nimewo|nouvo kat|gratis)\\b"],
+ payroll:["\\b(chanje|mete ajou) (enfòmasyon )?(depo dirèk|direct deposit)\\b"],
+ charity:["\\b(don|kontribisyon)\\b"+HG+"{0,40}\\b(zelle|cash ?app|moncash|kat kado|bitcoin)\\b"],
+ urgent:["\\b(touswit|kounye a la menm|ijan|ijans|plas yo limite|dènye chans|dènye avi|avi final)\\b|\\bnan \\d+ ?(èdtan|minit)\\b"],
+ app:["\\b(ekri|pale|kontakte|ajoute|kontinye)\\b"+HG+"{0,25}\\b(whatsapp|telegram|signal)\\b"],
+ stranger:["\\b(mwen )?(wè|jwenn) (pwofil|kont|foto) (ou|w)\\b|\\b(move|mal) nimewo\\b|\\bou sonje m\\b"],
+ generic:["\\b(kliyan (nou )?(renmen|cheri)|chè kliyan)\\b"],
+ click:["\\b(klike|klik|peze|louvri) (sou )?(lyen|bouton)\\b"],
+ call:["\\b(rele|kontakte)\\b"+HG+"{0,40}"+ANUM]
+};
+for (const r of RULES) if (XRE.ht[r.id]) r.re.push(...XRE.ht[r.id].map(s => XL(fold(s), 'ht')));
+NEGX.ht = /(\bpa|\bpa janm|\bpesonn|\bjanm)\s+((janm|bay|voye|pataje|di|pesonn|ka|dwe)\s+)*$/;
+// Haitian words that English, Spanish, Portuguese and Tagalog don't use (checked on the folded copy)
+const HTW = /\b(mwen|nou|yon|kounye|lajan|kob|tanpri|mesi|anpil|bezwen|konnen|voye|peye|labank|jodi|demen|rele|travay|lakay|avek|epi|kijan|poukisa|fanmi|pitit|manmi|nimewo|dola|kont|kod|pou|ki|sa a|ou a|ap|bonjou|felisitasyon|edtan|frè|fre|pake|ozetazini|ayiti)\b/gi;
 // Korean: take out the spaces between two Hangul letters; keep a map back to the original positions for highlights
 const HANGUL = /[가-힣ㄱ-ㆎ]/;
 function kfold(t){
@@ -448,10 +599,12 @@ function xlangs(text, lang, ft){
  if (lang === 'ko' || HANGUL.test(text)) on.ko = true;
  if (lang === 'pt' || distinct(PTW, f()) >= 2) on.pt = true;
  if (lang === 'ru' || new Set((text.match(/[а-яё]{2,}/gi) || []).filter(w => RUC.test(w)).map(w => w.toLowerCase())).size >= 2) on.ru = true;
+ if (lang === 'ar' || (text.match(/[\u0621-\u064A]{2,}/g) || []).length >= 2) on.ar = true;
+ if (lang === 'ht' || distinct(HTW, f()) >= 2) on.ht = true;
  return on;
 }
-const XFAM = {vi:/\b(me|bo|ong|ba noi|ba ngoai|chau|con day|con ne)\b/i, zh:/(爸|妈|爷爷|奶奶|外婆|外公|姥姥|姥爷)/, tl:/\b(ma|mama|pa|papa|lola|lolo|nanay|tatay|inay|itay|tita|tito)\b/i, ko:/(엄마|아빠|어머니|아버지|할머니|할아버지|이모|고모|삼촌|손주|손자|손녀)/, pt:/\b(mae|mamae|pai|papai|vo|vovo|vozinha|avo|tia|tio)\b/i, ru:/(?<![а-я])(мама|мам|мамочка|папа|пап|бабушка|бабуля|бабуль|дедушка|деда|тетя|дядя)(?![а-я])/i};
-const XGOV = {vi:/\b(chinh phu|cong an|canh sat|so thue|so di tru|so an sinh|toa an|dmv|lanh su quan|dai su quan)\b/i, zh:/(政府|国税局|移民局|社安局|社会安全局|警察|公安|法院|车管局|大使馆|领事馆)/, tl:/\b(gobyerno|pulis|korte|embahada|konsulado)\b/i, ko:/(정부|검찰|지검|경찰|국세청|법원|대사관|영사관|이민국|사회보장국|사회보장청|차량국|주정부|연방)/, pt:/\b(governo|policia|irs|uscis|imigracao|receita federal|tribunal|seguro social|previdencia social|consulado|embaixada|dmv)\b/i, ru:/(?<![а-я])(правительств|полици|налогов[а-я]* служб|иммиграц|uscis|irs|суд|консульств|посольств|госуслуг|dmv)/i};
+const XFAM = {vi:/\b(me|bo|ong|ba noi|ba ngoai|chau|con day|con ne)\b/i, zh:/(爸|妈|爷爷|奶奶|外婆|外公|姥姥|姥爷)/, tl:/\b(ma|mama|pa|papa|lola|lolo|nanay|tatay|inay|itay|tita|tito)\b/i, ko:/(엄마|아빠|어머니|아버지|할머니|할아버지|이모|고모|삼촌|손주|손자|손녀)/, pt:/\b(mae|mamae|pai|papai|vo|vovo|vozinha|avo|tia|tio)\b/i, ru:/(?<![а-я])(мама|мам|мамочка|папа|пап|бабушка|бабуля|бабуль|дедушка|деда|тетя|дядя)(?![а-я])/i, ar:/(ماما|يما|يمه|امي|بابا|يابا|ابي|جدتي|جدي|تيتا|ستي|خالتي|عمتي)(?![ء-ي])/, ht:/\b(manmi|manman|papi|papa|grann|granpapa|tonton|matant)\b/i};
+const XGOV = {vi:/\b(chinh phu|cong an|canh sat|so thue|so di tru|so an sinh|toa an|dmv|lanh su quan|dai su quan)\b/i, zh:/(政府|国税局|移民局|社安局|社会安全局|警察|公安|法院|车管局|大使馆|领事馆)/, tl:/\b(gobyerno|pulis|korte|embahada|konsulado)\b/i, ko:/(정부|검찰|지검|경찰|국세청|법원|대사관|영사관|이민국|사회보장국|사회보장청|차량국|주정부|연방)/, pt:/\b(governo|policia|irs|uscis|imigracao|receita federal|tribunal|seguro social|previdencia social|consulado|embaixada|dmv)\b/i, ru:/(?<![а-я])(правительств|полици|налогов[а-я]* служб|иммиграц|uscis|irs|суд|консульств|посольств|госуслуг|dmv)/i, ar:/(الحكومه|الشرطه|مصلحه الضرائب|دائره الضرائب|irs|uscis|الهجره|المحكمه|السفاره|القنصليه|الضمان الاجتماعي)/i, ht:/\b(gouvenman|polis|lapolis|irs|uscis|imigrasyon|tribinal|anbasad|konsila|sekirite sosyal|dmv)\b/i};
 const BRANDS = [
  ['MetaMask',/\bmeta ?mask\b/i,['metamask'],['metamask.io']],
  ['Regions',/\bregions (bank|alert|fraud)\b/i,['regions'],['regions.com']],
@@ -487,8 +640,8 @@ const BRANDS = [
 ];
 const GOV = /\b(city of [a-z]+|county (court|clerk|sheriff|treasurer)|sheriff'?s (office|department)|irs|internal revenue|social security administration|ssa|medicare|dmv|department of (motor vehicles|transportation|revenue|justice|the treasury|labor)|treasury department|homeland security|seguro social|inmigraci[oó]n|uscis)\b/i;
 const SHORT = ['bit.ly','tinyurl.com','cutt.ly','is.gd','rb.gy','shorturl.at','tiny.cc','ow.ly','s.id','t.ly','rebrand.ly','bl.ink','v.gd','qr.co','short.gy','lnkd.in','tiny.one'];
-const TLDS = 'top xin xyz icu click live vip shop cc sbs cfd buzz win bond life online site rest cyou lol mom bar monster quest support help ink pw tk ml ga cf gq cn ru work today fun rest asia biz'.split(' ');
-const LINK = /\b((?:https?:\/\/|www\.)[^\s<>"'\])]+|(?:[a-z0-9-]+\.)+(?:com|net|org|gov|us|info|top|xin|xyz|icu|click|live|vip|shop|cc|sbs|cfd|buzz|win|bond|life|online|site|me|co|io|link|app|ly|gd|cn|ru|biz|tk|ml|today|fun|support|help|pw|asia|work|lol|cyou|mom|quest|monster)(?:\/[^\s<>"'\])]*)?)/gi;
+const TLDS = 'top xin xyz icu click live vip shop cc sbs cfd buzz win bond life online site rest cyou lol mom bar monster quest support help ink pw tk ml ga cf gq cn ru work today fun rest asia biz'.split(' ').concat(['store']); // r9a: .store, popular with fake shops
+const LINK = /\b((?:https?:\/\/|www\.)[^\s<>"'\])]+|(?:[a-z0-9-]+\.)+(?:com|net|org|gov|us|info|top|xin|xyz|icu|click|live|vip|shop|cc|sbs|cfd|buzz|win|bond|life|online|site|me|co|io|link|app|ly|gd|cn|ru|biz|tk|ml|today|fun|support|help|pw|asia|work|lol|cyou|mom|quest|monster|store)(?:\/[^\s<>"'\])]*)?)/gi;
 const ASKS = ['official','invoice','payroll','charity','onlypay','fee','safeacct','ticket','upgrade','taxref','points','loan','utility','notmine','qr','secret','gift','crypto','wire','p2p','delivery','toll','fraud','verify','click','call','prize','threat','urgent','tech','relief'];
 const norm = s => s.replace(/0/g,'o').replace(/1/g,'l').replace(/3/g,'e').replace(/5/g,'s').replace(/4/g,'a').replace(/rn/g,'m').replace(/vv/g,'w');
 function reg(host){const p=host.split('.');if(p.length>2&&/^(co|com|org|net|gov|ac)$/.test(p[p.length-2])&&p[p.length-1].length===2)return p.slice(-3).join('.');return p.slice(-2).join('.');}
@@ -910,7 +1063,9 @@ const PLACES = {
 };
 // Portuguese and Russian names (r8b) are added as the 7th and 8th
 {const X={'268':['Antígua e Barbuda','Антигуа и Барбуда'],'284':['Ilhas Virgens Britânicas','Британские Виргинские острова'],'473':['Granada','Гренада'],'649':['Ilhas Turcas e Caicos','острова Теркс и Кайкос'],'664':['Montserrat','Монтсеррат'],'767':['Dominica','Доминика'],'809':['República Dominicana','Доминиканская Республика'],'829':['República Dominicana','Доминиканская Республика'],'849':['República Dominicana','Доминиканская Республика'],'876':['Jamaica','Ямайка']};for(const c in X)PLACES[c].push(...X[c]);}
-const PLX = {en:0, es:1, vi:2, zh:3, tl:4, ko:5, pt:6, ru:7};
+// Arabic and Haitian Creole names (r9b) are added as the 9th and 10th
+{const X={'268':['أنتيغوا وبربودا','Antigua ak Babouda'],'284':['جزر العذراء البريطانية','Zile Vyèj Britanik yo'],'473':['غرينادا','Grenad'],'649':['جزر تركس وكايكوس','Zile Tik ak Kaykòs'],'664':['مونتسيرات','Monsera'],'767':['دومينيكا','Dominik'],'809':['جمهورية الدومينيكان','Repiblik Dominikèn'],'829':['جمهورية الدومينيكان','Repiblik Dominikèn'],'849':['جمهورية الدومينيكان','Repiblik Dominikèn'],'876':['جامايكا','Jamayik']};for(const c in X)PLACES[c].push(...X[c]);}
+const PLX = {en:0, es:1, vi:2, zh:3, tl:4, ko:5, pt:6, ru:7, ar:8, ht:9};
 const THE_EN = ['284','649','809','829','849'], ART_ES = {'284':'las ','649':'las ','809':'la ','829':'la ','849':'la '};
 function place(code, lang, withArticle){
  const p = PLACES[code]; if (!p) return null;
@@ -1299,7 +1454,7 @@ function headers(text, lang){
  const H = hparse(T);
  if (!H) return null;
  const decoded = mrebuild(T, H) != null;
- const D = {es: ES, vi: VI, zh: ZH, tl: TL, ko: KO, pt: PT, ru: RU}[lang];
+ const D = {es: ES, vi: VI, zh: ZH, tl: TL, ko: KO, pt: PT, ru: RU, ar: AR, ht: HT}[lang];
  const findings = H.findings.map(f => { const e = (D && D[f.id]) || HDR_EN[f.id], o = e(f.args); return {id: f.id, w: f.w, note: !!f.note, t: o.t, y: o.y, args: f.args, spans: f.spans}; });
  return {from: H.from, replyTo: H.replyTo, returnPath: H.returnPath, subject: H.subject, auth: H.auth, blocks: H.blocks, findings, decoded};
 }
@@ -1570,10 +1725,342 @@ const RU = {
  http: {t:'Ссылка незащищённая и похожа на страницу входа или оплаты', y:'Она начинается с http, а не с https. Страницы входа и оплаты обычно используют https. Само по себе это небольшой признак.'},
  odd: {t:'Название сайта очень длинное или выглядит случайным', y:'Мошенники часто используют длинные или беспорядочные названия, которые можно быстро создать. Само по себе это небольшой признак.'}
 };
-const BRANDNAME = {es: nom, vi: VN, zh: ZN, tl: TN, ko: KN, pt: PN, ru: RN};
+// r9b: Arabic and Haitian Creole sign texts. In Arabic text, web addresses, codes and numbers are wrapped in Unicode
+// isolates (LRI ... PDI) so they keep their left-to-right order inside a right-to-left sentence.
+const AI = s => '⁦' + s + '⁩';
+const AN = b => ({'the IRS':'مصلحة الضرائب الأمريكية (IRS)','Social Security':'الضمان الاجتماعي الأمريكي (Social Security)'})[b] || AI(b);
+const AR = {
+ safeacct:{t:'يطلب منك نقل أموالك إلى حساب «آمن»',y:'لا يوجد بنك حقيقي أو جهة حكومية أو شرطي يطلب منك نقل أموالك لحمايتها. هذا احتيال دائماً.'},
+ ticket:{t:'يقول إن عليك مخالفة مرورية أو غرامة من DMV',y:'تحذّر هيئة التجارة الفيدرالية (FTC) من أن الرسائل عن مخالفات متأخرة أو غرامات DMV أو سحب رخصة القيادة احتيال. المحاكم وDMV لا تطلب الدفع عبر رابط في رسالة. تحقق من DMV أو محكمة ولايتك برقم تعرفه أنت.'},
+ upgrade:{t:'يقول إن دفعة متوقفة حتى تغيّر نوع حسابك أو تدفع رسوماً',y:'رسائل مزيفة باسم «تطبيقات الدفع» تقول إن المال محجوز حتى تحوّل إلى حساب تجاري أو تعيد مالاً لمشترٍ. Zelle وVenmo وCash App لا تعمل بهذه الطريقة. افتح التطبيق الحقيقي وتحقق من رصيدك.'},
+ buyer:{t:'فيه علامات مشترٍ مزيف',y:'المشترون المزيفون يعرضون أكثر مما طلبت، ولا يستطيعون اللقاء، ويرسلون شخصاً آخر لاستلام الغرض، أو يطلبون رمزاً «للتأكد أنك حقيقي». قابل المشتري شخصياً وخذ نقداً، أو استخدم الدفع داخل الموقع نفسه.'},
+ taxref:{t:'يقول إن لك استرداداً ضريبياً ينتظرك',y:'مصلحة الضرائب (IRS) ومكاتب الضرائب في الولايات لا ترسل روابط في رسائل لاستلام استرداد. تحقق من استردادك على '+AI('irs.gov')+' أو موقع ضرائب ولايتك بكتابة العنوان بنفسك.'},
+ points:{t:'يقول إن نقاط المكافآت ستنتهي قريباً',y:'الرسائل عن نقاط ستنتهي مع رابط حيلة شائعة لسرقة البيانات. تحقق من نقاطك في تطبيق البنك أو المتجر نفسه.'},
+ loan:{t:'يقول إنه تمت الموافقة على قرض لم تطلبه',y:'الموافقة المفاجئة على قرض تنتهي غالباً بطلب «رسوم مقدمة». المقرضون الحقيقيون لا يأخذون رسوماً قبل إعطائك القرض.'},
+ utility:{t:'يقول إن الكهرباء أو الماء أو الغاز سيُقطع عنك',y:'شركات الخدمات ترسل إشعاراً مكتوباً أولاً، ولا تطلب الدفع الفوري ببطاقات هدايا أو تطبيق أو رابط. اتصل بالرقم المكتوب على فاتورتك.'},
+ medicare:{t:'الرسالة عن Medicare أو أدوات طبية مجانية',y:'برنامج Medicare لا يتصل ولا يرسل رسائل ليسأل عن رقمك أو ليعرض أجهزة أو فحوصاً مجانية. اتصل بنفسك على '+AI('1-800-MEDICARE')+' أو ادخل إلى '+AI('medicare.gov')+'.'},
+ boss:{t:'طلب خدمة غريب، ربما من «مدير» أو صديق',y:'ينتحل المحتالون شخصية مدير أو إمام أو صديق «في اجتماع» يحتاج خدمة سريعة، غالباً شراء بطاقات هدايا. اتصل بالشخص على رقم تعرفه وتأكد.'},
+ notmine:{t:'يقول إنه تم خصم مبلغ منك مقابل شيء لم تشتره',y:'الفواتير والإيصالات المزيفة تريد أن تخاف وتتصل بـ«خدمة العملاء» الخاصة بهم. تحقق من حسابك في التطبيق أو الموقع الحقيقي بدلاً من ذلك.'},
+ qr:{t:'يطلب منك مسح رمز QR',y:'رمز QR رابط مخفي. يضع المحتالون رموزاً مزيفة على عدادات المواقف وفي الرسائل. اكتب عنوان الموقع بنفسك بدلاً من ذلك.'},
+ newnum:{t:'من رقم جديد يقول إنه شخص تعرفه',y:'قبل أن ترد أو ترسل أي شيء، تأكد من الشخص على الرقم الذي عندك من قبل.'},
+ rental:{t:'صاحب البيت لا يستطيع أن يريك المكان شخصياً',y:'إعلانات الإيجار المزيفة تستخدم صور بيوت حقيقية. «المالك» دائماً مسافر ويطلب عربوناً قبل أن ترى البيت من الداخل. لا تدفع قبل أن تدخل البيت وتتأكد من هو المالك.'},
+ pet:{t:'يبيع حيواناً لا يمكنك رؤيته شخصياً',y:'محتالو الحيوانات الأليفة يستخدمون صوراً مسروقة، ثم يضيفون رسوم «شحن» أو «قفص» أو «تأمين». شاهد الحيوان شخصياً أو بمكالمة فيديو قبل أن تدفع أي شيء.'},
+ onlypay:{t:'يقبل فقط دفعاً لا يمكن استرجاعه',y:'البائعون الصادقون يقبلون طرق دفع عادية تحمي المشتري. عبارة «Zelle أو Cash App أو بطاقات هدايا فقط» من شخص غريب علامة شائعة على بيع مزيف.'},
+ fee:{t:'يطلب رسوماً قبل أن تحصل على شيء',y:'دفع رسوم لاستلام جائزة أو منحة أو قرض أو وظيفة أو استرداد هو الاحتيال نفسه. الأشياء الحقيقية لا تطلب رسوماً لاستلامها.'},
+ invoice:{t:'فاتورة أو تجديد اشتراك مفاجئ مع رقم هاتف',y:'الفواتير المزيفة باسم «Norton» أو «Geek Squad» أو «PayPal» أو «Amazon» تريد أن تتصل لاسترداد المال. من يرد سيحاول الدخول إلى جهازك أو بنكك. تحقق من حسابك على الموقع الحقيقي بدلاً من ذلك.'},
+ payroll:{t:'يطلب تغيير بيانات الراتب أو الإيداع المباشر',y:'يرسل المجرمون رسائل مزيفة باسم «الموارد البشرية» أو «الرواتب» لسرقة الرواتب. تأكد من قسم الموارد البشرية شخصياً أو برقم تعرفه قبل تغيير أي شيء.'},
+ charity:{t:'يطلب تبرعات عبر تطبيق دفع',y:'الجمعيات الخيرية الحقيقية لها موقعها الخاص وتعطي إيصالات. نداءات الكوارث التي تطلب Cash App أو Zelle أو بطاقات هدايا أو عملات رقمية احتيال شائع. تبرع عبر جمعية تعرفها.'},
+ remote:{t:'يريد منك تثبيت برنامج تحكم عن بعد',y:'برامج مثل AnyDesk أو TeamViewer تسمح لشخص غريب بالتحكم في جهازك وحساباتك البنكية. فرق الدعم الحقيقية لا تتصل بك فجأة لتطلب ذلك.'},
+ sext:{t:'يدّعي أن لديه فيديو محرجاً لك',y:'رسائل الابتزاز هذه تُرسل لملايين الناس، وغالباً لا يوجد عندهم شيء. لا ترد ولا تدفع.'},
+ crypto:{t:'يطلب عملات رقمية أو جهاز بيتكوين',y:'المحتالون وحدهم يطلبون الدفع بالعملات الرقمية أو وضع نقود في جهاز بيتكوين. بعد الإرسال يضيع المال.'},
+ gift:{t:'يطلب الدفع ببطاقات هدايا',y:'لا توجد شركة أو بنك أو جهة حكومية حقيقية تقبل الدفع ببطاقات الهدايا. من يطلب أرقام بطاقة هدايا محتال.'},
+ secret:{t:'يطلب معلومات خاصة',y:'البنوك والشركات الحقيقية لا تطلب كلمة المرور أو الرقم السري أو رقم الضمان الاجتماعي أو الرموز التي ترسلها لك. من يطلب الرمز يحاول الدخول إلى حسابك.'},
+ wire:{t:'يطلب تحويل مال أو إرسال نقود',y:'المال المرسل بالحوالة والنقود المسلّمة لمندوب أو المرسلة بالبريد يكاد يكون مستحيلاً استرجاعها. لهذا يطلبها المحتالون.'},
+ threat:{t:'يهددك',y:'الكلام عن الاعتقال أو القضايا أو إيقاف حسابك هدفه تخويفك لتتصرف بسرعة. الشرطة والجهات الحكومية لا تهدد الناس برسائل أو مكالمات.'},
+ delivery:{t:'يقول إن هناك مشكلة في طرد',y:'رسائل التوصيل المزيفة من أكثر أنواع الاحتيال شيوعاً. شركات الشحن لا ترسل رابطاً لدفع رسوم أو تصحيح العنوان. تتبّع الطرد في تطبيق شركة الشحن أو موقعها.'},
+ toll:{t:'يقول إن عليك رسوم طريق غير مدفوعة',y:'تحذّر FTC من أن رسائل رسوم الطرق هذه احتيال في أغلب الأحيان. تحقق من حسابك بكتابة موقع جهة رسوم الطرق بنفسك.'},
+ prize:{t:'يقول إنك ربحت شيئاً',y:'إذا لم تشارك، فلم تربح. الجوائز الحقيقية لا تطلب منك أبداً دفع رسوم أو إعطاء بيانات بنكية لاستلامها.'},
+ family:{t:'يقول إنه من العائلة برقم جديد أو في ورطة',y:'يتظاهر المحتالون بأنهم حفيد أو قريب في أزمة. اتصل بالشخص على الرقم الذي عندك، أو بقريب آخر، قبل أن ترسل أي شيء.'},
+ invest:{t:'يعد بأرباح سهلة من الاستثمار',y:'الأرباح المضمونة أو العالية جداً علامة احتيال الاستثمار، وهو أكثر أنواع الاحتيال تكلفة. الاستثمار الحقيقي لا يعدك أبداً بأنك لن تخسر.'},
+ job:{t:'يعرض مالاً سهلاً مقابل عمل بسيط',y:'عروض العمل التي لم تتقدم لها، وتدفع كثيراً مقابل الإعجاب بالفيديوهات أو تقييم المنتجات، احتيال «مهام». في النهاية يطلبون منك دفع مال «لفتح» أرباحك. لا تدفع أبداً لتحصل على مال.'},
+ recovery:{t:'يعرض استرجاع مال ضاع منك',y:'من خسروا مالاً في احتيال يستهدفهم كثيراً محتالون جدد باسم خدمات «الاسترداد». الجهات الحقيقية لا تأخذ رسوماً لإعادة أموالك.'},
+ overpay:{t:'يقول إنه دفع لك زيادة ويطلب أن تعيد الفرق',y:'في احتيال الدفع الزائد تُرفض الدفعة الأولى لاحقاً، والمال الذي أعدته كان مالك. انتظر حتى يؤكد بنكك أي دفعة قبل أن تعيد شيئاً.'},
+ tech:{t:'يقول إن جهازك مصاب أو إنه تم خصم مبلغ منك',y:'تحذيرات الفيروسات المزيفة وفواتير التجديد المزيفة تريد أن تتصل بـ«الدعم». مايكروسوفت وآبل والمتاجر لا تتصل بك لإصلاح جهازك.'},
+ p2p:{t:'يطلب الدفع عبر تطبيق دفع',y:'الدفع عبر Zelle أو Cash App أو Venmo مثل النقد، ويصعب التراجع عنه. استخدمها فقط مع أشخاص تعرفهم جيداً.'},
+ fraud:{t:'تنبيه عن «عملية مشبوهة»',y:'البنوك الحقيقية ترسل هذه التنبيهات أيضاً، ولهذا يقلدها المحتالون. لا تستخدم أي رقم أو رابط في الرسالة. اتصل بالرقم الموجود خلف بطاقتك.'},
+ verify:{t:'يطلب منك «تأكيد» أو «تحديث» حسابك',y:'رسائل التصيد تطلب تأكيد بياناتك عبر رابطها. افتح تطبيق الشركة أو اكتب عنوان موقعها بنفسك بدلاً من ذلك.'},
+ secrecy:{t:'يطلب منك إبقاء الأمر سراً',y:'يطلب المحتالون ألا تخبر عائلتك أو بنكك، لأنهم سيكتشفون الاحتيال. تكلم مع شخص تثق به أولاً.'},
+ relief:{t:'يعرض مالاً حكومياً أو إعفاءً من الديون',y:'الجهات الحكومية لا ترسل رسائل ولا تتصل لتوزيع منح، ولا تأخذ أبداً رسوماً مقابل استلامها.'},
+ romance:{t:'فيه علامات احتيال عاطفي',y:'يتظاهر المحتالون بأنهم جنود أو أطباء أو عمال في الخارج، يكسبون ثقتك ويتجنبون مكالمات الفيديو، ثم يحتاجون مالاً لرسوم أو سفر.'},
+ official:{t:'يدّعي أنه الشرطة أو سفارة أو جهة حكومية',y:'ينتحل المحتالون صفة الشرطة والقنصليات والجهات الحكومية، ويقولون غالباً إن هويتك أو جوازك أو حسابك البنكي مرتبط بجريمة. الموظفون الحقيقيون لا يتصلون أو يرسلون رسائل لطلب المال أو البيانات الشخصية. أغلق الخط وابحث عن رقم الجهة بنفسك.'},
+ urgent:{t:'يستعجلك',y:'يستعجلك المحتالون حتى لا تتوقف وتتحقق. الشركات الحقيقية تعطيك وقتاً.'},
+ app:{t:'يريد نقل المحادثة إلى تطبيق آخر',y:'الانتقال إلى واتساب أو تيليجرام يبعدك عن المنصة التي كانت ستحذرك أو تحظر المحتال.'},
+ stranger:{t:'رسالة ودية من شخص غريب',y:'بعض الاحتيالات تبدأ بـ«رقم خطأ» أو تحية مفاجئة، تتحول إلى صداقة، ثم إلى عرض استثمار. الأسلم ألا ترد.'},
+ generic:{t:'لا يذكر اسمك',y:'رسائل «عزيزي العميل» تُرسل لآلاف الناس في وقت واحد. الشركات التي تتعامل معها تعرف اسمك عادة.'},
+ click:{t:'يدفعك للضغط على رابط',y:'لا تضغط. افتح تطبيق الشركة أو اكتب عنوان موقعها بنفسك.'},
+ call:{t:'يطلب منك الاتصال برقم موجود في الرسالة',y:'يضع المحتالون رقمهم في الرسالة. ابحث عن الرقم بنفسك في كشف الحساب أو على بطاقتك أو في الموقع الرسمي.'},
+ ip:{t:'الرابط مجموعة أرقام، وليس اسم موقع',y:'الشركات الحقيقية تستخدم اسم موقعها، لا عنواناً من الأرقام فقط. هذا يخفي من يقف وراء الرابط.'},
+ puny:{t:'الرابط فيه حروف متنكرة',y:'عنوان الموقع فيه رموز خاصة قد تبدو تماماً مثل اسم موقع حقيقي.'},
+ atsign:{t:'الرابط مصنوع لخداع العين',y:'كل ما قبل علامة @ في الرابط يتم تجاهله. الموقع الحقيقي هو الجزء الذي بعدها.'},
+ short:{t:'الرابط مختصر، فلا ترى إلى أين يذهب',y:'الروابط المختصرة تخفي العنوان الحقيقي. نادراً ما ترسلها الشركات في رسائل عن الحسابات أو الدفع.'},
+ tld:a=>({t:'عنوان الموقع له نهاية غير معتادة',y:'نهايات مثل '+AI('.'+a.tld)+' رخيصة ومنتشرة بين المحتالين. الشركات الكبيرة والجهات الحكومية تستخدم عناوين تعرفها، مثل '+AI('.com')+' أو '+AI('.gov')+'.'}),
+ fakename:a=>({t:'الرابط يكتب اسم شركة بشكل خاطئ',y:'العنوان يقلد اسم '+AN(a.b)+' بتبديل حروف أو أرقام. هذا موقع مزيف مصنوع ليبدو حقيقياً.'}),
+ lookalike:a=>({t:'الرابط يتظاهر بأنه موقع '+AN(a.b),y:'يستخدم اسم '+AN(a.b)+' لكن الموقع في الحقيقة هو '+AI(a.r)+'. الموقع الحقيقي لـ'+AN(a.b)+' هو '+AI(a.real)+'.'}),
+ mismatch:a=>({t:'يقول إنه من '+AN(a.b)+'، لكن الرابط يذهب إلى مكان آخر',y:'الرسالة تذكر '+AN(a.b)+' لكن الرابط يذهب إلى '+AI(a.r)+'، وليس إلى '+AI(a.real)+'.'}),
+ govlink:a=>({t:'يقول إنه من جهة حكومية، لكن الرابط ليس موقع '+AI('.gov'),y:'مواقع الحكومة الأمريكية تنتهي بـ'+AI('.gov')+'. هذا الرابط يذهب إلى '+AI(a.r)+'.'}),
+ fakesender:a=>({t:'عنوان البريد يكتب اسم شركة بشكل خاطئ',y:'عنوان المرسل يقلد اسم '+AN(a.b)+' بتبديل حروف أو أرقام.'}),
+ lookalikesender:a=>({t:'هذا البريد ليس فعلاً من '+AN(a.b),y:'يستخدم اسم '+AN(a.b)+' لكنه أُرسل من '+AI(a.r)+'. '+AN(a.b)+' يرسل البريد من '+AI(a.real)+'.'}),
+ freemail:a=>({t:'يدّعي أنه شركة أو جهة حكومية لكنه يستخدم بريداً مجانياً',y:'المرسل عنوان شخصي على '+AI(a.r)+'. الشركات والجهات الحكومية الحقيقية ترسل البريد من نطاقها الخاص.'}),
+ intlcode:a => a.code === '+222'
+  ? {t:'فيه رقم هاتف بمفتاح الدولة '+AI('+222')+'، وهو في غرب أفريقيا', y:'تحذّر لجنة الاتصالات الفيدرالية (FCC) من مكالمات في آخر الليل بمفتاح الدولة '+AI('+222')+'. هذا رقم دولي، والاتصال به قد يكلفك مالاً. لا تعاود الاتصال بأرقام لا تعرفها.'}
+  : {t:'فيه رقم هاتف بمفتاح منطقة '+AI(a.code)+' ('+place(a.code, 'ar', true)+')', y:'مفتاح المنطقة '+AI(a.code)+' يبدو كرقم أمريكي، لكنه رقم دولي. تحذّر FTC من مكالمات «الرنة الواحدة» الاحتيالية من هذه المفاتيح، وكثير منها من منطقة الكاريبي. الاتصال به قد يكلفك مالاً. لا تعاود الاتصال بأرقام لا تعرفها.'},
+ hdrfail: a => ({t:'البريد فشل في الفحوص التي تبيّن من أرسله فعلاً', y:'البيانات المخفية تُظهر أنه فشل في '+a.which.map(AI).join(' و')+'. هذه الفحوص تؤكد أن البريد جاء فعلاً من العنوان المكتوب في سطر «From» (المرسل). الفشل يعني غالباً أن شخصاً ينتحل صفة هذا المرسل.'}),
+ hdrweak: a => ({t:'أحد فحوص المرسل لم ينجح تماماً', y:'البيانات المخفية تُظهر نتيجة ضعيفة في '+a.which.map(AI).join(' و')+'. هذا يحدث أيضاً لرسائل حقيقية، فهو وحده علامة صغيرة.'}),
+ hdrreply: a => ({t:'الردود ستذهب إلى عنوان مختلف', y:'جاء البريد من '+AI(a.from)+'، لكن إذا رددت سيذهب ردك إلى '+AI(a.reply)+'. يفعل المحتالون ذلك ليصل ردك إليهم.'}),
+ hdrbrand: a => ({t:'اسم المرسل يقول '+AN(a.b)+'، لكن عنوان البريد مختلف', y:'الاسم الظاهر هو '+AN(a.b)+'، لكن البريد جاء من '+AI(a.d)+'. '+AN(a.b)+' يرسل البريد من '+AI(a.real)+'. أي شخص يستطيع كتابة أي اسم في سطر «From» (المرسل).'}),
+ hdrreturn: a => ({t:'الرسائل التي لم تصل تعود إلى عنوان مختلف', y:'النسخ التي لم تصل تذهب إلى '+AI(a.ret)+'، وليس إلى '+AI(a.from)+'. خدمات البريد الجماعي تفعل ذلك كثيراً، فهو وحده غالباً لا بأس به.'}),
+ idn: {t:'اسم الموقع فيه حروف ليست من الأبجدية الإنجليزية', y:'كثير من المواقع الحقيقية بلغات أخرى تُكتب هكذا. فقط تأكد أن هذا هو الاسم الذي تتوقعه. وحده علامة صغيرة.'},
+ script: {t:'هذا ليس عنوان موقع عادياً', y:'الروابط التي تبدأ بـ«javascript:» أو «data:» لا تذهب إلى موقع. قد تشغّل كوداً مخفياً أو تعرض صفحة مزيفة على شاشتك مباشرة.'},
+ brandpath: a => ({t:'الرابط يذكر '+AN(a.b)+'، لكنه يذهب إلى موقع آخر', y:'هذا الرابط يذهب في الحقيقة إلى '+AI(a.r)+'. وجود اسم '+AN(a.b)+' في باقي الرابط لا يجعله موقع تلك الشركة.'}),
+ http: {t:'الرابط غير آمن ويبدو كصفحة دخول أو دفع', y:'يبدأ بـ'+AI('http')+' وليس '+AI('https')+'. صفحات الدخول والدفع تستخدم عادة '+AI('https')+'. وحده علامة صغيرة.'},
+ odd: {t:'اسم الموقع طويل جداً أو يبدو عشوائياً', y:'كثيراً ما يستخدم المحتالون أسماء طويلة أو عشوائية يمكن إنشاؤها بسرعة. وحده علامة صغيرة.'}
+};
+const HN = b => ({'the IRS':'IRS (biwo taks Ozetazini)','Social Security':'Sekirite Sosyal (Social Security)'})[b] || b;
+const HT = {
+ safeacct:{t:'Li mande w deplase lajan w nan yon kont “an sekirite”',y:'Pa gen okenn vrè bank, biwo gouvènman oswa polisye ki mande w deplase lajan w pou pwoteje l. Se toujou yon eskwokri.'},
+ ticket:{t:'Li di ou dwe yon kontravansyon oswa yon amann DMV',y:'FTC avèti mesaj sou kontravansyon an reta, amann DMV oswa lisans sispann se eskwokri. Tribinal ak DMV pa mande w peye pa yon lyen nan mesaj. Tcheke ak DMV oswa tribinal eta w la nan yon nimewo ou deja konnen.'},
+ upgrade:{t:'Li di yon peman bloke jiskaske ou chanje kont ou oswa peye yon frè',y:'Fo imèl “aplikasyon peman” di lajan an bloke jiskaske ou pase nan yon kont biznis oswa ou ranbouse yon achtè. Zelle, Venmo ak Cash App pa mache konsa. Tcheke balans ou nan vrè aplikasyon an.'},
+ buyer:{t:'Li gen siy yon fo achtè',y:'Fo achtè ofri plis pase sa ou mande, yo pa ka rankontre w, yo voye yon lòt moun vin pran bagay la, oswa yo mande yon kòd pou “pwouve ou se yon vrè moun”. Rankontre an pèsòn epi pran lajan kach, oswa sèvi ak peman sou sit la menm.'},
+ taxref:{t:'Li di gen yon ranbousman taks k ap tann ou',y:'IRS ak biwo taks eta yo pa voye lyen nan mesaj pou w resevwa yon ranbousman. Tcheke ranbousman w sou irs.gov oswa sou sit taks eta w la, ou menm tape adrès la.'},
+ points:{t:'Li di pwen rekonpans ou yo pral ekspire',y:'Mesaj sou pwen k ap ekspire ak yon lyen se yon ke trik pou vòlè enfòmasyon. Tcheke pwen ou yo nan aplikasyon bank ou oswa magazen an menm.'},
+ loan:{t:'Li di yo apwouve yon prè ou pa t mande',y:'Yon prè apwouve san ou pa t mande souvan fini ak yon “frè davans”. Vrè moun ki prete lajan pa mande frè anvan yo ba w prè a.'},
+ utility:{t:'Li di yo pral koupe kouran, dlo oswa gaz ou',y:'Konpayi sèvis yo voye yon avi alekri anvan, epi yo pa mande peman touswit ak kat kado, aplikasyon oswa lyen. Rele nimewo ki sou bòdwo w la.'},
+ medicare:{t:'Se sou Medicare oswa bagay medikal gratis',y:'Medicare pa rele, pa voye tèks ni imèl pou mande nimewo w oswa pou ofri w aparèy oswa tès gratis. Ou menm rele 1-800-MEDICARE oswa ale sou medicare.gov.'},
+ boss:{t:'Se yon demann sèvis ki dwòl, petèt nan men yon “bòs” oswa yon zanmi',y:'Eskwo yo fè tankou yon bòs, yon pastè oswa yon zanmi ki “nan reyinyon” epi ki bezwen yon ti sèvis vit, souvan achte kat kado. Rele moun nan nan yon nimewo ou konnen pou w verifye.'},
+ notmine:{t:'Li di yo debite w pou yon bagay ou pa t achte',y:'Fo fakti ak fo resi vle fè w pè pou w rele “sèvis kliyan” pa yo. Pito tcheke kont ou nan vrè aplikasyon an oswa sou vrè sit la.'},
+ qr:{t:'Li mande w eskane yon kòd QR',y:'Yon kòd QR se yon lyen kache. Eskwo yo mete fo kòd sou pakmèt ak nan mesaj. Pito ou menm tape adrès sit la.'},
+ newnum:{t:'Li soti nan yon nouvo nimewo epi li di se yon moun ou konnen',y:'Anvan ou reponn oswa voye anyen, verifye ak moun nan nan nimewo ou te genyen deja a.'},
+ rental:{t:'Mèt kay la pa ka montre w kay la an pèsòn',y:'Fo anons lokasyon sèvi ak foto vrè kay. “Mèt kay la” toujou lwen epi li mande yon depo anvan ou wè anndan kay la. Pa peye anyen anvan ou antre anndan epi verifye kiyès ki mèt li.'},
+ pet:{t:'Li vann yon bèt ou pa ka wè an pèsòn',y:'Eskwo ti chen yo sèvi ak foto yo vòlè, epi yo ajoute frè “transpò”, “kaj” oswa “asirans”. Gade bèt la an pèsòn oswa nan yon apèl videyo anvan ou peye anyen.'},
+ onlypay:{t:'Li aksepte sèlman peman ou pa ka anile',y:'Vandè onèt aksepte peman nòmal ki pwoteje achtè a. “Zelle, Cash App oswa kat kado sèlman” nan men yon moun ou pa konnen se yon siy fo vant.'},
+ fee:{t:'Li mande yon frè anvan ou resevwa yon bagay',y:'Peye yon frè pou resevwa yon pri, yon sibvansyon, yon prè, yon travay oswa yon ranbousman se eskwokri a menm. Vrè bagay pa janm mande frè pou w resevwa yo.'},
+ invoice:{t:'Se yon fakti oswa yon renouvèlman ou pa t atann ak yon nimewo telefòn',y:'Fo fakti “Norton”, “Geek Squad”, “PayPal” oswa “Amazon” vle pou w rele pou yon ranbousman. Moun ki reponn nan ap eseye antre nan òdinatè w oswa nan bank ou. Pito tcheke kont ou sou vrè sit la.'},
+ payroll:{t:'Li mande w chanje enfòmasyon pou salè w oswa depo dirèk',y:'Kriminèl voye fo imèl “resous imen” oswa “pewòl” pou vòlè salè. Verifye ak resous imen an pèsòn oswa nan yon nimewo ou konnen anvan ou chanje anyen.'},
+ charity:{t:'Li mande don pa yon aplikasyon peman',y:'Vrè òganizasyon charitab gen pwòp sit pa yo epi yo bay resi. Apèl pou katastwòf ki mande Cash App, Zelle, kat kado oswa kripto se yon eskwokri komen. Bay don nan yon òganizasyon ou deja konnen.'},
+ remote:{t:'Li vle ou enstale yon aplikasyon pou kontwole aparèy ou a distans',y:'Aplikasyon tankou AnyDesk oswa TeamViewer kite yon etranje kontwole òdinatè w ak kont bank ou. Vrè sèvis sipò pa kontakte w konsa pou mande sa.'},
+ sext:{t:'Li di yo gen yon videyo ki ka fè w wont',y:'Imèl chantaj sa yo ale bay plizyè milyon moun. Prèske toujou yo pa gen anyen. Pa reponn epi pa peye.'},
+ crypto:{t:'Li mande kripto oswa yon machin Bitcoin',y:'Se sèlman eskwo ki mande w peye ak kripto oswa mete lajan kach nan yon machin Bitcoin. Yon fwa ou voye l, li pèdi.'},
+ gift:{t:'Li mande w peye ak kat kado',y:'Pa gen okenn vrè biznis, bank oswa biwo gouvènman ki aksepte peman ak kat kado. Nenpòt moun ki mande nimewo kat kado se yon eskwo.'},
+ secret:{t:'Li mande enfòmasyon prive',y:'Vrè bank ak konpayi pa mande modpas ou, PIN ou, nimewo Sekirite Sosyal ou oswa kòd yo voye ba ou. Moun ki mande kòd la ap eseye antre nan kont ou.'},
+ wire:{t:'Li mande w fè yon transfè lajan oswa voye lajan kach',y:'Lajan ou transfere ak lajan kach ou bay yon kourye oswa voye pa lapòs prèske enposib pou jwenn tounen. Se pou sa eskwo yo mande l.'},
+ threat:{t:'Li menase w',y:'Pale sou arestasyon, pwosè oswa fèmen kont ou se pou fè w pè pou w aji vit. Polis ak biwo gouvènman pa menase moun pa tèks, imèl oswa telefòn.'},
+ delivery:{t:'Li di gen yon pwoblèm ak yon pake',y:'Fo mesaj livrezon se youn nan eskwokri ki pi komen. Konpayi livrezon pa voye lyen pou w peye yon frè oswa korije adrès ou. Swiv pake a nan aplikasyon oswa sit konpayi livrezon an menm.'},
+ toll:{t:'Li di ou dwe yon peyaj wout',y:'FTC avèti mesaj peyaj sa yo prèske toujou se eskwokri. Tcheke kont peyaj ou, ou menm tape sit ajans peyaj ou a.'},
+ prize:{t:'Li di ou genyen yon bagay',y:'Si ou pa t patisipe, ou pa genyen. Vrè pri pa janm mande w peye yon frè oswa bay enfòmasyon bank pou w resevwa l.'},
+ family:{t:'Li di se yon fanmi ak yon nouvo nimewo oswa ki nan pwoblèm',y:'Eskwo yo fè tankou se yon pitit pitit oswa yon lòt fanmi ki nan pwoblèm. Rele moun nan nan nimewo ou genyen deja a, oswa yon lòt fanmi, anvan ou voye anyen.'},
+ invest:{t:'Li pwomèt lajan fasil nan envestisman',y:'Pwofi garanti oswa pwofi ki twò wo se siy eskwokri envestisman, kalite ki koute pi chè a. Vrè envestisman pa janm pwomèt ou p ap pèdi.'},
+ job:{t:'Li ofri lajan fasil pou yon travay senp',y:'Òf travay ou pa t aplike pou yo, ki peye anpil pou like videyo oswa bay nòt pwodwi, se eskwokri “tach”. Nan fen yo mande w peye pou “debloke” lajan ou fè. Pa janm peye pou resevwa lajan.'},
+ recovery:{t:'Li ofri jwenn lajan ou te pèdi tounen',y:'Moun ki te pèdi lajan nan yon eskwokri souvan vin sib fo sèvis “rekiperasyon”. Vrè ajans pa mande frè pou yo remèt ou lajan w.'},
+ overpay:{t:'Li di yo peye w twòp epi ou dwe voye diferans lan tounen',y:'Nan eskwokri sa a, premye peman an anile apre, e lajan ou te voye tounen an se pa w li te ye. Tann bank ou konfime nenpòt peman anvan ou voye anyen tounen.'},
+ tech:{t:'Li di aparèy ou gen viris oswa yo debite w',y:'Fo avètisman viris ak fo fakti renouvèlman vle pou w rele “sipò”. Microsoft, Apple ak magazen pa kontakte w pou ranje òdinatè w.'},
+ p2p:{t:'Li mande w peye pa yon aplikasyon peman',y:'Peman pa Zelle, Cash App oswa Venmo se tankou lajan kach, li difisil pou anile. Sèvi ak yo sèlman ak moun ou byen konnen.'},
+ fraud:{t:'Se yon alèt “aktivite sispèk”',y:'Vrè bank voye alèt sa yo tou, se pou sa eskwo yo kopye yo. Pa sèvi ak okenn nimewo oswa lyen ki nan mesaj la. Rele nimewo ki dèyè kat ou.'},
+ verify:{t:'Li mande w “verifye” oswa “mete ajou” kont ou',y:'Mesaj pou vòlè enfòmasyon mande w konfime done ou pa lyen pa yo. Pito louvri aplikasyon konpayi an oswa ou menm tape adrès sit li.'},
+ secrecy:{t:'Li mande w kenbe sa an sekrè',y:'Eskwo yo di w pa di fanmi w ni bank ou anyen, paske yo ta wè se yon eskwokri. Pale ak yon moun ou fè konfyans anvan.'},
+ relief:{t:'Li ofri lajan gouvènman oswa èd pou dèt',y:'Biwo gouvènman pa voye tèks ni rele pou bay sibvansyon, epi yo pa janm mande frè pou w resevwa youn.'},
+ romance:{t:'Li gen siy yon eskwokri damou',y:'Eskwo ki fè tankou yo se sòlda, doktè oswa travayè lòt bò dlo genyen konfyans ou, evite apèl videyo, epi apre sa yo bezwen lajan pou frè oswa vwayaj.'},
+ official:{t:'Li di se polis, yon anbasad oswa yon biwo gouvènman',y:'Eskwo yo fè tankou se polis, konsila ak biwo gouvènman, epi souvan yo di kat idantite w, paspò w oswa kont bank ou mele nan yon krim. Vrè ofisyèl pa rele ni ekri pou mande lajan oswa enfòmasyon pèsonèl. Rakwoche epi ou menm chèche nimewo biwo a.'},
+ urgent:{t:'Li prese w',y:'Eskwo yo prese w pou w pa kanpe tcheke. Vrè konpayi ba w tan.'},
+ app:{t:'Li vle mennen konvèsasyon an nan yon lòt aplikasyon',y:'Ale sou WhatsApp oswa Telegram retire w sou platfòm ki ta ka avèti w oswa bloke eskwo a.'},
+ stranger:{t:'Se yon mesaj janti nan men yon etranje',y:'Gen eskwokri ki kòmanse ak yon “move nimewo” oswa yon bonjou sanzatann, ki vin tounen amitye, epi apre sa yon pwopozisyon envestisman. Pi bon bagay se pa reponn.'},
+ generic:{t:'Li pa sèvi ak non w',y:'Mesaj “Chè kliyan” yo ale bay plizyè milye moun an menm tan. Konpayi ou fè biznis avè yo konn non w nòmalman.'},
+ click:{t:'Li pouse w peze yon lyen',y:'Pa peze. Louvri aplikasyon konpayi an oswa ou menm tape adrès sit li.'},
+ call:{t:'Li mande w rele yon nimewo ki nan mesaj la',y:'Eskwo yo mete pwòp nimewo pa yo nan mesaj la. Chèche nimewo a ou menm sou yon relve, sou kat ou oswa sou sit ofisyèl la.'},
+ ip:{t:'Lyen an se yon pakèt chif, se pa non yon sit',y:'Vrè konpayi sèvi ak non sit yo, pa ak yon adrès ki fèt ak chif sèlman. Sa kache kiyès ki dèyè lyen an.'},
+ puny:{t:'Lyen an gen lèt ki degize',y:'Adrès sit la gen karaktè espesyal ki ka sanble egzakteman ak non yon vrè sit.'},
+ atsign:{t:'Lyen an fèt pou twonpe je w',y:'Nan yon lyen, tout sa ki anvan siy @ la pa konte. Vrè sit la se pati ki apre l la.'},
+ short:{t:'Lyen an kout, kidonk ou pa ka wè kote l ale',y:'Lyen kout kache vrè adrès la. Konpayi raman voye yo nan mesaj sou kont oswa peman.'},
+ tld:a=>({t:'Adrès sit la gen yon fen ki pa nòmal',y:'Fen tankou .'+a.tld+' pa koute chè e eskwo yo renmen yo. Gwo konpayi ak biwo gouvènman sèvi ak adrès ou ta rekonèt, tankou .com oswa .gov.'}),
+ fakename:a=>({t:'Lyen an ekri non yon konpayi mal',y:'Adrès la imite '+HN(a.b)+' ak lèt oswa chif yo chanje. Se yon fo sit yo fè pou l sanble vre.'}),
+ lookalike:a=>({t:'Lyen an fè kòmsi se sit '+HN(a.b),y:'Li sèvi ak non '+HN(a.b)+' men vrè sit la se '+a.r+'. Vrè sit '+HN(a.b)+' se '+a.real+'.'}),
+ mismatch:a=>({t:'Li di li soti nan '+HN(a.b)+', men lyen an ale yon lòt kote',y:'Mesaj la nonmen '+HN(a.b)+' men lyen an ale sou '+a.r+', pa sou '+a.real+'.'}),
+ govlink:a=>({t:'Li di li soti nan yon biwo gouvènman, men lyen an pa yon sit .gov',y:'Sit gouvènman Ozetazini fini ak .gov. Lyen sa a ale sou '+a.r+'.'}),
+ fakesender:a=>({t:'Adrès imèl la ekri non yon konpayi mal',y:'Adrès moun ki voye l la imite '+HN(a.b)+' ak lèt oswa chif yo chanje.'}),
+ lookalikesender:a=>({t:'Imèl sa a pa vrèman soti nan '+HN(a.b),y:'Li sèvi ak non '+HN(a.b)+' men yo voye l soti nan '+a.r+'. '+HN(a.b)+' voye imèl soti nan '+a.real+'.'}),
+ freemail:a=>({t:'Li di se yon konpayi oswa yon biwo gouvènman, men li sèvi ak yon imèl gratis',y:'Moun ki voye l la gen yon adrès pèsonèl '+a.r+'. Vrè konpayi ak biwo gouvènman voye imèl soti nan pwòp domèn pa yo.'}),
+ intlcode:a => a.code === '+222'
+  ? {t:'Li gen yon nimewo telefòn ak kòd peyi +222, ki nan Lafrik de Lwès', y:'FCC avèti sou apèl ta nan nwit ak kòd peyi +222. Se yon nimewo entènasyonal, kidonk si w rele l tounen sa ka koute w lajan. Pa rele nimewo ou pa konnen tounen.'}
+  : {t:'Li gen yon nimewo telefòn ak kòd zòn ' + a.code + ' (' + place(a.code, 'ht', true) + ')', y:'Kòd zòn ' + a.code + ' sanble ak yon nimewo Ozetazini, men se yon nimewo entènasyonal. FTC avèti sou eskwokri “yon sèl kout sonnen” ki soti nan kòd sa yo, souvan nan Karayib la. Si w rele l tounen sa ka koute w lajan. Pa rele nimewo ou pa konnen tounen.'},
+ hdrfail: a => ({t: 'Imèl la pa pase tès ki montre kiyès ki vrèman voye l', y: 'Done kache yo montre li pa pase ' + a.which.join(' ak ') + '. Tès sa yo konfime imèl la vrèman soti nan adrès ki nan liy “From” (moun ki voye l) la. Lè li pa pase, souvan sa vle di yon moun ap fè kòmsi se moun sa a.'}),
+ hdrweak: a => ({t: 'Youn nan tès moun ki voye l la pa pase nèt', y: 'Done kache yo montre yon rezilta fèb pou ' + a.which.join(' ak ') + '. Sa rive vrè imèl tou, kidonk pou kont li se yon ti siy sèlman.'}),
+ hdrreply: a => ({t: 'Repons yo ap ale nan yon lòt adrès', y: 'Imèl la soti nan ' + a.from + ', men si ou reponn, repons ou ap ale nan ' + a.reply + '. Eskwo yo fè sa pou repons ou rive jwenn yo.'}),
+ hdrbrand: a => ({t: 'Non moun ki voye l la di ' + HN(a.b) + ', men adrès imèl la diferan', y: 'Non ki parèt la se ' + HN(a.b) + ', men imèl la soti nan ' + a.d + '. ' + HN(a.b) + ' voye imèl soti nan ' + a.real + '. Nenpòt moun ka ekri nenpòt non nan liy “From” (moun ki voye l) la.'}),
+ hdrreturn: a => ({t: 'Imèl ki pa rive yo retounen nan yon lòt adrès', y: 'Kopi ki pa rive yo ale nan ' + a.ret + ', pa nan ' + a.from + '. Sèvis imèl an mas fè sa souvan, kidonk pou kont li sa nòmal anjeneral.'}),
+ idn: {t:'Non sit la gen lèt ki pa nan alfabè anglè a', y:'Anpil vrè sit nan lòt lang ekri konsa. Jis asire w se non ou t ap tann nan. Pou kont li se yon ti siy.'},
+ script: {t:'Sa a se pa yon adrès sit nòmal', y:'Lyen ki kòmanse ak “javascript:” oswa “data:” pa mennen sou yon sit. Yo ka fè yon kòd kache mache oswa montre yon fo paj dirèkteman sou ekran w.'},
+ brandpath: a => ({t:'Lyen an nonmen '+HN(a.b)+', men li ale sou yon lòt sit', y:'An reyalite lyen sa a ale sou '+a.r+'. Non '+HN(a.b)+' pi lwen nan lyen an pa fè l tounen sit konpayi sa a.'}),
+ http: {t:'Lyen an pa an sekirite epi li sanble yon paj pou konekte oswa peye', y:'Li kòmanse ak http, pa https. Paj pou konekte ak peye sèvi ak https nòmalman. Pou kont li se yon ti siy.'},
+ odd: {t:'Non sit la twò long oswa li sanble o aza', y:'Eskwo yo souvan sèvi ak non long oswa an dezòd yo ka kreye vit. Pou kont li se yon ti siy.'}
+};
+// r9a: fake online shops. Signs, not verdicts: a huge "closing" sale, a countdown clock, a discount for paying in a way that
+// can't be undone (or "card payments unavailable"), a free email as the only contact, and a link that puts a well-known
+// brand's name together with shop words (nike-outlet.shop, uggclearance.top) on a site that isn't the brand's. These rules
+// only look for shop words, so ordinary messages give the same result as before. Every gap is bounded.
+const SHOPB = [
+ ['Nike',['nike'],['nike.com']],['Adidas',['adidas'],['adidas.com']],['Coach',['coach'],['coach.com','coachoutlet.com']],
+ ['Kate Spade',['katespade'],['katespade.com','katespadeoutlet.com']],['Michael Kors',['michaelkors'],['michaelkors.com']],
+ ['Pandora',['pandora'],['pandora.net','pandora.com']],['Ray-Ban',['rayban'],['ray-ban.com']],['Lululemon',['lululemon'],['lululemon.com']],
+ ['Crocs',['crocs'],['crocs.com']],['YETI',['yeti'],['yeti.com']],['Stanley',['stanley','stanleycup'],['stanley1913.com','stanleytools.com']],
+ ['Le Creuset',['lecreuset'],['lecreuset.com']],['Dyson',['dyson'],['dyson.com']],['UGG',['ugg'],['ugg.com']],
+ ['Birkenstock',['birkenstock'],['birkenstock.com']],['LEGO',['lego'],['lego.com']],['Skechers',['skechers'],['skechers.com']],
+ ['The North Face',['northface','thenorthface'],['thenorthface.com']],['Patagonia',['patagonia'],['patagonia.com']],['HOKA',['hoka'],['hoka.com']],
+ ['New Balance',['newbalance'],['newbalance.com']],['KitchenAid',['kitchenaid'],['kitchenaid.com']],['Vera Bradley',['verabradley'],['verabradley.com']],
+ ['Target',['target'],['target.com']],['Home Depot',['homedepot'],['homedepot.com']],['Lowe’s',['lowes'],['lowes.com']],
+ ['Macy’s',['macys'],['macys.com']],['Kohl’s',['kohls'],['kohls.com']],['Nordstrom',['nordstrom','nordstromrack'],['nordstrom.com','nordstromrack.com']],
+ ['Sephora',['sephora'],['sephora.com']]
+];
+const SHOPW = 'outlet|outlets|sale|sales|store|stores|shop|shops|shopping|official|discount|discounts|clearance|deal|deals|factory|mall';
+const SHOPIN = new RegExp(SHOPW), SHOPLURES = new RegExp('^(?:' + SHOPW + '|' + LURE + '|us|usa|online|\\d)*$');
+const shopTok = u => !!u && SHOPLURES.test(u) && SHOPIN.test(u);
+// A brand's name with shop words (or on a cheap ending) on a site that isn't the brand's. Reuses the link checks' idea of a
+// name part (kmatch above): the name alone, or joined only to shop or sign-in words, so "archerytargetsupply" doesn't count.
+function shopLook(h, r, tld){
+ if (BRANDS.some(b => b[3].includes(r))) return null;
+ const toks = h.split('.').slice(0, -1).join('.').split(/[.-]/), cheap = TLDS.includes(tld);
+ for (const b of SHOPB.concat(BRANDS.map(x => [x[0], x[2], x[3]]))) {
+  if (b[2].includes(r) || b[2].includes(h)) continue;
+  for (let i = 0; i < toks.length; i++) {
+   const t = toks[i];
+   for (const k of b[1]) {
+    let rest = null;
+    if (t === k) rest = '';
+    else if (k.length >= 3) { const j = t.indexOf(k); if (j >= 0 && SHOPLURES.test(t.slice(0, j)) && SHOPLURES.test(t.slice(j + k.length))) rest = t.slice(0, j) + t.slice(j + k.length); }
+    if (rest == null) continue;
+    if (cheap || SHOPIN.test(rest) || toks.some((u, n) => n !== i && shopTok(u))) return b;
+   }
+  }
+ }
+ return null;
+}
+// a site name that looks like a shop: a shop word in its name, or the .store ending (.shop alone isn't enough: it's also used for prize and reward scams)
+const shopLike = (h, tld) => tld === 'store' || h.split('.').slice(0, -1).join('.').split(/[.-]/).some(shopTok);
+const SHOP_EN = {
+ shopsale: {t:'It promises a huge sale, like a store closing', y:'Fake online shops often say they are closing, or offer 70 to 90% off everything, to rush you. Shop on websites you already know, and look up the shop’s name with the word “scam” before you buy.'},
+ shoptimer: {t:'A countdown clock pushes you to buy right now', y:'Fake shops use countdown clocks so you buy before you check. Take your time: look up the shop’s name with the word “scam” and read reviews first.'},
+ shoppay: {t:'It wants you to pay in a way that’s hard to undo', y:'A discount for paying by bank transfer, Zelle, Cash App, crypto or gift cards, or a claim that card payments are “unavailable”, is a common sign of a fake shop. Money sent that way is hard to get back. Pay with a credit card, so you can ask the card company to reverse the charge if something goes wrong.'},
+ shopname: a => ({t:'The link looks like a '+a.b+' store, but it isn’t '+a.b+'’s website', y:'Fake shops join a famous name with words like “outlet”, “sale” or “official”. This site is really '+a.r+'. To shop with '+a.b+', type its website yourself or use its app.'}),
+ shopmail: {t:'The shop’s only contact is a free email address', y:'Fake shops often give only a Gmail or Outlook address and no street address. Look up the shop’s name with the word “scam” and read reviews before you buy.'}
+};
+Object.assign(LK_EN, {shopname: SHOP_EN.shopname});
+// their texts in the other languages, added to the sign-text tables after the story texts (below), so old keys keep their order
+const SHOP_TR = {};
+SHOP_TR.es = ({
+ shopsale: {t:'Promete una venta enorme, como el cierre de una tienda', y:'Las tiendas falsas en internet muchas veces dicen que van a cerrar, u ofrecen del 70 al 90% de descuento en todo, para apurarle. Compre en sitios web que usted ya conoce, y antes de comprar busque el nombre de la tienda junto con la palabra “estafa”.'},
+ shoptimer: {t:'Un reloj de cuenta regresiva le presiona para comprar ya', y:'Las tiendas falsas usan relojes de cuenta regresiva para que usted compre antes de revisar. Tómese su tiempo: busque el nombre de la tienda junto con la palabra “estafa” y lea opiniones primero.'},
+ shoppay: {t:'Quiere que pague de una forma difícil de deshacer', y:'Un descuento por pagar con transferencia bancaria, Zelle, Cash App, criptomonedas o tarjetas de regalo, o decir que los pagos con tarjeta “no están disponibles”, es una señal común de una tienda falsa. El dinero enviado así es difícil de recuperar. Pague con tarjeta de crédito, así puede pedirle a la compañía de la tarjeta que revierta el cargo si algo sale mal.'},
+ shopname: a => ({t:'El enlace parece una tienda '+deN(a.b)+', pero no es el sitio web '+deN(a.b), y:'Las tiendas falsas juntan un nombre famoso con palabras como “outlet”, “sale” u “official”. En realidad este sitio es '+a.r+'. Para comprar en '+nom(a.b)+', escriba usted mismo su sitio web o use su aplicación.'}),
+ shopmail: {t:'El único contacto de la tienda es un correo gratuito', y:'Las tiendas falsas muchas veces solo dan una dirección de Gmail u Outlook y ninguna dirección física. Busque el nombre de la tienda junto con la palabra “estafa” y lea opiniones antes de comprar.'}
+});
+SHOP_TR.vi = ({
+ shopsale: {t:'Hứa giảm giá cực lớn, như cửa hàng sắp đóng cửa', y:'Các cửa hàng giả trên mạng thường nói sắp đóng cửa, hoặc giảm 70 đến 90% mọi thứ, để hối thúc quý vị. Hãy mua ở những trang web quý vị đã biết, và tìm tên cửa hàng kèm chữ “scam” (lừa đảo) trước khi mua.'},
+ shoptimer: {t:'Đồng hồ đếm ngược thúc quý vị mua ngay', y:'Cửa hàng giả dùng đồng hồ đếm ngược để quý vị mua trước khi kịp kiểm tra. Cứ từ từ: tìm tên cửa hàng kèm chữ “scam” (lừa đảo) và đọc nhận xét trước đã.'},
+ shoppay: {t:'Muốn quý vị trả tiền theo cách khó lấy lại', y:'Giảm giá khi trả bằng chuyển khoản ngân hàng, Zelle, Cash App, tiền mã hóa hay thẻ quà tặng, hoặc nói thanh toán bằng thẻ “tạm ngưng”, là dấu hiệu thường gặp của cửa hàng giả. Tiền gửi theo cách đó rất khó lấy lại. Hãy trả bằng thẻ tín dụng, để nếu có chuyện gì quý vị có thể nhờ công ty thẻ hoàn lại khoản tiền.'},
+ shopname: a => ({t:'Đường link trông như cửa hàng '+VN(a.b)+', nhưng không phải trang web của '+VN(a.b), y:'Cửa hàng giả ghép tên một hãng nổi tiếng với những chữ như “outlet”, “sale” hay “official”. Trang này thật ra là '+a.r+'. Muốn mua hàng của '+VN(a.b)+', hãy tự gõ địa chỉ trang web của họ hoặc dùng ứng dụng của họ.'}),
+ shopmail: {t:'Cửa hàng chỉ có một địa chỉ email miễn phí để liên lạc', y:'Cửa hàng giả thường chỉ cho địa chỉ Gmail hay Outlook, không có địa chỉ cửa hàng. Hãy tìm tên cửa hàng kèm chữ “scam” (lừa đảo) và đọc nhận xét trước khi mua.'}
+});
+SHOP_TR.zh = ({
+ shopsale: {t:'承诺超大折扣，比如说店铺要关门了', y:'假网店常说自己要关门，或全场打一到三折，好让您着急下单。请在您已经熟悉的网站购物，买之前先在网上搜索店名加上“scam”（诈骗）。'},
+ shoptimer: {t:'用倒计时催您马上购买', y:'假网店用倒计时让您来不及核实就下单。不用着急：先搜索店名加上“scam”（诈骗），看看别人的评价。'},
+ shoppay: {t:'要您用很难追回的方式付款', y:'用银行转账、Zelle、Cash App、加密货币或礼品卡付款就给折扣，或者说刷卡付款“暂时不能用”，都是假网店的常见迹象。用这些方式付的钱很难追回。请用信用卡付款，万一出问题，可以请发卡公司撤销这笔费用。'},
+ shopname: a => ({t:'链接看起来像'+ZN(a.b)+'的商店，但不是'+ZN(a.b)+'的网站', y:'假网店会把名牌的名字和“outlet”、“sale”或“official”这类词拼在一起。这个网站其实是'+a.r+'。想买'+ZN(a.b)+'的东西，请自己输入它的网址，或用它的App。'}),
+ shopmail: {t:'商店唯一的联系方式是免费邮箱', y:'假网店常常只留一个Gmail或Outlook邮箱，没有实体地址。买之前请搜索店名加上“scam”（诈骗），看看别人的评价。'}
+});
+SHOP_TR.tl = ({
+ shopsale: {t:'Nangangako ito ng napakalaking sale, gaya ng tindahang magsasara na', y:'Madalas sabihin ng mga pekeng online shop na magsasara na sila, o nag-aalok sila ng 70 hanggang 90% off sa lahat, para madaliin kayo. Bumili sa mga website na kilala na ninyo, at i-search muna ang pangalan ng shop kasama ang salitang “scam” bago bumili.'},
+ shoptimer: {t:'May countdown na nagmamadali sa inyong bumili ngayon din', y:'Gumagamit ang mga pekeng shop ng countdown para bumili kayo bago kayo makapagtiyak. Huwag magmadali: i-search muna ang pangalan ng shop kasama ang salitang “scam” at basahin ang mga review.'},
+ shoppay: {t:'Gusto nitong magbayad kayo sa paraang mahirap bawiin', y:'Ang discount kapag nagbayad sa bank transfer, Zelle, Cash App, crypto o gift cards, o ang pagsasabing “hindi available” ang bayad gamit ang card, ay karaniwang palatandaan ng pekeng shop. Mahirap mabawi ang perang ipinadala sa ganitong paraan. Magbayad gamit ang credit card, para kung may mangyaring mali, puwede ninyong hilingin sa kompanya ng card na ibalik ang singil.'},
+ shopname: a => ({t:'Mukhang tindahan ng '+TN(a.b)+' ang link, pero hindi ito ang website ng '+TN(a.b), y:'Pinagsasama ng mga pekeng shop ang isang sikat na pangalan at mga salitang gaya ng “outlet”, “sale” o “official”. Ang totoo, ang site na ito ay '+a.r+'. Para bumili sa '+TN(a.b)+', kayo mismo ang mag-type ng website nila o gamitin ang app nila.'}),
+ shopmail: {t:'Libreng email address lang ang contact ng shop', y:'Madalas Gmail o Outlook address lang ang ibinibigay ng mga pekeng shop, at walang address ng tindahan. I-search muna ang pangalan ng shop kasama ang salitang “scam” at basahin ang mga review bago bumili.'}
+});
+SHOP_TR.ko = ({
+ shopsale: {t:'가게가 문을 닫는다며 엄청난 할인을 내세웁니다', y:'가짜 온라인 쇼핑몰은 문을 닫는다고 하거나 모든 상품을 70~90% 할인한다며 서두르게 만듭니다. 이미 알고 있는 웹사이트에서 사세요. 사기 전에 가게 이름과 “scam”(사기)을 함께 검색해 보세요.'},
+ shoptimer: {t:'카운트다운 시계로 지금 당장 사라고 재촉합니다', y:'가짜 쇼핑몰은 확인할 틈 없이 사게 하려고 카운트다운 시계를 씁니다. 서두르지 마세요. 먼저 가게 이름과 “scam”(사기)을 함께 검색하고 후기를 읽어 보세요.'},
+ shoppay: {t:'되돌리기 어려운 방법으로 돈을 내라고 합니다', y:'계좌이체, Zelle, Cash App, 암호화폐, 기프트카드로 내면 깎아 준다거나, 카드 결제가 “안 된다”고 하는 것은 가짜 쇼핑몰의 흔한 신호입니다. 이렇게 보낸 돈은 되찾기 어렵습니다. 신용카드로 내세요. 문제가 생기면 카드 회사에 결제를 취소해 달라고 요청할 수 있습니다.'},
+ shopname: a => ({t:'링크가 '+KN(a.b)+' 매장처럼 보이지만, '+KN(a.b)+' 웹사이트가 아닙니다', y:'가짜 쇼핑몰은 유명 브랜드 이름에 “outlet”, “sale”, “official” 같은 말을 붙입니다. 이 사이트의 실제 주소는 '+a.r+' 입니다. '+KN(a.b)+' 제품을 사려면 웹사이트 주소를 직접 입력하거나 그 회사 앱을 쓰세요.'}),
+ shopmail: {t:'쇼핑몰 연락처가 무료 이메일 주소뿐입니다', y:'가짜 쇼핑몰은 Gmail이나 Outlook 주소만 알려 주고 매장 주소는 없는 경우가 많습니다. 사기 전에 가게 이름과 “scam”(사기)을 함께 검색하고 후기를 읽어 보세요.'}
+});
+SHOP_TR.pt = ({
+ shopsale: {t:'Promete uma liquidação enorme, como de loja fechando', y:'Lojas falsas na internet costumam dizer que vão fechar, ou oferecem de 70 a 90% de desconto em tudo, para apressar você. Compre em sites que você já conhece e, antes de comprar, pesquise o nome da loja junto com a palavra “golpe”.'},
+ shoptimer: {t:'Uma contagem regressiva pressiona você a comprar agora', y:'Lojas falsas usam contagem regressiva para você comprar antes de conferir. Vá com calma: pesquise o nome da loja junto com a palavra “golpe” e leia avaliações antes.'},
+ shoppay: {t:'Quer que você pague de um jeito difícil de desfazer', y:'Desconto para pagar por transferência bancária, Zelle, Cash App, criptomoeda ou cartão-presente, ou dizer que o pagamento com cartão está “indisponível”, é um sinal comum de loja falsa. Dinheiro mandado assim é difícil de recuperar. Pague com cartão de crédito, assim você pode pedir à empresa do cartão para cancelar a cobrança se algo der errado.'},
+ shopname: a => ({t:'O link parece uma loja '+deP(a.b)+', mas não é o site '+deP(a.b), y:'Lojas falsas juntam um nome famoso com palavras como “outlet”, “sale” ou “official”. Na verdade, este site é '+a.r+'. Para comprar produtos '+deP(a.b)+', digite o site você mesmo ou use o aplicativo.'}),
+ shopmail: {t:'O único contato da loja é um e-mail gratuito', y:'Lojas falsas muitas vezes só dão um endereço do Gmail ou do Outlook e nenhum endereço físico. Pesquise o nome da loja junto com a palavra “golpe” e leia avaliações antes de comprar.'}
+});
+SHOP_TR.ru = ({
+ shopsale: {t:'Обещает огромную распродажу, например из-за закрытия магазина', y:'Поддельные интернет-магазины часто пишут, что закрываются, или дают скидку 70–90% на всё, чтобы вы поторопились. Покупайте на сайтах, которые вы уже знаете, а перед покупкой поищите в интернете название магазина вместе со словом «мошенники».'},
+ shoptimer: {t:'Таймер обратного отсчёта торопит вас купить прямо сейчас', y:'Поддельные магазины ставят таймер, чтобы вы купили, не успев проверить. Не спешите: поищите название магазина вместе со словом «мошенники» и почитайте отзывы.'},
+ shoppay: {t:'Просит заплатить так, что деньги трудно вернуть', y:'Скидка за оплату банковским переводом, через Zelle, Cash App, криптовалютой или подарочными картами, или слова о том, что оплата картой «недоступна», — частый признак поддельного магазина. Деньги, отправленные так, трудно вернуть. Платите кредитной картой: если что-то пойдёт не так, можно попросить компанию, выпустившую карту, отменить платёж.'},
+ shopname: a => ({t:'Ссылка похожа на магазин '+RN(a.b)+', но это не сайт '+RN(a.b), y:'Поддельные магазины соединяют известное название со словами вроде «outlet», «sale» или «official». На самом деле это сайт '+a.r+'. Чтобы купить у '+RN(a.b)+', сами наберите адрес сайта или откройте приложение компании.'}),
+ shopmail: {t:'Единственный контакт магазина — бесплатная почта', y:'Поддельные магазины часто дают только адрес Gmail или Outlook и не указывают адрес магазина. Перед покупкой поищите название магазина вместе со словом «мошенники» и почитайте отзывы.'}
+});
+SHOP_TR.ar = ({
+ shopsale: {t:'يعد بتخفيضات ضخمة، مثل محل سيغلق', y:'المتاجر المزيفة على الإنترنت تقول كثيراً إنها ستغلق، أو تعرض خصماً من 70 إلى 90% على كل شيء، لتستعجلك. اشترِ من مواقع تعرفها، وقبل الشراء ابحث عن اسم المتجر مع كلمة «scam» (احتيال).'},
+ shoptimer: {t:'ساعة عد تنازلي تضغط عليك لتشتري الآن', y:'المتاجر المزيفة تستخدم عداداً تنازلياً لتشتري قبل أن تتحقق. خذ وقتك: ابحث عن اسم المتجر مع كلمة «scam» (احتيال) واقرأ التقييمات أولاً.'},
+ shoppay: {t:'يريد أن تدفع بطريقة يصعب التراجع عنها', y:'خصم مقابل الدفع بتحويل بنكي أو Zelle أو Cash App أو عملات رقمية أو بطاقات هدايا، أو القول إن الدفع بالبطاقة «غير متاح»، علامة شائعة على متجر مزيف. المال المرسل بهذه الطرق يصعب استرجاعه. ادفع ببطاقة ائتمان، حتى تستطيع أن تطلب من شركة البطاقة إلغاء المبلغ إذا حدثت مشكلة.'},
+ shopname: a => ({t:'الرابط يبدو كمتجر '+AN(a.b)+'، لكنه ليس موقع '+AN(a.b), y:'المتاجر المزيفة تجمع اسماً مشهوراً مع كلمات مثل «outlet» أو «sale» أو «official». هذا الموقع في الحقيقة هو '+AI(a.r)+'. للشراء من '+AN(a.b)+'، اكتب عنوان موقعهم بنفسك أو استخدم تطبيقهم.'}),
+ shopmail: {t:'وسيلة الاتصال الوحيدة بالمتجر بريد مجاني', y:'المتاجر المزيفة تعطي غالباً عنوان Gmail أو Outlook فقط بدون عنوان محل. ابحث عن اسم المتجر مع كلمة «scam» (احتيال) واقرأ التقييمات قبل الشراء.'}
+});
+SHOP_TR.ht = ({
+ shopsale: {t:'Li pwomèt yon gwo lavant, tankou yon magazen k ap fèmen', y:'Fo magazen sou entènèt souvan di yo pral fèmen, oswa yo ofri 70 a 90% rabè sou tout bagay, pou prese w. Achte sou sit ou deja konnen, epi anvan ou achte, chèche non magazen an ak mo “scam” (eskwokri).'},
+ shoptimer: {t:'Yon revèy k ap konte desann pouse w achte kounye a', y:'Fo magazen sèvi ak revèy k ap konte desann pou w achte anvan ou tcheke. Pran tan w: chèche non magazen an ak mo “scam” (eskwokri) epi li sa moun di anvan.'},
+ shoppay: {t:'Li vle ou peye yon fason ki difisil pou anile', y:'Yon rabè si w peye pa transfè bank, Zelle, Cash App, kripto oswa kat kado, oswa di peman ak kat “pa disponib”, se yon siy komen fo magazen. Lajan ou voye konsa difisil pou jwenn tounen. Peye ak yon kat kredi, konsa ou ka mande konpayi kat la anile peman an si gen pwoblèm.'},
+ shopname: a => ({t:'Lyen an sanble yon magazen '+HN(a.b)+', men se pa sit '+HN(a.b), y:'Fo magazen mete yon non ki popilè ansanm ak mo tankou “outlet”, “sale” oswa “official”. An reyalite sit sa a se '+a.r+'. Pou achte nan '+HN(a.b)+', ou menm tape adrès sit yo oswa sèvi ak aplikasyon yo.'}),
+ shopmail: {t:'Sèl kontak magazen an se yon imèl gratis', y:'Fo magazen souvan bay sèlman yon adrès Gmail oswa Outlook, san adrès magazen. Chèche non magazen an ak mo “scam” (eskwokri) epi li sa moun di anvan ou achte.'}
+});
+// the sign rules: English on the text, Spanish, Tagalog and Portuguese on the accent-folded copy, the others on their own copies
+{
+ const P = '(?:7\\d|8\\d|9[0-5]) ?%', CLK = '\\d{1,2}:\\d{2}:\\d{2}\\b';
+ const rule = (id, w, en, es, x) => {
+  const r = {id, w, t: SHOP_EN[id].t, y: SHOP_EN[id].y, re: en.map(R).concat(es.map(E))};
+  for (const lg of ['vi','zh','tl','ko','pt','ru','ar','ht']) if (x[lg]) r.re.push(...x[lg].map(s => XL(lg === 'ru' ? RB + '(?:' + s + ')' : lg === 'ar' ? AB + '(?:' + afs(s) + ')' : lg === 'ht' ? fold(s) : s, lg)));
+  RULES.push(r);
+ };
+ rule('shopsale', 2, [
+  "\\b(going[- ]out[- ]of[- ]business|closing[- ]down|(store|shop|warehouse|factory|business|boutique)( is)? closing|closing sale|we('re| are) closing|liquidation sale|final clearance|everything must go)\\b[^\\n]{0,120}?\\b(up to )?"+P+" ?off\\b",
+  "\\b"+P+" ?off\\b[^\\n]{0,80}?\\b(going[- ]out[- ]of[- ]business|store closing|closing (sale|down))\\b",
+  "\\b(up to )?"+P+" ?off (on )?(everything|all items|all products|all orders|all styles|storewide|store-wide|sitewide|site-wide|the entire (store|site))\\b|\\beverything (is |now |at )?(up to )?"+P+" ?off\\b|\\ball (items|products) (are |now )?(up to )?"+P+" ?off\\b",
+  "\\b"+P+" ?off\\b[^.!?\\n]{0,40}\\b(today only|ends today|ends tonight|limited stock|only \\d+ left|while supplies last)\\b"
+ ], [
+  "\\b(liquidacion (total|final|por cierre)|cierre (definitivo|del negocio|de (la )?tienda)|cerramos (la tienda|el negocio|definitivamente|para siempre)|remate (total|final|por cierre)|todo debe salir)\\b[^\\n]{0,120}?\\b"+P+" ?(de descuento|de rebaja|menos|off)",
+  "\\btodo (con |a |al |en )?(un )?(hasta (un )?)?"+P+" ?(de descuento|de rebaja|menos|off)|\\b"+P+" ?(de descuento|de rebaja|menos|off) en (todo|toda la tienda|todos los productos|todos los articulos)\\b|\\b"+P+" ?(de descuento|off)[^.!?\\n]{0,40}\\b(solo (por )?hoy|ultimas? \\d+ unidades|existencias limitadas)"
+ ], {
+  vi:["\\b(thanh ly|xa (hang|kho)|dong cua|nghi ban|giai the|pha san|dep tiem|sang tiem)\\b[^\\n]{0,120}?\\b(giam|giam gia|sale|off)\\s?(den |toi )?(7\\d|8\\d|9[0-5]) ?%|\\b(giam|giam gia|sale)\\s?(den |toi )?(7\\d|8\\d|9[0-5]) ?%\\s?(tat ca|toan bo|moi|het)\\b"],
+  zh:["(清仓|甩卖|关门|倒闭|结业|停业|关店|闭店)[^\\n]{0,60}?([1-3](\\.\\d)?折|[一二三]折|(7\\d|8\\d|9[0-5])\\s?%\\s?(off|折扣|优惠))|全场\\s?([1-3](\\.\\d)?|[一二三])折"],
+  tl:["\\b(magsasara na|nagsasara na|magsasara ang (tindahan|store|shop)|sarado na)\\b[^\\n]{0,120}?\\b"+P+" ?(off|diskwento|discount)|\\blahat( ng (items|produkto|paninda))? (ay )?"+P+" ?(off|diskwento|discount)"],
+  ko:["(폐업|점포정리|매장정리|가게정리|창고정리|문닫)[^\\n]{0,80}?(7\\d|8\\d|9[0-5])\\s?%\\s?(할인|세일|off)|(전품목|전상품|모든상품|모든제품)\\s?(최대)?\\s?(7\\d|8\\d|9[0-5])\\s?%\\s?(할인|세일|off)"],
+  pt:["\\b(queima (total )?de estoque|liquidacao (total|final|de fechamento|por fechamento)|fechamento (da loja|definitivo)|a loja vai fechar|vamos fechar (a loja|as portas)|fechando as portas|encerramento das atividades)\\b[^\\n]{0,120}?\\b"+P+" ?(de desconto|off)|\\btudo (com |a |por )?(ate )?"+P+" ?(de desconto|off)|\\b"+P+" ?(de desconto|off) em (tudo|toda a loja|todos os produtos)\\b"],
+  ar:["(تصفية|تخفيضات الإغلاق|إغلاق المحل|اغلاق المحل|إغلاق المتجر|اغلاق المتجر|المحل سيغلق|المتجر سيغلق|نغلق المحل|نغلق المتجر)[^\\n]{0,120}?(خصم|تخفيض|تخفيضات) (حتى |يصل إلى |يصل الى )?(7\\d|8\\d|9[0-5]) ?%|(خصم|تخفيض) (حتى )?(7\\d|8\\d|9[0-5]) ?% (على )?(كل|جميع) (المنتجات|شيء|القطع|البضائع)"],
+  ht:["\\b(magazen an ap fèmen|n ap fèmen magazen an|lavant fèmti|likidasyon total)\\b[^\\n]{0,120}?"+P+" ?(rabè|diskont|off)|\\b"+P+" ?(rabè|diskont|off) sou tout\\b"],
+  ru:["(распродаж[а-я]* в связи с закрытием|в связи с закрытием магазин|закрыти[а-я]* магазин|магазин закрывается|ликвидаци[а-я]* (товар|магазин|склад|остатк)|тотальн[а-я]* распродаж)[^\\n]{0,120}?(скидк[а-я]* (до )?(7\\d|8\\d|9[0-5]) ?%|(7\\d|8\\d|9[0-5]) ?% скидк)|скидк[а-я]* (до )?(7\\d|8\\d|9[0-5]) ?% на (все|весь ассортимент)"]
+ });
+ rule('shoptimer', 1, [
+  "\\b(sale|offer|deal|discount|price|timer)s? (ends?|expires?|is running|runs out)( in)?:? ?"+CLK+"|\\b(hurry|ends in|left|remaining|time left)\\b[^.!?\\n]{0,30}\\b"+CLK
+ ], [
+  "\\b(la )?(oferta|promocion|venta|rebaja|descuento)s? (termina|acaba|vence)( en)?:? ?"+CLK+"|\\b(date prisa|apurese|apurate|quedan|tiempo restante)\\b[^.!?\\n]{0,30}\\b"+CLK
+ ], {
+  vi:["\\b(nhanh tay|chi con|con lai|ket thuc sau)\\b[^.!?\\n]{0,30}\\b"+CLK],
+  zh:["(倒计时|仅剩|剩余时间|结束)[^\\n]{0,10}\\d{1,2}:\\d{2}:\\d{2}"],
+  tl:["\\b(bilisan|magmadali|natitira)\\b[^.!?\\n]{0,30}\\b"+CLK],
+  ko:["(마감|종료|남은시간|타임세일)[^\\n]{0,10}\\d{1,2}:\\d{2}:\\d{2}"],
+  pt:["\\b(a )?(oferta|promocao|liquidacao|desconto) (termina|acaba|encerra)( em)?:? ?"+CLK+"|\\b(corra|aproveite|restam|tempo restante)\\b[^.!?\\n]{0,30}\\b"+CLK],
+  ru:["(осталось|успейте|до конца (акции|распродажи))[^.!?\\n]{0,30}\\d{1,2}:\\d{2}:\\d{2}"],
+  ar:["(ينتهي العرض|العرض ينتهي|ينتهي التخفيض|بقي|تبقى|متبقي|الوقت المتبقي|أسرع|اسرع)"+AG+"{0,30}"+CLK],
+  ht:["\\b(òf la fini|lavant lan fini|rete|fè vit|prese w)\\b[^.!?\\n]{0,30}\\b"+CLK]
+ });
+ rule('shoppay', 3, [
+  "\\b(pay|paying|payment|pays)\\b[^.!?\\n]{0,30}\\b(bank transfer|wire( transfer)?|zelle|cash ?app|venmo|crypto\\w*|bitcoin|gift cards?|paypal friends( (and|&) family)?)\\b[^.!?\\n]{0,50}\\b(discount|\\d+ ?% off|save \\d+ ?%|extra \\d+ ?%|\\d+ ?% (extra|more|cheaper|discount))",
+  "\\b(discount|\\d+ ?% off|save \\d+ ?%|extra \\d+ ?%)[^.!?\\n]{0,30}\\b(if|when|for) (you )?(pay|paying|payments?)\\b[^.!?\\n]{0,20}\\b(bank transfer|wire|zelle|cash ?app|venmo|crypto\\w*|bitcoin|gift cards?)\\b",
+  "\\b(credit |debit )?card payments? (is |are )?(temporarily |currently )?(unavailable|not available|disabled|not working|down)\\b|\\b(we )?(can'?t|cannot|are unable to) (accept|take|process) (credit |debit )?cards? (right now|at the moment|at this time|today|temporarily)\\b",
+  "\\bpay (via|by|with|through|using) (zelle|cash ?app|venmo|bank transfer|wire|bitcoin|crypto\\w*|gift cards?)\\b[^.!?\\n]{0,20}\\bto (complete|confirm|finish|process|secure|ship) (your |the )?(order|purchase|item)\\b"
+ ], [
+  "\\b(pague|pagar|paga|pago|pagando|pagos)\\b[^.!?\\n]{0,30}\\b(transferencia( bancaria)?|giro( bancario)?|zelle|cash ?app|venmo|bitcoin|cripto\\w*|tarjetas? de regalo)\\b[^.!?\\n]{0,50}\\b(descuento|\\d+ ?% (extra|mas|adicional|de descuento|menos|off)|extra \\d+ ?%)",
+  "\\b(los )?pagos? con tarjeta (no (esta|estan) disponibles?|(esta |estan )?temporalmente (no disponibles?|suspendidos?|desactivados?|fuera de servicio))\\b|\\bpague (por|con|mediante) (zelle|cash ?app|venmo|transferencia( bancaria)?|bitcoin|cripto\\w*|tarjetas? de regalo)\\b[^.!?\\n]{0,20}\\bpara (completar|confirmar|procesar|asegurar) (su |tu )?(pedido|orden|compra)\\b"
+ ], {
+  vi:["\\b(chuyen khoan|zelle|cash ?app|venmo|bitcoin|tien ma hoa|the qua tang)\\b[^.!?\\n]{0,40}\\b(giam them|duoc giam|chiet khau|uu dai them|bot them)\\b"],
+  zh:["(银行转账|转账|汇款|电汇|Zelle|Cash ?App|比特币|加密货币|礼品卡)[^。！？!?\\n]{0,15}(再减|再打|额外|多减|立减|优惠|折扣|便宜)|(信用卡|刷卡)(付款|支付)?(暂时)?(不可用|无法使用|暂停|不能用)"],
+  tl:["\\b(magbayad|bayaran|ibayad|bayad|magbabayad)\\b[^.!?\\n]{0,30}\\b(bank transfer|wire|zelle|cash ?app|venmo|bitcoin|crypto|gift cards?)\\b[^.!?\\n]{0,50}\\b(discount|diskwento|\\d+ ?% (off|discount|diskwento))"],
+  ko:["(계좌이체|무통장입금|무통장|송금|zelle|캐시앱|cash ?app|비트코인|암호화폐|가상화폐|기프트카드|상품권)[^.!?\\n]{0,30}(추가할인|추가\\s?\\d+\\s?%|\\d+\\s?%\\s?추가)|카드결제(가)?\\s?(일시)?\\s?(중단|불가|안\\s?됩니다)"],
+  pt:["\\b(pague|pagar|paga|pagamento|pagando)\\b[^.!?\\n]{0,30}\\b(transferencia( bancaria)?|zelle|cash ?app|venmo|bitcoin|cripto\\w*|cart(ao|oes)[- ]presente|gift cards?)\\b[^.!?\\n]{0,50}\\b(desconto|\\d+ ?% (a mais|extra|de desconto|off)|mais \\d+ ?%)|\\bpagamentos? (com|no|por) cartao (esta |estao )?(temporariamente )?(indisponive(l|is)|suspensos?|desativados?)\\b"],
+  ru:["(оплат[а-я]*|плат[а-я]*|заплат[а-я]*)[^.!?\\n]{0,30}(банковск[а-я]* перевод|переводом|zelle|cash ?app|биткоин|криптовалют[а-я]*|подарочн[а-я]* карт[а-я]*)[^.!?\\n]{0,50}(скидк|дешевле)|оплата картой (временно )?(недоступна|не работает|невозможна)"],
+  ar:["(ادفع|الدفع|دفع|ادفعي)"+AG+"{0,30}(تحويل بنكي|حوالة|zelle|زيل|cash ?app|كاش ?اب|بيتكوين|عملات رقمية|بطاقات هدايا)"+AG+"{0,50}(خصم|تخفيض|\\d+ ?% إضافي)|الدفع بالبطاقة (غير متاح|متوقف|معطل|لا يعمل)"],
+  ht:["\\b(peye|peman)\\b[^.!?\\n]{0,30}\\b(transfè bank|zelle|cash ?app|bitcoin|kripto|kat kado)\\b[^.!?\\n]{0,50}\\b(rabè|diskont|\\d+ ?% (rabè|anplis))|\\bpeman ak kat (pa disponib|sispann|pa mache)\\b"]
+ });
+}
+const SHOPIDS = ['shopsale','shoptimer','shoppay','shopname'];
+const BRANDNAME = {es: nom, vi: VN, zh: ZN, tl: TN, ko: KN, pt: PN, ru: RN, ar: AN, ht: HN};
 const LOGINISH = /(log-?in|sign-?in|signon|verif|account|passw|billing|payment|pay|wallet|bank|secure|update|confirm|checkout|card|ssn|refund)/i;
 function link(str, lang){
- const D = {es: ES, vi: VI, zh: ZH, tl: TL, ko: KO, pt: PT, ru: RU}[lang];
+ const D = {es: ES, vi: VI, zh: ZH, tl: TL, ko: KO, pt: PT, ru: RU, ar: AR, ht: HT}[lang];
  const done = (base, F) => {
   F.sort((a, b) => b.w - a.w);
   const score = F.reduce((a, f) => a + f.w, 0), max = F.length ? F[0].w : 0;
@@ -1626,6 +2113,9 @@ function link(str, lang){
  if (!bl && user) bl = atLook(u, site);
  if (bl) A(bl.id, 4, bl.id === 'fakename' ? {b: bl.b[0]} : {b: bl.b[0], r: site, real: bl.b[3][0]});
  const official = ip ? null : BRANDS.find(b => b[3].includes(site) || b[3].includes(host));
+ // r9a: a famous brand's name with shop words, on a site that isn't the brand's
+ const sh = !ip && !bl && !official ? shopLook(host, site, tld) : null;
+ if (sh) A('shopname', 3, {b: sh[0], r: site});
  if (!ip && !bl && !official && !isShort) {
   // a company's name or web address later in the link, where it doesn't decide where the link goes
   let rest = path; try { rest = decodeURIComponent(path); } catch (e) {}
@@ -1644,7 +2134,10 @@ function link(str, lang){
  const bn = official ? (BRANDNAME[lang] ? BRANDNAME[lang](official[0]) : official[0]) : '';
  // a plain name in another language's letters is shown in those letters; a disguised one keeps the xn-- spelling that gives it away
  const shown = F.some(f => f.id === 'idn') ? site.split('.').map(x => { if (!x.startsWith('xn--')) return x; let y = null; try { y = unpuny(x); } catch (e) {} return y || x; }).join('.') : site;
- return done({kind: 'link', input: s, picked, scheme, host, site, shown, prefix, short: isShort, ip, brand: official ? official[0] : null, brandName: bn}, F);
+ const base = {kind: 'link', input: s, picked, scheme, host, site, shown, prefix, short: isShort, ip, brand: official ? official[0] : null, brandName: bn};
+ // r9a: the site looks like an online shop, so the page adds tips for buying from a shop (only set when true)
+ if (!ip && (sh || shopLike(host, tld))) base.shop = true;
+ return done(base, F);
 }
 // r8a: a long conversation read as a story. Romance and "pig-butchering" investment scams unfold over weeks, so one line
 // alone often looks harmless. SC.story finds the steps these scams go through, each with the words that show it, in the
@@ -1915,6 +2408,65 @@ ST.ru = {
  secret:{t:'Просит скрыть это от семьи',y:'Семья или ваш банк, скорее всего, заметили бы обман, поэтому вас просят им не говорить.'}
 };
 STORY_T.pt = {t:'A conversa segue os passos de um golpe amoroso ou de investimento',y:'Esses golpes se desenrolam ao longo de semanas. Os passos encontrados estão em “Como esta conversa está indo”.'};
+// r9b
+// Arabic and Haitian Creole story patterns (r9b): Arabic on its folded copy, Haitian on the accent-folded copy, each only
+// when that language is on
+STRE.ar = {
+ met:["(رقم|الرقم|للرقم) (خطأ|غلط|الخطأ|الغلط)|(وجدت|رأيت|رايت|شفت|لقيت) (ملفك|حسابك|بروفايلك|صفحتك|صورتك)|(أرسلت|ارسلت) (الرسالة|رسالة|رسالتي) (بالغلط|بالخطأ)"],
+ affection:["(حبيبتي|حبيبي|يا عمري|يا قلبي|يا روحي|ملكتي|أميرتي|اميرتي|يا ملاكي|حب حياتي)"],
+ moveapp:["(تواصل|راسل|كلم|اضف|ضيف|انتقل|حمل|نزل)(ي|وا|ني|يني|نا)?(?![ء-ي])"+AG+"{0,25}(واتساب|واتس اب|واتس|whatsapp|تيليجرام|تلغرام|تليجرام|telegram|سيجنال|signal)|(نتحدث|نتكلم|نحكي|نكمل|نتواصل) (على|عبر|في|ب) (واتساب|واتس اب|واتس|whatsapp|تيليجرام|تلغرام|تليجرام|telegram|سيجنال|signal)"],
+ noface:["(منصة نفط|منصة بترول|مهمة عسكرية|مهمة للأمم المتحدة|قاعدة عسكرية)|لا (أستطيع|استطيع|اقدر|أقدر|يمكنني) (عمل |إجراء |اجراء )?(مكالمة فيديو|اتصال فيديو|فتح الكاميرا)"],
+ mentor:["(عمي|خالي|عمتي|خالتي|ابن عمي|بنت عمي|أستاذي|استاذي|معلمي|مرشدي)"+AG+"{0,40}(محلل|خبير|متداول|مستثمر|وسيط|مدير محافظ)"],
+ platform:["(منصة|منصات|تطبيق) (تداول|استثمار|الاستثمار|العملات الرقمية)|(usdt|فوركس|forex|mt4|mt5|تيثر)"],
+ profits:["(ربحت|كسبت|حققت|طلعلي|طلع لي)"+AG+"{0,25}(\\$|دولار|ارباح|أرباح|\\d)"],
+ deposit:["(ابدأ|ابدئي|نبدأ|ابدا) (بمبلغ صغير|بالقليل|بشي بسيط|ب ?\\d+)|(أودع|اودع|ضع|حط|حطي|ضعي) (المزيد|اكثر|أكثر)|(?<![a-z])vip"],
+ fees:["(سحب|لسحب|السحب)"+AG+"{0,40}(ضريبة|رسوم|عمولة|إيداع|تأمين)","(ادفع|دفع|تدفع)"+AG+"{0,30}(ضريبة|رسوم|عمولة)"+AG+"{0,30}(سحب|لسحب|فك|تحرير)|(حساب|الحساب|حسابك) (مجمد|مقفل|موقوف)"],
+ money:["(ابعث|ابعت|ارسل|حول|اقرضني|سلفني|محتاج|احتاج|محتاجة)"+AG+"{0,40}(تذكرة|تذاكر|الجمارك|جمارك|المستشفى|مستشفى|عملية|تأشيرة|فيزا)"],
+ secret:["(لا|ما) (تخبر|تقول|تحكي|تخبري|تقولي|تحكي) (لعائلتك|عائلتك|لأولادك|اولادك|أولادك|لأحد|أحدا|احدا|البنك|للبنك|أهلك|لأهلك|اهلك)"]
+};
+STRE.ht = {
+ met:["\\b(move nimewo|mal nimewo|mwen voye l bay move moun)\\b|\\b(mwen )?(wè|jwenn) (pwofil|foto) (ou|w)\\b"],
+ affection:["\\b(lanmou mwen|cheri doudou|doudou mwen|bebe mwen|renn mwen|zanj mwen|ti kè mwen)\\b"],
+ moveapp:["\\b(ekri|pale|ajoute|kontinye|ann pale)\\b"+SG+"{0,25}\\b(whatsapp|telegram|signal)\\b|\\b(telechaje|enstale) (whatsapp|telegram|signal)\\b"],
+ noface:["\\b(platfòm petwòl|misyon nasyonzini|baz militè)\\b|\\bpa ka (fè )?(apèl videyo|videyo|limen kamera)\\b"],
+ mentor:["\\b(tonton|matant|kouzen|kouzin|pwofesè|mantò) (mwen|m)\\b"+SG+"{0,40}\\b(analis|trader|envestisè|ekspè)\\b"],
+ platform:["\\bplatfòm (envestisman|trading|kripto|tranzaksyon)\\b|\\b(usdt|forex|mt4|mt5)\\b"],
+ profits:["\\b(m fè|mwen fè|mwen touche|m touche)\\b"+SG+"{0,25}(\\$|dola|\\bpwofi\\b|\\d)"],
+ deposit:["\\bkòmanse ak (yon ti kòb|ti kòb|piti|\\d+)\\b|\\b(mete|depoze|envesti) plis\\b|\\bvip\\b"],
+ fees:["\\b(retire|retrè)\\b"+SG+"{0,40}\\b(taks|frè|komisyon|depo|asirans)\\b","\\bpeye\\b"+SG+"{0,30}\\b(taks|frè|komisyon)\\b"+SG+"{0,30}\\b(retire|debloke)\\b|\\bkont (ou )?(bloke|jele)\\b"],
+ money:["\\b(voye|prete m|ban m|mwen bezwen)\\b"+SG+"{0,40}\\b(tikè|ladwàn|lopital|operasyon|viza)\\b"],
+ secret:["\\bpa (di|pale ak|rakonte) (fanmi w|pitit ou|pèsonn|bank ou|labank)\\b"]
+};
+for (const id of Object.keys(STRE.ar)) for (const s of STRE.ar[id]) STR.push({id, lg: 'ar', s: AB + '(?:' + afs(s) + ')', re: null});
+for (const id of Object.keys(STRE.ht)) for (const s of STRE.ht[id]) STR.push({id, lg: 'ht', s: fold(s), re: null});
+ST.ar = {
+ met:{t:'بدأ الأمر مع شخص غريب: «رقم خطأ» أو رسالة على الإنترنت',y:'كثير من هذه الاحتيالات يبدأ برسالة مرسلة «بالغلط» أو تحية لطيفة من شخص لم تره أبداً.'},
+ affection:{t:'كلمات حب وألقاب حنونة، مبكراً جداً',y:'مناداتك «حبيبي» أو «يا عمري» بعد أيام قليلة تبني الثقة بسرعة.'},
+ moveapp:{t:'نقل المحادثة إلى تطبيق آخر',y:'الانتقال إلى واتساب أو تيليجرام أو تطبيق مشابه يبعدك عن الموقع الذي كان سيحذرك أو يحظر الشخص.'},
+ noface:{t:'أعذار لعدم مكالمة الفيديو أو اللقاء',y:'مهمة عسكرية أو عمل على منصة نفط أو عمل طبيب في الخارج أو كاميرا معطلة، كلها تمنعك من رؤية من هو الشخص فعلاً.'},
+ mentor:{t:'قريب أو «مرشد» يفهم في الاستثمار',y:'عم أو خالة أو أستاذ عنده نصائح «من الداخل» جزء شائع من قصة الاستثمار.'},
+ platform:{t:'تطبيق أو موقع استثمار اختاره هو',y:'«منصة» للعملات الرقمية أو الذهب أو العملات يرسلونك إليها قد تعرض أرقاماً مزيفة.'},
+ profits:{t:'يتباهى بالأرباح',y:'صور الشاشة بأرباح كبيرة هدفها أن تريد الدخول أنت أيضاً.'},
+ deposit:{t:'إيداع صغير أولاً، ثم أكثر',y:'المبلغ الصغير في البداية يبدو آمناً ويبدو أنه ينمو. بعدها يأتي الضغط لوضع المزيد.'},
+ fees:{t:'ضريبة أو رسوم قبل أن تستطيع سحب مالك',y:'إذا طُلب منك الدفع لسحب مالك أنت، فهذه علامة واضحة على أن المنصة مزيفة.'},
+ money:{t:'يطلب مالاً لحالة طارئة أو للجمارك أو لسفر',y:'فواتير المستشفى ورسوم الجمارك وتذاكر الطيران أو حساب مجمد أسباب شائعة لطلب المال منك.'},
+ secret:{t:'يطلب إخفاء الأمر عن العائلة',y:'العائلة أو بنكك سيلاحظون الاحتيال غالباً، لذلك يطلبون منك ألا تخبرهم.'}
+};
+ST.ht = {
+ met:{t:'Li kòmanse ak yon etranje: yon “move nimewo” oswa yon mesaj sou entènèt',y:'Anpil nan eskwokri sa yo kòmanse ak yon mesaj yo voye “pa erè” oswa yon bonjou janti nan men yon moun ou pa janm wè.'},
+ affection:{t:'Mo damou ak ti non dous, twò bonè',y:'Lè yo rele w “lanmou mwen” oswa “cheri” apre kèk jou sèlman, sa fè w fè konfyans vit.'},
+ moveapp:{t:'Li mennen konvèsasyon an nan yon lòt aplikasyon',y:'Ale sou WhatsApp, Telegram oswa yon lòt aplikasyon konsa retire w sou sit ki ta ka avèti w oswa bloke moun nan.'},
+ noface:{t:'Eskiz pou pa fè apèl videyo ni rankontre',y:'Yon misyon militè, yon travay sou yon platfòm petwòl, yon doktè lòt bò dlo oswa yon kamera ki kraze anpeche w wè kiyès moun nan ye vre.'},
+ mentor:{t:'Yon fanmi oswa yon “mantò” ki konn envestisman',y:'Yon tonton, yon matant oswa yon pwofesè ki gen konsèy “anndan” se yon pati komen nan istwa envestisman an.'},
+ platform:{t:'Yon aplikasyon oswa yon sit envestisman li chwazi',y:'Yon “platfòm” kripto, lò oswa lajan etranje yo voye w sou li ka montre fo chif.'},
+ profits:{t:'Li vante pwofi li fè',y:'Foto ekran ak gwo pwofi la pou fè w anvi antre tou.'},
+ deposit:{t:'Yon ti depo anvan, apre sa plis',y:'Yon ti kòb nan kòmansman sanble san danje epi li sanble l ap grandi. Apre sa yo pouse w mete plis.'},
+ fees:{t:'Yon taks oswa yon frè anvan ou ka retire lajan w',y:'Si yo mande w peye pou retire pwòp lajan w, se yon siy klè platfòm nan se fo.'},
+ money:{t:'Li mande lajan pou yon ijans, ladwàn oswa yon vwayaj',y:'Bòdwo lopital, frè ladwàn, tikè avyon oswa yon kont ki bloke se rezon yo souvan bay pou mande w lajan.'},
+ secret:{t:'Li mande w kache sa pou fanmi w',y:'Fanmi w oswa bank ou ta ka wè se yon eskwokri, se pou sa yo mande w pa di yo anyen.'}
+};
+STORY_T.ar = {t:'المحادثة تسير على خطوات احتيال عاطفي أو استثماري',y:'هذه الاحتيالات تمتد لأسابيع. الخطوات التي وُجدت مذكورة تحت «كيف تسير هذه المحادثة».'};
+STORY_T.ht = {t:'Konvèsasyon an swiv etap yon eskwokri damou oswa envestisman',y:'Eskwokri sa yo pran plizyè semèn. Etap nou jwenn yo nan “Kijan konvèsasyon sa a ap mache”.'};
 STORY_T.ru = {t:'Разговор идёт по шагам романтической или инвестиционной аферы',y:'Такие аферы тянутся неделями. Найденные шаги перечислены в разделе «Как развивается этот разговор».'};
 // chat-like: a line starting with a time stamp ([3/2/26, 8:41 PM] or 3/2/26, 8:41 PM - ) or with a short name and a colon
 const CHATTS = /^[ \t]*(?:\[\s*\d{1,4}[\/.-]\d{1,2}[\/.-]\d{1,4},?\s+\d{1,2}:\d{2}[^\]\n]{0,14}\]|\d{1,4}[\/.-]\d{1,2}[\/.-]\d{1,4},?\s+\d{1,2}:\d{2}(?::\d{2})?\s?(?:[AaPp]\.?\s?[Mm]\.?)?\s+-\s)/;
@@ -1943,11 +2495,11 @@ function storyOf(text, lang, P){
  const first = {};
  for (const x of STR) {
   if (x.lg !== 'en' && x.lg !== 'es' && !P.xon[x.lg]) continue;
-  const src = x.lg === 'en' ? text : x.lg === 'vi' ? P.vf.s : x.lg === 'zh' ? P.zt : x.lg === 'ko' ? P.kf.s : x.lg === 'ru' ? P.rf : P.ft;
+  const src = x.lg === 'en' ? text : x.lg === 'vi' ? P.vf.s : x.lg === 'zh' ? P.zt : x.lg === 'ko' ? P.kf.s : x.lg === 'ru' ? P.rf : x.lg === 'ar' ? P.af.s : P.ft;
   const re = x.re || (x.re = new RegExp(x.s, 'gim'));
   re.lastIndex = 0; const m = re.exec(src); if (!m) continue;
   let a = m.index, b = a + m[0].length;
-  if (x.lg === 'vi') { a = P.vf.map[a]; b = b < P.vf.s.length ? P.vf.map[b] : text.length; } else if (x.lg === 'ko') { a = P.kf.map[a]; b = P.kf.map[b - 1] + 1; }
+  if (x.lg === 'vi') { a = P.vf.map[a]; b = b < P.vf.s.length ? P.vf.map[b] : text.length; } else if (x.lg === 'ko') { a = P.kf.map[a]; b = P.kf.map[b - 1] + 1; } else if (x.lg === 'ar') { a = P.af.map[a]; b = P.af.map[b - 1] + 1; }
   if (!first[x.id] || a < first[x.id][0]) first[x.id] = [a, b];
  }
  const T = ST[lang] || ST.en;
@@ -1961,10 +2513,11 @@ function story(text, lang){
  const NQ = t => t.replace(/[‘’‛ʼ′]/g, "'").replace(/[“”„″]/g, '"').replace(/[  ]/g, ' ');
  text = NQ(String(text == null ? '' : text));
  const ft = fold(text), xon = xlangs(text, lang, ft);
- return storyOf(text, lang, {ft, xon, vf: xon.vi ? vfold(text) : null, zt: xon.zh ? zfold(text) : null, kf: xon.ko ? kfold(text) : null, rf: xon.ru ? ruf(text) : null});
+ return storyOf(text, lang, {ft, xon, vf: xon.vi ? vfold(text) : null, zt: xon.zh ? zfold(text) : null, kf: xon.ko ? kfold(text) : null, rf: xon.ru ? ruf(text) : null, af: xon.ar ? afold(text) : null});
 }
-const TR = {es:ES, vi:VI, zh:ZH, tl:TL, ko:KO, pt:PT, ru:RU};
+const TR = {es:ES, vi:VI, zh:ZH, tl:TL, ko:KO, pt:PT, ru:RU, ar:AR, ht:HT};
 for (const lg of Object.keys(TR)) TR[lg].story = STORY_T[lg];
+for (const lg of Object.keys(TR)) Object.assign(TR[lg], SHOP_TR[lg]); // r9a
 function check(text,lang){
  // Phones type curly quotes (’ “ ”) and no-break spaces; match them like plain ones. Same length, so highlights still line up.
  const NQ=t=>t.replace(/[\u2018\u2019\u201B\u02BC\u2032]/g,"'").replace(/[\u201C\u201D\u201E\u2033]/g,'"').replace(/[\u00A0\u202F]/g,' ');
@@ -1975,16 +2528,16 @@ function check(text,lang){
  if(H0){const M=mrebuild(raw,H0);if(M!=null){shown=M;text=NQ(M);H0=hparse(text);}if(H0)text=H0.masked;}
  const fired=[],args={};const add=(id,w,t,y,spans,a)=>{const f=fired.find(x=>x.id===id);if(f){f.spans.push(...spans);return}fired.push({id,w,t,y,spans:[...spans]});if(a)args[id]=a;};
  const ft=fold(text);
- const xon=xlangs(text,lang,ft),vf=xon.vi?vfold(text):null,zt=xon.zh?zfold(text):null,kf=xon.ko?kfold(text):null,rf=xon.ru?ruf(text):null;
+ const xon=xlangs(text,lang,ft),vf=xon.vi?vfold(text):null,zt=xon.zh?zfold(text):null,kf=xon.ko?kfold(text):null,rf=xon.ru?ruf(text):null,af=xon.ar?afold(text):null;
  for(const r of RULES){
   // r8c: each highlight once; a set of the ones already kept instead of a search through them (a long paste can have thousands)
   const spans=[],kept=new Set();
-  for(let re of r.re){if(re.x){if(!xon[re.x])continue;re=xre(re);}const src=re.x==='vi'?vf.s:re.x==='zh'?zt:re.x==='ko'?kf.s:re.x==='ru'?rf:(re.es||re.x)?ft:text;re.lastIndex=0;let m;while((m=re.exec(src))){if(!m[0].length){re.lastIndex++;continue}
+  for(let re of r.re){if(re.x){if(!xon[re.x])continue;re=xre(re);}const src=re.x==='vi'?vf.s:re.x==='zh'?zt:re.x==='ko'?kf.s:re.x==='ru'?rf:re.x==='ar'?af.s:(re.es||re.x)?ft:text;re.lastIndex=0;let m;while((m=re.exec(src))){if(!m[0].length){re.lastIndex++;continue}
    if(r.neg&&!re.es&&!re.x){const pre=text.slice(Math.max(0,m.index-14),m.index).toLowerCase();if(/(not|never|n't|no one|nobody|will never)\s*$/.test(pre))continue;if(/wi-?fi|garage|door|gate|locker|alarm|guest network/i.test(m[0]))continue;}
    if(r.neg&&re.es){const pre=ft.slice(Math.max(0,m.index-24),m.index).toLowerCase();if(/(\bno|\bnunca|\bjamas|\bnadie|\bni)\s+((le|les|te|se|lo|la|nos|me|lo|vamos a|va a|debe|debes)\s+)*$/.test(pre))continue;if(/wi-?fi|garaje|puerta|porton|candado|casillero|alarma|red de invitados/i.test(m[0]))continue;}
    if(r.neg&&re.x&&NEGX[re.x].test(src.slice(Math.max(0,m.index-24),m.index).toLowerCase()))continue;
    if(r.neg&&re.x==='ko'&&NEGKA.test(src.slice(m.index+m[0].length,m.index+m[0].length+6)))continue;
-   let a=m.index,b=m.index+m[0].length;if(re.x==='vi'){a=vf.map[a];b=b<vf.s.length?vf.map[b]:text.length;}else if(re.x==='ko'){a=kf.map[a];b=kf.map[b-1]+1;}
+   let a=m.index,b=m.index+m[0].length;if(re.x==='vi'){a=vf.map[a];b=b<vf.s.length?vf.map[b]:text.length;}else if(re.x==='ko'){a=kf.map[a];b=kf.map[b-1]+1;}else if(re.x==='ar'){a=af.map[a];b=af.map[b-1]+1;}
    const sk=a+','+b;if(!kept.has(sk)){kept.add(sk);spans.push([a,b]);}}}
   if(spans.length)add(r.id,r.w,r.t,r.y,spans);
  }
@@ -1994,7 +2547,7 @@ function check(text,lang){
  const brandsInText=BRANDS.filter(b=>b[1].test(text));
  const asks=ASKS.some(has);
  const officialAll=BRANDS.flatMap(b=>b[3]);
- const xgov=Object.keys(xon).some(lg=>XGOV[lg].test(lg==='vi'?vf.s:lg==='zh'?zt:lg==='ko'?kf.s:lg==='ru'?rf:ft)),gov=GOV.test(text)||xgov;
+ const xgov=Object.keys(xon).some(lg=>XGOV[lg].test(lg==='vi'?vf.s:lg==='zh'?zt:lg==='ko'?kf.s:lg==='ru'?rf:lg==='ar'?af.s:ft)),gov=GOV.test(text)||xgov;
  for(const l of L){
   const sp=[[l.i,l.e]];
   if(/^\d+\.\d+\.\d+\.\d+$/.test(l.h)||NUMHOST.test(l.h))add('ip',3,'The link is a string of numbers, not a website name','Real companies use their own website name, not a bare number address. This hides who is behind the link.',sp);
@@ -2009,6 +2562,8 @@ function check(text,lang){
   if(TLDS.includes(l.tld))add('tld',2,'The web address has an unusual ending','Endings like .'+l.tld+' are cheap and popular with scammers. Big companies and agencies use addresses you’d recognise, like .com or .gov.',sp,{tld:l.tld});
   if(bl){const b=bl.b;if(bl.id==='fakename')add('fakename',4,'The link misspells a company name','The address imitates '+b[0]+' with swapped letters or numbers. That’s a fake site made to look real.',sp,{b:b[0]});
    else add('lookalike',4,'The link pretends to be '+b[0]+'’s website','It uses the name '+b[0]+' but the website is really '+l.r+'. '+b[0]+'’s real site is '+b[3][0]+'.',sp,{b:b[0],r:l.r,real:b[3][0]});}
+  // r9a: a famous brand's name with shop words (nike-outlet.shop) on a site that isn't the brand's
+  if(!bl&&!IPV4.test(l.h)&&!NUMHOST.test(l.h)){const sh=shopLook(l.h,l.r,l.tld);if(sh){const a={b:sh[0],r:l.r},o=SHOP_EN.shopname(a);add('shopname',3,o.t,o.y,sp,a);}}
   if(asks&&!SHORT.includes(l.r)&&!has('lookalike')&&!has('fakename')){
    const mb=brandsInText.find(b=>!b[3].includes(l.r));
    if(mb&&!brandsInText.some(b=>b[3].includes(l.r)))add('mismatch',3,'It says it’s from '+mb[0]+', but the link goes somewhere else','The message names '+mb[0]+' but the link goes to '+l.r+', not '+mb[3][0]+'.',sp,{b:mb[0],r:l.r,real:mb[3][0]});
@@ -2035,6 +2590,8 @@ function check(text,lang){
   if(FREE.includes(r)){
    const claims=BRANDS.find(b=>b[2].some(k=>local.includes(k)))||(brandsInText.length&&asks?brandsInText[0]:null);
    if(claims||(gov&&asks))add('freemail',3,'It claims to be a company or agency but uses a free email account','The sender is a personal '+r+' address. Real companies and government offices email from their own domain.',sp,{r});
+   // r9a: a shop (other shop signs in the text) whose contact is a free email address
+   else if(SHOPIDS.some(has))add('shopmail',1,SHOP_EN.shopmail.t,SHOP_EN.shopmail.y,sp);
   }
  }
  if(H0)for(const f of H0.findings){
@@ -2043,7 +2600,7 @@ function check(text,lang){
   const o=HDR_EN[f.id](f.args);add(f.id,f.w,o.t,o.y,f.spans,f.args);if(f.note)fired.find(x=>x.id===f.id).note=true;
  }
  // r8a: a long or chat-like text is also read as a story (romance and investment scams); a short message never is
- const sto=storyOf(text,lang,{ft,xon,vf,zt,kf,rf});
+ const sto=storyOf(text,lang,{ft,xon,vf,zt,kf,rf,af});
  if(sto.w)add('story',sto.w,STORY_T.en.t,STORY_T.en.y,sto.stages.map(s=>s.span));
  // weights that depend on context
  const strong=fired.some(f=>f.w>=2&&!['urgent','app','stranger','generic','click','call'].includes(f.id));
@@ -2052,8 +2609,8 @@ function check(text,lang){
   if(f.id==='app'&&(has('job')||has('invest')||has('romance')||has('stranger')||has('prize')))f.w=2;
   if((f.id==='call'||f.id==='click'||f.id==='generic')&&!strong&&!L.length&&f.id!=='generic')f.w=0;
   if(f.id==='qr'&&(asks&&fired.length>1))f.w=2;
-  if(f.id==='notmine'&&(/\b(you can|please)( safely)? ignore (this|it)\b|password (won'?t|will not) (change|be changed)/i.test(text)||/\bpuede ignorar (este|el) (mensaje|correo)\b/i.test(ft)))f.w=0;
-  if(f.id==='newnum'&&(has('p2p')||has('gift')||has('wire')||has('crypto')||has('secret')||/\b(mom|mum|mama|dad|papa|grandma|grandpa|granny|nana|auntie?|uncle)\b/i.test(text)||/\b(mami|papi|abuel[oa]|abuelit[oa]|abue|tia|tio)\b/i.test(ft)||(xon.vi&&XFAM.vi.test(vf.s))||(xon.zh&&XFAM.zh.test(zt))||(xon.tl&&XFAM.tl.test(ft))||(xon.ko&&XFAM.ko.test(kf.s))||(xon.pt&&XFAM.pt.test(ft))||(xon.ru&&XFAM.ru.test(rf))))f.w=3;
+  if(f.id==='notmine'&&(/\b(you can|please)( safely)? ignore (this|it)\b|password (won'?t|will not) (change|be changed)/i.test(text)||/\bpuede ignorar (este|el) (mensaje|correo)\b/i.test(ft)||(xon.ar&&/(يمكنك|بامكانك|يرجي) (تجاهل|ان تتجاهل)/.test(af.s))||(xon.ht&&/\b(ou|w) (ka|mèt|met) (inyore|ignore)\b/i.test(ft))))f.w=0;
+  if(f.id==='newnum'&&(has('p2p')||has('gift')||has('wire')||has('crypto')||has('secret')||/\b(mom|mum|mama|dad|papa|grandma|grandpa|granny|nana|auntie?|uncle)\b/i.test(text)||/\b(mami|papi|abuel[oa]|abuelit[oa]|abue|tia|tio)\b/i.test(ft)||(xon.vi&&XFAM.vi.test(vf.s))||(xon.zh&&XFAM.zh.test(zt))||(xon.tl&&XFAM.tl.test(ft))||(xon.ko&&XFAM.ko.test(kf.s))||(xon.pt&&XFAM.pt.test(ft))||(xon.ru&&XFAM.ru.test(rf))||(xon.ar&&XFAM.ar.test(af.s))||(xon.ht&&XFAM.ht.test(ft))))f.w=3;
   if(f.id==='p2p'&&(has('rental')||has('pet')||has('onlypay')||/\b(tickets?|for sale|still available|deposit|puppy|puppies|kitten|rent is)\b/i.test(text)||/\b(boletos?|entradas|se vende|en venta|todavia (esta )?disponible|deposito|cachorros?|perritos?|gatitos?|la renta)\b/i.test(ft))&&!/\b(i('ll| will)|we('ll| will)|i just|i already) (send|pay|venmo|zelle)\b/i.test(text)&&!/\b(ya )?(te|le) (lo |los |las )?(mande|envie|pague|pago|devuelvo|hago)\b/i.test(ft))f.w=3;
   if(f.id==='invoice'&&(/\b(geek ?squad|norton|mcafee|lifelock|avast)\b/i.test(text)||/\b(did ?n'?t|did not|not) (authori[sz]e|order|make|recogni[sz]e)|\b(refund|cancel|dispute)\b/i.test(text)||/\bno (autorizo|reconoce|hizo|realizo)\b|\b(reembolso|cancelar\w*|disputa\w*)\b/i.test(ft))&&(has('call')||/\b\d{3}[-. )]\d{3}[-. ]\d{4}\b|\b1 ?8\d\d ?\d{3} ?\d{4}\b/.test(text)))f.w=3;
   if(f.id==='charity'&&(/(?<![\w$])\$[A-Za-z][A-Za-z0-9]{3,}\b|cash ?app|gift card|bitcoin|crypto/i.test(text)||/tarjetas? de regalo|cripto/i.test(ft)))f.w=3;
@@ -2063,6 +2620,9 @@ function check(text,lang){
   // Portuguese and Russian (r8b): the same opener turning to investing
   if(f.id==='stranger'&&xon.pt&&/\b(invest\w*|bitcoin|cripto\w*|lucro)\b/i.test(ft))f.w=3;
   if(f.id==='stranger'&&xon.ru&&/инвест|крипт|биткоин|bitcoin|доход|прибыл/i.test(rf))f.w=3;
+  // Arabic and Haitian Creole (r9b): the same
+  if(f.id==='stranger'&&xon.ar&&/استثمار|تداول|عملات رقميه|العملات الرقميه|بيتكوين|bitcoin|ارباح|الربح/i.test(af.s))f.w=3;
+  if(f.id==='stranger'&&xon.ht&&/\b(envesti\w*|bitcoin|kripto|pwofi|fe lajan)\b/i.test(ft))f.w=3;
   if(f.id==='secrecy'&&(has('gift')||has('wire')||has('crypto')||has('p2p')||has('family')))f.w=3;
  }
  const sig=fired.filter(f=>f.w>0||f.note).sort((a,b)=>b.w-a.w);
@@ -2075,6 +2635,6 @@ function check(text,lang){
  if(sto.w)res.story=sto.stages;
  return res;
 }
-return {check,phone,place,headers,link,story,ES,VI,ZH,TL,KO,PT,RU};
+return {check,phone,place,headers,link,story,ES,VI,ZH,TL,KO,PT,RU,AR,HT};
 })();
 if(typeof module!=='undefined')module.exports=SC;

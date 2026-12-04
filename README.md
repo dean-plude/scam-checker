@@ -1,6 +1,6 @@
 # Is this a scam?
 
-A free checker for suspicious texts and emails. It explains the warning signs in plain English, Spanish, Vietnamese, Chinese (Simplified), Tagalog, Korean, Portuguese or Russian. The Vietnamese, Chinese, Tagalog, Korean, Portuguese and Russian wording has not yet been reviewed by native speakers. Everything runs on your own device: nothing you paste is sent anywhere. (Reading a screenshot or QR code downloads a free reader the first time, Tesseract.js or jsQR; the picture or camera view itself stays on your device.)
+A free checker for suspicious texts and emails. It explains the warning signs in plain English, Spanish, Vietnamese, Chinese (Simplified), Tagalog, Korean, Portuguese, Russian, Arabic or Haitian Creole. The wording in languages other than English has not yet been reviewed by native speakers. Everything runs on your own device: nothing you paste is sent anywhere. (Reading a screenshot or QR code downloads a free reader the first time, Tesseract.js or jsQR; the picture or camera view itself stays on your device.) To see which features work on your phone, open the page and tap "Does this work on my phone?" at the bottom.
 
 ## Use it
 - **Phone app:** open https://dean-plude.github.io/scam-checker/ on your phone.
