@@ -1,5 +1,5 @@
 // Is this a scam? phone app: the page text in ko. Made by apps/build-apps.js from page.html; do not edit.
-SCLANG("ko","29f7bebfe6",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,XL,ES_HTML,ARI){
+SCLANG("ko","761dfa1aab",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,XL,ES_HTML,ARI){
 XL.ko={
 EX:[
  ['통행료 문자',"Massachusetts EZDriveMA: 고객님 차량에 미납 통행료 $6.99가 있습니다. 연체료 $50를 피하려면 12시간 이내에 결제하세요: https://ezdrivema-tolls.top/pay"],
@@ -212,7 +212,7 @@ R13GT.ko={h:'게임 사기: 어린이와 부모님을 위한 짧은 안내',note
  ['이렇게 하세요','멈추고 부모님이나 믿을 수 있는 어른에게 말하세요. 게임 안에서 그 플레이어를 차단하고 신고하세요. 비밀번호를 알려 줬다면 바로 바꾸고 2단계 인증을 켜세요.']]};
 },
 // the engine's sign texts in this language
-function(AI,AN,AR,Cap,DE,DEN,ES,FR,FRN,HI,HIN,HN,HT,JA,JAN,KIN_TR,KN,KO,PN,PT,R11_TR,R12C_TR,R12D,R12E_TR,R12_TR,RN,RU,SHOP_TR,ST,STORY_T,TL,TN,VI,VN,ZH,ZN,aN,deN,deP,nom,place){
+function(AI,AN,AR,Cap,DE,DEN,ES,FR,FRN,HI,HIN,HN,HT,JA,JAN,KIN_TR,KN,KO,PN,PT,R11_TR,R12C_TR,R12D,R12E_TR,R12_TR,R13B_TR,RN,RU,SHOP_TR,ST,STORY_T,TL,TN,VI,VN,ZH,ZN,aN,deN,deP,nom,place){
 Object.assign(KO, {
  safeacct:{t:'돈을 “안전한 계좌”로 옮기라고 합니다',y:'진짜 은행, 정부 기관, 경찰은 돈을 보호해 준다며 옮기라고 하지 않습니다. 이것은 언제나 사기입니다.'},
  ticket:{t:'교통 위반 벌금이나 차량국(DMV) 과태료가 밀렸다고 합니다',y:'FTC는 밀린 벌금, DMV 과태료, 면허 정지에 관한 문자가 사기라고 경고합니다. 법원과 DMV는 문자 속 링크로 돈을 내라고 하지 않습니다. 이미 알고 있는 번호로 거주하는 주의 DMV나 법원에 직접 확인하세요.'},
@@ -335,4 +335,5 @@ R12E_TR.ko = {
   freehost: {t:'누구나 만들 수 있는 무료 웹페이지 링크입니다', y:'github.io, web.app, pages.dev, netlify.app 등으로 끝나는 주소는 누구나 몇 분 만에 만들 수 있는 무료 페이지입니다. 진짜 은행, 이메일 서비스, 회사는 그런 곳에서 로그인하거나 결제하라고 하지 않습니다. 회사의 공식 앱을 쓰거나 웹사이트 주소를 직접 입력하세요.'},
   macro: {t:'파일에서 “편집 사용”이나 “콘텐츠 사용”을 누르라고 합니다', y:'Word나 Excel의 이 버튼을 누르면 파일 속 숨은 코드가 실행되어 악성 프로그램을 설치하거나 비밀번호를 훔칠 수 있습니다. 진짜 청구서나 문서는 누르지 않아도 읽을 수 있습니다. 누르지 말고, 다른 방법으로 보낸 사람에게 확인하세요.'}
  };
+R13B_TR.ko = {callback: {t:'확인할 수 없는 문제로 전화하거나 답장하라고 합니다', y:'“법원”, “은행”, “사기 대응팀”, 항공사, 자동차 보증 회사라며 차분하게 메시지 속 번호로 전화하라거나, 답장하라거나, 그들의 “전문 상담원” 전화를 기다리라고 하는 알림은 많은 사기의 시작입니다. 전화로 돈을 내거나 인증번호를 알려 주도록 설득합니다. 번호는 직접 찾아서(카드, 청구서, 기관의 공식 웹사이트) 그 번호로 전화하세요.'}};
 });

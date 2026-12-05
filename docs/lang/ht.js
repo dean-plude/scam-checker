@@ -1,5 +1,5 @@
 // Is this a scam? phone app: the page text in ht. Made by apps/build-apps.js from page.html; do not edit.
-SCLANG("ht","29f7bebfe6",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,XL,ES_HTML,ARI){
+SCLANG("ht","761dfa1aab",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,XL,ES_HTML,ARI){
 XL.ht={
 EX:[
  ["Mesaj peyaj","EZDriveMA: Ou gen yon peyaj ki pa peye sou machin ou ($6.99). Pou evite yon amann reta $50, peye nan 12 èdtan: https://ezdrivema-tolls.top/pay"],
@@ -234,7 +234,7 @@ R13GT.ht={h:'Eskwokri nan jwèt: yon ti gid pou timoun ak paran',note:'Eskwo yo 
  ['Kisa pou w fè','Kanpe epi di yon paran oswa yon granmoun ou fè konfyans. Bloke epi rapòte jwè a nan jwèt la. Si ou te bay modpas ou, chanje l epi aktive koneksyon 2 etap.']]};
 },
 // the engine's sign texts in this language
-function(AI,AN,AR,Cap,DE,DEN,ES,FR,FRN,HI,HIN,HN,HT,JA,JAN,KIN_TR,KN,KO,PN,PT,R11_TR,R12C_TR,R12D,R12E_TR,R12_TR,RN,RU,SHOP_TR,ST,STORY_T,TL,TN,VI,VN,ZH,ZN,aN,deN,deP,nom,place){
+function(AI,AN,AR,Cap,DE,DEN,ES,FR,FRN,HI,HIN,HN,HT,JA,JAN,KIN_TR,KN,KO,PN,PT,R11_TR,R12C_TR,R12D,R12E_TR,R12_TR,R13B_TR,RN,RU,SHOP_TR,ST,STORY_T,TL,TN,VI,VN,ZH,ZN,aN,deN,deP,nom,place){
 Object.assign(HT, {
  safeacct:{t:'Li mande w deplase lajan w nan yon kont “an sekirite”',y:'Pa gen okenn vrè bank, biwo gouvènman oswa polisye ki mande w deplase lajan w pou pwoteje l. Se toujou yon eskwokri.'},
  ticket:{t:'Li di ou dwe yon kontravansyon oswa yon amann DMV',y:'FTC avèti mesaj sou kontravansyon an reta, amann DMV oswa lisans sispann se eskwokri. Tribinal ak DMV pa mande w peye pa yon lyen nan mesaj. Tcheke ak DMV oswa tribinal eta w la nan yon nimewo ou deja konnen.'},
@@ -353,4 +353,5 @@ R12E_TR.ht = {
   freehost: {t:'Lyen an se yon paj entènèt gratis nenpòt moun ka fè', y:'Adrès ki fini ak github.io, web.app, pages.dev, netlify.app ak lòt ki sanble se paj gratis nenpòt moun ka monte nan kèk minit. Vrè bank, sèvis imèl ak konpayi pa mande w konekte oswa peye la. Sèvi ak aplikasyon konpayi an oswa tape sit li ou menm.'},
   macro: {t:'Li mande w peze “enable editing” oswa “enable content” nan yon dosye', y:'Bouton sa yo nan Word oswa Excel kite yon dosye kouri kòd kache ki ka enstale viris oswa vòlè modpas. Yon vrè fakti oswa dokiman ka li san yo. Pa peze yo; verifye ak moun ki voye l la yon lòt jan.'}
  };
+R13B_TR.ht = {callback: {t:'Li mande w rele oswa reponn pou yon pwoblèm ou pa ka verifye', y:'Avi kalm ki soti nan yon “tribinal”, yon “bank”, yon “ekip fwod”, yon konpayi avyon oswa yon konpayi garanti machin, ki mande w rele yon nimewo ki nan mesaj la, reponn li, oswa tann “espesyalis” yo rele w, se konsa anpil eskwokri kòmanse. Nan telefòn, yo konvenk ou peye oswa bay kòd. Chèche nimewo a ou menm (sou kat ou, sou bòdwo ou oswa sou sit ofisyèl biwo a) epi rele nimewo sa a.'}};
 });

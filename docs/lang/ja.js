@@ -1,5 +1,5 @@
 // Is this a scam? phone app: the page text in ja. Made by apps/build-apps.js from page.html; do not edit.
-SCLANG("ja","29f7bebfe6",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,XL,ES_HTML,ARI){
+SCLANG("ja","761dfa1aab",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,XL,ES_HTML,ARI){
 XL.ja={
 EX:[
  ["通行料金のSMS","EZDriveMA：お客様の車両に未払いの通行料金6.99ドルがあります。延滞料50ドルを避けるため、12時間以内にお支払いください：https://ezdrivema-tolls.top/pay"],
@@ -233,7 +233,7 @@ R13GT.ja={h:'ゲームの詐欺：子どもと保護者のための短いガイ�
  ['どうすればいい？','いったん止まって、保護者や信頼できる大人に話しましょう。ゲームの中でそのプレイヤーをブロックして通報しましょう。パスワードを教えてしまったら、すぐに変えて、2段階認証をオンにしましょう。']]};
 },
 // the engine's sign texts in this language
-function(AI,AN,AR,Cap,DE,DEN,ES,FR,FRN,HI,HIN,HN,HT,JA,JAN,KIN_TR,KN,KO,PN,PT,R11_TR,R12C_TR,R12D,R12E_TR,R12_TR,RN,RU,SHOP_TR,ST,STORY_T,TL,TN,VI,VN,ZH,ZN,aN,deN,deP,nom,place){
+function(AI,AN,AR,Cap,DE,DEN,ES,FR,FRN,HI,HIN,HN,HT,JA,JAN,KIN_TR,KN,KO,PN,PT,R11_TR,R12C_TR,R12D,R12E_TR,R12_TR,R13B_TR,RN,RU,SHOP_TR,ST,STORY_T,TL,TN,VI,VN,ZH,ZN,aN,deN,deP,nom,place){
 Object.assign(JA, {
  safeacct:{t:'お金を「安全な」口座に移すように言っています',y:'本物の銀行、役所、警察が、お金を守るために移すことや取りに来ることはありません。これは必ず詐欺です。'},
  ticket:{t:'交通違反の反則金や罰金が未払いだと言っています',y:'FTCは、未払いの違反金や免許停止についてのSMSは詐欺だと注意しています。裁判所や役所はSMSのリンクで支払いを求めません。知っている番号で、自分で役所に確かめてください。'},
@@ -352,4 +352,5 @@ R12E_TR.ja = {
   freehost: {t:'リンク先は誰でも作れる無料のウェブページです', y:'github.io、web.app、pages.dev、netlify.appなどで終わるアドレスは、誰でも数分で作れる無料のページです。本物の銀行、メールサービス、会社がそこでログインや支払いを求めることはありません。会社の公式アプリを使うか、ウェブサイトのアドレスを自分で入力してください。'},
   macro: {t:'ファイルの「編集を有効にする」や「コンテンツの有効化」を押すよう求めています', y:'WordやExcelのこれらのボタンを押すと、ファイルに隠されたプログラムが動き、ウイルスを入れたりパスワードを盗んだりすることがあります。本物の請求書や書類は押さなくても読めます。押さずに、別の方法で送り主に確認してください。'}
  };
+R13B_TR.ja = {callback: {t:'確かめようのない問題について、電話や返信をさせようとしています', y:'「裁判所」「銀行」「不正対策チーム」、航空会社、車の保証会社などを名乗る落ち着いた通知が、メッセージ内の番号に電話させたり、返信させたり、「担当者」からの電話を待つよう言ったりするのは、多くの詐欺の始まりです。電話でお金を払わせたり、コードを言わせたりします。番号は自分で調べて（カード、請求書、その機関の公式サイトなど）、そちらに電話してください。'}};
 });

@@ -1,5 +1,5 @@
 // Is this a scam? phone app: the page text in ar. Made by apps/build-apps.js from page.html; do not edit.
-SCLANG("ar","29f7bebfe6",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,XL,ES_HTML,ARI){
+SCLANG("ar","761dfa1aab",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,XL,ES_HTML,ARI){
 XL.ar={
 EX:[
  ["رسالة رسوم الطريق","EZDriveMA: لديك رسوم طريق غير مدفوعة بقيمة $6.99 على سيارتك. لتجنب غرامة تأخير قدرها $50، ادفع خلال 12 ساعة: https://ezdrivema-tolls.top/pay"],
@@ -235,7 +235,7 @@ R13GT.ar={h:'الاحتيال في الألعاب: دليل قصير للأطف�
  ['ماذا تفعل','توقف وأخبر أحد والديك أو شخصًا بالغًا تثق به. احظر اللاعب وأبلغ عنه داخل اللعبة. إذا شاركت كلمة المرور، غيّرها وفعّل تسجيل الدخول بخطوتين.']]};
 },
 // the engine's sign texts in this language
-function(AI,AN,AR,Cap,DE,DEN,ES,FR,FRN,HI,HIN,HN,HT,JA,JAN,KIN_TR,KN,KO,PN,PT,R11_TR,R12C_TR,R12D,R12E_TR,R12_TR,RN,RU,SHOP_TR,ST,STORY_T,TL,TN,VI,VN,ZH,ZN,aN,deN,deP,nom,place){
+function(AI,AN,AR,Cap,DE,DEN,ES,FR,FRN,HI,HIN,HN,HT,JA,JAN,KIN_TR,KN,KO,PN,PT,R11_TR,R12C_TR,R12D,R12E_TR,R12_TR,R13B_TR,RN,RU,SHOP_TR,ST,STORY_T,TL,TN,VI,VN,ZH,ZN,aN,deN,deP,nom,place){
 Object.assign(AR, {
  safeacct:{t:'يطلب منك نقل أموالك إلى حساب «آمن»',y:'لا يوجد بنك حقيقي أو جهة حكومية أو شرطي يطلب منك نقل أموالك لحمايتها. هذا احتيال دائماً.'},
  ticket:{t:'يقول إن عليك مخالفة مرورية أو غرامة من DMV',y:'تحذّر هيئة التجارة الفيدرالية (FTC) من أن الرسائل عن مخالفات متأخرة أو غرامات DMV أو سحب رخصة القيادة احتيال. المحاكم وDMV لا تطلب الدفع عبر رابط في رسالة. تحقق من DMV أو محكمة ولايتك برقم تعرفه أنت.'},
@@ -354,4 +354,5 @@ R12E_TR.ar = {
   freehost: {t:'الرابط صفحة ويب مجانية يستطيع أي شخص إنشاءها', y:'العناوين التي تنتهي بـ github.io أو web.app أو pages.dev أو netlify.app وما يشبهها صفحات مجانية يستطيع أي شخص إنشاءها في دقائق. البنوك وخدمات البريد والشركات الحقيقية لا تطلب منك تسجيل الدخول أو الدفع هناك. استخدم تطبيق الشركة نفسها أو اكتب عنوان موقعها بنفسك.'},
   macro: {t:'يطلب منك الضغط على «تمكين التحرير» أو «تمكين المحتوى» في ملف', y:'هذه الأزرار في وورد أو إكسل تسمح للملف بتشغيل شيفرة مخفية قد تثبّت برامج ضارة أو تسرق كلمات المرور. الفاتورة أو المستند الحقيقي يمكن قراءته بدونها. لا تضغط عليها؛ تأكد من المرسل بطريقة أخرى.'}
  };
+R13B_TR.ar = {callback: {t:'يطلب منك الاتصال أو الرد بشأن مشكلة لا يمكنك التحقق منها', y:'الإشعارات الهادئة من «المحكمة» أو «البنك» أو «فريق مكافحة الاحتيال» أو شركة طيران أو شركة ضمان سيارات، التي تطلب منك الاتصال برقم في الرسالة أو الرد عليها أو انتظار اتصال «المختص» لديهم، هي بداية كثير من عمليات الاحتيال. على الهاتف يقنعونك بالدفع أو بإعطاء الرموز. ابحث عن الرقم بنفسك (على بطاقتك أو فاتورتك أو الموقع الرسمي للجهة) واتصل به.'}};
 });

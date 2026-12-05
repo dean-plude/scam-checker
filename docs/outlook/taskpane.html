@@ -2890,6 +2890,8 @@ const R12C = true;
 const R12D = true;
 const R12E = true;
 const R13 = true; // r13: fixes for the r12d and r12e fresh sets (Japanese and German, games, links, money); see the r13 block
+const R13B = true; // r13b: spaced and stylized writing read plainly; calm call-back notices, cash pickups, pay-first fees; see the r13b block
+const R13BON = R13 && R13B; // r13b builds on r13: with R13 off (the older checks' engines) r13b is off too
 // r12e: fixes for the red team's second batch. Everything r12e adds to the engine is behind the line above (set to false,
 // the engine is exactly engine.pre-r12e.js: same-r12e.js shows it). With it on: four new signs, with their texts in all 14
 // languages (gamescam: free Robux, V-Bucks, Nitro or skins, "I reported your account by mistake", trades that need your
@@ -3084,18 +3086,21 @@ function r12cClean(text){
   edit(l);
  }
  // 2. fullwidth and other compatibility letter forms, only in words that use them
- if (R12CWIDE.test(s)) {
+ const WIDE = R13BON ? R13BWIDE : R12CWIDE; // r13b
+ if (WIDE.test(s)) {
   const l = []; const re = /\S+/g; let m; const cjk = R12CCJK.test(s);
   while ((m = re.exec(s))) {
-   if (!R12CWIDE.test(m[0])) continue;
+   if (!WIDE.test(m[0])) continue;
+   if (R13BON && !R12CWIDE.test(m[0]) && (m[0].match(R13BWIDEG) || []).length < 2) continue; // r13b: the new letter forms count only twice in a word
    let rep = '', from = [];
-   for (let i = 0; i < m[0].length;) { const cp = m[0].codePointAt(i), ch = String.fromCodePoint(cp), n = ch.normalize('NFKC'); for (const c of n) { rep += c; from.push(m.index + i); } i += ch.length; }
+   for (let i = 0; i < m[0].length;) { const cp = m[0].codePointAt(i), ch = String.fromCodePoint(cp), n = R13BON ? r13bLetter(ch) : ch.normalize('NFKC'); for (const c of n) { rep += c; from.push(m.index + i); } i += ch.length; }
    // the replacement can be longer or shorter than the word: each new character maps to the character it came from
    const full = []; { let j = 0; for (const c of rep) { for (let u = 0; u < c.length; u++) full.push(from[j]); j++; } }
    if (rep !== m[0]) { l.push([m.index, m.index + m[0].length, rep, full]); if (!cjk && /[A-Za-z]/.test(rep)) { k.fw++; spans.push([idx(m.index), idx(m.index + m[0].length - 1) + 1]); } }
   }
   edit(l);
  }
+ if (R13BON) r13bClean1(() => s, edit, idx, k, spans); // r13b: Greek or Cyrillic look-alike letters in Latin words; one word per line
  // 3. a link broken across a line
  {
   const l = []; const re = /(\S*[A-Za-z0-9][-.\/])[ \t]*\r?\n[ \t]*(?=[A-Za-z0-9])(\S+)/g; let m;
@@ -3110,12 +3115,14 @@ function r12cClean(text){
  }
  // 4. letters spread out with single dots or single spaces
  {
-  const l = []; const re = /(?<![A-Za-z0-9.@\/])[A-Za-z](?:\.[A-Za-z]){2,}(?![A-Za-z0-9]|\.[A-Za-z0-9])|(?<![A-Za-z0-9.@\/])[A-Za-z](?: [A-Za-z]){2,}(?![A-Za-z0-9])/g; let m;
+  const l = []; const re = R13BON ? new RegExp(R13BSPREAD.source, R13BSPREAD.flags) : /(?<![A-Za-z0-9.@\/])[A-Za-z](?:\.[A-Za-z]){2,}(?![A-Za-z0-9]|\.[A-Za-z0-9])|(?<![A-Za-z0-9.@\/])[A-Za-z](?: [A-Za-z]){2,}(?![A-Za-z0-9])/g; let m, runs = 0;
   while ((m = re.exec(s))) {
    for (let i = 1; i < m[0].length; i += 2) l.push([m.index + i, m.index + i + 1, '']);
+   runs++;
    if ((m[0].length + 1) / 2 >= 4) { k.dots++; spans.push([idx(m.index), idx(m.index + m[0].length - 1) + 1]); }
   }
   edit(l);
+  if (R13BON) r13bClean4(() => s, edit, idx, k, spans, runs); // r13b: the wide gaps between spaced-out words, and spaced-out digits
  }
  // 5. digits and @ used as letters, inside words that are mostly letters (never in links, addresses, handles or numbers)
  {
@@ -4812,6 +4819,330 @@ function r13Weights(c){
  if (p && !L.length && R13SEEIF.test(text) && !fired.some(x => x !== p && x.w >= 2) && p.spans.every(([a, b]) => /^(lottery|sweepstakes|jackpot|you('ve| have)? won)$/i.test(text.slice(a, b)))) p.w = 0;
 }
 // ---- end r13 ----
+// ---- r13b ----
+// r13b: general fixes for disguised writing and calm, link-free scams. Everything r13b adds is behind the R13B flag line
+// (and R13: with R13 off, r13b is off too); set to false, the engine is exactly engine.pre-r13b.js (same-r13b.js shows it).
+//  - the second reading (r12c's cleaned copy) also reads: circled, squared and small-capital letters; Greek or Cyrillic
+//    look-alike letters inside Latin words; letters spread out with underscores, or accented and Cyrillic letters spread out
+//    with spaces, and the wide gaps between such spread-out words; digits spread out with spaces (a phone number written
+//    "5 5 5 ..."); a message written one word per line (read as one line; this alone is not counted as a disguise); a
+//    lower-case l in place of a capital I in a word in capitals, or a capital I in place of an l inside a lower-case word
+//    (read as the plain word when it happens twice, or in capitals); an amount of money with its digits spread out.
+//  - one new sign, callback: a calm notice that sets up a phone call or a reply about a problem you can't check (a "matter
+//    in your name", an account suspended or limited, a charge "to cancel", a cancelled flight with a voucher, an expiring car
+//    warranty, a fee to pay by calling, a "specialist will call you, follow their instructions", an account "under review,
+//    reply to avoid interruption"; and police, prosecutors, banks or courts asking you to call back, in Spanish, Portuguese,
+//    Russian, Tagalog and Japanese). Asking you to call the number on your own card or bill is left out.
+//  - existing signs said in more ways: cash, bail or gold picked up at your home or hidden in a parcel (wire; in Spanish,
+//    Portuguese, Russian and Japanese too), savings turned into gold "to protect them" (safeacct), "we have your son" with a
+//    money demand and copyright-piracy fines (threat), "reply with your password" (secret), named fees paid by payment app,
+//    cash or gift card, or after "you were selected" or "free", cash up front from door-to-door workers (fee), a buyer's
+//    "shipping agent" fee (buyer), "stop paying your creditors, pay us" (relief), a benefit,
+//    relief, assistance or grocery "card" or grant given away for everyday costs through an odd or random-looking web address
+//    or a number to call (relief; in Spanish and Portuguese too), pre-IPO and guaranteed multiples (invest),
+//    a government refund through a risky link (taxref), domain, SSL and listing renewals and Portuguese boletos through a risky
+//    link (paylink), "confirm your card or the booking is cancelled" (verify), donations by payment app (charity), program
+//    files behind a risky link (filelure), a relative asking for money "now, tell no one" in Russian (family), a customs fee to
+//    release a package in Tagalog (fee), a BLIK code (codeask), and a risky link with an amount and a payment word in any
+//    language (paylink, weight 1).
+//  - fewer false alarms: a money-transfer company named only in "I sent you the money by ..." is not a request to send.
+const R13BWIDE = /[Ａ-Ｚａ-ｚ]|[\u{1D400}-\u{1D7FF}]|[\u24B6-\u24E9\u{1F130}-\u{1F149}\u{1F150}-\u{1F169}\u{1F170}-\u{1F189}ᴀʙᴄᴅᴇꜰɢʜɪᴊᴋʟᴍɴᴏᴘǫʀꜱᴛᴜᴠᴡʏᴢ]/u;
+const R13BWIDEG = /[\u24B6-\u24E9\u{1F130}-\u{1F149}\u{1F150}-\u{1F169}\u{1F170}-\u{1F189}ᴀʙᴄᴅᴇꜰɢʜɪᴊᴋʟᴍɴᴏᴘǫʀꜱᴛᴜᴠᴡʏᴢ]/gu;
+const R13BSMALL = 'ᴀaʙbᴄcᴅdᴇeꜰfɢgʜhɪiᴊjᴋkʟlᴍmɴnᴏoᴘpǫqʀrꜱsᴛtᴜuᴠvᴡwʏyᴢz';
+// one letter of a stylized word, as a plain letter (negative circled and squared letters and small capitals by table)
+function r13bLetter(ch){
+ const cp = ch.codePointAt(0);
+ if (cp >= 0x1F150 && cp <= 0x1F169) return String.fromCharCode(65 + cp - 0x1F150);
+ if (cp >= 0x1F170 && cp <= 0x1F189) return String.fromCharCode(65 + cp - 0x1F170);
+ const i = R13BSMALL.indexOf(ch); if (i >= 0 && i % 2 === 0) return R13BSMALL[i + 1];
+ return ch.normalize('NFKC');
+}
+// Greek and Cyrillic letters that look like Latin ones, read as Latin only inside a word that is otherwise Latin
+const R13BCONF = {'а':'a','е':'e','о':'o','р':'p','с':'c','у':'y','х':'x','і':'i','ј':'j','ѕ':'s','ԁ':'d','ο':'o','α':'a','ν':'v','ρ':'p','ι':'i','κ':'k','υ':'u','ε':'e','τ':'t',
+ 'А':'A','В':'B','Е':'E','К':'K','М':'M','Н':'H','О':'O','Р':'P','С':'C','Т':'T','Х':'X','І':'I','Ѕ':'S','Ο':'O','Α':'A','Β':'B','Ε':'E','Ι':'I','Κ':'K','Μ':'M','Ν':'N','Ρ':'P','Τ':'T','Χ':'X','Υ':'Y','Ζ':'Z','Η':'H'};
+// the cleanup steps r13b adds before r12c's step 3 (get() gives the current text; edit() changes it, keeping the map)
+function r13bClean1(get, edit, idx, k, spans){
+ // look-alike letters inside a Latin word
+ {
+  const s = get(), l = []; const re = /[A-Za-z\u0370-\u03FF\u0400-\u04FF]{3,}/g; let m;
+  while ((m = re.exec(s))) {
+   const w = m[0]; let a = 0, c = 0, o = 0;
+   for (const ch of w) { if (/[A-Za-z]/.test(ch)) a++; else if (R13BCONF[ch]) c++; else o++; }
+   if (a < 2 || !c || o) continue;
+   const rep = Array.from(w, ch => R13BCONF[ch] || ch).join('');
+   l.push([m.index, m.index + w.length, rep, Array.from(rep, (x, j) => m.index + j)]);
+   k.fw++; spans.push([idx(m.index), idx(m.index + w.length - 1) + 1]);
+  }
+  edit(l);
+ }
+ // a lower-case l standing for a capital I in a word in capitals, or a capital I standing for an l inside a lower-case word
+ {
+  const s = get(), l = [], sp = []; const re = /[A-Za-z]{3,}/g; let m, a = 0, b = 0;
+  while ((m = re.exec(s))) {
+   const w = m[0];
+   if (/^[A-Z]*l[A-Z]*l?[A-Z]*$/.test(w) && (w.match(/[A-Z]/g) || []).length >= 2) { a++; l.push([m.index, m.index + w.length, w.replace(/l/g, 'I')]); sp.push(m); continue; }
+   if ((/^[A-Z]?[a-z]*[a-z]I[a-z]+$/.test(w) || /^[A-Z]I[a-z]{2,}$/.test(w)) && !R13BCAMEL.test(w)) { b++; l.push([m.index, m.index + w.length, w[0] + w.slice(1).replace(/I/g, 'l')]); sp.push(m); }
+  }
+  if (a + b >= 2 || (a && !b)) { edit(l); k.leet += l.length; for (const x of sp) spans.push([idx(x.index), idx(x.index + x[0].length - 1) + 1]); }
+ }
+ // a message written one word per line: read as one line (not counted as a disguise)
+ {
+  const s = get(), lines = s.split('\n'), ne = lines.filter(x => x.trim()), one = x => /^[ \t\r]*\S{1,24}[ \t\r]*$/.test(x);
+  const single = ne.filter(one).length;
+  if (ne.length >= 6 && single >= 6 && single >= 0.75 * ne.length) {
+   const l = []; let at = 0;
+   for (let i = 0; i < lines.length - 1; i++) {
+    const end = at + lines[i].length; // the index of this line's \n
+    if (one(lines[i]) && one(lines[i + 1])) { let a = end, b = end + 1; while (a > at && /[ \t\r]/.test(s[a - 1])) a--; while (b < s.length && /[ \t]/.test(s[b])) b++; l.push([a, b, ' ']); }
+    at = end + 1;
+   }
+   edit(l);
+  }
+ }
+}
+// real words written with a capital I inside (left as they are)
+const R13BCAMEL = /^(Linked[Ii]n|Mc[A-Z]\w*|Mac[A-Z]\w*|[a-z]*In[A-Z]\w*|Openl|Fi[Il]|Wi[Il])$|^(LinkedIn|McIntosh|McIntyre|MacIntyre|AbInBev|eBay|HubSpot)$/;
+// letters spread out: single dots (Latin letters, as before), single spaces (now also accented, Greek and Cyrillic letters)
+// or single underscores
+const R13BLET = 'A-Za-zÀ-ÖØ-öø-ɏͰ-ϿЀ-ӿ';
+const R13BSPREAD = new RegExp('(?<![A-Za-z0-9.@\\/])[A-Za-z](?:\\.[A-Za-z]){2,}(?![A-Za-z0-9]|\\.[A-Za-z0-9])|(?<![' + R13BLET + '0-9.@\\/])[' + R13BLET + '](?: [' + R13BLET + ']){2,}(?![' + R13BLET + '0-9])|(?<![A-Za-z0-9.@\\/_])[A-Za-z](?:_[A-Za-z]){2,}(?![A-Za-z0-9_])', 'g');
+// after r12c's step 4: the wide gaps left between spread-out words, and digits spread out with spaces
+function r13bClean4(get, edit, idx, k, spans, runs){
+ if (runs >= 2) { const s = get(), l = []; const re = /(?<=\S) {2,3}(?=\S)/g; let m; while ((m = re.exec(s))) l.push([m.index, m.index + m[0].length, ' ']); edit(l); }
+ {
+  const s = get(), l = []; const re = /(?<![\w$€£.,])\d(?:(?: | ?[-.] ?)\d)+(?![\w])/g; let m;
+  while ((m = re.exec(s))) {
+   const t = m[0], digits = (t.match(/\d/g) || []).length, plain = (t.match(/(?<=\d) (?=\d)/g) || []).length;
+   if (digits < (runs >= 2 ? 2 : 7) || plain < Math.max(1, Math.floor((digits - 1) / 2))) continue;
+   const rep = t.replace(/ /g, ''), from = []; for (let i = 0; i < t.length; i++) if (t[i] !== ' ') from.push(m.index + i);
+   l.push([m.index, m.index + t.length, rep, from]);
+   if (digits >= 7) { k.dots++; spans.push([idx(m.index), idx(m.index + t.length - 1) + 1]); }
+  }
+  edit(l);
+ }
+ // an amount of money spread out with single spaces: 3 to 6 digits after a currency sign or before a money word
+ {
+  const s = get(), l = []; const re = /(?<![\w.,])\d(?: \d){2,5}(?![\w]|[.,]\d)/g; let m;
+  while ((m = re.exec(s))) {
+   const before = s.slice(Math.max(0, m.index - 3), m.index), after = s.slice(m.index + m[0].length, m.index + m[0].length + 40);
+   if (!/(?:[$€£₱₹₽]|R\$) ?$/.test(before) && !R13BMONEYW.test(after)) continue;
+   const t = m[0], from = []; for (let i = 0; i < t.length; i++) if (t[i] !== ' ') from.push(m.index + i);
+   l.push([m.index, m.index + t.length, t.replace(/ /g, ''), from]); k.dots++; spans.push([idx(m.index), idx(m.index + t.length - 1) + 1]);
+  }
+  edit(l);
+ }
+}
+// a money word right after a number ("6 4 0 0 relief card", "9 0 0 dollars")
+const R13BMONEYW = /^\s?(?:[A-Za-z-]+[\s-]?){0,2}?(dollars?|bucks|usd|cash|bonus|grant|card|cards|credit|relief|benefits?|allowance|payment|reward|prize|pesos|reais|euros?|tarjeta|cart[aã]o|bono|aux[ií]lio|ayuda)\b|^\s?[A-Za-z-]*(card|grant)\b/i;
+// the new sign's texts
+const R13B_EN = {
+ callback: {t:'It sets up a phone call or a reply about a problem you can’t check', y:'Calm notices from a “court clerk”, “bank”, “fraud team”, airline or car-warranty company that ask you to call a number in the message, to reply, or to wait for their “specialist” to call, are how many scams start. On the phone they talk you into paying or giving codes. Find the number yourself (on your card, your bill or the office’s own website) and call that instead.'}
+};
+const R13B_TR = {
+ es: {callback: {t:'Le pide llamar o responder por un problema que usted no puede comprobar', y:'Los avisos tranquilos de un “juzgado”, un “banco”, un “equipo de fraudes”, una aerolínea o una garantía de auto que le piden llamar a un número del mensaje, responder o esperar la llamada de su “especialista” son el comienzo de muchas estafas. Por teléfono lo convencen de pagar o de dar códigos. Busque usted mismo el número (en su tarjeta, su factura o el sitio web oficial de la oficina) y llame a ese.'}},
+ vi: {callback: {t:'Tin nhắn hẹn gọi điện hoặc bảo trả lời về một vấn đề quý vị không kiểm tra được', y:'Những thông báo nhẹ nhàng từ “tòa án”, “ngân hàng”, “bộ phận chống gian lận”, hãng bay hay công ty bảo hành xe bảo quý vị gọi số trong tin, trả lời tin nhắn, hoặc chờ “chuyên viên” của họ gọi, là cách bắt đầu của nhiều vụ lừa đảo. Qua điện thoại, họ dụ quý vị trả tiền hoặc đọc mã. Hãy tự tìm số điện thoại (trên thẻ, hóa đơn hoặc trang web chính thức của cơ quan) và gọi số đó.'}},
+ zh: {callback: {t:'要您打电话或回复，处理一个您无法核实的问题', y:'自称“法院”、“银行”、“反诈骗部门”、航空公司或汽车保修公司的平静通知，要您拨打消息里的号码、回复消息，或等他们的“专员”来电，是很多骗局的开始。电话里他们会诱导您付款或说出验证码。请自己查找号码（在您的卡上、账单上或该机构的官方网站上），再打那个号码。'}},
+ tl: {callback: {t:'Pinatatawag o pinasasagot kayo tungkol sa problemang hindi ninyo masuri', y:'Ang mga mahinahong abiso mula sa “korte”, “bangko”, “fraud team”, airline o kompanya ng warranty ng sasakyan na nagpapatawag sa numerong nasa mensahe, nagpapasagot, o nagsasabing hintayin ang tawag ng kanilang “specialist” ang simula ng maraming scam. Sa telepono, kinukumbinsi nila kayong magbayad o magbigay ng code. Hanapin ninyo mismo ang numero (sa inyong card, bill o opisyal na website ng opisina) at iyon ang tawagan.'}},
+ ko: {callback: {t:'확인할 수 없는 문제로 전화하거나 답장하라고 합니다', y:'“법원”, “은행”, “사기 대응팀”, 항공사, 자동차 보증 회사라며 차분하게 메시지 속 번호로 전화하라거나, 답장하라거나, 그들의 “전문 상담원” 전화를 기다리라고 하는 알림은 많은 사기의 시작입니다. 전화로 돈을 내거나 인증번호를 알려 주도록 설득합니다. 번호는 직접 찾아서(카드, 청구서, 기관의 공식 웹사이트) 그 번호로 전화하세요.'}},
+ pt: {callback: {t:'Pede que você ligue ou responda sobre um problema que você não tem como conferir', y:'Avisos calmos de um “tribunal”, “banco”, “central de fraudes”, companhia aérea ou garantia de carro que pedem para você ligar para um número da mensagem, responder ou esperar a ligação do “especialista” deles são o começo de muitos golpes. No telefone, convencem você a pagar ou passar códigos. Procure você mesmo o número (no seu cartão, na sua conta ou no site oficial do órgão) e ligue para ele.'}},
+ ru: {callback: {t:'Вас просят позвонить или ответить по поводу проблемы, которую нельзя проверить', y:'Спокойные уведомления от «суда», «банка», «службы безопасности», авиакомпании или «продления гарантии» на машину, где просят позвонить по номеру из сообщения, ответить на него или ждать звонка их «специалиста», — начало многих мошенничеств. По телефону вас уговаривают заплатить или назвать коды. Найдите номер сами (на карте, в счёте или на официальном сайте учреждения) и звоните по нему.'}},
+ ar: {callback: {t:'يطلب منك الاتصال أو الرد بشأن مشكلة لا يمكنك التحقق منها', y:'الإشعارات الهادئة من «المحكمة» أو «البنك» أو «فريق مكافحة الاحتيال» أو شركة طيران أو شركة ضمان سيارات، التي تطلب منك الاتصال برقم في الرسالة أو الرد عليها أو انتظار اتصال «المختص» لديهم، هي بداية كثير من عمليات الاحتيال. على الهاتف يقنعونك بالدفع أو بإعطاء الرموز. ابحث عن الرقم بنفسك (على بطاقتك أو فاتورتك أو الموقع الرسمي للجهة) واتصل به.'}},
+ ht: {callback: {t:'Li mande w rele oswa reponn pou yon pwoblèm ou pa ka verifye', y:'Avi kalm ki soti nan yon “tribinal”, yon “bank”, yon “ekip fwod”, yon konpayi avyon oswa yon konpayi garanti machin, ki mande w rele yon nimewo ki nan mesaj la, reponn li, oswa tann “espesyalis” yo rele w, se konsa anpil eskwokri kòmanse. Nan telefòn, yo konvenk ou peye oswa bay kòd. Chèche nimewo a ou menm (sou kat ou, sou bòdwo ou oswa sou sit ofisyèl biwo a) epi rele nimewo sa a.'}},
+ hi: {callback: {t:'ऐसी समस्या के बारे में फ़ोन करने या जवाब देने को कहता है जिसे आप जाँच नहीं सकते', y:'“कोर्ट”, “बैंक”, “फ्रॉड टीम”, एयरलाइन या गाड़ी की वारंटी कंपनी के नाम से आए शांत संदेश, जो आपसे संदेश में दिए नंबर पर कॉल करने, जवाब देने या उनके “विशेषज्ञ” के कॉल का इंतज़ार करने को कहते हैं, कई ठगी की शुरुआत होते हैं। फ़ोन पर वे आपको पैसे देने या कोड बताने के लिए मना लेते हैं। नंबर खुद ढूँढें (अपने कार्ड, बिल या दफ़्तर की आधिकारिक वेबसाइट पर) और उसी पर कॉल करें।'}},
+ fr: {callback: {t:'Il vous demande d’appeler ou de répondre au sujet d’un problème que vous ne pouvez pas vérifier', y:'Les avis calmes d’un « tribunal », d’une « banque », d’un « service des fraudes », d’une compagnie aérienne ou d’une garantie auto qui vous demandent d’appeler un numéro du message, d’y répondre ou d’attendre l’appel de leur « conseiller » sont le début de nombreuses arnaques. Au téléphone, on vous pousse à payer ou à donner des codes. Cherchez le numéro vous-même (sur votre carte, votre facture ou le site officiel de l’organisme) et appelez celui-là.'}},
+ de: {callback: {t:'Es will, dass Sie wegen eines Problems anrufen oder antworten, das Sie nicht prüfen können', y:'Ruhige Hinweise von einem „Gericht“, einer „Bank“, einer „Betrugsabteilung“, einer Fluggesellschaft oder einer Autogarantie, die Sie bitten, eine Nummer aus der Nachricht anzurufen, zu antworten oder auf den Anruf ihres „Spezialisten“ zu warten, sind der Anfang vieler Betrugsmaschen. Am Telefon überredet man Sie dann zu zahlen oder Codes zu nennen. Suchen Sie die Nummer selbst heraus (auf Ihrer Karte, Ihrer Rechnung oder der offiziellen Website der Stelle) und rufen Sie dort an.'}},
+ ja: {callback: {t:'確かめようのない問題について、電話や返信をさせようとしています', y:'「裁判所」「銀行」「不正対策チーム」、航空会社、車の保証会社などを名乗る落ち着いた通知が、メッセージ内の番号に電話させたり、返信させたり、「担当者」からの電話を待つよう言ったりするのは、多くの詐欺の始まりです。電話でお金を払わせたり、コードを言わせたりします。番号は自分で調べて（カード、請求書、その機関の公式サイトなど）、そちらに電話してください。'}}
+};
+// a phone number in the message (9 to 13 digits, not an amount or a date)
+const R13BPH = /(?<![\w$€£¥₱₹\/.,])\+?\(?\d[\d ().-]{6,20}\d(?![\w%€$£]|[.,]\d)/g;
+function r13bPhones(t){ const o = []; R13BPH.lastIndex = 0; let m;
+ while ((m = R13BPH.exec(t))) { const x = m[0], d = (x.match(/\d/g) || []).length;
+  if (d < 9 || d > 13 || /^\d{1,3}([., ]\d{3}){2,}$/.test(x) || /\d{1,2}[\/.]\d{1,2}[\/.]\d{2,4}/.test(x) || /\d:\d/.test(x)) continue;
+  o.push(m); }
+ return o; }
+// English: asking you to call, and the pretexts
+const R13BCALL = /\b(call|phone|ring|dial|contact|reach)( us| me| our (office|team|department|desk|line))?( back)?\b|\breturn (our|my|this|the) call\b|\bgive (us|me) a (call|ring)\b|\bour (phone )?number is\b/i;
+const R13BLEGAL = /\b(pending|open|legal|important|urgent|serious|outstanding|unresolved|time[- ]sensitive|confidential|sensitive|official) (legal )?(matter|case|issue|complaint|action|file|investigation|inquiry|enquiry)s? (that is |which is )?(in|under|against|regarding|involving|associated with|filed (in|under|against)|concerning) your (name|social|ssn|identity)\b|\b(case|complaint|warrant|lawsuit|investigation|summons|legal action)s? (has been |have been |was |were |is |are )?(filed|opened|issued|pending|initiated|registered) (against|under|in|on) your name\b/i;
+const R13BACCT = /\byour ([\w-]+ ){0,2}(account|card|profile|membership|subscription|service|benefits?)( has been| have been| is| was| will be| has| are| were)( been)?( temporarily| currently| now| permanently)? (suspended|limited|restricted|locked|on hold|frozen|blocked|deactivated|disabled|compromised|flagged|closed|under (review|investigation))\b|\b(account|card|service) (suspension|closure|restriction|limitation|lock|deactivation|termination)\b/i;
+const R13BCHG = /\b(will be|is being|is going to be|(is|has been) scheduled to be|is set to be) (charged|debited|billed|deducted|withdrawn|auto-?renewed|renewed)\b/i;
+const R13BCANCEL = /\b(to cancel|to stop (it|this|the)|to dispute|to (get|request|claim) (a|your) refund|for (a|your) refund|if (this|it) (was|is) not you|if you (did not|didn'?t) (authori[sz]e|order|make|request))\b/i;
+const R13BTRAVEL = /\b(flight|booking|reservation|trip|cruise)s?\b[^.!?\n]{0,60}\b(cancell?ed|delayed|changed|rescheduled|overbooked)\b/i, R13BCOMP = /[$€£]\s?\d[\d,.]*[^.!?\n]{0,25}\b(voucher|compensation|reimbursement|travel credit)\b|\b(voucher|compensation|reimbursement|credit) (of|worth|for) [$€£]\s?\d/i;
+const R13BWARR = /\b(extended|vehicle'?s?|car'?s?|auto|factory|manufacturer'?s?) (\w+ )?warranty\b/i, R13BWARR2 = /\b(trying to (reach|contact) you|final (notice|attempt|call)|last (chance|notice|attempt)|before it'?s too late|press 1)\b/i;
+const R13BPAYPH = /\b(pay|settle|make (the|a|your) payment)\b[^.!?\n]{0,25}\b(by|over the|via|through)( the)? (calling|phone|telephone)\b|\bcall\b[^.!?\n]{0,40}\bto (pay|settle|make (a |the |your )?payment|clear (the|your) balance)\b/i;
+const R13BNOW = /\b(today|tonight|immediately|right away|right now|within \d+ (hours?|minutes?))\b/i, R13BODDFEE = /\b(installation|equipment|reconnection|reconnect|upgrade|activation|processing|release|clearance|meter|disconnection|penalty|settlement) (fee|charge|payment|penalty)\b|\bfine of\b/i;
+const R13BREVIEW = /\b(account|profile|card)\b[^.!?\n]{0,30}\b(under|for|in|undergoing) (a |an )?(routine |security |compliance |mandatory |annual |periodic )?(review|verification|audit|investigation)\b/i, R13BREPLY = /\b(reply|respond)( back)? to (this|the|our) (message|email|e-mail|text|mail|notice)\b|\bkindly (reply|respond)\b/i, R13BAVOID = /\b(avoid|prevent)\b[^.!?\n]{0,30}\b(interruption|suspension|restriction|closure|deactivation|termination|disruption|limitation)\b/i;
+const R13BPRE = /\b(specialist|agent|officer|investigator|representative|advisor|adviser|analyst|member of our ([\w-]+ )?team|someone from our ([\w-]+ )?(team|department)|(fraud|security|protection) (team|department|unit))s? (will|is going to|are going to|shall) (call|contact|phone|ring|reach out to) you\b/i;
+const R13BPRE2 = /\b(follow (all |their |his |her |the |our |any )?([\w-]+ )?(instructions|directions|steps|guidance)|do not hang up|don'?t hang up|stay on the (line|phone)|answer (the|their|our|his|her) call|keep (this|it) (confidential|private|between us))\b/i;
+// other languages (Spanish and Portuguese on the folded text, Russian with ё read as е, Tagalog folded, Japanese as is)
+const R13BCBX = {
+ es: [/\b(fiscalia|policia|juzgado|tribunal|ministerio publico|procuraduria|sat|hacienda|banco|departamento de (fraudes|seguridad)|area de seguridad|agente|detective)\b/i, /\b(investigacion|denuncia|demanda|orden de (arresto|aprehension)|asunto (legal|pendiente|urgente)|proceso (legal|judicial)|cargo no reconocido|movimiento (inusual|sospechoso)|operacion sospechosa|a su nombre)\b/i, /\b(comuniquese|llame|marque|contacte|devuelva (la|nuestra) llamada|llamenos|contactenos|hable al)\b/i],
+ pt: [/\b(policia|delegacia|delegado|ministerio publico|tribunal|justica|receita federal|central de seguranca|banco|setor de seguranca|departamento de fraude)\b/i, /\b(investigacao|processo (judicial|criminal)|intimacao|mandado|transacao suspeita|compra suspeita|movimentacao suspeita|operacao suspeita|denuncia|em seu nome)\b/i, /\b(ligue|entre em contato|retorne|contate|telefone para)\b/i],
+ ru: [/(следовател|полици|мвд|фсб|прокуратур|суд[аеу ]|служб[аыу] безопасности|центробанк|цб рф|банк)/i, /(подозрительн|мошенни|уголовн|на ваше имя|оформить кредит|несанкционированн)/i, /(перезвоните|позвоните|свяжитесь|наберите)/i],
+ tl: [/\b(nbi|pnp|pulis|korte|bir|bangko|piskal|fiscal)\b/i, /\b(reklamo|kaso|imbestigasyon|warrant)\b/i, /\b(tumawag|tawagan|makipag-?ugnayan)\b/i],
+ ja: [/(警察|警視庁|検察|裁判所|金融庁|市役所|区役所|年金事務所|税務署|銀行|カード会社|総務省)/, /(犯罪|事件|捜査|容疑|不正利用|逮捕|詐欺グループ|マネーロンダリング|資金洗浄)/, /(お電話ください|ご連絡ください|折り返し|お電話を|電話してください|連絡してください|ご連絡を|電話を(ください|お願い))/]
+};
+// cash, bail or gold picked up at your home, or cash hidden in a parcel
+const R13BPICK = /\b(courier|runner|driver|agent|officer|deputy|marshal|messenger|bondsman|associate|representative|someone|a (man|woman|person|guy|lady))\b[^.!?\n]{0,40}\b(will|is going to|is coming to|can|shall|'ll|is on (his|her|their) way to)\b[^.!?\n]{0,40}\b(come|stop by|swing by|drop by|be|arrive|pick up|collect|meet you|retrieve|get)\b[^.!?\n]{0,60}\b(cash|bail|bond|gold|bullion|valuables|jewelry)\b|\b(pick up|collect|retrieve|come for|come get) (the |your )?(cash|bail money|bond money|gold|bullion)\b/i;
+const R13BHIDE = /\b(put|place|hide|wrap|tuck|seal|stuff|insert|conceal|sandwich)\b[^.!?\n]{0,40}\b(cash|money|bills|\$\s?[\d,]+|it|them)\b[^.!?\n]{0,50}(\bbetween the pages\b|\b(in|inside|into|within) (a |the |some |an? old )?(magazine|book|newspaper|foil|carbon paper|tissue paper|shoebox)\b)/i;
+const R13BSHIP = /\b(send|mail|ship|overnight|fedex|ups|dhl|express|courier|post)\b/i;
+const R13BCASHOUT = /\b(withdraw|take out|pull out)\b[^.!?\n]{0,30}\bcash\b[^.!?\n]{0,100}\b(overnight|fedex|ups|dhl|express mail|next[- ]day|priority mail)\b/i;
+const R13BGOLD = /\b(convert\w*|chang\w*|turn\w*|mov\w*|put\w*|transfer\w*|exchang\w*|invest\w*)\b[^.!?\n]{0,40}\b(savings|funds|money|cash|accounts?|assets|retirement|balance|it all|everything)\b[^.!?\n]{0,30}\b(into|to|in|for) (physical )?(gold|precious metals|silver|bullion)\b/i, R13BGOLDWHY = /\b(protect\w*|safekeeping|keep (it|them|your \w+) safe|investigation|compromised|hack\w*|courier|agent|collect|vault|custody)\b/i;
+const R13BPICKX = {
+ es: /\b(mensajero|abogado|oficial|agente|alguien|una persona|un (senor|hombre|joven)|courier)\b[^.!?\n]{0,60}\b(ira|pasara|vendra|recogera|llegara|mandara|enviara|va a (ir|pasar|recoger))\b[^.!?\n]{0,60}\b(efectivo|fianza en efectivo)\b|\b(recoger|recogerle|buscar) (el|la|su) (efectivo|fianza)\b/i,
+ pt: /\b(oficial|policial|advogado|motoboy|portador|mensageiro|alguem|um rapaz|uma pessoa|funcionario)\b[^.!?\n]{0,60}\b(vai passar|passara|vai buscar|buscara|ira|vai ate|vai recolher|recolhera)\b[^.!?\n]{0,60}\b(dinheiro|em especie|joias|ouro)\b/i,
+ ru: /(курьер|сотрудник|водитель|помощник)[^.!?\n]{0,40}(приедет|подъедет|заберет|придет|зайдет)[^.!?\n]{0,60}(деньги|наличн|сумм)|курьер[^.!?\n]{0,30}(отдайте|передайте)[^.!?\n]{0,20}(деньги|наличн)/i,
+ ja: /(現金|お金|キャッシュカード|示談金|保釈金)[^。！？\n]{0,30}(受け取りに|取りに|預かりに|回収に|お預かりに)(伺|行き|参り|うかが|来)|(使いの者|代理の者|部下|同僚|職員|係の者)[^。！？\n]{0,30}(ご自宅|お宅)[^。！？\n]{0,30}(伺|行き|参り)/
+};
+// threats: "we have your son" with a demand; a copyright-piracy fine
+const R13BKID = /\b(we|i)( have| got|'ve got|'ve| are holding| am holding| took| kidnapped| grabbed| snatched) your ([\w-]+ )?(son|daughter|child|kid|boy|girl|husband|wife|mom|mother|dad|father|grandson|granddaughter|brother|sister|baby)\b(?!'s|’s)/i, R13BKID2 = /\b(police|cops|hurt|harm|kill|ransom|never see|zelle|venmo|cash ?app|wire|bitcoin)\b|\$\s?\d/i;
+const R13BPIR = /\b(copyright (violations?|infringements?|notices?|complaints?)|piracy|pirated|illegal (downloads?|content|activity|streaming|file sharing)|torrent\w*)\b/i, R13BPIR2 = /\b(pay|settlement|fine|penalty)\b/i, R13BPIR3 = /\b(disconnect\w*|cut off|shut off|suspend\w*|terminat\w*|legal action|lawsuit|prosecut\w*)\b/i;
+// "reply with your password"
+const R13BPW = /\b(reply|respond|send|email|text|provide|submit|share|give|tell|confirm)\b[^.!?\n]{0,40}\b(your|ur)\b[^.!?\n]{0,30}\b(password|passcode|passwort|contrase[nñ]a|senha)\b/i, R13BPWCTX = /\b(reply|respond|it|help ?desk|admin(istrator)?|support|mailbox|quota|e-?mail|webmail|server|security|system|team)\b/i;
+// fees
+const R13BFEEN = /\b(application|processing|holding|release|insurance|transport|transportation|shipping|delivery|admin\w*|activation|clearance|customs|handling|verification|transfer|courier|pickup|unlock\w*|redelivery|reconnection|award|scholarship|tax) (fee|deposit|charge|payment|cost)s?\b/i;
+const R13BFEEASK = /\b(pay|send|due|required|require|need|needs|must|deposit|submit|zelle|venmo|cash ?app|wire)\b/i;
+const R13BODD = /\b(zelle|cash ?app|venmo|apple cash|chime|gcash|western union|moneygram|gift ?cards?|bitcoin|crypto|usdt|in cash|cash only|cash up ?front)\b/i;
+const R13BSEL = /\b(selected|chosen|qualif(y|ied|ies)|awarded|eligible|winner|you won|you'?ve won|you have won|congratulations|congrats|pre-?approved)\b/i;
+const R13BFREE = /\b(free|no[- ]cost|at no cost|government (program|grant|initiative)|federal (program|grant)|state program|stimulus)\b/i;
+const R13BOFFPAY = /\b(at (the|our) (leasing |front |main |box )?(office|desk|counter|store|branch|school)|in person|portal|in the app|through (our|the) (website|app)|on our website|by check)\b/i;
+const R13BUPF = /\b(cash|payment|money|\$\s?[\d,]+)\b[^.!?\n]{0,20}\b(up ?front|in advance|before (we|i) (start|begin))\b|\b(up ?front|in advance)\b[^.!?\n]{0,15}\b(in )?(cash|payment)\b/i;
+const R13BDOOR = /\b((on|in|around|down) your (street|block|neighborhood|neighbourhood|area|road)|after the (storm|hurricane|tornado|hail|flood)|storm damage|left ?over|extra (asphalt|materials?|sealant|gravel)|(i|we) ?('m|'re| am| are) in your area|passing by|driving by|noticed your (roof|driveway|tree|gutters?|siding|yard))\b/i;
+const R13BDEP = /\b(deposit|fee)\b[^.!?\n]{0,30}\b(to |and )?(reserve|secure|hold|lock in|claim|book)\b|\b(reserve|secure|hold|lock in|claim)\b[^.!?\n]{0,40}\b(with|by paying|for)\b[^.!?\n]{0,30}\b(deposit|fee)\b/i;
+// a buyer's "shipping agent" who must be paid first
+const R13BAGENT = /\b(shipping|moving|pickup|pick-up|delivery|courier|transport|freight|logistics) (agent|company|service|guy|man|person|driver|mover)\b|\bmy (mover|movers|courier|driver)\b/i;
+const R13BAGENT2 = /\b(send|pay|transfer|cover)\b[^.!?\n]{0,40}\b(insurance|shipping|transport|pickup|delivery|courier|freight|clearance|his fee|their fee)\b[^.!?\n]{0,30}\b(first|before|in advance|up ?front)\b|\b(will be|it'?s|it is|is|be) (added|included|refunded|reimbursed)\b[^.!?\n]{0,20}\b(to|in|into|with) (the|your|my|what i) (payment|total|amount|paid)\b/i;
+// debt relief that redirects your payments; pre-IPO and guaranteed multiples
+const R13BDEBT = /\bstop paying (your )?(credit cards?|creditors?|lenders?|loans?|bills|mortgage|servicer|student loans?)\b|\bsend (your |all your |the )?(monthly )?payments? (to us|directly to us)\b|\bpay us instead of (your )?(creditors?|lenders?|servicer|bank)\b/i;
+const R13BIPO = /\bpre-?ipo\b[^.!?\n]{0,60}\b(shares?|stocks?|allocation|offer|opportunity|investment|access)\b|\b(shares?|stocks?)\b[^.!?\n]{0,40}\bbefore (it|the company|they) goes? public\b/i;
+const R13BGUAR = /\bguarantee(d|s)?\b[^.!?\n]{0,25}(\b\d+ ?x\b|\b\d+ ?%|\b(returns?|profits?|gains?)\b|\bto (double|triple|multiply)\b)/i;
+const R13BWINV = /\bwire (your |the )?(investment|funds|money|payment|deposit)\b/i;
+// a government refund through a risky link
+const R13BTAXGOV = /\b(hmrc|hm revenue|cra|canada revenue|irs|treasury|gov\.uk|ato|australian taxation|revenue agency|tax office|council tax|service canada|inland revenue|tax (department|authority|agency))\b/i, R13BTAXREF = /\b(refund|rebate|reimbursement|e-?transfer|repayment|overpayment|tax credit|gst|hst)\b/i;
+const R13BGOVOK = /(^|\.)(gov|gov\.uk|gc\.ca|canada\.ca|gov\.au|ato\.gov\.au)$/;
+// domain, SSL and listing renewals
+const R13BREN = /\b(domain|ssl|tls|certificate|search (engine )?(listing|submission|registration|optimization)|seo|website listing|web listing|hosting|online presence)\b/i, R13BREN2 = /\b(expir\w*|renew\w*|lapse\w*|loss of|removed|deactivat\w*|suspend\w*)\b/i;
+// a booking cancelled unless you confirm your card
+const R13BBOOK = /\b(reservation|booking|stay|room|check-?in)\b/i, R13BBOOK2 = /\b(cancel\w*|released|void\w*|forfeit\w*)\b[^.!?\n]{0,40}\b(unless|if (you )?(do not|don'?t)|until)\b|\b(unless|until)\b[^.!?\n]{0,40}\b(re-?confirm|confirm|verify|update|validate|re-?enter)\b/i, R13BBOOK3 = /\b(re-?confirm|confirm|verify|update|validate|re-?enter|provide)\b[^.!?\n]{0,25}\b(credit card|debit card|card|payment (details|information|method|info))\b/i;
+// donations by payment app; program files behind a risky link
+const R13BDON = /\b(donat\w*|contribut\w*|give (anything|what you can|whatever)|send (what|whatever|anything) you can|any amount|every dollar|chip in|pitch in)\b/i, R13BAPP = /\b(zelle|cash ?app|venmo|paypal|gcash|apple pay|apple cash)\b/i, R13BCAUSE = /\b(drive|kids|children|famil(y|ies)|victims?|surgery|funeral|fundraiser|charity|relief|toys?|shelter|hospital|medical|cancer|orphan\w*|hungry|homeless|disaster|storm|fire)\b/i;
+const R13BFILE = /\.(zip|rar|7z|exe|scr|msi|iso|img|js|vbs|apk|bat|cmd|lnk|jar|hta)(?:[?#]|$)/i;
+// Portuguese boletos and bills through a risky link
+const R13BBOLETO = /\b(boleto|fatura|conta de (luz|agua|energia|gas|telefone)|segunda via|ipva|iptu|multa)\b/i, R13BPAGUE = /\b(pague|pagar|pagamento|quite|quitar|regularize|evite)\b/i;
+// a relative asking for money now, tell no one (Russian)
+const R13BRUFAM = /(^|[^а-я])(мам[аеуы]?|мамуль\w*|пап[аеуы]?|бабушк\w*|бабул\w*|дедушк\w*|сынок|доч[ауе]?|дочк\w*)(?![а-я])/i, R13BRUASK = /(переведи|перекинь|скинь|отправь|вышли|пришли|займи|одолжи)\w*[^.!?\n]{0,40}(\d|деньг|рубл|на карт)/i, R13BRUWHY = /(срочно|никому|проблем|беда|авари|дтп|не могу говорить|потом (всё |все )?объясню|не звони)/i;
+// a customs fee to release a package sent "for you" (Tagalog)
+const R13BTLCUS = /\b(customs|boc|aduana)\b/i, R13BTLPKG = /\b(padala|package|parcel|kahon|box|pera|alahas)\b/i, R13BTLPAY = /\b(magbayad|bayaran|bayad|ibayad|fee|clearance)\b/i, R13BTLREL = /\b(release|ma-?release|mailabas|ilabas|makuha|ma-?claim|ma-?deliver)\b/i, R13BTLYOU = /\b(para sa ?'?yo|para sa iyo|para sayo|para sa inyo)\b/i;
+// a risky link with an amount and a payment word, in any language (for languages the page doesn't have)
+const R13BAMT = /(?:[$€£¥₺₱₹₽]|R\$|\bRp|\bzł|\bTL\b)\s?\d|\d(?:[\d.,]*\d)?\s?(?:€|£|₺|₽|円|元|đ|zł|\bTL\b|\bEUR\b|\bUSD\b|\blira\b|\beuro\b|\bPLN\b|\bTRY\b|\bIDR\b)/i;
+const R13BPAYW = /\b(pay|payment|paga|pagare|paghi|pague|pagar|pagamento|payer|payez|paiement|zahlen|zahlung|[öo]deme|[öo]de|zap[łl]a[ćc]|op[łl]at\w*|bayar|pembayaran|betaal|betalen|tassa|taxa|tasa|frais|geb[üu]hr|[üu]cret|biaya)\b/i;
+// a giveaway of a benefit, relief or assistance "card" or grant (money for groceries, rent or bills), with a link or a number
+const R13BBEN = /\b(assistance|relief|benefits?|support|allowance|aid|help|grocery|groceries|food|flex|stimulus|welfare|family|utility|utilities|senior|spending|living|healthy|household|hardship|inflation|subsidy|otc|government|federal|state|national|ebt|snap|wic|care)[\s-]*(cards?|grants?|vouchers?|bonus|funds?|payments?|checks?|cheques?|credits?|benefits?)\b|\b(grant|stimulus|allowance|subsidy)\b/i;
+const R13BBENGET = /\b(claim\w*|unclaimed|get (yours|it|one|your)|activate\w*|approved|reserved|qualif(y|ies|ied)|eligible|waiting|ready|pick it up|apply|redeem\w*|receive (it|yours|your)|confirm your card|is (now )?available)\b/i;
+const R13BBENFOR = /\b(every ?day (expenses|costs|bills|needs|items|living)|daily (expenses|costs|bills|needs)|living (costs|expenses)|groceries|rent|bills|utilities|household (costs|expenses|bills)|food and bills|no repayment|never (have|need) to (pay|be paid) (it )?back)\b/i;
+const R13BBENNUM = /(?:[$€£₱₹₽]|R\$)\s?\d[\d,.]*|\b\d{3,6}\b(?=\s?(?:[A-Za-z-]+[\s-]?){0,3}(cards?|grants?|bonus|credits?|benefits?|allowance|dollars)\b)/i;
+// a web address whose name looks random (letters and digits mixed, or no vowels) or is made of benefit words
+function r13bOddHost(h){ const p = h.toLowerCase().replace(/^www\./, '').split('.'); const n = p.length > 2 && /^(co|com|org|net|gov)$/.test(p[p.length - 2]) ? p[p.length - 3] : p[p.length - 2] || '';
+ return /\d/.test(n) && /[a-z]/.test(n) && n.length <= 12 || n.length >= 4 && !/[aeiouy]/.test(n.replace(/\d/g, '')) || /(relief|grant|benefit|stimulus|assist|card|ebt|snap|bonus|claim|fund|flex|subsid|gov|fed|aid)/.test(n); }
+const R13BBENCALL = /\bcall\b[^.!?\n]{0,60}\b(to )?(claim|get|receive|redeem)\b|\b(claim|get yours|receive|redeem)\b[^.!?\n]{0,40}\bcall\b/i;
+const R13BBENDONE = /\b(deposited|was processed|were processed|will appear on|was (credited|applied) to your (bill|account)|reloaded|remaining balance|card ending|ending in \d{4}|in the mail|has been updated|egift from|mail (you )?a|application (was|has been) (approved|received)|\bbalance\b)/i;
+const R13BBENX = {es: [/\b(tarjeta|bono|subsidio|ayuda|apoyo|beneficio|cheque)\b[^.!?\n]{0,30}\b(ayuda|apoyo|beneficio|alimentos|familiar|asistencia|social|bienestar|despensa)\b/i, /\b(reclam\w*|cobr(e|ela|arlo)|activ\w*|aprobad[oa]|lista|disponible|reservad[oa])\b/i, /\b(gastos (diarios|del hogar|cotidianos|de la casa)|despensa|renta|facturas|comida)\b/i],
+ pt: [/\b(cartao|bolsa|auxilio|beneficio|vale)\b[^.!?\n]{0,30}\b(auxilio|beneficio|ajuda|alimentacao|familia|familiar|social|emergencial)\b/i, /\b(resgat\w*|liberad[oa]|aprovad[oa]|receb\w*|ativ\w*|disponivel|reservad[oa])\b/i, /\b(despesas (do dia a dia|diarias|da casa)|mercado|aluguel|contas|alimentacao)\b/i]};
+// a warning about scams (not a request)
+const R13BWARN = /\b(beware|watch out|warn(s|ing|ed)?|be careful|never (send|give|hand|mail)|scams? (where|in which|that|like)|scammers (will|may|might|often|pose|send|ask))\b/i;
+// a money-transfer company named only in "I sent you the money by ..." (not a request)
+const R13BSENT = /\b(i|we)( have| already| just|'ve)? (sent|wired|transferred|paid)\b|\b(mwen|m|nou)( te| deja| fin)? voye\b|\b(ya )?(te |le )?(envie|mande|transferi)\b|\b(eu )?(enviei|mandei|transferi)\b|\bj'ai (envoye|vire)\b|\bnagpadala (ako|na ako)\b|\bpinadala ko\b/i;
+function r13bSigns(c){
+ const {text, ft, L, fired, add, xon} = c, has = id => fired.some(f => f.id === id);
+ const all = (re, s) => { const o = []; const r = new RegExp(re.source, re.flags.includes('g') ? re.flags : re.flags + 'g'); let m; while ((m = r.exec(s))) { if (!m[0].length) { r.lastIndex++; continue; } o.push(m); } return o; };
+ const raise = (id, w, spans) => { const t = fired.find(f => f.id === id); if (t) { if (t.w < w) t.w = w; t.spans.push(...spans); } else { const o = RULES.find(r => r.id === id) || R12C_EN[id] || R11_EN[id] || R12E_EN[id] || R13B_EN[id]; add(id, w, o.t, o.y, spans); } };
+ const sp = m => [m.index, m.index + m[0].length];
+ const neg = (s, m) => R12CNEG.test(s.slice(Math.max(0, m.index - 40), m.index));
+ const one = (re, s) => { const m = all(re, s).filter(x => !neg(s, x)); return m.length ? m : null; };
+ const risky = L.filter(R12CRISKY), card = R12CCARD.test(text);
+ const phones = r13bPhones(text), cb = [];
+ // ---- callback: a pretext, and a number to call (or a reply, or a call to wait for)
+ if (!card) {
+  const ask = phones.length ? one(R13BCALL, text) : null;
+  if (ask) {
+   const pre = one(R13BLEGAL, text) || one(R13BACCT, text) || (one(R13BCHG, text) && one(R13BCANCEL, text)) || (R13BCOMP.test(text) ? one(R13BTRAVEL, text) : null) ||
+    (one(R13BWARR, text) && R13BWARR2.test(text) ? one(R13BWARR, text) : null);
+   if (pre) cb.push(...pre, ...ask, ...phones);
+  }
+  const pp = phones.length ? one(R13BPAYPH, text) : null; if (pp && R13BNOW.test(text) && R13BODDFEE.test(text)) cb.push(...pp, ...phones);
+  const pc = one(R13BPRE, text); if (pc && R13BPRE2.test(text)) cb.push(...pc, ...all(R13BPRE2, text));
+  const rv = one(R13BREVIEW, text); if (rv && R13BREPLY.test(text) && R13BAVOID.test(text)) cb.push(...rv, ...all(R13BREPLY, text));
+  for (const lg of ['es', 'pt', 'ru', 'tl', 'ja']) {
+   if ((lg !== 'es' && !xon[lg]) || !phones.length) continue; const X = R13BCBX[lg], s = lg === 'ru' ? ruf(text) : lg === 'ja' ? text : ft;
+   if (X[0].test(s) && X[1].test(s) && X[2].test(s)) cb.push(...all(X[1], s).slice(0, 3), ...all(X[2], s).slice(0, 3), ...phones);
+  }
+  if (/還付金/.test(text) && /ATM/i.test(text)) cb.push(...all(/還付金|ATM/i, text));
+ }
+ if (cb.length) raise('callback', 3, cb.map(sp));
+ // ---- cash, bail or gold picked up at your home, or hidden in a parcel
+ const warn = R13BWARN.test(text);
+ const wi = warn ? [] : (one(R13BPICK, text) || []).concat(R13BSHIP.test(text) ? (one(R13BHIDE, text) || []) : [], one(R13BCASHOUT, text) || []);
+ if (!warn) for (const lg of ['es', 'pt', 'ru', 'ja']) if (lg === 'es' || xon[lg]) { const s = lg === 'ru' ? ruf(text) : lg === 'ja' ? text : ft; wi.push(...all(R13BPICKX[lg], s)); }
+ if (wi.length) raise('wire', 3, wi.map(sp));
+ const go = warn ? null : one(R13BGOLD, text); if (go && R13BGOLDWHY.test(text)) raise('safeacct', 4, go.map(sp));
+ // ---- threats
+ const kd = warn ? null : one(R13BKID, text); if (kd && R13BKID2.test(text)) raise('threat', 3, kd.map(sp));
+ const pi = one(R13BPIR, text); if (pi && R13BPIR2.test(text) && R13BPIR3.test(text)) raise('threat', 3, pi.map(sp));
+ // ---- reply with your password
+ const pw = one(R13BPW, text); if (pw && !R13CREDSKIP.test(text) && !/\bnew (password|passcode)\b/i.test(text) && R13BPWCTX.test(text)) raise('secret', 3, pw.map(sp));
+ // ---- fees
+ {
+  const fn = one(R13BFEEN, text), fe = fired.find(f => f.id === 'fee'), fs = (fn || []).concat(fe ? [] : []);
+  if ((fn || fe) && R13BFEEASK.test(text) && !R13BOFFPAY.test(text)) {
+   if (R13BODD.test(text) || R13BSEL.test(text) || R13BFREE.test(text)) raise('fee', 3, fs.map(sp).concat(all(R13BODD, text).map(sp)));
+  }
+  const up = one(R13BUPF, text); if (up && R13BDOOR.test(text)) raise('fee', 3, up.map(sp));
+  const dp = one(R13BDEP, text); if (dp && R13BFREE.test(text) && !R13BOFFPAY.test(text)) raise('fee', 3, dp.map(sp));
+  const ag = one(R13BAGENT, text); if (ag && R13BAGENT2.test(text)) raise('buyer', 3, ag.map(sp).concat(all(R13BAGENT2, text).map(sp)));
+  if (xon.tl && R13BTLCUS.test(ft) && R13BTLPKG.test(ft) && R13BTLPAY.test(ft) && R13BTLREL.test(ft) && R13BTLYOU.test(ft)) raise('fee', 3, all(R13BTLCUS, ft).concat(all(R13BTLREL, ft)).map(sp));
+ }
+ const db = one(R13BDEBT, text); if (db) raise('relief', 3, db.map(sp));
+ // ---- relief: a benefit, relief or assistance card or grant given away, with a link that is not a government site, or a number
+ {
+  const chan = L.filter(l => !R13BGOVOK.test(l.h) && (R12CRISKY(l) || r13bOddHost(l.h))), ways = chan.length || (phones.length && !L.length && R13BBENCALL.test(text));
+  if (ways && !R13BWARN.test(text) && !R13BBENDONE.test(text)) {
+   let hit = null;
+   const bn = (one(R13BBEN, text) || []).filter(m => !/\b(my|our|his|her|their)\s+(\S+\s+){0,2}$/i.test(text.slice(Math.max(0, m.index - 30), m.index))), gt = bn.length && one(R13BBENGET, text);
+   if (gt && (R13BBENNUM.test(text) || R13BBENFOR.test(text))) hit = bn.concat(gt);
+   for (const lg of ['es', 'pt']) { if (hit) continue; const X = R13BBENX[lg]; // the words are particular to each language, so both are read always
+    if (X[0].test(ft) && X[1].test(ft) && (X[2].test(ft) || R13BBENNUM.test(text))) hit = all(X[0], ft).concat(all(X[1], ft)); }
+   if (hit) raise('relief', 3, hit.map(sp).concat(chan.map(l => [l.i, l.e])));
+  }
+ }
+ const ip = one(R13BIPO, text), gu = one(R13BGUAR, text);
+ if (gu) raise('invest', 3, gu.map(sp));
+ if (ip && (gu || R13BWINV.test(text))) raise('invest', 3, ip.map(sp));
+ if ((ip || gu || has('invest')) && R13BWINV.test(text)) raise('wire', 3, all(R13BWINV, text).map(sp));
+ // ---- links
+ if (L.length) {
+  const tx = one(R13BTAXREF, text);
+  if (tx && R13BTAXGOV.test(text)) { const bad = L.filter(l => !R13BGOVOK.test(l.h) && (R12CRISKY(l) || /-/.test(l.h) && /(refund|tax|gov|claim|rebate|hmrc|cra|irs|treasury|revenue|credit)/i.test(l.h))); if (bad.length) raise('taxref', 3, tx.map(sp).concat(bad.map(l => [l.i, l.e]))); }
+  const rn = one(R13BREN, text); if (rn && R13BREN2.test(text) && risky.length) raise('paylink', 2, rn.map(sp).concat(risky.map(l => [l.i, l.e])));
+  const fz = L.filter(l => R12CRISKY(l) && R13BFILE.test(l.s)); if (fz.length) raise('filelure', 2, fz.map(l => [l.i, l.e]));
+  if (xon.pt && risky.length && R13BBOLETO.test(ft) && R13BPAGUE.test(ft)) raise('paylink', 2, all(R13BBOLETO, ft).map(sp).concat(risky.map(l => [l.i, l.e])));
+  if (!has('paylink') && !has('toll') && risky.length && text.length < 400 && R13BAMT.test(text) && R13BPAYW.test(ft)) raise('paylink', 1, all(R13BPAYW, ft).map(sp).concat(risky.map(l => [l.i, l.e])));
+ }
+ if (R13BBOOK.test(text) && R13BBOOK2.test(text)) { const bk = one(R13BBOOK3, text); if (bk) raise('verify', 3, bk.map(sp)); }
+ if (R13BDON.test(text) && R13BAPP.test(text) && R13BCAUSE.test(text)) { const dn = one(R13BDON, text); if (dn) raise('charity', 2, dn.map(sp)); }
+ // ---- other languages
+ if (xon.ru) { const s = ruf(text); if (R13BRUFAM.test(s) && new Set(all(R13BRUWHY, s).map(m => m[0].toLowerCase())).size >= 2) { const a = all(R13BRUASK, s); if (a.length) raise('family', 3, a.map(sp)); } }
+ if (/\bBLIK\b/i.test(text) && /\b(kod|kodu|code|kody)\b/i.test(text)) raise('codeask', 3, all(/\bBLIK\b/gi, text).map(sp));
+}
+function r13bWeights(c){
+ const {text, ft, fired} = c, f = id => fired.find(x => x.id === id);
+ // a money-transfer company named only in a sentence that says the writer sent the money
+ const w = f('wire');
+ if (w && w.w > 0 && w.spans.length) {
+  const sent = ([a, b]) => { let i = a, j = b; while (i > 0 && !/[.!?\n]/.test(text[i - 1])) i--; while (j < text.length && !/[.!?\n]/.test(text[j])) j++; return [i, j]; };
+  if (w.spans.every(([a, b]) => /^(western union|moneygram)$/i.test(text.slice(a, b)) && (([i]) => R13BSENT.test(text.slice(i, a)) || R13BSENT.test(ft.slice(i, a)))(sent([a, b])))
+   && !fired.some(x => x !== w && x.w >= 2 && ASKS.includes(x.id))) w.w = 0;
+ }
+}
+// ---- end r13b ----
 const TR = {es:ES, vi:VI, zh:ZH, tl:TL, ko:KO, pt:PT, ru:RU, ar:AR, ht:HT, hi:HI, fr:FR, ...(R12D ? {de:DE, ja:JA} : {})};
 for (const lg of Object.keys(TR)) TR[lg].story = STORY_T[lg];
 for (const lg of Object.keys(TR)) Object.assign(TR[lg], SHOP_TR[lg]); // r9a
@@ -4820,6 +5151,7 @@ if (R11A) for (const lg of Object.keys(TR)) Object.assign(TR[lg], R11_TR[lg]); /
 if (R12A) for (const lg of Object.keys(TR)) Object.assign(TR[lg], R12_TR[lg]); // r12a
 if (R12C) for (const lg of Object.keys(TR)) Object.assign(TR[lg], R12C_TR[lg]); // r12c
 if (R12E) for (const lg of Object.keys(TR)) Object.assign(TR[lg], R12E_TR[lg]); // r12e
+if (R13BON) for (const lg of Object.keys(TR)) Object.assign(TR[lg], R13B_TR[lg]); // r13b
 function check(text,lang){
  // Phones type curly quotes (’ “ ”) and no-break spaces; match them like plain ones. Same length, so highlights still line up.
  const NQ=t=>t.replace(/[\u2018\u2019\u201B\u02BC\u2032]/g,"'").replace(/[\u201C\u201D\u201E\u2033]/g,'"').replace(/[\u00A0\u202F]/g,' ');
@@ -4919,6 +5251,7 @@ function check(text,lang){
  if(R12C)r12cSigns({text,ft,L,fired,add,anchors:anch,x:xon,on:['en','es'].concat(xon.pt?['pt']:[],xon.fr?['fr']:[]),src:lg=>lg==='en'?text:ft});
  if(R12E)r12eSigns({text,ft,L,fired,add,brands:brandsInText.map(b=>b[0])}); // r12e: the new signs and signs made of several parts
  if(R13)r13Signs({text,ft,L,fired,add}); // r13: games, money and romance in all 14 languages
+ if(R13BON)r13bSigns({text,ft,L,fired,add,xon}); // r13b: calm call-back notices, cash pickups, pay-first fees, renewals
  // weights that depend on context
  // r12a: an everyday job phrase on its own counts 1; "payment only in" crypto or gift cards counts 3
  if(R12A){const j=fired.find(f=>f.id==='job');if(j&&j.w===3&&r12plainJob(j,text,ft,L,fired))j.w=1;
@@ -4955,6 +5288,7 @@ function check(text,lang){
  if(R12C)r12cWeights({text,ft,fired}); // r12c
  if(R12E)r12eWeights({text,ft,fired}); // r12e: the card's own number, "if I win", payment-app-only tickets
  if(R13)r13Weights({text,ft,L,fired}); // r13: pay first, a notice that only says you were out, a gift card you were given
+ if(R13BON)r13bWeights({text,ft,L,fired,xon}); // r13b: fees with a payment app or after a "you were selected", money you sent
  const sig=fired.filter(f=>f.w>0||f.note).sort((a,b)=>b.w-a.w);
  const score=sig.reduce((a,f)=>a+f.w,0);
  const max=sig.length?sig[0].w:0;

@@ -1,5 +1,5 @@
 // Is this a scam? phone app: the page text in pt. Made by apps/build-apps.js from page.html; do not edit.
-SCLANG("pt","29f7bebfe6",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,XL,ES_HTML,ARI){
+SCLANG("pt","761dfa1aab",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,XL,ES_HTML,ARI){
 XL.pt={
 EX:[
  ['Mensagem de pedágio',"Aviso de pedágio EZDriveMA: Seu veículo tem um pedágio pendente de $6.99. Para evitar uma multa de $50, pague em até 12 horas: https://ezdrivema-tolls.top/pay"],
@@ -233,7 +233,7 @@ R13GT.pt={h:'Golpes em jogos: guia rápido para crianças e pais',note:'Golpista
  ['O que fazer','Pare e conte para seu pai, sua mãe ou um adulto de confiança. Bloqueie e denuncie o jogador no jogo. Se você passou a senha, troque-a e ative a verificação em duas etapas.']]};
 },
 // the engine's sign texts in this language
-function(AI,AN,AR,Cap,DE,DEN,ES,FR,FRN,HI,HIN,HN,HT,JA,JAN,KIN_TR,KN,KO,PN,PT,R11_TR,R12C_TR,R12D,R12E_TR,R12_TR,RN,RU,SHOP_TR,ST,STORY_T,TL,TN,VI,VN,ZH,ZN,aN,deN,deP,nom,place){
+function(AI,AN,AR,Cap,DE,DEN,ES,FR,FRN,HI,HIN,HN,HT,JA,JAN,KIN_TR,KN,KO,PN,PT,R11_TR,R12C_TR,R12D,R12E_TR,R12_TR,R13B_TR,RN,RU,SHOP_TR,ST,STORY_T,TL,TN,VI,VN,ZH,ZN,aN,deN,deP,nom,place){
 Object.assign(PT, {
  safeacct:{t:'Pede para você passar seu dinheiro para uma conta “segura”',y:'Nenhum banco, órgão do governo ou policial de verdade pede para você mover seu dinheiro para protegê-lo. Isso é sempre golpe.'},
  ticket:{t:'Diz que você tem uma multa de trânsito ou do DMV',y:'A FTC avisa que mensagens sobre multas atrasadas, taxas do DMV ou suspensão da carteira de motorista são golpes. Tribunais e o DMV não cobram por link em mensagem de texto. Confirme com o DMV ou o tribunal do seu estado por um número que você já conhece.'},
@@ -352,4 +352,5 @@ R12E_TR.pt = {
   freehost: {t:'O link é uma página gratuita que qualquer pessoa pode criar', y:'Endereços terminados em github.io, web.app, pages.dev, netlify.app e parecidos são páginas gratuitas que qualquer pessoa monta em minutos. Bancos, serviços de e-mail e empresas de verdade não pedem para você entrar na conta ou pagar ali. Use o aplicativo da empresa ou digite o site dela você mesmo.'},
   macro: {t:'Pede que você clique em “habilitar edição” ou “habilitar conteúdo” num arquivo', y:'Esses botões do Word ou do Excel deixam o arquivo rodar um código escondido que pode instalar vírus ou roubar senhas. Uma fatura ou documento de verdade pode ser lido sem eles. Não clique; confirme com o remetente de outro jeito.'}
  };
+R13B_TR.pt = {callback: {t:'Pede que você ligue ou responda sobre um problema que você não tem como conferir', y:'Avisos calmos de um “tribunal”, “banco”, “central de fraudes”, companhia aérea ou garantia de carro que pedem para você ligar para um número da mensagem, responder ou esperar a ligação do “especialista” deles são o começo de muitos golpes. No telefone, convencem você a pagar ou passar códigos. Procure você mesmo o número (no seu cartão, na sua conta ou no site oficial do órgão) e ligue para ele.'}};
 });

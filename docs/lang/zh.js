@@ -1,5 +1,5 @@
 // Is this a scam? phone app: the page text in zh. Made by apps/build-apps.js from page.html; do not edit.
-SCLANG("zh","29f7bebfe6",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,XL,ES_HTML,ARI){
+SCLANG("zh","761dfa1aab",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,XL,ES_HTML,ARI){
 XL.zh={
 EX:[
  ['过路费短信',"Massachusetts EZDriveMA：您的车辆有$6.99的过路费未付。为避免$50滞纳金，请在12小时内付款：https://ezdrivema-tolls.top/pay"],
@@ -207,7 +207,7 @@ R13GT.zh={h:'游戏诈骗：给孩子和家长的简短指南',note:'骗子会�
  ['该怎么办','停下来，告诉父母或你信任的大人。在游戏里屏蔽并举报这个玩家。如果你已经给出了密码，马上修改，并开启两步验证。']]};
 },
 // the engine's sign texts in this language
-function(AI,AN,AR,Cap,DE,DEN,ES,FR,FRN,HI,HIN,HN,HT,JA,JAN,KIN_TR,KN,KO,PN,PT,R11_TR,R12C_TR,R12D,R12E_TR,R12_TR,RN,RU,SHOP_TR,ST,STORY_T,TL,TN,VI,VN,ZH,ZN,aN,deN,deP,nom,place){
+function(AI,AN,AR,Cap,DE,DEN,ES,FR,FRN,HI,HIN,HN,HT,JA,JAN,KIN_TR,KN,KO,PN,PT,R11_TR,R12C_TR,R12D,R12E_TR,R12_TR,R13B_TR,RN,RU,SHOP_TR,ST,STORY_T,TL,TN,VI,VN,ZH,ZN,aN,deN,deP,nom,place){
 Object.assign(ZH, {
  safeacct:{t:'要您把钱转到“安全账户”',y:'真正的银行、政府机构或警察绝不会要您转钱来“保护”它。这一定是诈骗。'},
  ticket:{t:'说您欠交通罚单或车管局（DMV）罚款',y:'FTC提醒：关于逾期罚单、DMV罚款或吊销驾照的短信都是诈骗。法院和DMV不会用短信链接要您付款。请用您已知的电话号码联系您所在州的DMV或法院核实。'},
@@ -330,4 +330,5 @@ R12E_TR.zh = {
   freehost: {t:'链接是任何人都能做的免费网页', y:'以github.io、web.app、pages.dev、netlify.app等结尾的地址是任何人几分钟就能建好的免费网页。真正的银行、邮箱服务和公司不会让您在那里登录或付款。请使用公司自己的应用，或自己输入其官方网址。'},
   macro: {t:'要您在文件里点“启用编辑”或“启用内容”', y:'Word或Excel里的这些按钮会让文件运行隐藏代码，可能安装恶意软件或盗取密码。真正的发票或文件不点这些也能看。不要点；请用别的方式向发件人确认。'}
  };
+R13B_TR.zh = {callback: {t:'要您打电话或回复，处理一个您无法核实的问题', y:'自称“法院”、“银行”、“反诈骗部门”、航空公司或汽车保修公司的平静通知，要您拨打消息里的号码、回复消息，或等他们的“专员”来电，是很多骗局的开始。电话里他们会诱导您付款或说出验证码。请自己查找号码（在您的卡上、账单上或该机构的官方网站上），再打那个号码。'}};
 });

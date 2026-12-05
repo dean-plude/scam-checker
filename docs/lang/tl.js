@@ -1,5 +1,5 @@
 // Is this a scam? phone app: the page text in tl. Made by apps/build-apps.js from page.html; do not edit.
-SCLANG("tl","29f7bebfe6",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,XL,ES_HTML,ARI){
+SCLANG("tl","761dfa1aab",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,XL,ES_HTML,ARI){
 XL.tl={
 EX:[
  ['Text tungkol sa toll',"Massachusetts EZDriveMA: May hindi pa nababayarang toll ang sasakyan ninyo na $6.99. Para maiwasan ang late fee na $50, magbayad sa loob ng 12 oras: https://ezdrivema-tolls.top/pay"],
@@ -207,7 +207,7 @@ R13GT.tl={h:'Mga scam sa games: maikling gabay para sa mga bata at magulang',not
  ['Ano ang gagawin','Huminto at sabihin sa magulang o sa isang nakatatandang pinagkakatiwalaan mo. I-block at i-report ang player sa loob ng game. Kung naibigay mo ang password, palitan ito at i-on ang 2-step verification.']]};
 },
 // the engine's sign texts in this language
-function(AI,AN,AR,Cap,DE,DEN,ES,FR,FRN,HI,HIN,HN,HT,JA,JAN,KIN_TR,KN,KO,PN,PT,R11_TR,R12C_TR,R12D,R12E_TR,R12_TR,RN,RU,SHOP_TR,ST,STORY_T,TL,TN,VI,VN,ZH,ZN,aN,deN,deP,nom,place){
+function(AI,AN,AR,Cap,DE,DEN,ES,FR,FRN,HI,HIN,HN,HT,JA,JAN,KIN_TR,KN,KO,PN,PT,R11_TR,R12C_TR,R12D,R12E_TR,R12_TR,R13B_TR,RN,RU,SHOP_TR,ST,STORY_T,TL,TN,VI,VN,ZH,ZN,aN,deN,deP,nom,place){
 Object.assign(TL, {
  safeacct:{t:'Pinalilipat kayo ng pera sa isang “ligtas” na account',y:'Walang totoong bangko, ahensya o pulis na mag-uutos sa inyong ilipat ang pera para maprotektahan ito. Laging scam ito.'},
  ticket:{t:'Sinasabing may utang kayong traffic ticket o multa sa DMV',y:'Nagbababala ang FTC na scam ang mga text tungkol sa overdue na ticket, multa sa DMV o suspensyon ng lisensya. Hindi naniningil ang korte at DMV sa pamamagitan ng link sa text. Tumawag sa DMV o korte ng inyong estado gamit ang numerong alam na ninyo.'},
@@ -330,4 +330,5 @@ R12E_TR.tl = {
   freehost: {t:'Ang link ay libreng web page na kahit sino ay puwedeng gumawa', y:'Ang mga address na nagtatapos sa github.io, web.app, pages.dev, netlify.app at mga katulad ay libreng pahina na kahit sino ay makakagawa sa loob ng ilang minuto. Hindi kayo pinapa-sign in o pinagbabayad doon ng mga tunay na bangko, email provider at kompanya. Gamitin ang sariling app ng kompanya o i-type ninyo mismo ang website nila.'},
   macro: {t:'Pinapapindot sa inyo ang “enable editing” o “enable content” sa isang file', y:'Ang mga button na iyon sa Word o Excel ay nagpapatakbo ng nakatagong code na puwedeng mag-install ng malware o magnakaw ng password. Nababasa ang tunay na invoice o dokumento kahit hindi pinipindot ang mga iyon. Huwag pindutin; kumpirmahin sa nagpadala sa ibang paraan.'}
  };
+R13B_TR.tl = {callback: {t:'Pinatatawag o pinasasagot kayo tungkol sa problemang hindi ninyo masuri', y:'Ang mga mahinahong abiso mula sa “korte”, “bangko”, “fraud team”, airline o kompanya ng warranty ng sasakyan na nagpapatawag sa numerong nasa mensahe, nagpapasagot, o nagsasabing hintayin ang tawag ng kanilang “specialist” ang simula ng maraming scam. Sa telepono, kinukumbinsi nila kayong magbayad o magbigay ng code. Hanapin ninyo mismo ang numero (sa inyong card, bill o opisyal na website ng opisina) at iyon ang tawagan.'}};
 });
