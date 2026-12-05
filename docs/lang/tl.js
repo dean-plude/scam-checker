@@ -1,5 +1,5 @@
 // Is this a scam? phone app: the page text in tl. Made by apps/build-apps.js from page.html; do not edit.
-SCLANG("tl","717a26e12e",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,XL,ES_HTML,ARI){
+SCLANG("tl","5e4eb30027",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,XL,ES_HTML,ARI){
 XL.tl={
 EX:[
  ['Text tungkol sa toll',"Massachusetts EZDriveMA: May hindi pa nababayarang toll ang sasakyan ninyo na $6.99. Para maiwasan ang late fee na $50, magbayad sa loob ng 12 oras: https://ezdrivema-tolls.top/pay"],
@@ -199,7 +199,7 @@ R12BT.tl={offer:'Masyado bang maliit ang letra o sobrang dami ng button? Mas mal
 ]};
 },
 // the engine's sign texts in this language
-function(AI,AN,AR,Cap,ES,FR,FRN,HI,HIN,HN,HT,KIN_TR,KN,KO,PN,PT,R11_TR,R12C_TR,R12_TR,RN,RU,SHOP_TR,ST,STORY_T,TL,TN,VI,VN,ZH,ZN,aN,deN,deP,nom,place){
+function(AI,AN,AR,Cap,DE,DEN,ES,FR,FRN,HI,HIN,HN,HT,JA,JAN,KIN_TR,KN,KO,PN,PT,R11_TR,R12C_TR,R12D,R12_TR,RN,RU,SHOP_TR,ST,STORY_T,TL,TN,VI,VN,ZH,ZN,aN,deN,deP,nom,place){
 Object.assign(TL, {
  safeacct:{t:'Pinalilipat kayo ng pera sa isang “ligtas” na account',y:'Walang totoong bangko, ahensya o pulis na mag-uutos sa inyong ilipat ang pera para maprotektahan ito. Laging scam ito.'},
  ticket:{t:'Sinasabing may utang kayong traffic ticket o multa sa DMV',y:'Nagbababala ang FTC na scam ang mga text tungkol sa overdue na ticket, multa sa DMV o suspensyon ng lisensya. Hindi naniningil ang korte at DMV sa pamamagitan ng link sa text. Tumawag sa DMV o korte ng inyong estado gamit ang numerong alam na ninyo.'},

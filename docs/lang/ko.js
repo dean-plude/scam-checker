@@ -1,5 +1,5 @@
 // Is this a scam? phone app: the page text in ko. Made by apps/build-apps.js from page.html; do not edit.
-SCLANG("ko","717a26e12e",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,XL,ES_HTML,ARI){
+SCLANG("ko","5e4eb30027",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,XL,ES_HTML,ARI){
 XL.ko={
 EX:[
  ['통행료 문자',"Massachusetts EZDriveMA: 고객님 차량에 미납 통행료 $6.99가 있습니다. 연체료 $50를 피하려면 12시간 이내에 결제하세요: https://ezdrivema-tolls.top/pay"],
@@ -204,7 +204,7 @@ R12BT.ko={offer:'글자가 작거나 버튼이 너무 많나요? 간단 모드�
 ]};
 },
 // the engine's sign texts in this language
-function(AI,AN,AR,Cap,ES,FR,FRN,HI,HIN,HN,HT,KIN_TR,KN,KO,PN,PT,R11_TR,R12C_TR,R12_TR,RN,RU,SHOP_TR,ST,STORY_T,TL,TN,VI,VN,ZH,ZN,aN,deN,deP,nom,place){
+function(AI,AN,AR,Cap,DE,DEN,ES,FR,FRN,HI,HIN,HN,HT,JA,JAN,KIN_TR,KN,KO,PN,PT,R11_TR,R12C_TR,R12D,R12_TR,RN,RU,SHOP_TR,ST,STORY_T,TL,TN,VI,VN,ZH,ZN,aN,deN,deP,nom,place){
 Object.assign(KO, {
  safeacct:{t:'돈을 “안전한 계좌”로 옮기라고 합니다',y:'진짜 은행, 정부 기관, 경찰은 돈을 보호해 준다며 옮기라고 하지 않습니다. 이것은 언제나 사기입니다.'},
  ticket:{t:'교통 위반 벌금이나 차량국(DMV) 과태료가 밀렸다고 합니다',y:'FTC는 밀린 벌금, DMV 과태료, 면허 정지에 관한 문자가 사기라고 경고합니다. 법원과 DMV는 문자 속 링크로 돈을 내라고 하지 않습니다. 이미 알고 있는 번호로 거주하는 주의 DMV나 법원에 직접 확인하세요.'},

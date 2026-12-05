@@ -1,5 +1,5 @@
 // Is this a scam? phone app: the page text in hi. Made by apps/build-apps.js from page.html; do not edit.
-SCLANG("hi","717a26e12e",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,XL,ES_HTML,ARI){
+SCLANG("hi","5e4eb30027",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,XL,ES_HTML,ARI){
 XL.hi={
 EX:[
  ["टोल का मैसेज","EZDriveMA: आपकी गाड़ी पर $6.99 का टोल बकाया है। $50 की लेट फ़ीस से बचने के लिए 12 घंटे में भुगतान करें: https://ezdrivema-tolls.top/pay"],
@@ -225,7 +225,7 @@ R12BT.hi={offer:'क्या अक्षर छोटे हैं या ब�
 ]};
 },
 // the engine's sign texts in this language
-function(AI,AN,AR,Cap,ES,FR,FRN,HI,HIN,HN,HT,KIN_TR,KN,KO,PN,PT,R11_TR,R12C_TR,R12_TR,RN,RU,SHOP_TR,ST,STORY_T,TL,TN,VI,VN,ZH,ZN,aN,deN,deP,nom,place){
+function(AI,AN,AR,Cap,DE,DEN,ES,FR,FRN,HI,HIN,HN,HT,JA,JAN,KIN_TR,KN,KO,PN,PT,R11_TR,R12C_TR,R12D,R12_TR,RN,RU,SHOP_TR,ST,STORY_T,TL,TN,VI,VN,ZH,ZN,aN,deN,deP,nom,place){
 Object.assign(HI, {
  safeacct:{t:'यह आपसे पैसे किसी “सुरक्षित” खाते में डालने को कहता है',y:'कोई असली बैंक, सरकारी दफ़्तर या पुलिस अधिकारी कभी आपके पैसे बचाने के लिए उन्हें दूसरे खाते में डालने को नहीं कहता। यह हमेशा धोखा होता है।'},
  ticket:{t:'यह कहता है कि आप पर ट्रैफ़िक चालान या DMV जुर्माना बाकी है',y:'FTC चेतावनी देता है कि बकाया चालान, DMV जुर्माने या लाइसेंस निलंबन वाले मैसेज धोखा हैं। अदालतें और DMV मैसेज के लिंक से भुगतान नहीं माँगते। अपने राज्य के DMV या अदालत से उस नंबर पर पूछें जो आपको पहले से पता है।'},

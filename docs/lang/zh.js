@@ -1,5 +1,5 @@
 // Is this a scam? phone app: the page text in zh. Made by apps/build-apps.js from page.html; do not edit.
-SCLANG("zh","717a26e12e",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,XL,ES_HTML,ARI){
+SCLANG("zh","5e4eb30027",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,XL,ES_HTML,ARI){
 XL.zh={
 EX:[
  ['过路费短信',"Massachusetts EZDriveMA：您的车辆有$6.99的过路费未付。为避免$50滞纳金，请在12小时内付款：https://ezdrivema-tolls.top/pay"],
@@ -199,7 +199,7 @@ R12BT.zh={offer:'字太小，或者按钮太多？简单模式字更大，按钮
 ]};
 },
 // the engine's sign texts in this language
-function(AI,AN,AR,Cap,ES,FR,FRN,HI,HIN,HN,HT,KIN_TR,KN,KO,PN,PT,R11_TR,R12C_TR,R12_TR,RN,RU,SHOP_TR,ST,STORY_T,TL,TN,VI,VN,ZH,ZN,aN,deN,deP,nom,place){
+function(AI,AN,AR,Cap,DE,DEN,ES,FR,FRN,HI,HIN,HN,HT,JA,JAN,KIN_TR,KN,KO,PN,PT,R11_TR,R12C_TR,R12D,R12_TR,RN,RU,SHOP_TR,ST,STORY_T,TL,TN,VI,VN,ZH,ZN,aN,deN,deP,nom,place){
 Object.assign(ZH, {
  safeacct:{t:'要您把钱转到“安全账户”',y:'真正的银行、政府机构或警察绝不会要您转钱来“保护”它。这一定是诈骗。'},
  ticket:{t:'说您欠交通罚单或车管局（DMV）罚款',y:'FTC提醒：关于逾期罚单、DMV罚款或吊销驾照的短信都是诈骗。法院和DMV不会用短信链接要您付款。请用您已知的电话号码联系您所在州的DMV或法院核实。'},

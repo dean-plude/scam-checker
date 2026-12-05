@@ -1,5 +1,5 @@
 // Is this a scam? phone app: the page text in vi. Made by apps/build-apps.js from page.html; do not edit.
-SCLANG("vi","717a26e12e",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,XL,ES_HTML,ARI){
+SCLANG("vi","5e4eb30027",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,XL,ES_HTML,ARI){
 XL.vi={
 EX:[
  ['Tin nhắn phí cầu đường',"Massachusetts EZDriveMA: Xe của quý vị còn nợ phí cầu đường $6.99. Để tránh phí trễ hạn $50, hãy thanh toán trong vòng 12 giờ: https://ezdrivema-tolls.top/pay"],
@@ -199,7 +199,7 @@ R12BT.vi={offer:'Chữ quá nhỏ hay có quá nhiều nút? Chế độ đơn g
 ]};
 },
 // the engine's sign texts in this language
-function(AI,AN,AR,Cap,ES,FR,FRN,HI,HIN,HN,HT,KIN_TR,KN,KO,PN,PT,R11_TR,R12C_TR,R12_TR,RN,RU,SHOP_TR,ST,STORY_T,TL,TN,VI,VN,ZH,ZN,aN,deN,deP,nom,place){
+function(AI,AN,AR,Cap,DE,DEN,ES,FR,FRN,HI,HIN,HN,HT,JA,JAN,KIN_TR,KN,KO,PN,PT,R11_TR,R12C_TR,R12D,R12_TR,RN,RU,SHOP_TR,ST,STORY_T,TL,TN,VI,VN,ZH,ZN,aN,deN,deP,nom,place){
 Object.assign(VI, {
  safeacct:{t:'Bảo quý vị chuyển tiền sang một tài khoản “an toàn”',y:'Không có ngân hàng, cơ quan hay cảnh sát thật nào bảo quý vị chuyển tiền để bảo vệ tiền. Đây luôn là lừa đảo.'},
  ticket:{t:'Nói quý vị còn nợ tiền phạt giao thông hoặc tiền phạt của DMV',y:'FTC cảnh báo rằng tin nhắn về giấy phạt quá hạn, tiền phạt DMV hay bị treo bằng lái là lừa đảo. Tòa án và DMV không đòi trả tiền qua đường link trong tin nhắn. Hãy hỏi DMV hoặc tòa án của tiểu bang qua số điện thoại quý vị đã biết.'},

@@ -1,5 +1,5 @@
 // Is this a scam? phone app: the page text in pt. Made by apps/build-apps.js from page.html; do not edit.
-SCLANG("pt","717a26e12e",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,XL,ES_HTML,ARI){
+SCLANG("pt","5e4eb30027",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,XL,ES_HTML,ARI){
 XL.pt={
 EX:[
  ['Mensagem de pedágio',"Aviso de pedágio EZDriveMA: Seu veículo tem um pedágio pendente de $6.99. Para evitar uma multa de $50, pague em até 12 horas: https://ezdrivema-tolls.top/pay"],
@@ -225,7 +225,7 @@ R12BT.pt={offer:'A letra está pequena ou tem botões demais? O modo simples tem
 ]};
 },
 // the engine's sign texts in this language
-function(AI,AN,AR,Cap,ES,FR,FRN,HI,HIN,HN,HT,KIN_TR,KN,KO,PN,PT,R11_TR,R12C_TR,R12_TR,RN,RU,SHOP_TR,ST,STORY_T,TL,TN,VI,VN,ZH,ZN,aN,deN,deP,nom,place){
+function(AI,AN,AR,Cap,DE,DEN,ES,FR,FRN,HI,HIN,HN,HT,JA,JAN,KIN_TR,KN,KO,PN,PT,R11_TR,R12C_TR,R12D,R12_TR,RN,RU,SHOP_TR,ST,STORY_T,TL,TN,VI,VN,ZH,ZN,aN,deN,deP,nom,place){
 Object.assign(PT, {
  safeacct:{t:'Pede para você passar seu dinheiro para uma conta “segura”',y:'Nenhum banco, órgão do governo ou policial de verdade pede para você mover seu dinheiro para protegê-lo. Isso é sempre golpe.'},
  ticket:{t:'Diz que você tem uma multa de trânsito ou do DMV',y:'A FTC avisa que mensagens sobre multas atrasadas, taxas do DMV ou suspensão da carteira de motorista são golpes. Tribunais e o DMV não cobram por link em mensagem de texto. Confirme com o DMV ou o tribunal do seu estado por um número que você já conhece.'},

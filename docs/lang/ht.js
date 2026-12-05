@@ -1,5 +1,5 @@
 // Is this a scam? phone app: the page text in ht. Made by apps/build-apps.js from page.html; do not edit.
-SCLANG("ht","717a26e12e",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,XL,ES_HTML,ARI){
+SCLANG("ht","5e4eb30027",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,XL,ES_HTML,ARI){
 XL.ht={
 EX:[
  ["Mesaj peyaj","EZDriveMA: Ou gen yon peyaj ki pa peye sou machin ou ($6.99). Pou evite yon amann reta $50, peye nan 12 èdtan: https://ezdrivema-tolls.top/pay"],
@@ -226,7 +226,7 @@ R12BT.ht={offer:'Ekriti a twò piti oswa gen twòp bouton? Mòd senp lan gen pi 
 ]};
 },
 // the engine's sign texts in this language
-function(AI,AN,AR,Cap,ES,FR,FRN,HI,HIN,HN,HT,KIN_TR,KN,KO,PN,PT,R11_TR,R12C_TR,R12_TR,RN,RU,SHOP_TR,ST,STORY_T,TL,TN,VI,VN,ZH,ZN,aN,deN,deP,nom,place){
+function(AI,AN,AR,Cap,DE,DEN,ES,FR,FRN,HI,HIN,HN,HT,JA,JAN,KIN_TR,KN,KO,PN,PT,R11_TR,R12C_TR,R12D,R12_TR,RN,RU,SHOP_TR,ST,STORY_T,TL,TN,VI,VN,ZH,ZN,aN,deN,deP,nom,place){
 Object.assign(HT, {
  safeacct:{t:'Li mande w deplase lajan w nan yon kont “an sekirite”',y:'Pa gen okenn vrè bank, biwo gouvènman oswa polisye ki mande w deplase lajan w pou pwoteje l. Se toujou yon eskwokri.'},
  ticket:{t:'Li di ou dwe yon kontravansyon oswa yon amann DMV',y:'FTC avèti mesaj sou kontravansyon an reta, amann DMV oswa lisans sispann se eskwokri. Tribinal ak DMV pa mande w peye pa yon lyen nan mesaj. Tcheke ak DMV oswa tribinal eta w la nan yon nimewo ou deja konnen.'},
