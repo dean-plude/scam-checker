@@ -265,7 +265,7 @@ textarea::placeholder,input::placeholder{color:var(--soft);opacity:1}
 // will use (saved choice, else the phone's language, picked the same way as the page does) while the rest of the page
 // arrives, and keeps the page's words hidden for at most 1.5 seconds so English doesn't flash first.
 (function(){
- var V='761dfa1aab',L=window.SCLL={v:V,tag:'"'+V+'"',fn:{},eng:{},st:{},el:{},cbs:[],
+ var V='f6a258a9a6',L=window.SCLL={v:V,tag:'"'+V+'"',fn:{},eng:{},pat:{},st:{},el:{},cbs:[],
   url:function(c){return 'lang/'+c+'.js?v='+V},
   load:function(c){
    if(L.st[c]==='wait')return;
@@ -278,10 +278,11 @@ textarea::placeholder,input::placeholder{color:var(--soft);opacity:1}
   fire:function(c){for(var i=0;i<L.cbs.length;i++){try{L.cbs[i](c)}catch(e){}}}};
  // a language file calls this with its page text (f) and its engine sign texts (g); a file made for another version of
  // the page is not used
- window.SCLANG=function(c,v,f,g){if(v===V&&typeof f==='function'&&typeof g==='function'&&!L.fn[c]){L.fn[c]=f;L.eng[c]=g}};
+ // (r14: and its patterns, p: a list, or null for a language whose patterns are in index.html)
+ window.SCLANG=function(c,v,f,g,p){if(v===V&&typeof f==='function'&&typeof g==='function'&&(p===null||Array.isArray(p))&&!L.fn[c]){L.fn[c]=f;L.eng[c]=g;L.pat[c]=p}};
  var lang='en';
- const LANGS=['en','es','vi','zh','tl','ko','pt','ru','ar','ht','hi','fr','de','ja'];
- const navLang=()=>{const m=/^(es|vi|zh|tl|fil|ko|pt|ru|ar|ht|hi|fr)\b/i.exec(navigator.language||'')||/^(de|ja)\b/i.exec(navigator.language||'');return m?(m[1].toLowerCase()==='fil'?'tl':m[1].toLowerCase()):'en'};
+ const LANGS=['en','es','vi','zh','tl','ko','pt','ru','ar','ht','hi','fr','de','ja','id'];
+ const navLang=()=>{const m=/^(es|vi|zh|tl|fil|ko|pt|ru|ar|ht|hi|fr)\b/i.exec(navigator.language||'')||/^(de|ja)\b/i.exec(navigator.language||'')||/^(id)\b/i.exec(navigator.language||'');return m?(m[1].toLowerCase()==='fil'?'tl':m[1].toLowerCase()):'en'};
  try{const s=localStorage.getItem('scamcheck-lang');lang=LANGS.indexOf(s)>=0?s:navLang();}catch(e){lang=navLang();}
  if(lang!=='en'){L.load(lang);var r=document.documentElement;r.className+=(r.className?' ':'')+'sclwait';setTimeout(function(){r.classList.remove('sclwait')},1500)}
 })();
@@ -293,7 +294,7 @@ textarea::placeholder,input::placeholder{color:var(--soft);opacity:1}
 <section class="band"><div class="wrap">
   <div class="head">
     <h1 data-t="h1">Is this a scam?</h1>
-    <div class="headbtns"><button type="button" class="plain lang smplbtn" id="smplbtn"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 9h8M8 14h5"/></svg><span id="smpltxt">Simple mode</span></button><button type="button" class="plain lang big" id="big" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19l5-13 5 13M4.8 15h6.4M14 19l3.5-9 3.5 9M15.2 16h4.6"/></svg><span id="bigtxt">Bigger text</span></button><label class="plain lang langpick"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2.5 12h19M12 2.5c2.6 2.8 3.8 6 3.8 9.5s-1.2 6.7-3.8 9.5c-2.6-2.8-3.8-6-3.8-9.5s1.2-6.7 3.8-9.5z" fill="none" stroke="currentColor" stroke-width="2"/></svg><select id="langsel" aria-label="Language"><option value="en" lang="en">English</option><option value="es" lang="es">Español</option><option value="vi" lang="vi">Tiếng Việt</option><option value="zh" lang="zh-Hans">中文</option><option value="tl" lang="tl">Tagalog</option><option value="ko" lang="ko">한국어</option><option value="pt" lang="pt-BR">Português</option><option value="ru" lang="ru">Русский</option><option value="ar" lang="ar" dir="rtl">العربية</option><option value="ht" lang="ht">Kreyòl ayisyen</option><option value="hi" lang="hi">हिन्दी</option><option value="fr" lang="fr">Français</option><option value="de" lang="de">Deutsch</option><option value="ja" lang="ja">日本語</option></select></label></div>
+    <div class="headbtns"><button type="button" class="plain lang smplbtn" id="smplbtn"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 9h8M8 14h5"/></svg><span id="smpltxt">Simple mode</span></button><button type="button" class="plain lang big" id="big" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19l5-13 5 13M4.8 15h6.4M14 19l3.5-9 3.5 9M15.2 16h4.6"/></svg><span id="bigtxt">Bigger text</span></button><label class="plain lang langpick"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2.5 12h19M12 2.5c2.6 2.8 3.8 6 3.8 9.5s-1.2 6.7-3.8 9.5c-2.6-2.8-3.8-6-3.8-9.5s1.2-6.7 3.8-9.5z" fill="none" stroke="currentColor" stroke-width="2"/></svg><select id="langsel" aria-label="Language"><option value="en" lang="en">English</option><option value="es" lang="es">Español</option><option value="vi" lang="vi">Tiếng Việt</option><option value="zh" lang="zh-Hans">中文</option><option value="tl" lang="tl">Tagalog</option><option value="ko" lang="ko">한국어</option><option value="pt" lang="pt-BR">Português</option><option value="ru" lang="ru">Русский</option><option value="ar" lang="ar" dir="rtl">العربية</option><option value="ht" lang="ht">Kreyòl ayisyen</option><option value="hi" lang="hi">हिन्दी</option><option value="fr" lang="fr">Français</option><option value="de" lang="de">Deutsch</option><option value="ja" lang="ja">日本語</option><option value="id" lang="id">Bahasa Indonesia</option></select></label></div>
   </div><section class="smpl" id="simple" aria-label="Simple mode" hidden>
     <form id="smpl-f" novalidate>
       <label class="smpl-l" id="smpl-l" for="smpl-msg">Paste the message here</label>
@@ -645,119 +646,121 @@ const fold = s => s.replace(/[áàâäãéèêëíìîïóòôöõúùûüñç]/
 const G = '[^.!?\\n]', Z = '[^。！？!?\\n]';
 const XRE = {
 vi:{
- safeacct:["\\btai khoan (an toan|bao ve|tam giu|cua (chinh phu|cong an|toa an|kho bac))\\b|\\b(chuyen|rut|gui|dua)\\b"+G+"{0,40}\\b(vao|sang|qua) (mot )?(tai khoan|noi) (an toan|bao ve|tam giu)\\b|\\bde (bao ve|giu an toan cho) (so )?tien\\b"],
- official:["\\b(cong an|canh sat|vien kiem sat|toa an|fbi|so di tru|uscis|so thue|irs|so an sinh xa hoi|dai su quan|lanh su quan)\\b"+G+"{0,60}\\b(rua tien|lien quan (den|toi) (mot )?(vu|duong day)|dieu tra|truy na|lenh bat|truc xuat|bi mao danh|dung ten (quy vi|ban|ong|ba))\\b|\\b(day la|toi la|chung toi la|chung toi tu) (ben )?(cong an|canh sat|vien kiem sat|toa an|so di tru|so thue|lanh su quan|dai su quan)\\b"],
- secret:["\\b(gui( lai)?|cung cap|doc( lai)?|nhap|chia se|dua|bao|xin|cho (em|toi|anh|chi|minh|chung toi)( xin)?)\\b"+G+"{0,40}\\b(ma (otp|xac (nhan|minh|thuc)|pin|bao mat|kich hoat)|otp|mat khau|so an sinh( xa hoi)?|so the( tin dung| ngan hang)?|so tai khoan|ma cvv|cvv)\\b","\\b(doc|gui|nhan|chuyen) lai (cai )?ma\\b|\\bma (do|vua nhan|vua gui|ay)\\b"+G+"{0,15}\\bcho (em|toi|anh|chi|minh)\\b"],
- gift:["\\b(mua|gui|tra|thanh toan|nop|cao|chup( hinh| anh)?|doc)\\b"+G+"{0,40}\\bthe (qua tang|google play|itunes|apple|steam|razer|vanilla)\\b|\\bthe qua tang\\b"+G+"{0,40}\\b(so|ma|mat sau|chup|hinh|anh)\\b|\\bbang the (qua tang|google play|itunes|steam)\\b"],
- crypto:["\\b(may )?atm (bitcoin|btc|tien ao)\\b|\\bmay (bitcoin|btc)\\b|\\b(gui|chuyen|nap|mua|doi|tra|thanh toan|bo)\\b"+G+"{0,40}\\b(bitcoin|btc|tien ao|tien dien tu|tien ma hoa|usdt)\\b|\\bdia chi vi\\b|\\bcum tu (khoi phuc|bi mat)\\b"],
- wire:["\\b(chuyen tien qua (duong day|wire|western union|moneygram)|gui tien qua (western union|moneygram)|gui tien mat (qua|bang) (buu dien|nguoi giao|fedex|ups)|(nguoi|nhan vien|shipper) (se )?(den|toi) (nha )?(lay|nhan) tien|rut (het )?tien mat)\\b"],
- threat:["\\b(lenh bat( giu)?|bat giu|truy to|khoi to|kien (ra toa|toa)|trat bat|bi truc xuat|truc xuat|rua tien|tu giam)\\b|\\bbi bat\\b(?! dau)|\\b(tai khoan|so an sinh xa hoi|so an sinh|bang lai|quyen loi|the)\\b"+G+"{0,30}\\b(bi|da bi|se bi) (khoa|tam khoa|dong bang|phong toa|dinh chi|tam ngung|thu hoi|vo hieu hoa)\\b"],
- delivery:["\\b(buu kien|buu pham|goi hang|don hang|kien hang)\\b"+G+"{0,50}\\b(bi giu|tam giu|khong (the )?giao duoc|giao (hang )?khong thanh cong|giao that bai|bi hoan|hoan tra|tra ve)\\b|\\bdia chi (khong (day du|chinh xac|hop le)|chua (day du|chinh xac)|bi sai)\\b|\\bcap nhat (lai )?dia chi\\b|\\bphi (giao (hang )?lai|luu kho|hai quan|thong quan)\\b|\\bhai quan (dang )?(giu|tam giu|thu giu)\\b"],
- toll:["\\b(phi (cau duong|qua tram|duong bo)|tram thu phi|ve qua tram)\\b"+G+"{0,40}\\b(chua (thanh toan|tra|dong|nop)|qua han|con no)\\b|\\b(no|con no|chua thanh toan) (tien )?(phi )?(cau duong|qua tram)\\b"],
- ticket:["\\b(ve phat|giay phat|bien ban phat|tien phat) (giao thong|vi pham giao thong|dau xe|do xe)\\b|\\bvi pham giao thong\\b"+G+"{0,40}\\b(chua (nop|thanh toan|dong)|qua han)\\b|\\b(treo|tuoc|dinh chi) (bang lai|giay phep lai xe)\\b"],
- prize:["\\btrung (thuong|giai|xo so)\\b|\\b(ban|quy khach|quy vi) (da )?duoc chon\\b"+G+"{0,30}\\b(nhan|giai|thuong|qua)\\b|\\bnhan (giai|giai thuong|phan thuong)\\b"],
- fee:["\\b(dong|nop|tra|chuyen) (truoc )?(phi|le phi|tien phi|thue)\\b"+G+"{0,30}\\b(xu ly|kich hoat|thu tuc|giai ngan|nhan (giai|thuong|tien)|thong quan|mo khoa|rut tien)\\b|\\bphi (xu ly|kich hoat|giai ngan|thong quan|mo khoa)\\b"],
- family:["\\b(con|chau|em) (dang )?(gap (chuyen|nan|rac roi|tai nan)|bi (cong an bat|tai nan|giam|tam giam)|dang (o|trong) (tu|dong|benh vien|so canh sat))\\b|\\btien (bao lanh|tai ngoai)\\b|\\b(me|bo|ba|ong|ba noi|ba ngoai|cau|di|co|chu) oi,? (con|chau) (day|ne)\\b|\\b(tai nan|benh vien|cap cuu|bi bat|bi giam)\\b"+G+"{0,80}(\\d[\\d.,]* ?(do|usd)\\b|\\$ ?\\d|\\bvien phi\\b|\\btien (thuoc|coc|bao lanh)\\b)"],
- newnum:["\\b(day la|do la|nay la) so (dien thoai )?moi\\b|\\bso moi cua (con|chau|em|anh|chi|minh|toi)\\b|\\bdoi so (dien thoai|roi|moi)\\b|\\bluu (lai )?so (nay|moi)\\b|\\b(mat|hu|rot|be|vo) (cai )?dien thoai\\b"],
- invest:["\\b(loi nhuan|lai|lai suat)\\b"+G+"{0,20}\\d+([.,]\\d+)?\\s?% ?(moi|mot|\\/) ?(ngay|tuan|thang)\\b|\\b(cam ket|dam bao|bao dam|chac chan) (khong lo|loi nhuan|co lai)\\b|\\bchi lai khong lo\\b|\\bnen tang (dau tu|giao dich)\\b|\\b(dau tu|giao dich) (tien ao|tien dien tu|tien ky thuat so|coin|forex)\\b"],
- job:["\\b(tuyen|can tuyen)\\b"+G+"{0,30}\\b(tai nha|online|ban thoi gian|part ?time|cong tac vien)\\b|\\b(like|tha tim|danh gia|binh luan|xem) (video|san pham|clip|khach san|ung dung|app)\\b"+G+"{0,60}\\b(thu nhap|kiem|hoa hong|luong)\\b|\\b(thu nhap|kiem|luong|hoa hong)\\b"+G+"{0,25}\\d"+G+"{0,12}\\b(moi|mot) (ngay|gio)\\b|\\blam nhiem vu\\b|\\bhoa hong\\b"+G+"{0,20}\\b(moi|mot) (nhiem vu|don)\\b|\\b(moi|mot) (nhiem vu|don)\\b"+G+"{0,20}\\bhoa hong\\b|\\bnap tien (de )?(lam|mo khoa|rut)\\b"],
- recovery:["\\b(lay lai|thu hoi|doi lai) (so )?tien (da )?(bi )?(mat|lua)\\b"],
- overpay:["\\b(chuyen|gui|tra) (nham|lon|du|thua|qua tay)\\b|\\b(chuyen|gui|tra) (tra )?lai (giup|cho) (toi|em|anh|chi)\\b"],
- tech:["\\b(nhiem|dinh) (virus|ma doc|vi rut)\\b|\\b(may tinh|dien thoai|thiet bi) (cua (ban|quy khach|quy vi) )?(da )?bi (nhiem|hack|xam nhap)\\b|\\b(ho tro ky thuat|bo phan ho tro) (cua )?(microsoft|apple|windows)\\b|\\bkhong (duoc )?tat may\\b"],
- remote:["\\b(ung dung|phan mem) (dieu khien|truy cap) tu xa\\b|\\bdieu khien may tu xa\\b"],
- p2p:["\\b(gui|chuyen|tra|thanh toan|nap)\\b"+G+"{0,40}\\b(zelle|cash ?app|venmo)\\b"],
- fraud:["\\bgiao dich (dang ngo|bat thuong|kha nghi|dang nghi|trai phep)\\b|\\bhoat dong (bat thuong|dang ngo|kha nghi)\\b|\\bdang nhap (bat thuong|dang ngo)\\b|\\btruy cap trai phep\\b|\\bneu (do )?khong phai (la )?(quy khach|ban|quy vi)\\b|\\btu choi giao dich\\b|\\bdanh dau (la )?(dang ngo|bat thuong|kha nghi)\\b"],
- verify:["\\b(xac minh|xac thuc|cap nhat|kich hoat lai|mo khoa)\\b (lai )?(danh tinh|tai khoan|thong tin (ca nhan|tai khoan|the|ngan hang|thanh toan))\\b"],
- secrecy:["\\b(dung|khong duoc|dung co|khong nen) (noi|ke|bao) (voi |cho )?(ai|bat ky ai|bo|me|ba|ong|gia dinh|nguoi nha|ngan hang|nhan vien ngan hang|con cai|vo|chong)\\b|\\b(dung|khong duoc) (cho|de) (ai|bat ky ai|nguoi nha|gia dinh|bo|me) biet\\b|\\bgiu bi mat\\b"],
- relief:["\\b(tien|goi) (tro cap|ho tro|kich thich kinh te) (cua )?chinh phu\\b"+G+"{0,40}\\b(khong (phai|can) hoan tra|du dieu kien)\\b|\\bkhong (phai|can) hoan tra\\b|\\bxoa no\\b"],
- romance:["\\b(dong quan|lam viec) (o|tai) (nuoc ngoai|gian khoan)\\b|\\bkhong (the )?goi video\\b"],
- utility:["\\b(cat|ngung) (dien|nuoc|ga|dich vu dien)\\b"],
- taxref:["\\b(tien )?hoan thue\\b"+G+"{0,30}\\b(nhan|bam|link|truy cap)\\b"],
- loan:["\\b(khoan vay|vay)\\b"+G+"{0,20}\\b(da duoc )?(duyet|phe duyet)\\b"],
- qr:["\\bquet ma( qr)?\\b"],
- urgent:["\\b(gap lam|rat gap|khan cap|ngay lap tuc|ngay bay gio|trong vong \\d+ ?(gio|tieng|phut)|trong \\d+ ?(gio|tieng|phut)|chi trong hom nay|lan cuoi|thong bao cuoi( cung)?|canh bao cuoi( cung)?|de tranh (bi )?(phat|khoa|tinh phi|dinh chi|cat)|tranh bi (phat|khoa|tinh phi|hoan tra))\\b"],
- app:["\\bzalo\\b"],
- stranger:["\\b(nham so|nhan nham( so)?)\\b|\\bcon nho (em|toi|minh) khong\\b"],
- generic:["\\b(kinh gui|kinh chao) (quy khach|khach hang)\\b"],
- click:["\\b(bam|nhan|click|truy cap) (vao )?(duong )?(link|lien ket|duong dan)\\b"],
- call:["\\b(goi|lien he|lien lac)\\b"+G+"{0,40}(\\+?1[\\s.-]?)?\\(?\\d{3}\\)?[\\s.-]?\\d{3}[\\s.-]?\\d{4}\\b"]
+ safeacct:["\0"],
+ official:["\0"],
+ secret:["\0","\0"],
+ gift:["\0"],
+ crypto:["\0"],
+ wire:["\0"],
+ threat:["\0"],
+ delivery:["\0"],
+ toll:["\0"],
+ ticket:["\0"],
+ prize:["\0"],
+ fee:["\0"],
+ family:["\0"],
+ newnum:["\0"],
+ invest:["\0"],
+ job:["\0"],
+ recovery:["\0"],
+ overpay:["\0"],
+ tech:["\0"],
+ remote:["\0"],
+ p2p:["\0"],
+ fraud:["\0"],
+ verify:["\0"],
+ secrecy:["\0"],
+ relief:["\0"],
+ romance:["\0"],
+ utility:["\0"],
+ taxref:["\0"],
+ loan:["\0"],
+ qr:["\0"],
+ urgent:["\0"],
+ app:["\0"],
+ stranger:["\0"],
+ generic:["\0"],
+ click:["\0"],
+ call:["\0"]
 },
 zh:{
- safeacct:["安全账户|(转|转移|存|汇)"+Z+"{0,15}(安全|保护|监管|清查|指定)(账户|账号)|资金清查|资产核查"],
- official:["(大使馆|领事馆|使馆|公安局|警察局|派出所|检察院|法院|移民局|国税局|社安局|社会安全局|医保局|海关|联邦调查局|FBI)"+Z+"{0,40}(涉嫌|违法|犯罪|洗钱|冻结|逮捕|通缉|护照|身份证|按\\s?[0-9]|转人工|文件未领|未领取|包裹)|(这里是|我是|我们是)"+Z+"{0,10}(公安|警察|警官|检察|法院|领事馆|大使馆|移民局|国税局)"],
- secret:["(告诉|发给|发送|提供|输入|报给|念给|读给|回复|转发|给)(我|我们)?"+Z+"{0,15}(验证码|密码|PIN码?|社安号|社会安全号码?|卡号|安全码|CVV|动态码|校验码)","(验证码|密码|动态码|卡号)"+Z+"{0,8}(告诉|发给|发回给?|传给|报给|念给|读给|转发给|回复给?)(我|我们)"],
- gift:["(买|购买|发|拍|刮开|提供|付|支付|用)"+Z+"{0,20}(礼品卡|礼物卡|购物卡|充值卡|Google ?Play卡|iTunes卡|Apple卡|Steam卡)|(礼品卡|礼物卡|购物卡)"+Z+"{0,20}(号码|卡号|密码|背面|照片|拍照)"],
- crypto:["(比特币|加密货币|虚拟货币|数字货币|USDT)"+Z+"{0,6}(ATM|提款机|取款机|自动柜员机)|(转|付|支付|充值|存入?|买|购买|投入?|用|以)"+Z+"{0,15}(比特币|加密货币|虚拟货币|数字货币|泰达币|USDT)|钱包地址|助记词"],
- wire:["电汇|西联汇款|速汇金|(邮寄|快递)现金|(派人|快递员|专人)"+Z+"{0,10}(取|收)(现金|钱)|取出(所有|全部)?现金"],
- threat:["逮捕|拘捕|拘留|通缉|起诉|传票|刑事|立案|驱逐出境|遣返|递解|洗钱|(将|已|已经|会|被|遭)(被)?冻结|冻结(您的|你的)?(资产|账户|账号|资金)|(账户|账号|社安号|社会安全号|身份证|护照|医保卡|社安卡)"+Z+"{0,15}(暂停|停用|注销|吊销|违法|被冒用|涉嫌)|移交(公安|警方|司法)"],
- delivery:["(包裹|快递|邮件|货物)"+Z+"{0,30}(无法(派送|投递|配送|送达)|派送失败|投递失败|地址(不完整|不详|有误|错误|不全)|暂扣|扣留|扣押|滞留|退回)|(更新|补充|核实|确认)(您的)?(收货|派送|配送|收件)?地址|(重新派送|二次派送|仓储|清关)费"],
- toll:["(过路费|通行费|收费站|过桥费)"+Z+"{0,30}(未缴|未付|欠|逾期|滞纳)|(未缴|未付|拖欠|欠缴)(的)?(过路费|通行费)"],
- ticket:["(交通罚单|违章|罚单)"+Z+"{0,30}(未缴|未付|逾期|吊销|暂停)|(吊销|暂停|扣押)(您的|你的)?驾照"],
- prize:["中奖|一等奖|领奖|抽中|(恭喜|恭喜您)"+Z+"{0,20}(获得|获奖|选中)"],
- fee:["(领奖|领取|提现|解冻|放款|到账|清关)(前|之前)?"+Z+"{0,15}(支付|缴纳|付|交)"+Z+"{0,6}(手续费|保证金|激活费|解冻费|服务费|费用|税)|(先|需要?|请)(支付|缴纳|交|付)"+Z+"{0,6}(手续费|保证金|激活费|解冻费|清关费|处理费|海关费|关税)|(缴纳|支付)清关费"],
- family:["(爸|妈|爸爸|妈妈|爷爷|奶奶|外婆|外公|姥姥|姥爷|阿姨|叔叔)[，,]?(是)?我(啊|呀)?[，,。！!]|我(出了点事|出事了|出车祸了?|被(警察)?抓了?|被拘留|在(警察局|医院|监狱))|保释金|(车祸|住院|抢救|急诊|被抓|被拘留)"+Z+"{0,40}(急需|押金|医药费|\\d+\\s?美元)"],
- newnum:["(这是|这个是)(我的)?新(手机)?号码?|换(了)?(手机)?号(码)?了|存一下(这个|我的)?(新)?号|(手机|电话)(丢了|掉了|坏了|被偷了?)"],
- invest:["稳赚不赔|保本保息|保证(盈利|收益|获利|赚钱)|零风险|稳赚|带单|内幕消息|(每天|每日|日|每周|每月)(收益|回报|利润|利息)"+Z+"{0,6}\\d+(\\.\\d+)?%|\\d+(\\.\\d+)?%"+Z+"{0,4}(日|每天|每日)(收益|回报)|(投资|理财)(平台|项目|群)"],
- job:["高薪兼职|兼职(招聘|日结|日赚)|招(聘)?兼职|刷单|日赚|躺赚|动动手指|(点赞|好评|评分)"+Z+"{0,30}(赚|佣金|收入|美元)|无需经验|轻松月入|(每单|每个任务|每项任务|做任务)"+Z+"{0,10}佣金|诚聘"+Z+"{0,10}(评价员|点赞员|打字员|兼职)"],
- recovery:["(追回|挽回|找回)"+Z+"{0,10}(损失|被骗的?(钱|资金|款)|资金)"],
- overpay:["(多转|多付|多汇|转错|误转|打错)(了)?"+Z+"{0,20}(美元|元|钱|块)|(退还|退回|转回|还给)(给)?我"],
- tech:["(感染|中了?)(电脑)?病毒|(电脑|手机|设备)(已|已经)?(被)?(感染|入侵|黑客)|(微软|苹果)"+Z+"{0,6}(技术支持|安全警告)|(不要|请勿|切勿)关机"],
- remote:["远程(控制|协助|修复|操作|连接)|共享屏幕|屏幕共享"],
- p2p:["(转|付|支付|汇|打)"+Z+"{0,20}(Zelle|Cash ?App|Venmo)|(用|通过)(Zelle|Cash ?App|Venmo)(付|转|支付|缴)(?!给(你|您))"],
- fraud:["(异常|可疑|未经授权|不明)(的)?(交易|消费|登录|活动|扣款|转账)|账户(出现)?(异常|风险)|如(果)?(不是|非)(您|你)本人"],
- verify:["(验证|核实|确认|更新|激活|解冻|解锁)(您的|你的)?(身份|账户|账号|个人信息|银行卡|资料)"],
- secrecy:["(不要|别|千万别|不能|不可以|不准)(告诉|跟|和|对)"+Z+"{0,6}(任何人|别人|家人|爸|妈|叔叔|阿姨|爷爷|奶奶|银行|子女|孩子|老公|老婆|丈夫|妻子)|保密"],
- relief:["(政府|联邦)(补助|补贴|救济金|津贴)|无需(偿还|归还)|债务(减免|豁免)"],
- romance:["(海外|国外)(驻军|维和|执行任务|石油平台)|不能视频|驻"+Z+"{0,6}(叙利亚|阿富汗|伊拉克|海外)"+Z+"{0,6}(美军|军官|上尉|少校|中士|将军)"],
- utility:["(将|会)"+Z+"{0,10}(停电|断电|停水|断水|停气|切断(供电|供水|电|水|煤气|服务))"],
- taxref:["(您有|有一笔)"+Z+"{0,6}退税"],
- loan:["(贷款|借款)"+Z+"{0,10}(已)?(获批|批准|审批通过)"],
- points:["积分"+Z+"{0,10}(过期|到期|清零)"],
- qr:["扫(描)?(二维码|码)"],
- urgent:["立即|立刻|尽快|紧急|火速|(\\d+|二十四)(个)?小时内|\\d+分钟内|(今天|今日)(之内|内)?(必须|务必)|最后(通知|警告|期限)|以免|逾期(将|会)|否则(将|会)"],
- app:["微信|加我(微信|好友)"],
- stranger:["(发错|打错)(了)?(号码|人)|还记得我吗"],
- generic:["尊敬的(客户|用户|会员|先生|女士)|亲爱的(客户|用户|会员)"],
- click:["(点击|点开|打开)"+Z+"{0,4}(链接|网址|以下|下方)"],
- call:["(拨打|致电|联系|回电|呼叫|打)"+Z+"{0,15}(\\+?1[\\s.-]?)?\\(?\\d{3}\\)?[\\s.-]?\\d{3}[\\s.-]?\\d{4}|请?按\\s?[0-9#*]键?(转|进入|查询|了解)"]
+ safeacct:["\0"],
+ official:["\0"],
+ secret:["\0","\0"],
+ gift:["\0"],
+ crypto:["\0"],
+ wire:["\0"],
+ threat:["\0"],
+ delivery:["\0"],
+ toll:["\0"],
+ ticket:["\0"],
+ prize:["\0"],
+ fee:["\0"],
+ family:["\0"],
+ newnum:["\0"],
+ invest:["\0"],
+ job:["\0"],
+ recovery:["\0"],
+ overpay:["\0"],
+ tech:["\0"],
+ remote:["\0"],
+ p2p:["\0"],
+ fraud:["\0"],
+ verify:["\0"],
+ secrecy:["\0"],
+ relief:["\0"],
+ romance:["\0"],
+ utility:["\0"],
+ taxref:["\0"],
+ loan:["\0"],
+ points:["\0"],
+ qr:["\0"],
+ urgent:["\0"],
+ app:["\0"],
+ stranger:["\0"],
+ generic:["\0"],
+ click:["\0"],
+ call:["\0"]
 },
 tl:{
- safeacct:["\\b(ilipat|i-?transfer|ilagay|ideposito)\\b"+G+"{0,40}\\b(safe|ligtas na) account\\b|\\bpara (ma)?protektahan ang (pera|ipon)\\b"],
- official:["\\b(ito (ang|ay ang) )[a-z ]{0,25}\\b(consulate|embassy|konsulado|embahada|immigration|pulis|police)\\b"+G+"{0,10}|\\b(pulis|nbi|fbi|irs|uscis|immigration|embahada|konsulado|consulate|embassy|social security)\\b"+G+"{0,60}\\b(money laundering|kaso|kasong|warrant|aarestuhin|ma-?deport|ginamit sa)\\b|\\b(ito ay (mula|galing) sa|ako (po )?(ay )?(mula|galing) sa|tumatawag (po )?(kami|ako) mula sa) (pulis|nbi|fbi|irs|uscis|immigration|embahada|konsulado)\\b"],
- secret:["\\b(i-?send|isend|ipadala|ibigay|sabihin|i-?text|itext|i-?share|ibahagi|basahin|i-?type|ilagay|paki-?send|i-?forward)\\b"+G+"{0,40}\\b(code|otp|pin|password|social security( number)?|ssn|card number|cvv)\\b","\\b(code|otp|pin)\\b"+G+"{0,40}\\b(pakibalik|ibalik sa akin|ipadala pabalik|i-?send pabalik|i-?send back|send (it )?back)\\b"],
- gift:["\\b(bumili|bilhin|magbayad|bayaran|gamit ang)\\b"+G+"{0,40}\\bgift ?cards?\\b|\\bgift ?cards?\\b"+G+"{0,40}\\b(numero|code|likod|litrato|picture)\\b"],
- crypto:["\\b(ideposito|magdeposito|ipadala|magpadala|bumili|i-?convert|magbayad|ilagay)\\b"+G+"{0,40}\\b(bitcoin|btc|crypto|usdt)\\b"],
- wire:["\\b(i-?wire|magpadala (ng )?pera (sa|sa pamamagitan ng) (western union|moneygram)|i-?withdraw (ito|lahat|ang pera|ang ipon|ang cash)|kukunin ng courier)\\b"],
- threat:["\\b(aarestuhin|arestuhin|maaaresto|ipapaaresto|huhulihin|ikukulong|makukulong|kakasuhan|kasuhan|warrant of arrest|ma-?deport|ide-?deport|ipapa-?deport|deportasyon|money laundering|kasong? (nakabinbin|isinampa|kriminal))\\b|\\b(na-?lock|naka-?lock|na-?suspend|isinara|na-?freeze|na-?block) (ang )?(iyong |inyong |mong |ninyong )?(account|card|lisensya|benepisyo|social security number)\\b|\\b(account|card|lisensya|benepisyo|social security number)\\b"+G+"{0,30}\\b(na-?lock|naka-?lock|na-?suspend|masususpend|isasara|na-?freeze|na-?block)\\b"],
- delivery:["\\b(package|parcel|padala|balikbayan box|kahon)\\b"+G+"{0,40}\\b(naka-?hold|na-?hold|hindi (ma|na)?(i)?deliver|hindi maihatid|hindi naihatid|maibalik|ibabalik)\\b|\\b(kulang|mali|hindi kumpleto) ang (address|tirahan)\\b|\\b(i-?update|paki-?update|i-?confirm) (ang )?(address|tirahan)\\b|\\b(clearance|customs|redelivery|re-?delivery) fee\\b|\\bnaka-?hold sa customs\\b"],
- toll:["\\b(hindi pa nababayarang|hindi pa bayad na|unpaid na) toll\\b|\\btoll\\b"+G+"{0,30}\\b(hindi pa nababayaran|hindi bayad|utang)\\b"],
- ticket:["\\b(traffic )?(ticket|tiket)\\b"+G+"{0,30}\\b(hindi pa (nababayaran|bayad)|overdue)\\b|\\bma-?suspend (ang )?(lisensya|license)\\b"],
- prize:["\\b(nanalo (ka|kayo)|panalo ka|ikaw ang (nanalo|napili)|napili (ka|kayo))\\b|\\bpremyo\\b"],
- fee:["\\b(magbayad|bayaran)\\b"+G+"{0,30}\\bfee\\b"+G+"{0,30}\\b(para|bago)\\b|\\bpara (makuha|mailabas|matanggap|ma-?release|ma-?claim)\\b"+G+"{0,30}\\b(magbayad|bayaran|fee)\\b"],
- family:["\\b(ma|mama|pa|papa|lola|lolo|tita|tito|nanay|tatay|inay|itay)\\b,? ako (ito|to|po ito)\\b|\\b(nasa (presinto|kulungan|ospital) ako|naaksidente ako|nahuli ako|pang-?piyansa|piyansa)\\b|\\b(naaksidente|nasa ospital|na-?ospital|nahuli ng pulis)\\b"+G+"{0,80}(\\$ ?\\d|\\b(pera|deposit|pambayad)\\b)"],
- newnum:["\\b(bago (kong|ang) (number|numero)|bagong (number|numero) (ko|ito)|new number ko|nawala ang (phone|cellphone|cp|telepono) ko|nasira ang (phone|cellphone|cp) ko|nagpalit ako ng (number|numero)|i-?save (mo|ninyo) (na lang )?(ang |itong |ito |yung )?(number|numero))\\b"],
- invest:["\\b(siguradong (kita|tubo|walang talo)|walang talo|garantisadong (kita|tubo))\\b|\\d+(\\.\\d+)?\\s?% (na )?(kita|tubo|interest) (araw-?araw|kada araw|bawat araw|kada linggo)\\b|\\bmag-?invest (sa )?(crypto|bitcoin|forex)\\b"],
- job:["\\b(part-?time|trabaho sa bahay|online job)\\b"+G+"{0,60}\\b(kikita|kumita|sahod)\\b|\\bmag-?(like|rate|review)\\b"+G+"{0,40}\\b(videos?|products?|kikita)\\b|\\b(kikita|kumita) (ng )?\\$?\\d[\\d,]* (kada|bawat|isang) (araw|oras)\\b|\\bwalang (experience|karanasan) na kailangan\\b|\\b(commission|komisyon)\\b"+G+"{0,20}\\b(bawat|kada) (task|order)\\b|\\b(hotel|product|app) reviewers?\\b"],
- recovery:["\\b(mabawi|bawiin|maibalik) (ang )?(nawalang|nanakaw na|na-?scam na) pera\\b"],
- overpay:["\\b(napadala|naipadala|na-?send|nai-?send|na-?transfer)\\b"+G+"{0,40}(\\$ ?\\d|\\b(pera|zelle|cash ?app|venmo)\\b)"+G+"{0,30}\\b(by mistake|nang mali|sa maling)\\b|\\b(pakibalik|ibalik|isauli)\\b"+G+"{0,10}\\bang (pera|sobra)\\b"],
- tech:["\\bmay virus (ang |sa )?(computer|cellphone|phone|device|laptop)\\b|\\b(computer|phone|device) (mo|ninyo|nyo) (ay )?(may virus|na-?hack)\\b|\\bhuwag (itong |ninyong |mong )?(i-?off|patayin)\\b"],
- p2p:["\\b(magpadala|ipadala|magbayad|bayaran|i-?send|isend|mag-?send)\\b"+G+"{0,40}\\b(zelle|cash ?app|venmo)\\b"],
- fraud:["\\b(kahina-?hinalang?|kakaibang|hindi awtorisadong?) (transaksyon|transaction|aktibidad|activity|bili|charge|login|pag-?login)\\b|\\b(kung|kapag) hindi (ikaw|kayo|po kayo) ang (gumawa|bumili|nag-?transact)\\b|\\b(na-?flag|minarkahan) (bilang|na) kahina-?hinala\\b|\\b(kung|kapag) hindi (ikaw|kayo|po kayo) (ito|iyon|iyan)\\b"],
- verify:["\\b(i-?verify|i-?update|i-?confirm|beripikahin|kumpirmahin|i-?unlock)\\b (ang )?(iyong |inyong |mong |ninyong )?(account|identity|pagkakakilanlan|impormasyon|detalye|card|bank details)\\b"],
- secrecy:["\\b(huwag|wag)\\b (mo |mong |ninyo |ninyong |nyo |niyo |po |muna |munang |nang |na )*(itong |ito )?(sabihin|ipaalam|ikuwento|banggitin|ipagsabi)\\b|\\b(ilihim|sikreto lang|sa atin lang)\\b"],
- relief:["\\b(grant|ayuda|tulong) (mula sa|ng) gobyerno\\b"+G+"{0,40}\\b(hindi na (kailangang )?ibalik|qualified)\\b"],
- romance:["\\b(naka-?destino|nagtatrabaho) sa (ibang bansa|oil rig)\\b"+G+"{0,40}\\b(hindi (maka|puwedeng |pwedeng )?video call)\\b"],
- utility:["\\b(puputulan|puputulin|mapuputulan|ipuputol)\\b"+G+"{0,20}\\b(kuryente|tubig|gas|serbisyo)\\b"],
- urgent:["\\b(agad-?agad|ngayon din|kaagad|apurahan|sa loob ng \\d+ ?(oras|minuto)|ngayong araw lang|huling (paalala|babala|pagkakataon)|para maiwasan ang (multa|penalty|suspension|pagputol|late fee)|para hindi (maibalik|ma-?suspend|maputulan))\\b"],
- stranger:["\\b(maling numero|natatandaan mo pa ba ako)\\b"],
- generic:["\\bmahal na (customer|kliyente|miyembro)\\b"],
- click:["\\b(i-?click|pindutin|i-?tap|buksan) (ang )?(link|dito|button)\\b"],
- call:["\\b(tumawag|tawagan|i-?call|kontakin|i-?dial)\\b"+G+"{0,40}(\\+?1[\\s.-]?)?\\(?\\d{3}\\)?[\\s.-]?\\d{3}[\\s.-]?\\d{4}\\b"]
+ safeacct:["\0"],
+ official:["\0"],
+ secret:["\0","\0"],
+ gift:["\0"],
+ crypto:["\0"],
+ wire:["\0"],
+ threat:["\0"],
+ delivery:["\0"],
+ toll:["\0"],
+ ticket:["\0"],
+ prize:["\0"],
+ fee:["\0"],
+ family:["\0"],
+ newnum:["\0"],
+ invest:["\0"],
+ job:["\0"],
+ recovery:["\0"],
+ overpay:["\0"],
+ tech:["\0"],
+ p2p:["\0"],
+ fraud:["\0"],
+ verify:["\0"],
+ secrecy:["\0"],
+ relief:["\0"],
+ romance:["\0"],
+ utility:["\0"],
+ urgent:["\0"],
+ stranger:["\0"],
+ generic:["\0"],
+ click:["\0"],
+ call:["\0"]
 }};
 // r8c: a pattern for one of these languages is kept as its text and turned into a RegExp only the first time a text in
 // that language is checked (xre below), so a page used in English or Spanish never builds the others. Same patterns, same order.
 const XL = (s, lg) => ({x: lg, s, rx: null});
-const xre = d => { if (!d.rx) { d.rx = new RegExp(d.s, 'gi'); d.rx.x = d.x; } return d.rx; };
+// r14 (phone app): a pattern still a placeholder (its language file not in yet) never matches, and its language is noted
+const SCLACK = {};
+const xre = d => { if (d.s.indexOf('\0') >= 0) { SCLACK[d.x] = 1; const z = /(?!)/gi; z.x = d.x; return z; } if (!d.rx) { d.rx = new RegExp(d.s, 'gi'); d.rx.x = d.x; } return d.rx; };
 for (const r of RULES) for (const lg of ['vi','zh','tl']) if (XRE[lg][r.id]) r.re.push(...XRE[lg][r.id].map(s => XL(s, lg)));
 // a request for a code right after "don't" / "never" is the safe kind ("Don't share this code")
 const NEGX = {
@@ -771,54 +774,54 @@ const NEGX = {
 // and are written with no spaces. No \b: it doesn't work with Hangul. Every gap is bounded ({0,n}).
 const K = '[^.!?。\\n]';
 XRE.ko = {
- safeacct:["안전(한)?계좌|보호계좌|국가안전계좌|(검찰|경찰|금감원|금융감독원|국가|정부)"+K+"{0,8}(지정|관리|보호)?(계좌|통장)(로|으로)"+K+"{0,10}(이체|송금|옮기|옮겨)|(자산|예금|재산|돈|현금)"+K+"{0,12}(보호|안전하게)"+K+"{0,20}(이체|송금|옮기|옮겨|인출)"],
- official:["(검찰|지검|지방검찰청|검사|수사관|경찰|경찰청|경찰서|사이버수사대|수사팀|금융감독원|금감원|법원|대사관|영사관|총영사관|이민국|국세청|IRS|FBI|사회보장국|사회보장청|Social ?Security)"+K+"{0,40}(연루|범죄에|범죄와|사건에|명의(가)?도용|대포통장|돈세탁|자금세탁|구속|체포|영장|출석|불법활동|1번을?누르)","(저는|여기는|저희는)"+K+"{0,12}(지방검찰청|지검|검찰청|경찰청|사이버수사대|금융감독원|금감원|대사관|영사관|이민국|사회보장국)","(지방검찰청|지검|검찰청|경찰청|사이버수사대|수사관|금융감독원|금감원|대사관|영사관|이민국|사회보장국|사회보장청)"+K+"{0,25}(입니다|에서알려드립니다|에서연락드립니다|에서안내드립니다)"],
- secret:["(인증번호|인증코드|확인코드|비밀번호|비번|OTP|보안카드|카드번호|계좌번호와?비밀번호|주민(등록)?번호|사회보장번호|SSN|CVC|CVV|핀번호|PIN)(?:(?!법|어떻게)[^.!?。\\n]){0,20}(알려|보내|불러|말해|전달|전송|회신|찍어)(주세요|주십시오|주시|주실|줘|줄래|줄수|달라|봐)","(신분증|주민등록증|운전면허증|여권)"+K+"{0,10}(사진|촬영|찍어)"+K+"{0,15}(보내|전송|올려)"],
- gift:["(기프트카드|상품권|문화상품권|구글플레이|구글카드|아이튠즈|애플카드|스팀카드|Google ?Play|iTunes)"+K+"{0,30}(핀번호|PIN|핀|코드|뒷면|사진|찍어|보내|번호를?알려)|(기프트카드|상품권|문화상품권|구글플레이|구글카드|아이튠즈|애플카드|스팀카드|Google ?Play|iTunes)(으로|로)"+K+"{0,10}(납부|결제|지불|계산|내주|내세요)","(사서|사다|구매해서|구입해서|사와서)"+K+"{0,10}(기프트카드|상품권)"+K+"{0,10}(번호|코드|사진|보내)"],
- crypto:["(비트코인|코인|가상화폐|가상자산|암호화폐|테더|USDT|BTC)"+K+"{0,6}(ATM|자판기)|(비트코인|코인|가상화폐|가상자산|암호화폐|테더|USDT|BTC)(으로|로)"+K+"{0,10}(입금|송금|이체|전송|보내|결제|지불)|(지갑주소|전자지갑주소)(로|으로)|시드구문|복구구문"],
- wire:["웨스턴유니온|머니그램|(현금)"+K+"{0,15}(인출|찾아)"+K+"{0,25}(전달|직원에게|퀵|택배|보내|맡기)|현금을?(택배|우편|퀵)(으로|로)"],
- threat:["구속영장|체포영장|구속|체포|압수수색|기소|형사처벌|법적(조치|처벌)|출국금지|추방|(계좌|통장|자산|재산)"+K+"{0,12}(동결|압류)|(동결|압류|정지)(됩니다|될수|될예정|예정|조치|처리됩니다)|(사회보장번호|SSN|명의)"+K+"{0,15}(정지|도용|불법)"],
- delivery:["(택배|소포|물품|상품|배송|화물|우편물|패키지|package)"+K+"{0,30}(보관중"+K+"{0,30}(주소|확인|수정|링크|재배송|반송|수수료|보관료)|반송|배송불가|배달불가|주소불일치|주소불명|주소오류|주소가?(불일치|잘못|불완전|부정확|확인되지)|미배송|배송실패|배달실패|통관보류|보류중)|(주소|배송지|수령지)"+K+"{0,6}(수정|확인|변경|업데이트|재입력|재등록)(해주|하세요|하십시오|바랍|부탁|하지않으면)|(재배송|반송|통관|보관)(료|비|수수료)"],
- toll:["(통행료|하이패스|톨비|유료도로|toll)"+K+"{0,30}(미납|연체|미지불|체납|미결제|미정산)|(미납|연체|체납)(된|한)?(통행료|톨비)"],
- ticket:["(교통위반|과태료|범칙금|주차위반|속도위반|교통딱지|딱지|티켓)"+K+"{0,30}(미납|연체|체납|납부기한|기한내|정지|취소|압류)|(면허|운전면허|운전자격)"+K+"{0,10}(정지|취소|박탈)|미납(된|한)?(주차|교통|속도)?(위반)?(딱지|벌금|과태료|범칙금|티켓)"],
- prize:["당첨(되셨|되었습니다|자로|자입니다|을축하|을알려|금수령|금지급|상품)|경품(수령|지급|발송|당첨)|(축하합니다|축하드립니다)"+K+"{0,30}(선정|받으실|수령)|(이벤트|추첨)"+K+"{0,20}(선정|뽑히)"],
- fee:["(수령|지급|대출|출금|해제|인출|환급|통관|배송|발송|받으시)"+K+"{0,15}(위해|하려면|하시려면|위한|전에|먼저)"+K+"{0,20}(수수료|보증금|선납금|선입금|배송비|통관비|관세|세금|인지세|보험료|공탁금|비용)"+K+"{0,15}(결제|납부|입금|송금|내야|지불|보내)","(수수료|보증금|선납금|선입금|배송비|통관비|통관료|관세|공탁금|인지세)"+K+"{0,20}(내야|납부해야|결제해야|입금해야|보내야|먼저)"+K+"{0,12}(받을|수령|가능|출금|진행|지급|해제)"],
- family:["(엄마|아빠|어머니|아버지|할머니|할아버지|이모|고모|삼촌)[,!]?(나야|나에요|나예요|저예요|저에요|저야)|(교통사고|사고가?났|합의금|병원비|수술비|보석금|경찰서에|유치장|구치소|응급실)"+K+"{0,40}(급하게|급히|당장|필요해|보내줘|보내주|송금|입금|\\d+만원|\\$ ?\\d)"],
- newnum:["(새|바뀐|변경된|임시)(번호|폰|핸드폰|휴대폰)|번호(가|를)?(바꿨|바뀌었|바꾸었|변경했)|(폰|핸드폰|휴대폰|휴대전화|전화기|액정)"+K+"{0,10}(고장|깨져|깨졌|망가|분실|잃어버|수리)(?![가-힣]{0,2}대(요)?([.!?,\\s]|$))|이번호로"+K+"{0,6}(카톡|연락|문자|저장|추가)|번호저장(해|좀)"],
- invest:["원금보장|원금손실(이|은)?(전혀|절대)?없|손실(은|이)?(전혀|절대)?없|원금의\\d+배|\\d+배(의)?수익|자동매매(프로그램)?(으로|로)|수익보장|고수익보장|확정수익|무조건수익|수익률"+K+"{0,6}\\d+(\\.\\d+)?%"+K+"{0,6}보장|리딩방|주식리딩|코인리딩|급등주(추천|정보)|(하루|일|매일|매주|월)(수익|수익률|이자)?\\d+(\\.\\d+)?%"+K+"{0,6}(수익|보장)|투자(플랫폼|사이트|방)(에)?(가입|초대)"],
- job:["재택부업|재택알바|고수익알바|꿀알바|부업모집|알바모집|부업(을)?(하실|원하)|(상품|리뷰|좋아요|구독|평점|별점)"+K+"{0,20}(일당|수당|건당|만원지급|달러)|경험무관|경험(은|이)?(필요없|없어도|불필요)|초보가능|(좋아요|평가|평가하|리뷰|별점)"+K+"{0,30}(하루|일당|시간당|건당)\\s?\\$?\\d|(하루|일)\\d+분"+K+"{0,20}(만원|수익|일당|달러)"],
- recovery:["(피해금|잃은돈|사기당한돈|손실금|투자손실|투자금)"+K+"{0,15}(회수|복구|돌려받|환급|되찾)"],
- overpay:["(잘못|실수로|착오로)"+K+"{0,10}(입금|송금|이체|보냈)"+K+"{0,30}(돌려|반환|다시보내|되돌려|환불)"],
- tech:["바이러스"+K+"{0,10}(감염|발견|탐지)|(해킹을?당|해킹되)|(컴퓨터|PC|휴대폰|기기|핸드폰)"+K+"{0,10}(감염|해킹)|(컴퓨터|PC|전원)(를|을)?끄지마|(마이크로소프트|Microsoft|애플|Apple|윈도우|Windows)"+K+"{0,10}(보안경고|기술지원|고객지원팀|보안팀)"],
- remote:["원격(제어|지원|접속|조종|앱|어플|프로그램)|팀뷰어|애니데스크|화면공유"],
- p2p:["(보내|송금|이체|결제|입금|지불)"+K+"{0,20}(Zelle|젤|캐시앱|Cash ?App|벤모|Venmo)","(Zelle|캐시앱|Cash ?App|벤모|Venmo)(으로|로)"+K+"{0,20}(보내|송금|이체|결제|입금|지불)(주세요|해주|하세요|해줘|바랍|부탁|해야)"],
- fraud:["이상거래|부정거래|부정사용|해외결제|국외결제|해외승인|비정상(적인)?(로그인|접속|거래)|무단(사용|로그인|접속|결제)|의심(스러운)?거래"],
- notmine:["본인이?(아닐|아니)(경우|시|시면|라면)|본인이?미사용(시|인경우|일경우)|본인이?(결제|구매|요청|사용)(하지|한게)?(않|아니)"],
- verify:["(본인인증|본인확인|실명인증|계정인증|보안인증|인증절차)"+K+"{0,20}(하지않으면|해주|하세요|하십시오|바랍|부탁|진행해)|(계정|계좌|카드|개인)정보"+K+"{0,8}(확인|업데이트|갱신|재등록|입력)(해주세요|하세요|하십시오|바랍니다)"],
- secrecy:["(아무에게도|누구에게도|아무한테도|누구한테도|가족(에게|한테)?(도|는)?|은행(에|에게|직원에게|한테)(도|는)?|아빠(한테|에게)(는|도)?|엄마(한테|에게)(는|도)?|자녀(에게|한테)(도|는)?)"+K+"{0,6}(말하지|알리지|얘기하지|이야기하지)(마|말|않)|비밀유지|보안유지|외부(에)?(누설|발설)"],
- relief:["(정부|국가|국민|재난|긴급|생활안정|소상공인)?(지원금|보조금|재난지원금|국민지원금|장려금|생계비)"+K+"{0,30}(대상|지급|신청|선정|조회|수령)|\\[정부지원\\]|(정부|국가)(지원|보증)"+K+"{0,15}대출"],
- romance:["(파병|주둔|해외근무|평화유지군|석유시추|시추선|해상플랫폼)"+K+"{0,40}(군인|대위|소령|장군|의사|엔지니어|미군|소포|송금|돈)|영상통화(는|를)?"+K+"{0,10}(할수없|못해|안돼|불가)"],
- utility:["(전기|수도|가스|전력)"+K+"{0,20}(차단|끊|중단|단전|단수)(됩니다|될|예정|조치)|(단전|단수)(예정|됩니다|조치)"],
- taxref:["(세금|국세|소득세|연말정산|IRS|세무)"+K+"{0,10}환급(금)?"+K+"{0,20}(대상|조회|신청|수령|받으세요|지급|미수령)"],
- loan:["(대출|대환대출|저금리대출|서민대출|햇살론)"+K+"{0,20}(승인|대상자|선정|한도조회)|(무직자|신용불량|저신용)"+K+"{0,10}대출|기존대출"+K+"{0,15}(상환|갚)"],
- points:["포인트"+K+"{0,15}(소멸|만료|사라)"],
- qr:["QR(코드)?"+K+"{0,6}(스캔|찍어|인식)"],
- boss:["(회의|미팅)중"+K+"{0,40}(부탁|구매|사서|사줄|결제|기프트|상품권)|급한부탁|부탁하나(만)?(해도|들어)|부탁좀들어줄"],
- sext:["몸캠|(영상|동영상|사진)"+K+"{0,20}(유포|퍼뜨|뿌리)|(지인|가족|연락처)"+K+"{0,20}(유포|뿌리|보내겠|전송하겠)|성인사이트"],
- rental:["(집|방|매물|아파트|주택)"+K+"{0,20}(보여드릴수없|보여줄수없|못보여)|(해외|외국|다른주)에있어서"+K+"{0,30}(열쇠|계약|보증금)"],
- pet:["(강아지|고양이|분양)"+K+"{0,40}(항공|배송비|운송비|케이지|보험료)"],
- onlypay:["(Zelle|캐시앱|Cash ?App|벤모|기프트카드|상품권|코인)(으로|로)만(결제|받|거래)"],
- upgrade:["(비즈니스|사업자)계정(으로)?(업그레이드|전환)"],
- buyer:["(제|저희)?(기사님?|직원|동생|사촌|용달|이삿짐센터)(이|가)?(가지러|픽업|수거하러)|(진짜|실제)(판매자|사람)인지확인"],
- medicare:["(메디케어|Medicare|메디케이드|Medicaid)"+K+"{0,30}(번호|새카드|무료|알려)"],
- payroll:["(급여|월급)(계좌|입금계좌)"+K+"{0,15}(변경|업데이트|수정)"],
- charity:["(기부|후원|성금)"+K+"{0,40}(Zelle|캐시앱|Cash ?App|Venmo|기프트카드|상품권|비트코인|코인)"],
- urgent:["즉시|당장|긴급|급히|급하게|지금바로|바로지금|서둘러|최종(안내|통보|경고)|마지막(기회|경고|안내)|(오늘|금일)(까지|중으로|내로|안에)|\\d+시간(이내|내|안에|내로)|\\d+분(이내|내|안에)|하지않으(면|실경우)|않을경우|미납시|자동소멸"],
- app:["텔레그램|Telegram|왓츠앱|WhatsApp|위챗|오픈채팅|(카톡|카카오톡|라인)\\s?(아이디|ID)"],
- stranger:["(문자|번호)(를)?잘못(보냈|보낸)|잘못보냈|기억(하세요|나세요|하시나요|나시나요)\\?"],
- generic:["(친애하는|존경하는)(고객|회원|사용자)"],
- click:["(링크|URL|주소|버튼)"+K+"{0,6}(클릭|누르|눌러|접속|터치)|(아래|하단)링크(에서|를통해|로)|(클릭|접속)(하세요|하여|해서|해주세요|하시면)"],
- call:["(전화|연락|문의|상담|통화)"+K+"{0,30}(\\+?1[\\s.-]?)?\\(?\\d{3}\\)?[\\s.-]?\\d{3}[\\s.-]?\\d{4}|(\\+?1[\\s.-]?)?\\(?\\d{3}\\)?[\\s.-]?\\d{3}[\\s.-]?\\d{4}"+K+"{0,15}(전화|연락|문의|상담)|(0\\d{1,2}|1[5-9]\\d{2})[\\s.-]?\\d{3,4}[\\s.-]?\\d{4}"+K+"{0,15}(전화|연락|문의|상담)|(전화|연락|문의|상담)"+K+"{0,30}(0\\d{1,2}|1[5-9]\\d{2})[\\s.-]?\\d{3,4}[\\s.-]?\\d{4}|\\d번(을)?(누르|눌러)"]
+ safeacct:["\0"],
+ official:["\0","\0","\0"],
+ secret:["\0","\0"],
+ gift:["\0","\0"],
+ crypto:["\0"],
+ wire:["\0"],
+ threat:["\0"],
+ delivery:["\0"],
+ toll:["\0"],
+ ticket:["\0"],
+ prize:["\0"],
+ fee:["\0","\0"],
+ family:["\0"],
+ newnum:["\0"],
+ invest:["\0"],
+ job:["\0"],
+ recovery:["\0"],
+ overpay:["\0"],
+ tech:["\0"],
+ remote:["\0"],
+ p2p:["\0","\0"],
+ fraud:["\0"],
+ notmine:["\0"],
+ verify:["\0"],
+ secrecy:["\0"],
+ relief:["\0"],
+ romance:["\0"],
+ utility:["\0"],
+ taxref:["\0"],
+ loan:["\0"],
+ points:["\0"],
+ qr:["\0"],
+ boss:["\0"],
+ sext:["\0"],
+ rental:["\0"],
+ pet:["\0"],
+ onlypay:["\0"],
+ upgrade:["\0"],
+ buyer:["\0"],
+ medicare:["\0"],
+ payroll:["\0"],
+ charity:["\0"],
+ urgent:["\0"],
+ app:["\0"],
+ stranger:["\0"],
+ generic:["\0"],
+ click:["\0"],
+ call:["\0"]
 };
 for (const r of RULES) if (XRE.ko[r.id]) r.re.push(...XRE.ko[r.id].map(s => XL(s, 'ko')));
 NEGX.ko = /(?!)/;
@@ -828,54 +831,54 @@ const NEGKA = /^(지|진|게|면)?(마|말|않|안돼|안됩|못)/;
 // the page is in Portuguese or the text looks Portuguese, on the same folded copy as Spanish (accents removed, ç→c), so
 // messages typed with or without accents both match. Every gap is bounded ({0,n}).
 XRE.pt = {
- safeacct:["\\bconta (segura|protegida|de seguranca|cofre|de protecao|transitoria|reserva)\\b|\\b(transfir[ao]|transferir|transfere|mova|mover|sacar|saque|passe|passar|coloque|colocar)\\b"+G+"{0,40}\\b(para|pra) (uma )?(conta|carteira) (segura|protegida|de seguranca|nova|do governo|do banco central)\\b|\\bpara proteger (o )?seu dinheiro\\b"],
- official:["\\b(setor|departamento|central|equipe|area) de (seguranca|fraudes?|prevencao a fraudes?) (do|da) ([a-z]+ )?(banco|bank|chase|wells|citi)\\b","\\b(policia|policia federal|fbi|uscis|imigracao|irs|receita federal|consulado|embaixada|tribunal|juiz|promotor|ministerio publico|seguro social|previdencia social|social security)\\b"+G+"{0,60}\\b(lavagem de dinheiro|investigacao|mandado|deportad[oa]s?|deportacao|envolvid[oa]|seu nome (foi )?usado|fraude em seu nome|processo criminal|crime)\\b"],
- secret:["\\b(me )?(passa|passe|envie|envia|mande|manda|informe|informa|digite|fala|fale|diga|confirme|repasse|compartilhe|dita|dite)\\b"+G+"{0,30}\\b(codigo|senha|token|pin|cvv|numero do cartao|numero do seguro social|ssn|social security)\\b","\\bcodigo\\b"+G+"{0,40}\\b((voce )?me (passa|manda|envia|fala|diz|informa|informe|confirma|dita)|manda pra mim|passa pra mim|envia pra mim)\\b"],
- gift:["\\b(compr[ae]|comprar|mande|manda|envie|envia|pague|pagar|raspe|raspar|tire foto|fotografe)\\b"+G+"{0,40}\\b(cart(ao|oes)[- ]presente|gift ?cards?|google play|itunes|steam|vanilla)\\b|\\bcart(ao|oes)[- ]presente\\b"+G+"{0,40}\\b(codigos?|numeros?|foto|verso)\\b|\\bem (cart(ao|oes)[- ]presente|gift ?cards?)\\b"],
- crypto:["\\b(caixa eletronico|atm|maquina) (de )?(bitcoin|btc|cripto)\\b|\\b(envie|enviar|deposite|depositar|transfira|transferir|pague|pagar|compre|comprar|investir|invista|aplicar|aplique)\\b"+G+"{0,40}\\b(bitcoin|btc|usdt|tether|cripto|criptomoedas?)\\b|\\bendereco da carteira\\b|\\bfrase de recuperacao\\b"],
- wire:["\\b(western union|moneygram)\\b|\\b(motoboy|portador|mensageiro|funcionario|agente|alguem) (vai|ira|vem) (ate (a )?sua casa )?(buscar|retirar|pegar) (o )?(dinheiro|cartao)\\b|\\bsac(ar|ue) (todo o |o )?dinheiro (em especie|vivo)\\b"],
- threat:["\\b(mandado de prisao|sera pres[oa]|vai ser pres[oa]|ordem de prisao|deportad[oa]s?|deportacao|processad[oa]|acao judicial|bloqueio judicial|lavagem de dinheiro)\\b|\\b(conta|cpf|cartao|beneficio|green card|visto|seguro social)\\b"+G+"{0,30}\\b(sera|vai ser|foi|serao|esta|estao|sera) (bloquead[oa]s?|suspens[oa]s?|cancelad[oa]s?|congelad[oa]s?|encerrad[oa]s?)\\b"],
- delivery:["\\b(encomenda|pacote|objeto|remessa|entrega|pedido|mercadoria)\\b"+G+"{0,50}\\b(retid[oa]|nao (pode|pôde|foi|pode ser) (ser )?entregue|devolvid[oa]|aguardando pagamento|taxad[oa]|tributad[oa]|na alfandega)\\b|\\bendereco (incompleto|incorreto|invalido|errado)\\b|\\batualiz[ae]r? (o |seu )?endereco\\b|\\btaxa (de importacao|alfandegaria|de entrega|de reenvio|de liberacao|postal)\\b"],
- toll:["\\b(pedagio|pedagios|ez ?pass|e-?zpass|sunpass|fastrak|toll)\\b"+G+"{0,40}\\b(pendentes?|nao pag[oa]s?|em aberto|atrasad[oa]s?|vencid[oa]s?|em atraso|devid[oa]s?)\\b"],
- ticket:["\\b(multa|infracao) (de transito|de estacionamento|de velocidade)\\b"+G+"{0,40}\\b(pendente|nao paga|vencida|em aberto|em atraso)\\b|\\b(suspensao|cassacao) (da|de sua|da sua) (carteira|licenca|habilitacao|cnh)\\b|\\bdmv\\b"+G+"{0,40}\\b(multa|pendente|suspens)"],
- prize:["\\b(foi|e o|e a) (sorteado|sorteada|ganhador|ganhadora|premiad[oa]|contemplad[oa])\\b|\\b(voce|vc) ganhou\\b"+G+"{0,30}\\b(premio|iphone|sorteio|carro|dinheiro|vale|cartao)|\\bresgat(ar|e) (o |seu )?premio\\b"],
- fee:["\\b(pag(ar|ue)|deposit(ar|e)|transfir(a|o)|transferir)\\b"+G+"{0,30}\\b(taxa|tarifa|imposto|deposito|caucao)\\b"+G+"{0,30}\\b(liberar|liberacao|sacar|saque|receber|resgatar|desbloquear|ativar|retirar)\\b|\\btaxa (de liberacao|de saque|de desbloqueio|de ativacao|administrativa)\\b"],
- family:["\\b(mae|mamae|pai|papai|vo|vovo|vozinha|avo|tia|tio),? (sou eu|e eu|e o seu neto|e a sua neta|e seu neto|e sua neta)\\b|\\b(filh[oa]|net[oa]),? (e|aqui e|sou) (o|a) (papai|mamae|seu pai|sua mae|vovo|vo|sua avo|seu avo)\\b|\\bfianca\\b|\\b(acidente|bati o carro|fui pres[oa]|estou pres[oa]|to pres[oa]|delegacia|cadeia|hospital|advogado)\\b"+G+"{0,60}\\b(dinheiro|me manda|manda|transfere|zelle|pix|urgente|\\$\\s?\\d|r\\$)"],
- newnum:["\\b(troquei|mudei) de (numero|celular|telefone|chip)\\b|\\b(perdi|quebrei|quebrou|roubaram|caiu) (o |meu )?(celular|telefone)\\b|\\b(esse|este) (e )?(o )?meu (numero )?novo\\b|\\bmeu (numero )?novo( numero)?\\b|\\bnumero novo\\b|\\b(celular|telefone|numero) (de|do|da) (um|uma|meu|minha) (amig[oa]|colega)\\b|\\bsalva (ai|esse|este|meu)( numero| contato)?\\b"],
- invest:["\\b(lucro|rendimento|retorno|ganho)s?\\b"+G+"{0,30}\\d+([.,]\\d+)?\\s?% ?(ao|por|\\/) ?(dia|semana|mes)\\b|\\d+([.,]\\d+)?\\s?% (ao|por) (dia|semana)\\b|\\b(lucro|retorno|rendimento) garantido\\b|\\bsem (nenhum )?risco\\b|\\bplataforma de (investimento|trading|negociacao|cripto)\\b|\\b(investir|invista|investe|investiu|investindo|investimentos?) (em )?(cripto|bitcoin|usdt|forex|ouro)\\b|\\b(dobrar|triplicar|multiplicar) (o |seu )?dinheiro\\b"],
- job:["\\b(curtir|curtindo|curtidas|dar like|avaliar|avaliacoes|assistir|seguir)\\b"+G+"{0,40}\\b(videos?|produtos?|hoteis|canais|perfis|youtube|tiktok|instagram)\\b"+G+"{0,60}(\\bganh|\\bpag|r\\$|\\$|\\bcomissao|\\brenda)","\\b(ganh(e|ar|a)|renda de|pagamos)\\b"+G+"{0,15}(r\\$|us\\$|\\$)\\s?\\d[\\d.,]*"+G+"{0,20}\\b(por dia|ao dia|diari[oa]s?|por hora|por tarefa)\\b","\\b(renda extra|trabalho remoto|trabalhe de casa|trabalho em casa|meio periodo)\\b"+G+"{0,60}(r\\$|\\$|\\bpor dia\\b|\\bwhats ?app\\b|\\btelegram\\b)"],
- recovery:["\\brecuperar (o |seu )?(dinheiro|valor|investimento) (perdido|roubado|do golpe)\\b"],
- overpay:["\\b(transferi|mandei|enviei|depositei|paguei) (a mais|errado|por engano|demais)\\b|\\b(devolva|devolver|me devolve|manda de volta) (a diferenca|o excesso|o valor a mais)\\b"],
- tech:["\\b(virus|malware|hacker|hackead[oa]|invadid[oa])\\b"+G+"{0,40}\\b(computador|celular|dispositivo|aparelho|pc)\\b|\\b(computador|celular|dispositivo|aparelho|pc)\\b"+G+"{0,30}\\b(infectad[oa]|com virus|hackead[oa]|invadid[oa])\\b|\\b(suporte|seguranca|equipe) (tecnic[oa] )?(da )?(microsoft|apple|windows)\\b|\\bnao (desligue|desligar) (o )?(computador|pc)\\b"],
- remote:["\\b(anydesk|any desk|teamviewer|team viewer|ultraviewer|acesso remoto|controle remoto)\\b"],
- p2p:["(?<!\\b(te|eu|lhe|ja) )\\b(faz|faca|fazer|manda|mande|envia|envie|transfere|transfira|paga|pague)\\b"+G+"{0,30}\\b(um |o )?(zelle|pix|cash ?app|venmo)\\b"],
- fraud:["\\b(compra|transacao|movimentacao|atividade|acesso|login) (suspeita|incomum|nao reconhecida|nao autorizada|estranha)\\b|\\btentativa de (transferencia|compra|acesso|login|saque|pagamento)\\b"],
- notmine:["\\bse (voce )?nao (reconhece|reconhecer|fez|realizou|autorizou)\\b|\\bnao foi voce\\b"],
- verify:["\\b(confirme|confirmar|atualize|atualizar|verifique|verificar|valide|validar|regularize|regularizar|recadastre|recadastrar)\\b"+G+"{0,20}\\b(dados|cadastro|conta|identidade|informacoes)\\b"],
- secrecy:["\\b(nao|nem) (conta|conte|fala|fale|diga|diz|comenta|comente) (nada )?(pra|para|a|ao|com) ?(ninguem|mae|pai|minha mae|meu pai|sua familia|familia|seu banco|banco|gerente|seus filhos)\\b|\\b(mantenha|deixe) (isso )?em (segredo|sigilo)\\b|\\bsigilo absoluto\\b"],
- relief:["\\b(auxilio|beneficio|subsidio|bolsa|ajuda) (do governo|federal|emergencial|governamental)\\b"+G+"{0,40}\\b(liberad|disponivel|aprovad|receber|resgat|cadastr)|\\bperdao de dividas?\\b"],
- romance:["\\b(militar|soldado|medic[oa]|engenheir[oa])\\b"+G+"{0,40}\\b(no exterior|em missao|na siria|no iemen|plataforma de petroleo|da onu)\\b|\\bnao (posso|consigo) (fazer )?(chamada de video|videochamada|ligar a camera)\\b"],
- utility:["\\b(luz|energia|agua|gas)\\b"+G+"{0,30}\\b(sera|vai ser|serao) (cortad[oa]|desligad[oa]|suspens[oa])\\b|\\bcorte (de|da|do) (luz|energia|agua|gas)\\b"],
- taxref:["\\b(restituicao|reembolso) (de |do )?(imposto|irs)\\b|\\b(irs|receita)\\b"+G+"{0,30}\\b(restituicao|reembolso)\\b"],
- loan:["\\bemprestimo (pre-?)?aprovado\\b|\\b(credito|emprestimo) (liberado|aprovado) (em seu nome|para voce)\\b"],
- points:["\\b(pontos|milhas)\\b"+G+"{0,20}\\b(expiram|vao expirar|vencem|vao vencer|expirando)\\b"],
- qr:["\\b(escaneie|escanear|leia|ler) (o )?(qr ?code|codigo qr)\\b"],
- boss:["\\b(estou|to) (numa|em uma|em) reuniao\\b"+G+"{0,60}\\b(favor|comprar|compra|cartao|gift|presente)\\b|\\bpreciso de um favor (rapido|urgente)\\b"],
- sext:["\\b(videos?|fotos)\\b"+G+"{0,30}\\b(intim[oa]s?|comprometedor(es|as)?|vergonhos[oa]s?)\\b|\\b(espalhar|divulgar|enviar|mandar)\\b"+G+"{0,30}\\b(seus contatos|sua familia|seus amigos)\\b"],
- rental:["\\bnao (posso|consigo) (te |lhe )?mostrar (o |a )?(apartamento|casa|imovel)\\b|\\b(estou|moro) (fora|no exterior|em outro estado)\\b"+G+"{0,40}\\b(chaves?|deposito|caucao|aluguel)\\b"],
- pet:["\\b(filhotes?|cachorrinhos?|gatinhos?)\\b"+G+"{0,50}\\b(frete|envio|transporte|caixa de transporte|seguro)\\b"],
- onlypay:["\\bso (aceito|recebo|aceitamos) (zelle|pix|cash ?app|venmo|cart(ao|oes)[- ]presente|gift ?cards?|cripto)\\b"],
- upgrade:["\\b(atualize|atualizar|mude|mudar|migre|migrar) (para )?(uma )?conta (comercial|empresarial|business)\\b"],
- buyer:["\\b(vou mandar|vai mandar|mando) (um |o |meu )?(motorista|transportadora|primo|funcionario) (buscar|pegar|retirar)\\b|\\bconfirmar que (voce )?e real\\b"],
- medicare:["\\b(medicare|medicaid)\\b"+G+"{0,40}\\b(numero|cartao novo|novo cartao|gratis|gratuit[oa]s?)\\b"],
- payroll:["\\b(alterar|atualizar|mudar|trocar)\\b"+G+"{0,20}\\b(deposito direto|conta salario|conta (para|do) (o )?salario|dados (bancarios )?(do|para o) salario)\\b"],
- charity:["\\b(doacao|doacoes|doe|doar|ajude as vitimas)\\b"+G+"{0,40}\\b(zelle|cash ?app|venmo|pix|cart(ao|oes)[- ]presente|bitcoin|cripto)\\b"],
- urgent:["\\b(urgente|imediatamente|agora mesmo|o quanto antes|ultimo aviso|aviso final|ultima chance|hoje mesmo|em ate \\d+ ?(horas|h|minutos)|nas proximas \\d+ ?(horas|h|minutos)|dentro de \\d+ ?(horas|h|minutos))\\b"],
- app:["\\b(me chama|chama|fala comigo|adiciona|adicione|me adiciona|continuar|conversar|falar|chame)\\b"+G+"{0,20}\\b(no|pelo|via) (whats ?app|zap|telegram|signal)\\b"],
- stranger:["\\b(vi|achei|encontrei) (o )?seu perfil\\b|\\b(numero errado|mandei (pra|para a?) pessoa errada|voce (ainda )?se lembra de mim)\\b"],
- generic:["\\b(prezad[oa]|car[oa]) (client[ea]|usuari[oa]|correntista|beneficiari[oa])\\b"],
- click:["\\b(clique|toque|acesse|aperte|entre) (no |neste |nesse |o |este )?(link|aqui|botao)\\b|\\bacesse (agora|ja)\\b"],
- call:["\\b(ligue|ligar|liga|entre em contato|contate)\\b"+G+"{0,40}(\\+?1[\\s.-]?)?\\(?\\d{3}\\)?[\\s.-]?\\d{3}[\\s.-]?\\d{4}\\b"]
+ safeacct:["\0"],
+ official:["\0","\0"],
+ secret:["\0","\0"],
+ gift:["\0"],
+ crypto:["\0"],
+ wire:["\0"],
+ threat:["\0"],
+ delivery:["\0"],
+ toll:["\0"],
+ ticket:["\0"],
+ prize:["\0"],
+ fee:["\0"],
+ family:["\0"],
+ newnum:["\0"],
+ invest:["\0"],
+ job:["\0","\0","\0"],
+ recovery:["\0"],
+ overpay:["\0"],
+ tech:["\0"],
+ remote:["\0"],
+ p2p:["\0"],
+ fraud:["\0"],
+ notmine:["\0"],
+ verify:["\0"],
+ secrecy:["\0"],
+ relief:["\0"],
+ romance:["\0"],
+ utility:["\0"],
+ taxref:["\0"],
+ loan:["\0"],
+ points:["\0"],
+ qr:["\0"],
+ boss:["\0"],
+ sext:["\0"],
+ rental:["\0"],
+ pet:["\0"],
+ onlypay:["\0"],
+ upgrade:["\0"],
+ buyer:["\0"],
+ medicare:["\0"],
+ payroll:["\0"],
+ charity:["\0"],
+ urgent:["\0"],
+ app:["\0"],
+ stranger:["\0"],
+ generic:["\0"],
+ click:["\0"],
+ call:["\0"]
 };
 for (const r of RULES) if (XRE.pt[r.id]) r.re.push(...XRE.pt[r.id].map(s => XL(s, 'pt')));
 NEGX.pt = /(\bnao|\bnunca|\bjamais|\bninguem|\bnem)\s+((o|a|os|as|lhe|te|se|me|nos|para|pra|ninguem|esse|este|seu|sua|jamais|nunca)\s+)*$/;
@@ -884,54 +887,54 @@ NEGX.pt = /(\bnao|\bnunca|\bjamais|\bninguem|\bnem)\s+((o|a|os|as|lhe|te|se|me|n
 // Cyrillic, so each pattern starts after a non-letter and uses stems with [а-я]* endings. Every gap is bounded ({0,n}).
 const RG = '[^.!?\\n]', RB = '(?<![а-яa-z0-9])';
 XRE.ru = {
- safeacct:["(безопасн|защищенн|резервн|специальн|страхов|временн)[а-я]* (сч[её]т|ячейк)|(перевести|переведите|переводите|снимите|снять|положите|положить|внесите|внести)"+RG+"{0,40}(безопасн|защищенн|резервн|специальн|новый|нов[а-я]+|временн)[а-я]* (сч[её]т|ячейк)|(сохранить|защитить|уберечь) (ваши |свои )?(деньги|сбережения|средства)"],
- official:["(служба безопасности|полици|фсб|мвд|следовател|прокуратур|центробанк|центрального банка|фбр|fbi|uscis|иммиграционн|налогов[а-я]* служб|irs|консульств|посольств|суд)[а-я]*"+RG+"{0,60}(отмывани|мошенническ|расследовани|уголовн|ордер|депорт|ваши данные|оформить кредит|кредит на ваше имя|на ваше имя)","служба безопасности ([а-я]*банк|bank|chase|wells|citi|сбер|тинькофф|втб|альфа)"],
- secret:["(сообщите|назовите|продиктуйте|скажите|пришлите|отправьте|перешлите|скиньте|введите|подтвердите|дайте|напишите|диктуйте|скажи|пришли|скинь|продиктуй|назови|перешли)"+RG+"{0,30}(код|пароль|пин|cvv|cvc|номер карты|данные карты|номер социального страхования|ssn)","(код|пароль)"+RG+"{0,30}(сообщите|назовите|продиктуйте|скажите|пришлите|отправьте|скиньте|перешлите|скажи|пришли|скинь|продиктуй|назови|перешли|назовете|скажете|продиктуете|сообщите|пришлете|перешлете)"],
- gift:["(купите|купить|оплатите|оплатить|пришлите|отправьте|сфотографируйте|продиктуйте|сотрите|купи|пришли)"+RG+"{0,40}(подарочн[а-я]* карт|гифт[- ]?карт|google play|itunes|steam)|подарочн[а-я]* карт[а-я]*"+RG+"{0,40}(код|номер|фото|оборот|оплат|залог|штраф)|подарочными картами"],
- crypto:["(биткоин|bitcoin|крипто)[а-я]*[- ]?банкомат|(переведите|перевести|отправьте|отправить|купите|купить|внесите|внести|вложите|вложить|инвестир)[а-я]*"+RG+"{0,40}(биткоин|bitcoin|btc|криптовалют|крипт|usdt|тезер|tether)|адрес (кошелька|криптокошелька)|сид-?фраз"],
- wire:["western union|вестерн юнион|moneygram|манигрант|золотая корона|(курьер|наш сотрудник|сотрудник|человек)[а-я]*"+RG+"{0,20}(заберет|забрать|приедет за|подъедет)|(снимите|снять) (все )?(деньги|наличные)|передайте (деньги|наличные)|передать (деньги|наличные) курьеру"],
- threat:["(арест|задержани|уголовн[а-я]* дел|уголовн[а-я]* ответственност|депортац|депортир|отмывани|ордер на арест|судебн[а-я]* иск)[а-я]*|(сч[её]т|карт|аккаунт|учетн[а-я]* запис|госуслуг|грин[- ]?карт)[а-я]*"+RG+"{0,30}(заблокир|заморож|приостановл|аннулир|арестован)[а-я]*"],
- delivery:["(посылк|отправлени|заказ|груз|бандерол)[а-я]*"+RG+"{0,50}(задержан|не (может быть|удалось|был|была) (доставлен|вручен|доставить)|возвращен|на таможне|ожидает оплат|не доставлен)|адрес"+RG+"{0,10}(неполн|неверн|некорректн|не указан|неправильн)|(обновите|уточните|подтвердите) (ваш |свой )?адрес|(таможенн[а-я]* пошлин|пошлин[а-я]*|таможенн[а-я]* сбор)"+RG+"{0,40}(оплат|заплат|ссылк)"],
- toll:["(платн[а-я]* дорог|проезд|toll|ez ?pass|sunpass)[а-я]*"+RG+"{0,40}(неоплач|задолженн|долг|просроч)|(неоплач|просроч)[а-я]* (проезд|toll)"],
- ticket:["(неоплаченн|просроченн)[а-я]* штраф|штраф[а-я]* (за|по) (парковк|нарушени|превышени)[а-я]*"+RG+"{0,40}(оплат|просроч|неоплач)|(лишени|приостановлени)[а-я]* (водительск|прав)"],
- prize:["вы (выиграли|победили|стали (победител|обладател))|ваш (приз|выигрыш)|получи(те|ть) (ваш |свой )?(приз|выигрыш)"],
- fee:["(оплатите|оплатить|заплатите|заплатить|внесите|внести|перевести|переведите)"+RG+"{0,30}(комисси|сбор|налог|пошлин|страховк|депозит|залог)[а-я]*"+RG+"{0,30}(получени|вывод|разблокир|снят|выплат|активац|освобожд|достав)|(комисси|сбор)[а-я]* за (вывод|получение|разблокировку|активацию|выплату)"],
- family:["(мама|мам|мамочка|папа|пап|бабушка|бабуль|бабуля|дедушка|деда|тетя|дядя)[,!]? (это )?я(?=\s*([,.!?]|$))|(сынок|сына|доча|доченька|дочка|внучек|внучок|внученька|внучка)[,!]? (это )?(папа|мама|бабушка|дедушка)(?![а-я])|(попал|попала) в (беду|аварию|дтп|больницу|полицию|неприятност)|(сбил|сбила) (человека|пешехода)|(авари|дтп|больниц|полици|залог|адвокат)[а-я]*"+RG+"{0,60}(деньги|денег|перевед|отправ|срочно|\\$|долларов|zelle)"],
- newnum:["(это|вот) мой новый|мой новый номер|новый номер|(сменил|сменила|поменял|поменяла) (номер|телефон|симк)|(потерял|потеряла|разбил|разбила|утопил|утопила|сломал|сломала|украли)[а-я]* (телефон|мобильн|смартфон)|сохрани(те)? (этот |мой )?(номер|контакт)|пиши(те)? (мне )?на этот номер|(пишу|звоню) с (телефона|номера) (друга|подруги|товарища|знакомого|знакомой|коллеги)|с чужого (телефона|номера)"],
- invest:["(доход|прибыл)[а-я]*"+RG+"{0,30}\\d+([.,]\\d+)?\\s?% (в|за) (день|сутки|неделю|месяц)|\\d+([.,]\\d+)?\\s?% (в|за) (день|сутки|неделю)|(гарантированн|стабильн)[а-я]* (доход|прибыл)|без (риска|рисков)|(инвестиционн|торгов|криптовалютн)[а-я]* платформ|(удвоить|утроить|приумножить) (ваши |свои )?(деньги|сбережения|капитал)|(инвестици[а-я]*|зарабатывать|заработать|инвестировать|вкладывать|вложить) (на|в) (usdt|тезер|крипт|биткоин|bitcoin|forex|форекс|золот)"],
- job:["(лайк|отзыв|оценк)[а-я]*"+RG+"{0,60}(\\$|долларов|руб|заработ|оплат|платим|доход)","(заработ|доход|платим|оплата)[а-я]*"+RG+"{0,15}(\\$\\s?\\d+|\\d+\\s?(\\$|долларов|руб))"+RG+"{0,15}(в день|за день|в час|ежедневно|за задание)","(удаленн[а-я]* работ|работ[а-я]* на дому|подработк|работа из дома)[а-я]*"+RG+"{0,60}(\\$|долларов|в день|telegram|телеграм|whatsapp|ватсап)"],
- recovery:["вернуть (ваши )?(потерянные|украденные) (деньги|средства)|возврат (потерянных|украденных) средств|вернем (ваши )?деньги"],
- overpay:["(перевел|перевела|отправил|отправила|скинул|скинула) (вам )?(по ошибке|лишн|больше|случайно)|(верните|вернуть) (разницу|лишнее|излишек)"],
- tech:["(вирус|вредоносн|взлом)[а-я]*"+RG+"{0,40}(компьютер|телефон|устройств|аккаунт)|(компьютер|телефон|устройств)[а-я]*"+RG+"{0,30}(заражен|взломан)|(техподдержк|техническ[а-я]* поддержк|служба поддержки|служба безопасности) (microsoft|майкрософт|apple|эппл|windows)|не выключайте (компьютер|телефон)"],
- remote:["anydesk|teamviewer|энидеск|тимвьюер|rustdesk|удаленн[а-я]* доступ"],
- p2p:["(переведите|перевести|отправьте|отправить|скиньте|скинуть|оплатите|оплатить|кинь|переведи|отправь|скинь|сделай|сделайте)"+RG+"{0,30}(zelle|зелл|cash ?app|кэш ?апп|venmo|венмо)"],
- fraud:["(подозрительн|необычн|несанкционированн)[а-я]* (операци|транзакци|покупк|вход|активност|перевод|списани)|попытк[а-я]* (списания|входа|перевода|оформления кредита)|(оформить|оформлен[а-я]*|оформляют) (кредит|заявк[а-я]* на кредит)"],
- notmine:["если (это )?(были )?не вы|если вы не (совершали|делали|оформляли|подтверждали)"],
- verify:["(подтвердите|подтвердить|обновите|обновить|верифицируйте|уточните|пройдите (верификацию|проверку))"+RG+"{0,20}(данные|личност|аккаунт|учетн|сч[её]т|информаци|карт)"],
- secrecy:["(не говори|не говорите|не рассказывай|не рассказывайте|ничего не говори)[а-я]* (никому|маме|папе|родным|родственникам|семье|в банке|банку|сотрудникам банка|детям|мужу|жене)|(маме|папе|родным|семье|банку|в банке|детям)"+RG+"{0,10}(не говори|не рассказывай|ничего не говори)|(держите|сохраняйте) (это )?в (тайне|секрете)"],
- relief:["(государственн|социальн|федеральн)[а-я]* (выплат|пособи|компенсаци|помощ|субсиди)[а-я]*"+RG+"{0,40}(положен|получит|оформит|доступн|одобрен)|(вам )?(положена|положено|полагается) (выплата|компенсация|пособие)"],
- romance:["(военн|солдат|врач|инженер|хирург)[а-я]*"+RG+"{0,40}(за границей|в сирии|в йемене|нефтян[а-я]* платформ|миротворч|оон)|не (могу|получается) (по )?(видео|видеозвонок|позвонить по видео|включить камеру)"],
- utility:["(свет|электричеств|газ|вод)[а-я]*"+RG+"{0,30}(отключ|отрежут)|отключени[а-я]* (света|электричества|газа|воды)"],
- taxref:["(налогов|irs)[а-я]*"+RG+"{0,20}(возврат|вычет|возмещени)|возврат (налога|налогов)"],
- loan:["(кредит|займ)[а-я]* (одобрен|предодобрен)|(одобрен|предодобрен)[а-я]* (кредит|займ)"],
- points:["(баллы|бонусы|мили|бонусные баллы)"+RG+"{0,20}(сгорят|сгорают|истекают|аннулируются)"],
- qr:["(отсканируйте|сканируйте|отсканировать) (этот )?(qr|кьюар)"],
- boss:["я на (совещании|встрече|собрании)"+RG+"{0,60}(просьб|купи|карт|одолжени)|срочная просьба|можешь сделать одолжение"],
- sext:["(интимн|компрометир|откровенн)[а-я]* (видео|фото)|(разошлю|отправлю|опубликую)"+RG+"{0,30}(контакт|родственник|друз|коллег)"],
- rental:["не (могу|смогу) показать (квартиру|дом|жиль)|(я сейчас|нахожусь|живу) (за границей|в другом штате)"+RG+"{0,40}(ключ|депозит|залог|аренд)"],
- pet:["(щен|котен|котят)[а-я]*"+RG+"{0,50}(доставк|перевозк|транспортировк|страховк|клетк)"],
- onlypay:["(принимаю|принимаем|беру) только (zelle|cash ?app|venmo|подарочн|крипт|биткоин)"],
- upgrade:["(перейдите|перейти|обновите|обновить) на (бизнес|коммерческ)[а-я]*[- ]?(аккаунт|сч[её]т)"],
- buyer:["(пришлю|отправлю) (курьера|водителя|брата|родственника) (забрать|за товаром)|убедиться,? что вы (реальн|настоящ)"],
- medicare:["(medicare|медикэр|медикер|medicaid|медикейд)"+RG+"{0,40}(номер|новую карт|бесплатн)"],
- payroll:["(измените|обновите|смените|изменить|обновить|сменить)"+RG+"{0,20}(зарплатн|прямой депозит|прямого депозита|direct deposit|реквизиты для зарплаты)"],
- charity:["(пожертвовани|помощь пострадавшим|сбор средств|благотворительн)[а-я]*"+RG+"{0,40}(zelle|cash ?app|venmo|подарочн|биткоин|крипт)"],
- urgent:["срочно|немедленно|прямо сейчас|как можно скорее|последнее (предупреждение|уведомление)|последний шанс|в течение \\d+ ?(часов|часа|час|минут|мин)|в ближайшие \\d+ ?(часов|часа|минут)|сегодня же"],
- app:["(пиши|пишите|напиши|напишите|добавь|добавьте|перейдем|переходите|продолжим|свяжитесь)"+RG+"{0,20}(telegram|телеграм|whatsapp|ватсап|вацап|вотсап|signal|viber|вайбер)"],
- stranger:["(увидел|увидела|нашел|нашла) (ваш|твой) профиль|(ошиблись|ошибся|ошиблась) номером|не туда (написал|написала|отправил|отправила)|вы меня (помните|не помните)"],
- generic:["(уважаемый|уважаемая|дорогой|дорогая) (клиент|пользователь|абонент|держатель карты|вкладчик)"],
- click:["(перейдите|нажмите|кликните|откройте|зайдите) (по |на )?(ссылк|кнопк|сайт)"],
- call:["(позвоните|звоните|свяжитесь|наберите)"+RG+"{0,40}(\\+?1[\\s.-]?)?\\(?\\d{3}\\)?[\\s.-]?\\d{3}[\\s.-]?\\d{4}"]
+ safeacct:["\0"],
+ official:["\0","\0"],
+ secret:["\0","\0"],
+ gift:["\0"],
+ crypto:["\0"],
+ wire:["\0"],
+ threat:["\0"],
+ delivery:["\0"],
+ toll:["\0"],
+ ticket:["\0"],
+ prize:["\0"],
+ fee:["\0"],
+ family:["\0"],
+ newnum:["\0"],
+ invest:["\0"],
+ job:["\0","\0","\0"],
+ recovery:["\0"],
+ overpay:["\0"],
+ tech:["\0"],
+ remote:["\0"],
+ p2p:["\0"],
+ fraud:["\0"],
+ notmine:["\0"],
+ verify:["\0"],
+ secrecy:["\0"],
+ relief:["\0"],
+ romance:["\0"],
+ utility:["\0"],
+ taxref:["\0"],
+ loan:["\0"],
+ points:["\0"],
+ qr:["\0"],
+ boss:["\0"],
+ sext:["\0"],
+ rental:["\0"],
+ pet:["\0"],
+ onlypay:["\0"],
+ upgrade:["\0"],
+ buyer:["\0"],
+ medicare:["\0"],
+ payroll:["\0"],
+ charity:["\0"],
+ urgent:["\0"],
+ app:["\0"],
+ stranger:["\0"],
+ generic:["\0"],
+ click:["\0"],
+ call:["\0"]
 };
 for (const r of RULES) if (XRE.ru[r.id]) r.re.push(...XRE.ru[r.id].map(s => XL(RB + '(?:' + s + ')', 'ru')));
 NEGX.ru = /(?:^|[^а-я])(не|никогда|никому|ни)\s+((не|никому|никогда|этот|его|код)\s+)*$/;
@@ -969,64 +972,54 @@ const AIMP = v => '(?:'+v+')(?:ي|وا|ه|ها|يه|يها|هم|يهم|لي|يل
 const APAY = AIMP('حول|ارسل|ابعث|ابعت|ادفع|اشحن|انقل|اودع');
 const ANUM = '(\\+?1[\\s.-]?)?\\(?\\d{3}\\)?[\\s.-]?\\d{3}[\\s.-]?\\d{4}';
 XRE.ar = {
- safeacct:[APAY+AG+"{0,50}حساب (امن|آمن|محمي|احتياطي|مؤقت|خاص|بديل|جديد)|(لحماية|لتأمين|لحفظ) (اموالك|أموالك|مدخراتك|رصيدك|فلوسك)"+AG+"{0,60}"+AIMP('حول|انقل|اسحب|ضع|اودع')+"|"+AIMP('حول|انقل|اسحب|ضع|اودع')+AG+"{0,60}(لحماية|لتأمين|لحفظ) (اموالك|أموالك|مدخراتك|رصيدك|فلوسك)"],
- official:["(الشرطة|شرطة|المباحث|مكتب التحقيقات|اف بي اي|fbi|uscis|مكتب الهجرة|دائرة الهجرة|مصلحة الهجرة|الهجرة الأمريكية|irs|مصلحة الضرائب|دائرة الضرائب|السفارة|القنصلية|المحكمة|الضمان الاجتماعي|إدارة الضمان)"+AG+"{0,80}(غسيل (اموال|الأموال)|نشاط إجرامي|جريمة|تحقيق|قضية|(فيها|فيه|في|عندك|لديك|يوجد) مشكلة|تعليق|مذكرة|اعتقال|ترحيل|معلق|موقوف|متورط)"],
- secret:[AIMP('ارسل|ابعث|ابعت|اعط|اعطي|عط|زود|اخبر|قول|قل|بلغ')+AG+"{0,30}(رمز|الرمز|كود|الكود|كلمة المرور|كلمة السر|الرقم السري|رقم البطاقة|cvv|رقم الضمان|الباسورد|باسورد)",
-  "(رمز|كود) (التحقق|التفعيل|الأمان)"+AG+"{0,40}(بالغلط|بالخطأ|عن طريق الخطأ|بالغلطة)|(بالغلط|بالخطأ|عن طريق الخطأ)"+AG+"{0,40}(رمز|كود)"+AG+"{0,40}(ترسله|ترجعه|تبعته|تعطيني|ارسله|ابعته|ارجعه)",
-  "(رمز|الرمز|كود|الكود)"+AG+"{0,40}"+AIMP('ارسل|ابعث|ابعت|اعط|قول|قل'),
-  "(ممكن|أرجو|ارجو|رجاء|من فضلك|لو سمحت|لو سمحتي)"+AG+"{0,10}(ترسل|تبعت|تبعث|تعطي|تعطين|تقول)(ي|ين)?(لي|ني|ه|ها|يه|يها)?"+AG+"{0,20}(الرمز|رمز|الكود|كود|كلمة المرور|الرقم السري)"],
- gift:[AIMP('ادفع|اشتر|اشتري|ارسل|ابعث|ابعت|صور|امسح|اكشط')+AG+"{0,40}(بطاق|كرت|كروت)"+AG+"{0,6}(هدايا|هدية|جوجل بلاي|google play|ايتونز|آيتونز|itunes|ستيم|steam|أمازون|امازون|amazon|آبل|ابل|apple|target|تارجت|walmart|وولمارت|ebay|visa|فيزا|best buy)",
-  "(بطاقات|بطاقة|كروت|كرت) (هدايا|هدية|جوجل بلاي|google play|ايتونز|آيتونز|itunes|steam|ستيم)"+AG+"{0,40}(الأرقام|ارقام|الرقم|صور|صورة|الكود|اكواد|أكواد|خلف)"],
- crypto:["(جهاز|صراف|ماكينة|مكينة|آلة) (بيتكوين|البيتكوين|bitcoin|العملات الرقمية|عملات رقمية|الكريبتو)",
-  AIMP('حول|ارسل|ابعث|اودع|ادفع|اشتر|اشتري|استثمر|ضع')+AG+"{0,40}(بيتكوين|bitcoin|btc|usdt|تيثر|عملات رقمية|العملات الرقمية|العملة الرقمية|كريبتو|الكريبتو)|عنوان (المحفظة|محفظة|محفظتك)"],
- wire:["ويسترن يونيون|western union|موني ?جرام|moneygram|"+AIMP('اسحب')+" (كل )?(اموالك|أموالك|فلوسك|مدخراتك|رصيدك|المبلغ)|(مندوب|موظف|ساعي|شخص|سائق)"+AG+"{0,20}(سيأتي|سيمر|يأتي|جاي|رح ييجي|لاستلام|لأخذ|ياخذ|يستلم) (المبلغ|النقود|الفلوس|الكاش|الأموال)"],
- threat:["((لتجنب|تجنب|لتفادي|لتفادى) (الترحيل|الاعتقال|السجن|المحكمة)|مذكرة (اعتقال|توقيف|قبض)|إلقاء القبض|القبض عليك|سيتم اعتقالك|اعتقالك|ترحيلك|سيتم ترحيل|دعوى قضائية|ملاحقة قضائية|غسيل (اموال|الأموال))",
-  "(تم|سيتم|سوف يتم|رح يتم) (إيقاف|ايقاف|إغلاق|اغلاق|تجميد|حظر|تعليق|تقييد|إلغاء|الغاء) (حسابك|بطاقتك|رقم|الحساب|البطاقة|اقامتك|إقامتك|البطاقة الخضراء)|(حسابك|بطاقتك)"+AG+"{0,20}(سيتم|سوف يتم) (إيقاف|ايقاف|إغلاق|اغلاق|تجميد|حظر|تعليق)"],
- delivery:["(شحنتك|طردك|الطرد|الشحنة|طلبك|طرد|شحنة)"+AG+"{0,50}(معلق|معلقة|متوقف|متوقفة|لم يتم توصيل|تعذر (توصيل|تسليم)|عنوان غير (مكتمل|صحيح|كامل)|رسوم (إعادة|اعادة|التوصيل|الشحن|الجمارك)|إعادة (التوصيل|الجدولة)|في الجمارك)",
-  "(دفع|ادفع|سداد|تسديد) رسوم (إعادة |اعادة )?(التوصيل|الشحن|الجمارك)"],
- toll:["(رسوم|رسم) (طريق|الطريق|الطرق|عبور)"+AG+"{0,40}(غير مدفوعة|متأخرة|مستحقة)|(ez ?pass|sunpass|toll|إي زي باس)"+AG+"{0,40}(غير مدفوع|مستحق|متأخر)"],
- ticket:["(مخالفة|مخالفات|غرامة) (مرور|مرورية|وقوف|ركن|سير)"+AG+"{0,40}(غير مدفوعة|متأخرة|ادفع|سحب الرخصة)|(سحب|تعليق|إيقاف|ايقاف) (رخصة|الرخصة|رخصتك|رخصة القيادة)"],
- prize:["(ربحت|فزت|كسبت)"+AG+"{0,15}(جائزة|الجائزة|مبلغ|سيارة|ايفون|آيفون|\\d|بطاقة|رحلة|السحب)|جائزتك|(استلام|لاستلام|استلم|تسلم|لتسلم) (الجائزة|جائزتك|ارباحك|أرباحك)|(مليون|ملايين) (دولار|جنيه|يورو)"+AG+"{0,60}(معك|ميراث|إرث|ارث|تركة|وصية|أستثمرها|استثمرها)"],
- fee:[AIMP('ادفع|سدد|حول|ارسل|ابعث|ابعت')+AG+"{0,30}(رسوم|رسم|ضريبة|عمولة|تأمين|ايداع)"+AG+"{0,40}(استلام|لاستلام|تحرير|فك|الإفراج|سحب|التحويل|تحويل|تفعيل|التوصيل|توصيل)",
-  "(لاستلام|لتحرير|لفك|للإفراج عن|لسحب|لتفعيل)"+AG+"{0,60}("+AIMP('ادفع|سدد|حول')+"|رسوم|رسم)"],
- family:["(ماما|يما|يمه|امي|أمي|بابا|يابا|ابي|أبي|جدتي|جدي|تيتا|ستي|خالتي|عمتي)[،, ]+(انا |هذا |هاد |هذه )?(رقمي الجديد|انا ابنك|انا بنتك|انا حفيدك|انا حفيدتك|هذا انا|هاد انا)",
-  "(في ورطة|في مشكلة|انسجنت|مسجون|مسجونة|عملت حادث|صار معي حادث|(الشرطة|البوليس) (مسكتني|ماسكيني|ماسكتني|قبضت علي|اخدتني|أخذتني)|محتاج محامي|محتاجة محامي|(ابنك|بنتك|حفيدك|حفيدتك|ابوك|أبوك|امك|أمك|زوجك|اخوك|أخوك) (تعبان|تعبانة|في المستشفى|بالمستشفى|عمل حادث|مسجون|في مشكلة|في ورطة))[^\\n]{0,100}("+APAY+"|فلوس|المبلغ|مبلغ|دولار|كفالة)",
-  "(انا|أنا) (ابنك|بنتك|حفيدك|حفيدتك|ابن ابنك|بنت بنتك)(?!["+ARL+"])[^\\n]{0,100}(فلوس|المبلغ|مبلغ|دولار|كفالة|محامي|"+APAY+")"],
- newnum:["رقمي الجديد|هذا رقمي|هاد رقمي|رقم جديد|غيرت (رقمي|الرقم|تلفوني|جوالي)|(تلفوني|جوالي|موبايلي|هاتفي|تلفونه|جواله|موبايله|هاتفه|تلفونها|جوالها)"+AG+"{0,10}(انكسر|ضاع|انسرق|خرب|سقط|طاح|وقع|تعطل|مكسور|مكسورة|ضايع)|"+AIMP('احفظ|سجل')+" (الرقم|رقمي|هذا الرقم)"],
- invest:["\\d+([.,]\\d+)?\\s?%"+AG+"{0,6}(يوميا|يومياً|في اليوم|باليوم|اسبوعيا|أسبوعياً|في الأسبوع|يومي)|(أرباح|ارباح|ربح|عائد|عوائد|دخل) (مضمون|مضمونة|ثابت|ثابتة|يومي|يومية)|بدون (أي |اي )?(مخاطرة|مخاطر|خسارة)|(منصة|منصات) (تداول|استثمار|العملات الرقمية|الاستثمار)|ضاعف (اموالك|أموالك|فلوسك)"],
- job:["(كل|لكل) (مهمة|مهمه|طلب|فيديو|تقييم)"+AG+"{0,30}(دولار|\\$)","(تكسب|تكسبك|تربح|تربحك|تكسبي|تربحي|الراتب|راتبك|دخلك)"+AG+"{0,25}\\d+"+AG+"{0,20}(في الأسبوع|اسبوعيا|أسبوعياً|في اليوم|يوميا|يومياً|بالساعة)","(إعجاب|اعجاب|لايك|لايكات|تقييم|مشاهدة)"+AG+"{0,60}(دولار|\\$|اربح|ربح|دخل|عمولة)","(اربح|اكسب|دخل|راتب)"+AG+"{0,20}\\d+"+AG+"{0,20}(يوميا|يومياً|في اليوم|باليوم|يومي|بالساعة|في الساعة)","(عمل|وظيفة|شغل) (من المنزل|من البيت|عن بعد|اونلاين|أونلاين)"+AG+"{0,60}(دولار|\\$|يوميا|يومياً|بدون خبرة)"],
- recovery:["(استرداد|استرجاع|إعادة|اعادة) (اموالك|أموالك|الأموال|فلوسك) (المسروقة|المفقودة|الضائعة)"],
- overpay:["(حولت|ارسلت|دفعت|بعتت|بعثت)(لك)?"+AG+"{0,30}(بالغلط|بالخطأ|زيادة|مبلغ زائد)"+AG+"{0,40}"+AIMP('رجع|ارجع|اعد|حول')+"|"+AIMP('ارجع|رجع|اعد')+" (الفرق|المبلغ الزائد|الزيادة)"],
- tech:["(فيروس|فايروس|اختراق|برنامج ضار|برمجيات خبيثة)"+AG+"{0,40}(جهاز|كمبيوتر|الكمبيوتر|هاتف|حاسوب|الحاسوب)|(جهاز|كمبيوتر|الكمبيوتر|حاسوب|الحاسوب|هاتف|جوال)"+AG+"{0,30}(مصاب|مخترق|تم اختراقه)|(الدعم الفني|الدعم التقني) (ل|لشركة |من )?(مايكروسوفت|microsoft|آبل|ابل|apple)|تم اختراق (حسابك|جهازك|هاتفك|كمبيوترك)[^\\n]{0,80}"+AIMP('اتصل|كلم')+"|لا (تغلق|تطفئ|تقفل) (هذه الصفحة|الصفحة|المتصفح|جهازك|الكمبيوتر)"],
- remote:["anydesk|teamviewer|اني ?ديسك|ني ?ديسك|تيم ?فيوور|تيم ?فيور|الوصول عن بعد|التحكم عن بعد"],
- p2p:[APAY+AG+"{0,30}(zelle|زيل|زيلي|cash ?app|كاش ?اب|venmo|فينمو)"],
- fraud:["(عملية|معاملة|نشاط|حركة|دخول|تسجيل دخول|محاولة دخول|عملية شراء|شراء) (مشبوه|مشبوهة|غير معتاد|غير معتادة|غير مصرح|احتيالي|احتيالية)|(عملية شراء|عملية|معاملة|شراء)"+AG+"{0,60}(على انها|على أنها|كعملية) (مشبوهة|احتيالية|غير معتادة)"],
- notmine:["(إذا|اذا|ان|إن) (لم تقم|لم تكن انت|لم تطلب|لم تجر|لم تقم انت)"],
- verify:["(يرجى|الرجاء|يجب|عليك) (تحديث|تأكيد|توثيق|التحقق من)"+AG+"{0,15}(بيانات|معلومات|حساب|هوية)|"+AIMP('حدث|اكد|وثق')+" (بيانات|معلومات|حساب|هوية)|(تحديث|تأكيد) (بياناتك|معلوماتك|حسابك|هويتك)"],
- secrecy:["(لا|ما|إياك|اياك|بلاش) (تخبر|تخبري|تقول|تقولي|تحكي|تحكيلي|تعلم|تبلغ)"+AG+"{0,15}(أحدا|أحداً|احد|أحد|لأحد|بابا|ماما|لبابا|لماما|البنك|للبنك|موظف البنك|موظفي البنك|عائلتك|أهلك|اهلك|زوجك|زوجتك|اولادك|أولادك|لأمي|لامي|امي|أمي|لأبوي|لابوي|ابوي|لأبي|امك|لأمك|ابوك|لأبوك|لجدك|لجدتك|حدا|لحدا|حد|لحد)"],
- relief:["(منحة|مساعدة|دعم|تعويض) (حكومية|حكومي|مالية|مالي|فيدرالية|فيدرالي)"+AG+"{0,40}(تستحق|مؤهل|مؤهلة|تمت الموافقة|استلم|لاستلام)"],
- romance:["(جندي|ضابط|طبيب|مهندس)"+AG+"{0,40}(في الخارج|في سوريا|في اليمن|منصة نفط|منصة بترول|الأمم المتحدة|مهمة)|لا (أستطيع|استطيع|اقدر|أقدر|يمكنني) (عمل |إجراء |اجراء )?(مكالمة فيديو|فيديو|اتصال فيديو|فتح الكاميرا)"],
- utility:["(الكهرباء|الماء|المياه|الغاز)"+AG+"{0,30}(قطع|فصل|إيقاف|ايقاف)|(قطع|فصل) (الكهرباء|الماء|المياه|الغاز)"],
- taxref:["(استرداد|استرجاع) (ضريبي|الضرائب|ضريبة)"],
- loan:["(قرض|تمويل)[ء-ي]*"+AG+"{0,40}(تمت الموافقة|معتمد|موافق عليه)|تمت الموافقة على (قرض|تمويل)"],
- points:["(نقاط|النقاط)"+AG+"{0,20}(تنتهي|ستنتهي|ستسقط|ستنتهي صلاحيتها)"],
- qr:[AIMP('امسح')+" (رمز |كود )?(qr|كيو ار|الباركود)"],
- boss:["(انا|أنا|انني|إنني) (في|ب) (اجتماع|الاجتماع)|خدمة سريعة|أريد منك خدمة|اريد منك خدمة"],
- sext:["(فيديو|صور|فيديوهات) (فاضح|فاضحة|خاص|خاصة|حميمة|محرج|محرجة)"+AG+"{0,40}(سأنشر|سانشر|سأرسل|سارسل|نشر|أهلك|اهلك|اصدقائك|أصدقائك|جهات الاتصال)"],
- rental:["لا (أستطيع|استطيع|اقدر|أقدر) (أن )?(أريك|اريك|اوريك|أوريك) (الشقة|البيت|المنزل)|(انا|أنا) (خارج البلد|في الخارج|مسافر)"+AG+"{0,40}(المفتاح|المفاتيح|عربون|تأمين|الإيجار)"],
- pet:["(جرو|جراء|قطة|قطط|كلب)"+AG+"{0,50}(شحن|توصيل|قفص|تأمين)"],
- onlypay:["(أقبل|اقبل|نقبل) (فقط )?(zelle|زيل|cash ?app|venmo|بطاقات هدايا|عملات رقمية|بيتكوين) فقط|(الدفع|ادفع) (فقط )?(عن طريق|عبر|ب) (zelle|زيل|cash ?app|بطاقات هدايا|بيتكوين) فقط"],
- upgrade:["(ترقية|تحويل) (حسابك|الحساب) (إلى|الى) (حساب )?(تجاري|أعمال|اعمال)"],
- buyer:["(سأرسل|سارسل|ببعت) (مندوب|سائق|أخي|اخي|شخص) (لاستلام|لأخذ|ياخذ)|(لأتأكد|لاتأكد|للتأكد) (أنك|انك) (حقيقي|حقيقية)"],
- medicare:["(medicare|ميديكير|ميديكيد|medicaid)"+AG+"{0,40}(رقم|بطاقة جديدة|مجاني|مجانية)"],
- payroll:["(تغيير|تحديث|غير|حدث) (بيانات )?(الإيداع المباشر|direct deposit|حساب الراتب|بيانات الراتب)"],
- charity:["(تبرع|تبرعات|التبرع|مساعدة المتضررين)"+AG+"{0,40}(zelle|زيل|cash ?app|بطاقات هدايا|بيتكوين|عملات رقمية)"],
- urgent:["فورا|فوراً|حالا|حالاً|عاجل|على الفور|بأسرع وقت|خلال \\d+ ?(ساعة|ساعات|دقيقة|دقائق|يوم)|آخر (فرصة|تحذير|إنذار)|اخر (فرصة|تحذير|انذار)"],
- app:[AIMP('تواصل|راسل|كلم|اضف|ضيف|انتقل|حمل|نزل')+AG+"{0,25}(واتساب|واتس اب|واتس|whatsapp|تيليجرام|تلغرام|تليجرام|telegram|سيجنال|signal)|(نتحدث|نتكلم|نحكي|التحدث|الحديث|نكمل|نتواصل) (على|عبر|في|ب) (واتساب|واتس اب|واتس|whatsapp|تيليجرام|تلغرام|تليجرام|telegram|سيجنال|signal)"],
- stranger:["(وجدت|رأيت|رايت|شفت|لقيت) (ملفك|حسابك|بروفايلك|صفحتك|صورتك)|(رقم|الرقم|للرقم) (خطأ|غلط|الخطأ|الغلط)|هل تتذكرني|تتذكرني|(سعيد|سعيدة) بالتعرف عليك|تشرفت بمعرفتك|(أرسلت|ارسلت) (الرسالة|رسالة|رسالتي) (بالغلط|بالخطأ)"],
- generic:["عميلنا (العزيز|الكريم)|(عزيزي|عزيزتي) (العميل|المستخدم|المشترك)"],
- click:[AIMP('اضغط|انقر|افتح|ادخل')+" (على )?(الرابط|الزر|هنا)|(عبر|على|من خلال) الرابط"],
- call:[AIMP('اتصل|كلم|رن')+AG+"{0,40}"+ANUM]
+ safeacct:["\0"],
+ official:["\0"],
+ secret:["\0","\0","\0","\0"],
+ gift:["\0","\0"],
+ crypto:["\0","\0"],
+ wire:["\0"],
+ threat:["\0","\0"],
+ delivery:["\0","\0"],
+ toll:["\0"],
+ ticket:["\0"],
+ prize:["\0"],
+ fee:["\0","\0"],
+ family:["\0","\0","\0"],
+ newnum:["\0"],
+ invest:["\0"],
+ job:["\0","\0","\0","\0","\0"],
+ recovery:["\0"],
+ overpay:["\0"],
+ tech:["\0"],
+ remote:["\0"],
+ p2p:["\0"],
+ fraud:["\0"],
+ notmine:["\0"],
+ verify:["\0"],
+ secrecy:["\0"],
+ relief:["\0"],
+ romance:["\0"],
+ utility:["\0"],
+ taxref:["\0"],
+ loan:["\0"],
+ points:["\0"],
+ qr:["\0"],
+ boss:["\0"],
+ sext:["\0"],
+ rental:["\0"],
+ pet:["\0"],
+ onlypay:["\0"],
+ upgrade:["\0"],
+ buyer:["\0"],
+ medicare:["\0"],
+ payroll:["\0"],
+ charity:["\0"],
+ urgent:["\0"],
+ app:["\0"],
+ stranger:["\0"],
+ generic:["\0"],
+ click:["\0"],
+ call:["\0"]
 };
 for (const r of RULES) if (XRE.ar[r.id]) r.re.push(...XRE.ar[r.id].map(s => XL(AB + '(?:' + afs(s) + ')', 'ar')));
 NEGX.ar = new RegExp(afs('(?:^|[^'+ARL+'])(و?لا|لن|ما|إياك|اياك|ممنوع|عدم|أبدا|ابدا)\\s+((تشارك|تعطي|ترسل|تخبر|هذا|الرمز|الكود|مع|احد|أحد|لأحد|اي|أي|ابدا|أبدا)\\s+)*$'));
@@ -1034,54 +1027,54 @@ const HG = '[^.!?\\n]';
 // Haitian: the "I sent" forms (m voye, mwen te voye) aren't asks
 const HNOT = '(?<!\\b(?:m|mwen|m te|mwen te|m deja|mwen deja|m fin|mwen fin|m sot|mwen sot|li|li te|m ap|mwen ap|map|m pral|mwen pral|m a|m va|n ap|nou ap)\\s)';
 XRE.ht = {
- safeacct:["\\b(transfere|voye|mete|depoze|retire)\\b"+HG+"{0,40}\\b(nan|sou) (yon )?kont (sekirite|an sekirite|pwoteje|tanporè|espesyal|apa)\\b|\\bkont (sekirite|an sekirite|pwoteje|tanporè)\\b"+HG+"{0,40}\\b(transfere|voye|mete|depoze)\\b"],
- official:["\\b(polis|lapolis|fbi|uscis|imigrasyon|irs|anbasad|konsila|tribinal|sekirite sosyal)\\b"+HG+"{0,60}\\b(pwoblèm|depòte|arete|kriminèl|ankèt|lajan sal|sispann|manda|dosye w)\\b"],
- secret:["\\b(voye|bay|di)\\b"+HG+"{0,30}\\b(kòd|modpas|mo de pas|pin|cvv|nimewo kat)\\b"+HG+"{0,30}\\b(ban|ba|bay) (m|mwen|nou)\\b","\\b(kòd|modpas|pin)\\b"+HG+"{0,60}\\b(voye l|voye li|ban m|ban mwen|ba m|ban nou|ba nou)\\b","\\b(voye|bay)\\b"+HG+"{0,15}\\b(kòd|modpas|pin)\\b"+HG+"{0,30}\\b(ou|w) (jis |fèk |fenk )?resevwa\\b"],
- gift:["\\b(achte|peye|voye|pran foto)\\b"+HG+"{0,40}\\bkat (kado|google play|itunes|steam|apple|amazon)\\b","\\bkat (kado|google play|itunes|steam)\\b"+HG+"{0,40}\\b(kòd|foto|nimewo|dèyè)\\b"],
- crypto:["\\b(machin|atm) (bitcoin|kripto)\\b|\\b(envesti|depoze|voye|achte|peye|mete)\\b"+HG+"{0,40}\\b(bitcoin|btc|kripto|usdt|tether)\\b|\\badrès (wallet|bous|pòtfèy)\\b"],
- wire:["\\b(retire|rale) tout (lajan|kòb) (ou|w)\\b|\\b(kourye|yon moun|mesaje)\\b"+HG+"{0,20}\\b(ap vin pran|pral vin pran|vin chèche) (lajan|kòb)\\b"],
- threat:["\\b(polis|lapolis)\\b"+HG+"{0,20}\\barete\\b|\\b(arete w|ap arete|depòte w|ap depòte|depòtasyon|manda arestasyon|lajan sal)\\b|\\b(kont|kat)\\b"+HG+"{0,30}\\b(bloke|fèmen|sispann|jele)\\b"],
- delivery:["\\b(pake|koli|kòmand)\\b"+HG+"{0,50}\\b(bloke|pa ka livre|retni|an reta|pa konplè|frè livrezon|ladwàn)\\b|\\b(peye|frè) (frè )?livrezon\\b"],
- toll:["\\b(peyaj|peaj|toll|ez ?pass|sunpass)\\b"+HG+"{0,40}\\b(pa peye|ki pa peye|dwe|an reta|amann)\\b"],
- ticket:["\\b(kontravansyon|tikè|amann) (pakin|sikilasyon|vitès)\\b"+HG+"{0,40}\\b(peye|an reta)\\b|\\b(sispann|retire) (lisans|pèmi kondwi)\\b"],
- prize:["\\bou (genyen|gagne|te genyen|fèk genyen|fenk genyen)\\b"+HG+"{0,40}\\b(lotri|tiraj|konkou|gwo pri|gayan)\\b|\\b(lotri|tiraj|konkou)\\b"+HG+"{0,40}\\b(genyen|gagne|gayan)\\b|\\bfelisitasyon\\b"+HG+"{0,40}\\b(genyen|gagne|gayan)\\b"],
- fee:["\\b(peye|voye)\\b"+HG+"{0,30}\\b(frè|taks|komisyon|asirans|depo)\\b"+HG+"{0,40}\\b(resevwa|debloke|libere|retire|tretman|aplikasyon|rezève|livrezon|transfè)\\b","\\bpou ((w|ou|nou) )?(ka )?(resevwa|debloke|touche) (lajan|pri|kòb)\\b"+HG+"{0,40}\\bpeye\\b","\\b(tps|pèmi travay|parol|kat vèt|green card|azil|viza|imigrasyon)\\b[^\\n]{0,100}\\b(peye|voye)\\b"+HG+"{0,30}(\\d|dola|\\$)|\\bpeye\\b"+HG+"{0,60}\\b(tps|parol|imigrasyon|aplikasyon)\\b"],
- family:["\\b(manmi|manman|papi|papa|grann|granmè|granpapa|tonton|matant)[, ]+(se mwen|se mwen menm|se pitit ou|se pitit pitit ou)\\b","\\b((mwen|m) (te )?fè (yon )?aksidan|(polis|lapolis) (la )?(kenbe|arete|fèmen) (m|mwen)|se pitit pitit ou|(mwen|m) nan prizon)\\b[^\\n]{0,100}\\b(voye|bezwen|dola|lajan|kòb|kosyon)\\b","\\b(mwen|m) (nan|gen yon|gen) (pwoblèm|ka|aksidan|prizon|tèt chaje)\\b"+HG+"{0,60}\\b(voye|bezwen|dola|lajan|kòb|kosyon)\\b"],
- newnum:["\\b(mwen|m) chanje nimewo\\b|\\bnouvo nimewo\\b|\\btelefòn (mwen|m) (kraze|pèdi|tonbe|vole)\\b|\\bsere nimewo (sa a|mwen)\\b"],
- invest:["\\d+([.,]\\d+)?\\s?%"+HG+"{0,15}\\b(chak jou|pa jou|chak semèn|pa semèn)\\b|\\b(pwofi|benefis|retou) (garanti|chak jou)\\b|\\bgaranti\\b"+HG+"{0,20}\\bpwofi\\b|\\b(pa gen|san) (okenn )?risk\\b|\\bplatfòm (envestisman|tranzaksyon|kripto|trading)\\b"],
- job:["\\b(peye|touche|fè)\\b"+HG+"{0,10}(\\d+|\\$) ?(dola )?pou chak (tach|travay|videyo|like|komand)\\b","\\b(like|lay?ke|bay nòt|evalye)\\b"+HG+"{0,60}(dola|\\$|\\btouche\\b|\\bpeye\\b)","\\btouche\\b"+HG+"{0,20}\\d+"+HG+"{0,15}\\b(pa jou|chak jou|pa lè|pa èdtan)\\b","\\btravay (lakay|sou entènèt|a distans)\\b"+HG+"{0,60}(dola|\\$|\\bpa bezwen eksperyans\\b)"],
- recovery:["\\b(rekipere|jwenn|remèt) (lajan|kòb) (ou|w) (ou te pèdi|yo te vòlè|ki te pèdi)\\b"],
- overpay:["\\b(voye|peye)\\b"+HG+"{0,40}\\b(twòp|pa erè|an plis)\\b[^\\n]{0,60}\\b(remèt|voye (l|li|yo) tounen|retounen)\\b"],
- tech:["\\b(viris|virus|pirate|piraj)\\b"+HG+"{0,40}\\b(òdinatè|odinatè|telefòn|aparèy|kont)\\b|\\b(sipò teknik|sèvis teknik) (microsoft|apple)\\b"],
- remote:["\\b(anydesk|teamviewer)\\b"],
- p2p:[HNOT+"\\b(voye|peye|transfere)\\b"+HG+"{0,40}\\b(zelle|cash ?app|venmo|moncash|natcash)\\b"],
- fraud:["\\baktivite (sispèk|dwòl|etranj)\\b|\\b(tranzaksyon|acha) (sispèk|dwòl|ou pa otorize)\\b|\\b(koneksyon|konekte) (sispèk|etranj)\\b|\\b(acha|tranzaksyon|peman)\\b"+HG+"{0,60}\\b(make|konsidere) (kòm|tankou) (sispèk|dwòl|fwod)\\b"],
- notmine:["\\bsi se pa (ou|w) ki (fè|te fè|mande|te mande|otorize)\\b|\\bsi se pa (ou|w)( menm)?(?=\\s*[,.;:!]|\\s+rele\\b)"],
- verify:["\\b(mete|met)\\b"+HG+"{0,15}\\b(enfòmasyon|kont)\\b"+HG+"{0,10}\\bajou\\b|\\b(verifye|konfime) (kont|enfòmasyon|idantite|done)\\b"],
- secrecy:["\\bpa (di|pale ak|pale avè|pale avèk|rakonte)\\b"+HG+"{0,15}\\b(pèsonn|papi|manmi|papa|manman|bank|labank|fanmi|moun)\\b"],
- relief:["\\b(èd|lajan) (gouvènman|federal)\\b"+HG+"{0,40}\\b(kalifye|resevwa|apwouve)\\b|\\b(ou|w) kalifye pou\\b"+HG+"{0,30}\\b(èd|lajan|sibvansyon|asistans)\\b"],
- romance:["\\b(sòlda|doktè|enjenyè|enjenye)\\b"+HG+"{0,40}\\b(platfòm petwòl|lòt bò dlo|nasyonzini|misyon)\\b|\\bpa ka fè (apèl|apel) videyo\\b"],
- utility:["\\b(kouran|limyè|dlo|gaz)\\b"+HG+"{0,30}\\b(koupe|fèmen)\\b"],
- taxref:["\\b(ranbousman|kòb) taks\\b"],
- loan:["\\b(prè|kredi) (apwouve|aksepte)\\b"],
- points:["\\bpwen\\b"+HG+"{0,20}\\b(ap ekspire|pral ekspire)\\b"],
- qr:["\\b(eskane|skane) (kòd )?qr\\b"],
- boss:["\\bmwen nan (yon )?reyinyon\\b"+HG+"{0,60}\\b(achte|kat|sèvis)\\b|\\bfè m yon ti sèvis\\b"],
- sext:["\\b(videyo|foto) (prive|entim|sal)\\b"+HG+"{0,40}\\b(voye bay|pibliye|fanmi|zanmi)\\b"],
- rental:["\\bmwen pa ka montre w (kay|apatman)\\b"],
- pet:["\\b(ti chen|chyen|chat)\\b"+HG+"{0,50}\\b(transpò|livrezon|kaj|asirans)\\b"],
- onlypay:["\\bse (zelle|cash ?app|moncash|kat kado) sèlman\\b"],
- upgrade:["\\bkont biznis\\b"+HG+"{0,30}\\b(peye|debloke)\\b"],
- buyer:["\\bvoye (yon )?(kourye|chofè|moun) (vin )?pran\\b"],
- medicare:["\\b(medicare|medicaid)\\b"+HG+"{0,40}\\b(nimewo|nouvo kat|gratis)\\b"],
- payroll:["\\b(chanje|mete ajou) (enfòmasyon )?(depo dirèk|direct deposit)\\b"],
- charity:["\\b(don|kontribisyon)\\b"+HG+"{0,40}\\b(zelle|cash ?app|moncash|kat kado|bitcoin)\\b"],
- urgent:["\\b(touswit|kounye a la menm|ijan|ijans|plas yo limite|dènye chans|dènye avi|avi final)\\b|\\bnan \\d+ ?(èdtan|minit)\\b"],
- app:["\\b(ekri|pale|kontakte|ajoute|kontinye)\\b"+HG+"{0,25}\\b(whatsapp|telegram|signal)\\b"],
- stranger:["\\b(mwen )?(wè|jwenn) (pwofil|kont|foto) (ou|w)\\b|\\b(move|mal) nimewo\\b|\\bou sonje m\\b"],
- generic:["\\b(kliyan (nou )?(renmen|cheri)|chè kliyan)\\b"],
- click:["\\b(klike|klik|peze|louvri) (sou )?(lyen|bouton)\\b"],
- call:["\\b(rele|kontakte)\\b"+HG+"{0,40}"+ANUM]
+ safeacct:["\0"],
+ official:["\0"],
+ secret:["\0","\0","\0"],
+ gift:["\0","\0"],
+ crypto:["\0"],
+ wire:["\0"],
+ threat:["\0"],
+ delivery:["\0"],
+ toll:["\0"],
+ ticket:["\0"],
+ prize:["\0"],
+ fee:["\0","\0","\0"],
+ family:["\0","\0","\0"],
+ newnum:["\0"],
+ invest:["\0"],
+ job:["\0","\0","\0","\0"],
+ recovery:["\0"],
+ overpay:["\0"],
+ tech:["\0"],
+ remote:["\0"],
+ p2p:["\0"],
+ fraud:["\0"],
+ notmine:["\0"],
+ verify:["\0"],
+ secrecy:["\0"],
+ relief:["\0"],
+ romance:["\0"],
+ utility:["\0"],
+ taxref:["\0"],
+ loan:["\0"],
+ points:["\0"],
+ qr:["\0"],
+ boss:["\0"],
+ sext:["\0"],
+ rental:["\0"],
+ pet:["\0"],
+ onlypay:["\0"],
+ upgrade:["\0"],
+ buyer:["\0"],
+ medicare:["\0"],
+ payroll:["\0"],
+ charity:["\0"],
+ urgent:["\0"],
+ app:["\0"],
+ stranger:["\0"],
+ generic:["\0"],
+ click:["\0"],
+ call:["\0"]
 };
 for (const r of RULES) if (XRE.ht[r.id]) r.re.push(...XRE.ht[r.id].map(s => XL(fold(s), 'ht')));
 NEGX.ht = /(\bpa|\bpa janm|\bpesonn|\bjanm)\s+((janm|bay|voye|pataje|di|pesonn|ka|dwe)\s+)*$/;
@@ -1118,107 +1111,107 @@ const IV_GIVE = 'दीजिए|दीजिये|दे दो|दे दे�
 const ICODE = 'ओटीपी|otp|कोड|code|पिन|pin|पासवर्ड|password|सीवीवी|cvv|कार्ड नंबर|card number|card no|आधार नंबर|aadhaar number|aadhar number|पैन नंबर|ssn|सोशल सिक्योरिटी नंबर|social security number';
 const IMONEY = '(पैसे|पैसा|रुपये|रुपए|रुपया|डॉलर|paise|paisa|pese|rupaye|rupay|rupees|rs\\.?|dollar|dollars|\\$ ?\\d|₹ ?\\d)';
 XRE.hi = {
- safeacct:["(सुरक्षित|सेफ|safe|secure|सरकारी|sarkari|आरबीआई|rbi)( के| ke)? (खाते|खाता|अकाउंट|account)"+IG+"{0,30}(ट्रांसफर|जमा|भेज|डाल|transfer|jama|bhej|daal|dal)","(ट्रांसफर|जमा|भेज|transfer|jama|bhej)"+IG+"{0,40}(सुरक्षित|सेफ|safe|secure|सरकारी|आरबीआई|rbi) (खाते|खाता|अकाउंट|account)","(पैसे|पैसा|paise|रकम|rakam|raqam)"+IG+"{0,30}(सुरक्षित|safe) (रखने|करने|rakhne|karne) (के लिए|ke liye)"],
- official:["(पुलिस|police|सीबीआई|cbi|क्राइम ब्रांच|crime branch|कस्टम्स|कस्टम|customs|नारकोटिक्स|narcotics|एनसीबी|ncb|आयकर विभाग|income tax|irs|uscis|इमिग्रेशन|immigration|दूतावास|एम्बेसी|embassy|ट्राई|trai|साइबर सेल|cyber cell|साइबर क्राइम|cyber crime)"+IG+"{0,60}(मनी लॉन्ड्रिंग|money laundering|ड्रग्स|drugs|गिरफ्तार|giraftar|giraftaar|arrest|अरेस्ट|वारंट|warrant|केस दर्ज|case darj|case file|एफआईआर|fir|जांच|jaanch|janch|investigation|डिपोर्ट|deport|अवैध|illegal|डिजिटल अरेस्ट|digital arrest|गड़बड़ी|gadbadi)","(डिजिटल अरेस्ट|digital arrest)","(पार्सल|parcel|पैकेट|packet|कूरियर|courier)"+IG+"{0,60}(ड्रग्स|drugs|पासपोर्ट|passport|अवैध|illegal|ज़ब्त|jabt|zabt|seize)","(मैं|main|mai|हम|hum) (सीबीआई|cbi|पुलिस|police|कस्टम्स|customs|आयकर|income tax|irs|uscis|ट्राई|trai)"+IG+"{0,30}(से|se|अधिकारी|officer|ऑफिसर|inspector|इंस्पेक्टर)"],
- secret:["("+ICODE+")"+IGN+"{0,40}("+IV_SEND+"|"+IV_TELL+"|"+IV_SHARE+"|"+IV_GIVE+")","("+IV_SEND+"|"+IV_TELL+"|"+IV_SHARE+") (वह |वो |wo |woh |apna |अपना )?(ओटीपी|otp|कोड|code|पिन|pin|पासवर्ड|password)"],
- gift:["(गिफ्ट कार्ड|गिफ्ट कार्ड्स|gift card|gift cards|giftcard|गूगल प्ले|google play|आईट्यून्स|itunes|steam|स्टीम|ऐप्पल कार्ड|एप्पल कार्ड|apple card)"+IG+"{0,60}(खरीदें|खरीदो|खरीदिए|खरीद कर|खरीदकर|khareedo|kharido|khareed kar|kharid kar|khareedein|kharidein|khareed ke|kharid ke|भेजें|भेजो|भेजिए|bhejo|bhejiye|bhejein|से करें|से भुगतान|se karein|se pay|के नंबर|ke number|का कोड|ka code|के कोड|ke code)","(भुगतान|पेमेंट|payment|pay)"+IG+"{0,30}(गिफ्ट कार्ड|gift card)","(कार्ड|card) (के|का|ke|ka) (पीछे|peeche|piche|pichhe)"+IG+"{0,30}(कोड|code|फोटो|photo)","(कार्ड|card) (के|का|ke|ka) (पीछे|peeche|piche|pichhe)"+IG+"{0,15}(नंबर|number)"+IG+"{0,15}(भेज|bhej|बता|bata|फोटो|photo)"],
- crypto:["(बिटकॉइन|bitcoin) (एटीएम|atm|मशीन|machine)","(निवेश करें|निवेश करो|invest karein|invest karo|invest kare|जमा करें|jama karein|jama karo|भेजें|bhejo|bhejein|खरीदें|khareedo|kharido|deposit karein|deposit karo)"+IG+"{0,30}(बिटकॉइन|bitcoin|btc|क्रिप्टो|crypto|usdt|यूएसडीटी|tether)","(बिटकॉइन|bitcoin|btc|क्रिप्टो|crypto|usdt|यूएसडीटी)"+IG+"{0,40}(में निवेश करें|mein invest karein|mein invest karo|में भेजें|mein bhejo|me bhejo|में जमा करें|mein jama karein|deposit karein|deposit karo|jama karein|jama karo)"],
- wire:["(वेस्टर्न यूनियन|मनीग्राम)","(कूरियर|courier|आदमी|aadmi|बंदा|banda)"+IG+"{0,30}(पैसे|paise|कैश|cash|नकद|nakad) (लेने|lene) (आएगा|aayega|ayega|aaega)","(सारे|सारा|saare|sare|पूरे|poore|pure) (पैसे|paise|पैसा|paisa) (निकाल|nikal)"],
- threat:["(गिरफ्तार|giraftar|giraftaar|arrest|अरेस्ट)"+IG+"{0,20}(कर लिया जाएगा|किया जाएगा|किया जायेगा|हो जाएंगे|हो जाओगे|करेगी|करेंगे|कर लेंगे|karegi|karenge|kar lenge|ho jaoge|ho jayenge|kiya jayega|kar liya jayega)","(डिपोर्ट|deport|निर्वासित)"+IG+"{0,20}(कर दिया जाएगा|किया जाएगा|कर दिए जाएंगे|kar diya jayega|kiya jayega|ho jaoge|कर देंगे|kar denge|हो जाएंगे|ho jayenge)","(खाता|खाते|अकाउंट|account|सिम|sim|नंबर|number|कनेक्शन|connection)"+IG+"{0,30}(ब्लॉक|block|बंद|band|निलंबित|suspend|फ्रीज|freeze)"+IG+"{0,10}(हो जाएगा|हो जाएगी|हो गया|हो गयी|हो गई|कर दिया|कर दी|किया जाएगा|ho jayega|ho jaayega|ho jayegi|ho gaya|ho gayi|kar diya|kar di|kiya jayega)","(वारंट|warrant)","(डिजिटल अरेस्ट|digital arrest)"],
- delivery:["(पार्सल|parcel|पैकेज|package|शिपमेंट|shipment|ऑर्डर|order)"+IG+"{0,50}(रुका|रोका|रोक दिया|अटका|ruka|roka|atka|पता अधूरा|अधूरे पते|adhura|गलत पता|galat pata|डिलीवर नहीं|deliver nahi|कस्टम ड्यूटी|custom duty|डिलीवरी शुल्क|डिलीवरी चार्ज|delivery charge|delivery fee|redelivery|री-डिलीवरी)"],
- toll:["(टोल|toll|ई-?जेड ?पास|ez ?pass|sunpass)"+IG+"{0,40}(बकाया|bakaya|बाकी|baki|baaki|जुर्माना|jurmana|unpaid|अदा नहीं)","(फास्टैग|fastag)"+IG+"{0,40}(केवाईसी|kyc|ब्लॉक|block|बंद|band)"],
- ticket:["(चालान|challan|ट्रैफिक टिकट|traffic ticket)"+IG+"{0,40}(भुगतान|भरें|भर दें|bharein|bhar do|pay|लाइसेंस|license|निलंबित|suspend|बकाया|pending|लंबित)","(लाइसेंस|license|ड्राइविंग लाइसेंस) (निलंबित|रद्द|suspend|cancel)"],
- prize:["(आपने|aapne|apne|आप ने|aap)"+IG+"{0,30}(लॉटरी|lottery|इनाम|inaam|prize|प्राइज|लाख|lakh|करोड़|crore|रुपये|rupaye|rupay|\\$|डॉलर|dollar|आईफोन|iphone|कार|car)"+IG+"{0,20}(जीते|जीता|जीती|जीत लिए|जीत लिया|jeete|jeeta|jeeti|jite|jita|jeet liye|jeet liya)","(लॉटरी|lottery|kbc|केबीसी|कौन बनेगा करोड़पति|kaun banega crorepati|lucky draw|लकी ड्रॉ|इनामी)"+IG+"{0,60}(जीत|jeet|jit|विजेता|winner|लगी|lagi|निकली|nikli|चुने गए|chune gaye|selected)","(बधाई|badhai|मुबारक|mubarak|congratulations|congrats)"+IG+"{0,60}(लॉटरी|lottery|इनाम|inaam|prize|प्राइज|लाख|lakh|करोड़|crore|cash prize|चुने गए|chune gaye|selected|lucky)"],
- fee:["(पाने|लेने|प्राप्त करने|निकालने|छुड़ाने|पाने|paane|pane|lene|nikalne|prapt karne|chhudane|release karne|unlock karne)"+IG+"{0,10}(के लिए|ke liye|ke liy)"+IG+"{0,40}(फीस|fee|शुल्क|shulk|चार्ज|charge|टैक्स|tax|जीएसटी|gst)","(फीस|fee|शुल्क|shulk|चार्ज|charge|टैक्स|tax)"+IG+"{0,40}(पाने|लेने|प्राप्त करने|निकालने|paane|lene|nikalne|prapt karne) (के लिए|ke liye)","(लॉटरी|lottery|इनाम|inaam|prize|लोन|loan|नौकरी|naukri|job|रिफंड|refund|वीज़ा|visa|ग्रीन कार्ड|green card)"+IG+"{0,60}(प्रोसेसिंग फीस|processing fee|registration fee|रजिस्ट्रेशन फीस|शुल्क|shulk)"+IG+"{0,30}(जमा|jama|भरें|bharein|भेजें|bhejein|bhejo|पे करें|pay karein|pay karo)"],
- family:["(मम्मी|माँ|मां|पापा|नानी|नाना|दादी|दादा|mummy|mumma|mom|maa|papa|nani|dadi|dada|nana)[, ]+(मैं हूं|मैं हूँ|मैं बोल रहा|मैं बोल रही|main hoon|main hun|main hu|mai hu|mai hoon|main bol raha|main bol rahi)","(मैं|main|mai) (मुसीबत|musibat|museebat|परेशानी|pareshani|problem|प्रॉब्लम|जेल|jail|अस्पताल|hospital|थाने|thane|हवालात|lockup)( में| mein| me)[^\\n]{0,100}(पैसे|पैसा|paise|रुपये|rupaye|\\$|डॉलर|dollar|भेज|bhej|चाहिए|chahiye|जमानत|zamanat|jamanat|वकील|vakil|wakil)","(एक्सीडेंट|accident|दुर्घटना)[^\\n]{0,100}(पैसे|paise|\\$|चाहिए|chahiye|भेज|bhej|जमानत|jamanat|zamanat)","(पुलिस|police) (ने )?(पकड़ लिया|पकड़ा|गिरफ्तार कर|pakad liya|pakda|arrest kar)[^\\n]{0,100}(पैसे|paise|\\$|चाहिए|chahiye|भेज|bhej|जमानत|jamanat|zamanat)"],
- newnum:["(नया नंबर|नए नंबर|naya number|naye number|naya no)","(मेरा|mera) (फोन|फ़ोन|phone|mobile|मोबाइल)"+IG+"{0,10}(खो गया|टूट गया|गिर गया|चोरी हो गया|खराब हो गया|kho gaya|toot gaya|tut gaya|gir gaya|chori ho gaya|kharab ho gaya)"],
- invest:["\\d+([.,]\\d+)?\\s?%"+IG+"{0,20}(रोज़|रोज|roz|rozana|daily|प्रतिदिन|हर दिन|har din|हर हफ्ते|har hafte|har week|weekly|साप्ताहिक|हर महीने|har mahine|monthly|रिटर्न|return|मुनाफा|munafa|profit)","(गारंटीड|गारंटी|guaranteed|guarantee|पक्का|pakka|फिक्स्ड|fixed)"+IG+"{0,20}(रिटर्न|return|मुनाफा|munafa|profit|प्रॉफिट|लाभ|labh|कमाई|kamai)","(कोई|koi|zero|ज़ीरो|बिना|bina|no) (रिस्क|risk|जोखिम|jokhim)","(स्टॉक|stock|शेयर मार्केट|share market|ट्रेडिंग|trading|आईपीओ|ipo|क्रिप्टो|crypto|निवेश|investment|vip)"+IG+"{0,20}(ग्रुप|group|क्लब|club)"],
- job:["(लाइक|like|सब्सक्राइब|subscribe|रिव्यू|review|रेटिंग|rating|वीडियो देख|video dekh)"+IG+"{0,60}(रुपये|रुपए|rupaye|rupay|rs|₹|\\$|डॉलर|dollar|कमाएं|kamayein|kamaye|kamao|कमाओ|कमाई|kamai)","(घर बैठे|ghar baithe|ghar se kaam|work from home|पार्ट टाइम|part time|part-time)"+IG+"{0,80}(रुपये|rupaye|₹|\\$|कमाएं|kamayein|kamao|कमाओ|कमाई|kamai|अनुभव नहीं|anubhav nahi|experience nahi|no experience)","(हर|har|प्रति|prati|per) (टास्क|task|लाइक|like|वीडियो|video|रिव्यू|review)"+IG+"{0,20}(\\d|रुपये|rupaye|\\$)"],
- recovery:["(खोए|खोया|डूबे|डूबा|ठगे|लूटे|khoye|khoya|dube|doobe|thage)"+IG+"{0,20}(पैसे|paise|रकम|rakam|फंड|funds)"+IG+"{0,30}(वापस|wapas|vapas|रिकवर|recover)","(पैसे|paise|रकम|funds)"+IG+"{0,20}(वापस दिला|wapas dila|vapas dila|रिकवर कर|recover kar)"],
- overpay:["(गलती से|galti se|ज़्यादा|ज्यादा|zyada|jyada|extra|एक्स्ट्रा)"+IG+"{0,40}"+IMONEY+IG+"{0,40}(भेज दिए|भेजे|bhej diye|transfer|ट्रांसफर|आ गए|aa gaye)[^\\n]{0,80}(वापस|wapas|vapas|लौटा|lauta|return)"],
- tech:["(वायरस|virus|हैक|hack|मैलवेयर|malware)"+IG+"{0,40}(कंप्यूटर|computer|मोबाइल|mobile|फोन|phone|डिवाइस|device|अकाउंट|account|लैपटॉप|laptop)","(कंप्यूटर|computer|मोबाइल|फोन|phone|device|डिवाइस|लैपटॉप|laptop)"+IG+"{0,30}(वायरस|virus|हैक|hack)","(माइक्रोसॉफ्ट|microsoft|एप्पल|ऐप्पल|apple|विंडोज|windows) (सपोर्ट|support|टेक्निकल|technical|टेक सपोर्ट|tech support)"],
- remote:["(एनीडेस्क|anydesk|टीमव्यूअर|teamviewer|quick ?support|क्विक सपोर्ट|rustdesk|स्क्रीन शेयर|screen share)"],
- p2p:["(zelle|cash ?app|venmo|कैश ऐप|वेनमो)"+IG+"{0,20}(कर दो|कर दीजिए|कर दें|करें|kar do|kar dijiye|kar dein|karein|karo|से भेजें|से भेजो|se bhejo|se bhejein|se bhej do|पर भेजें|par bhejo|se pay karo|se payment karo|se payment karein)","(भेजें|भेजो|bhejo|bhejein|bhej do|पे करें|pay karo|pay karein)"+IG+"{0,30}(zelle|cash ?app|venmo)"],
- fraud:["(संदिग्ध|sandigdh|suspicious|अनधिकृत|unauthorized|असामान्य|unusual) (गतिविधि|गतिविधियों|लेनदेन|लेन-देन|ट्रांजैक्शन|transaction|activity|लॉगिन|login|खरीद)","(गतिविधि|लेनदेन|ट्रांजैक्शन|transaction|activity)"+IG+"{0,10}(संदिग्ध|suspicious)"],
- notmine:["(अगर|agar|यदि|yadi)"+IG+"{0,20}(आपने नहीं|आप ने नहीं|aapne nahi|apne nahi|aapne nahin)"+IG+"{0,10}(किया|की|किए|kiya|ki|kiye)"],
- verify:["(केवाईसी|kyc)"+IG+"{0,30}(अपडेट|update|पूरा करें|पूरी करें|verify|वेरिफाई|सत्यापित)","(अपनी|apni|आपकी|aapki) (जानकारी|jankari|jaankari|details|डिटेल्स|पहचान|pehchan)"+IG+"{0,20}(सत्यापित|verify|वेरिफाई|अपडेट|update|confirm|कन्फर्म)","(खाता|खाते|अकाउंट|account)"+IG+"{0,20}(सत्यापित करें|verify karein|verify karo|वेरिफाई करें)"],
- secrecy:["(किसी को|kisi ko|किसी से|kisi se)"+IG+"{0,10}(मत|न|नहीं|nahi|mat|na) ?(बताना|बताइए|बताइये|बताएं|बताओ|batana|bataiye|batao|bataye|कहना|kehna|बोलना|bolna)","(मम्मी|पापा|घर वालों|घरवालों|परिवार|बैंक|mummy|papa|ghar walon|gharwalon|parivar|bank|family)"+IG+"{0,15}(को|ko|से|se)"+IG+"{0,5}(मत|न|mat|na|nahi) ?(बताना|बताइए|बताएं|बताओ|batana|bataiye|batao|kehna|bolna)","(गुप्त|gupt|secret|सीक्रेट) (रखें|रखना|रखिए|रखो|rakhna|rakhein|rakho|rakhiye)"],
- relief:["(सरकारी|sarkari|government)"+IG+"{0,10}(योजना|yojana|सहायता|sahayata|मदद|madad|grant|ग्रांट|सब्सिडी|subsidy)"+IG+"{0,40}(पात्र|eligible|मिलेगी|milegi|मिलेगा|milega|स्वीकृत|approved|पंजीकरण|registration)"],
- romance:["(सैनिक|फौजी|fauji|soldier|आर्मी ऑफिसर|army officer|डॉक्टर|doctor|इंजीनियर|engineer)"+IG+"{0,40}(विदेश|videsh|abroad|सीरिया|syria|यूएन मिशन|un mission|ऑयल रिग|oil rig)","(वीडियो कॉल|video call) (नहीं कर सकता|नहीं कर सकती|nahi kar sakta|nahi kar sakti)"],
- utility:["(बिजली|bijli|इलेक्ट्रिसिटी|electricity|लाइट|light|गैस|gas|पानी|pani)"+IG+"{0,40}(काट दी जाएगी|काट दी जायेगी|काट दिया जाएगा|काट दिया जायेगा|कट जाएगी|कट जाएगा|काटी जाएगी|kaat di jayegi|kat di jayegi|kat jayegi|kaat diya jayega|kat diya jayega|kat jayega|disconnect)","(बिजली|bijli) (बिल|bill)"+IG+"{0,60}(अपडेट नहीं|update nahi|बकाया|bakaya)"],
- taxref:["(टैक्स|tax|आयकर|income tax|irs) (रिफंड|refund|वापसी)"+IG+"{0,30}(पेंडिंग|pending|लंबित|तैयार|taiyar|मंजूर|approved|क्लिक|click|claim|क्लेम)"],
- loan:["(लोन|loan|ऋण)"+IG+"{0,30}(मंजूर|स्वीकृत|approved|approve|pre-?approved|प्री-अप्रूव्ड)"],
- points:["(पॉइंट्स|points|रिवॉर्ड|reward)"+IG+"{0,30}(एक्सपायर|expire|समाप्त|खत्म|khatam)"],
- qr:["(क्यूआर|qr) ?(कोड|code)? ?(स्कैन|scan)"],
- boss:["(मीटिंग|meeting) (में|mein|me) (हूं|हैं|hoon|hu|hain|hai)"+IG+"{0,80}(गिफ्ट|gift|कार्ड|card|खरीद|khareed|kharid)","(सीईओ|ceo|बॉस|boss|डायरेक्टर|director|मैनेजर|manager)"+IG+"{0,40}(गिफ्ट कार्ड|gift card)"],
- sext:["(वीडियो|video|फोटो|photo)"+IG+"{0,10}(अश्लील|ashleel|प्राइवेट|private|न्यूड|nude|गंदी|gandi)"+IG+"{0,40}(भेज|bhej|वायरल|viral|परिवार|family|दोस्तों|doston|contacts)"],
- rental:["(घर|मकान|फ्लैट|flat|apartment|अपार्टमेंट)"+IG+"{0,30}(नहीं दिखा सकता|nahi dikha sakta|dikha nahi sakta)"],
- pet:["(पिल्ला|पिल्ले|puppy|kutta|कुत्ता|बिल्ली|billi|kitten)"+IG+"{0,50}(शिपिंग|shipping|डिलीवरी|delivery|पिंजरा|cage|बीमा|insurance)"],
- onlypay:["(सिर्फ|केवल|sirf|keval|only) (zelle|cash ?app|venmo|गिफ्ट कार्ड|gift card)"],
- upgrade:["(बिज़नेस|बिजनेस|business) (अकाउंट|खाते|खाता|account)"+IG+"{0,30}(अपग्रेड|upgrade|भुगतान|pay|शुल्क|fee)","(अपग्रेड|upgrade)"+IG+"{0,30}(बिज़नेस|बिजनेस|business) (अकाउंट|खाते|खाता|account)","(भुगतान|पेमेंट|payment)"+IG+"{0,20}(अटका|रुका|atka|ruka|pending)"+IG+"{0,60}(अपग्रेड|upgrade)"],
- buyer:["(कूरियर|courier|ड्राइवर|driver)"+IG+"{0,20}(लेने आएगा|lene aayega|lene ayega|pick ?up kar)"],
- medicare:["(medicare|मेडिकेयर|medicaid|मेडिकेड)"+IG+"{0,40}(नंबर|number|नया कार्ड|naya card|मुफ्त|muft|free|फ्री)"],
- payroll:["(डायरेक्ट डिपॉजिट|direct deposit|सैलरी अकाउंट|salary account|पेरोल|payroll)"+IG+"{0,20}(बदल|badal|अपडेट|update|change)"],
- charity:["(दान|daan|donation|डोनेशन|चंदा|chanda)"+IG+"{0,40}(zelle|cash ?app|gift card|गिफ्ट कार्ड|bitcoin|बिटकॉइन|crypto)"],
- urgent:["(तुरंत|turant|फौरन|fauran|तत्काल|tatkal|आज ही|aaj hi|immediately|अर्जेंट|अंतिम मौका|antim mauka|आखिरी मौका|aakhri mauka|last chance|सीमित समय)","\\d+ ?(घंटे|घंटों|ghante|ghanton|मिनट|minute) (के अंदर|के भीतर|में|mein|ke andar|ke bheetar)"],
- app:["(व्हाट्सएप|व्हाट्सऐप|whatsapp|टेलीग्राम|telegram|सिग्नल|signal)"+IG+"{0,20}(पर|par|pe) (जुड़ें|जुड़ो|जुड़िए|judein|judiye|judo|join|बात करें|बात करो|baat karein|baat karo|संपर्क करें|sampark karein|मैसेज करें|message karein|message karo)","(ग्रुप|group) (में|mein|me) (जुड़ें|जुड़िए|judiye|judein|join karein|join karo|शामिल हों|shamil ho)"],
- stranger:["(wrong number|रॉन्ग नंबर|गलत नंबर|galat number)","(आपकी|आपका|aapki|aapka) (प्रोफाइल|profile|फोटो|photo)"+IG+"{0,20}(देखी|देखा|dekhi|dekha|पसंद|pasand)","(क्या आप मुझे|kya aap mujhe) (याद|yaad)"],
- generic:["(प्रिय|priya) (ग्राहक|उपभोक्ता|सदस्य|उपयोगकर्ता|grahak|customer)"],
- click:["(लिंक|link)"+IG+"{0,10}(क्लिक|click|टैप|tap)","(क्लिक|click) (करें|करके|कीजिए|karein|karke|kare|karo|kijiye)"],
- call:["(कॉल|call|फोन|phone|संपर्क|sampark)"+IG+"{0,40}"+ANUM,ANUM+IG+"{0,10}(पर )?(कॉल|call|फोन|phone|संपर्क) (करें|कीजिए|karein|karo|kijiye)"]
+ safeacct:["\0","\0","\0"],
+ official:["\0","\0","\0","\0"],
+ secret:["\0","\0"],
+ gift:["\0","\0","\0","\0"],
+ crypto:["\0","\0","\0"],
+ wire:["\0","\0","\0"],
+ threat:["\0","\0","\0","\0","\0"],
+ delivery:["\0"],
+ toll:["\0","\0"],
+ ticket:["\0","\0"],
+ prize:["\0","\0","\0"],
+ fee:["\0","\0","\0"],
+ family:["\0","\0","\0","\0"],
+ newnum:["\0","\0"],
+ invest:["\0","\0","\0","\0"],
+ job:["\0","\0","\0"],
+ recovery:["\0","\0"],
+ overpay:["\0"],
+ tech:["\0","\0","\0"],
+ remote:["\0"],
+ p2p:["\0","\0"],
+ fraud:["\0","\0"],
+ notmine:["\0"],
+ verify:["\0","\0","\0"],
+ secrecy:["\0","\0","\0"],
+ relief:["\0"],
+ romance:["\0","\0"],
+ utility:["\0","\0"],
+ taxref:["\0"],
+ loan:["\0"],
+ points:["\0"],
+ qr:["\0"],
+ boss:["\0","\0"],
+ sext:["\0"],
+ rental:["\0"],
+ pet:["\0"],
+ onlypay:["\0"],
+ upgrade:["\0","\0","\0"],
+ buyer:["\0"],
+ medicare:["\0"],
+ payroll:["\0"],
+ charity:["\0"],
+ urgent:["\0","\0"],
+ app:["\0","\0"],
+ stranger:["\0","\0","\0"],
+ generic:["\0"],
+ click:["\0","\0"],
+ call:["\0","\0"]
 };
 for (const r of RULES) if (XRE.hi[r.id]) r.re.push(...XRE.hi[r.id].map(s => XL(hfs(s), 'hi')));
 NEGX.hi = new RegExp(hfs('(?:^|[^a-z\\u0900-\\u097F])(मत|न|नहीं|कभी|कभी भी|mat|na|nahi|nahin|kabhi|kabhi bhi)\\s+$'));
 const FG = '[^.!?\\n]';
 XRE.fr = {
- safeacct:["\\b(transferez|virez|deplacez|mettez|deposez|retirez|transferer|virer|deplacer|mettre|deposer|transfere|vire|transfert)\\b"+FG+"{0,40}\\bcompte (securise|protege|temporaire|de securite|sur|special|de protection|tampon)\\b","\\bcompte (securise|protege|de securite) (de la |du |de l')?(banque de france|banque centrale|tresor|gouvernement|police|reserve federale)\\b","\\bpour (proteger|securiser|mettre a l'abri) (votre|ton|vos|tes) (argent|epargne|fonds|economies)\\b"],
- official:["\\b(police|gendarmerie|fbi|uscis|immigration|irs|ambassade|consulat|tribunal|douane|douanes|interpol|grc|securite sociale|social security)\\b"+FG+"{0,60}\\b(blanchiment|implique|impliquee|enquete|mandat|expulse|expulsee|expulsion|poursuites?|plainte|usurpation|frauduleu\\w*|irregularite|stupefiants|drogue)\\b","\\b(je suis|ici|nous sommes) (l'|le |la )?(agent|agente|inspecteur|inspectrice|officier|commissaire|lieutenant|sergent|enqueteur)\\b"],
- secret:["\\b(envoyez|renvoyez|envoie|renvoie|envoyer|renvoyer|donnez|donne|donner|communiquez|communique|communiquer|transmettez|transmets|transmettre|dites|dis|indiquez|lisez|lis|lire|partagez|partage|partager|confirmez)\\b(-(moi|nous|le|la|les)(-(moi|nous))?)?"+FG+"{0,40}\\b(code|codes|mot de passe|nip|pin|cvv|cryptogramme|numero de carte|numero d'assurance sociale|nas|numero de securite sociale|ssn|identifiants)\\b","\\b(code|mot de passe|nip|pin)\\b"+FG+"{0,60}\\b((me|nous) (le |la |les )?(renvoyer|envoyer|donner|transmettre|communiquer|dire|lire)|(envoyez|renvoyez|envoie|renvoie|donnez|donne|transmettez|communiquez|dites|dis|lisez|lis)[ -](le[ -]|la[ -])?(moi|nous))\\b","\\b(entrez|saisissez|tapez|entrer|saisir)\\b"+FG+"{0,30}\\b(code|mot de passe|nip)\\b"+FG+"{0,40}\\b(sur (notre|ce|le) (site|lien|page|formulaire)|via (le|ce) lien|ici)\\b"],
- gift:["\\b(achetez|acheter|achete|achetes|payez|payer|reglez|envoyez|envoyer|envoie|grattez|gratte|photographiez|prenez)\\b"+FG+"{0,40}\\bcartes? (cadeaux?|google play|itunes|apple|steam|amazon|target|walmart|ebay|vanilla|prepayees?)\\b","\\bcartes? (cadeaux?|google play|itunes|steam|apple)\\b"+FG+"{0,40}\\b(code|codes|numero|numeros|photo|dos|verso|gratte)\\b","\\ben cartes? (cadeaux?|google play|itunes|steam|apple)\\b"],
- crypto:["\\b(guichet|distributeur|atm|machine) (automatique )?(bitcoin|crypto)\\b","\\b(investissez|investir|deposez|deposer|envoyez|envoyer|envoie|achetez|acheter|payez|payer|virez|convertissez|mettez)\\b"+FG+"{0,40}\\b(bitcoin|btc|crypto\\w*|usdt|tether|ethereum)\\b","\\b(adresse|portefeuille) (bitcoin|crypto|usdt|wallet)\\b"],
- wire:["\\bun (coursier|livreur|agent|chauffeur) (va passer|viendra|passera|va venir) (chercher|recuperer) (l'argent|le liquide|les especes|l'enveloppe|le cash)\\b","\\bretirez (tout )?(votre|ton) argent (en liquide|en especes|en cash)\\b"],
- threat:["\\b(vous serez|tu seras|vous allez etre|tu vas etre|il sera|elle sera) (arrete|arretee|expulse|expulsee|poursuivi|poursuivie|emprisonne|emprisonnee|detenu|detenue)\\b","\\bmandat d'(arret|amener)\\b|\\bpoursuites (judiciaires|penales)\\b|\\b(arrestation|expulsion)\\b","\\b(compte|carte|acces|ligne|abonnement)\\b"+FG+"{0,30}\\b(bloque|bloquee|suspendu|suspendue|desactive|desactivee|ferme|fermee|gele|gelee|resilie|resiliee)\\b"],
- delivery:["\\b(colis|paquet|envoi|commande|livraison)\\b"+FG+"{0,50}\\b(en attente|bloque|bloquee|retenu|retenue|suspendu|suspendue|n'a pas pu etre (livre|livree)|ne peut pas etre (livre|livree)|impossible a livrer|adresse incomplete|adresse incorrecte|frais de (livraison|douane|reexpedition|reprogrammation|port)|douane)\\b","\\b(payez|regler|reglez|payer|acquittez)\\b"+FG+"{0,15}\\bfrais de (livraison|douane|reexpedition|port)\\b"],
- toll:["\\b(peage|peages|ez ?pass|e-?zpass|sunpass|407 etr|autoroute 407)\\b"+FG+"{0,40}\\b(impaye|impayes|impayee|non paye|en retard|solde|amende|penalite|du)\\b"],
- ticket:["\\b(contravention|amende|infraction|constat) (de stationnement|de circulation|routiere|pour exces de vitesse|de vitesse)\\b"+FG+"{0,50}\\b(payer|payez|reglez|regler|impayee|en retard|suspension|suspendu)\\b","\\b(suspension|retrait|annulation) (de |du )?(votre |ton )?(permis|permis de conduire)\\b"],
- prize:["\\b(vous avez|tu as) (ete )?(gagne|remporte|selectionne|selectionnee|tire au sort|tiree au sort)\\b","\\b(heureux gagnant|heureuse gagnante|grand gagnant)\\b","\\bfelicitations\\b"+FG+"{0,60}\\b(gagne|remporte|selectionne|selectionnee|cadeau|prix|lot|tirage|gagnant|gagnante)\\b","\\b(loterie|tirage au sort|tombola|jeu concours)\\b"+FG+"{0,40}\\b(gagne|remporte|gagnant|gagnante)\\b"],
- fee:["\\b(payez|payer|reglez|regler|versez|verser|envoyez|envoyer)\\b"+FG+"{0,30}\\b(frais|taxe|taxes|commission|depot|assurance)\\b"+FG+"{0,40}\\b(recevoir|debloquer|liberer|retirer|traitement|dossier|reserver|expedition|livraison|transfert|cadeau|prix|gain|gains|pret)\\b","\\bpour (recevoir|debloquer|toucher|retirer|obtenir|liberer) (votre|ton|vos|tes|le|la|les) (argent|prix|cadeau|gain|gains|pret|remboursement|fonds|colis|lot)\\b"+FG+"{0,40}\\b(payez|payer|reglez|regler|frais|versez|verser)\\b","\\b(tps|permis de travail|parole|carte verte|green card|asile|visa|immigration|residence permanente)\\b[^\\n]{0,100}\\b(payez|payer|envoyez|envoyer|reglez|regler)\\b"+FG+"{0,30}(\\d|\\$|dollars)"],
- family:["\\b(maman|papa|mamie|mamy|papi|papy|grand-mere|grand-pere|grand-maman|grand-papa|grand maman|grand papa|tata|tonton|tante|oncle)[, ]+(c'est moi|c est moi|c'est ton|c'est votre)\\b","\\b(j'ai eu un accident|j'ai fait un accident|j'ai eu un accrochage|je suis (en prison|au poste|en garde a vue|arrete|arretee|a l'hopital)|la police m'a (arrete|arretee)|j'ai (un gros |de gros |un )?(probleme|problemes|ennuis|souci|soucis))\\b[^\\n]{0,100}\\b(envoie|envoyer|besoin|dollars|argent|caution|avocat|avocate)\\b"],
- newnum:["\\b(c'est|voici|voila) mon nouveau numero\\b|\\bnouveau numero\\b","\\bj'ai (change de numero|perdu mon (telephone|tel|portable|cellulaire|cell)|casse mon (telephone|tel|portable|cellulaire|cell))\\b","\\bmon (telephone|tel|portable|cellulaire|cell) (est (casse|tombe|perdu|brise)|a ete vole)\\b"],
- invest:["\\d+([.,]\\d+)?\\s?%"+FG+"{0,15}\\b(par jour|par semaine|par mois|chaque jour|chaque semaine|quotidien|hebdomadaire)\\b","\\b(rendement|profit|benefice|gain|retour|revenu)s? (garanti|garantie|garantis|garanties|assure|assures)\\b","\\bgaranti\\w*\\b"+FG+"{0,20}\\b(rendement|profit|benefice|gains?)\\b","\\b(sans|aucun|zero|pas de) (aucun )?risques?\\b","\\bplateforme (d'investissement|de trading|crypto|de placement)\\b|\\bgroupe (d'investissement|de trading|vip)\\b"],
- job:["\\b(aimer|liker|noter|evaluer|regarder) (des |les )?(videos|produits|publications|commentaires|avis)\\b"+FG+"{0,80}(\\$|\\bdollars\\b|\\bpaye|\\bgagne|\\bremuner)","\\b(gagnez|gagner|touchez|toucher)\\b"+FG+"{0,20}\\d+"+FG+"{0,15}\\b(par jour|par heure|chaque jour|par tache|par semaine)\\b","\\btravail (a domicile|en ligne|a distance|depuis chez vous|depuis la maison)\\b"+FG+"{0,80}(\\$|\\bdollars\\b|\\baucune experience\\b|\\bpar jour\\b)"],
- recovery:["\\b(recuperer|recuperez|recuperation de|recouvrer|recouvrement de)\\b"+FG+"{0,20}\\b(argent|fonds|sommes)\\b"+FG+"{0,20}\\b(perdu|perdus|vole|voles|escroqu\\w*|arnaqu\\w*)\\b"],
- overpay:["\\b(envoye|paye|verse|vire|transfere|depose)\\b"+FG+"{0,40}(\\$|\\bdollars\\b|\\bargent\\b|\\bsomme\\b|\\bmontant\\b)"+FG+"{0,30}\\b(trop|par erreur|en trop|de plus)\\b[^\\n]{0,60}\\b(rembourser|remboursez|renvoyer|renvoyez|retourner|retournez|renvoie|rends|rendre|rendez)\\b"],
- tech:["\\b(virus|logiciel malveillant|malware|piratage|pirate|infecte|infectee|compromis)\\b"+FG+"{0,40}\\b(ordinateur|pc|appareil|telephone|compte|mac)\\b","\\b(ordinateur|appareil|pc|telephone)\\b"+FG+"{0,20}\\b(infecte|pirate|compromis)\\b","\\b(support|service|assistance) (technique )?(microsoft|apple|windows)\\b","\\bne l'eteignez pas\\b|\\bn'eteignez pas\\b","\\b(ordinateur|appareil|pc|windows)\\b"+FG+"{0,30}\\b(bloque|verrouille)\\b[^\\n]{0,100}\\b(appelez|contactez|composez)\\b","\\b(microsoft|windows|apple)\\b"+FG+"{0,30}\\b(alerte|avertissement)\\b"],
- remote:["\\b(anydesk|teamviewer|ultraviewer|rustdesk|quick ?support)\\b","\\b(acces|controle|assistance|prise en main) a distance\\b"],
- p2p:["\\b(envoyez|envoie|envoyer|payez|payer|paie|virez|transferez|faites|(?:me|nous|lui) faire)\\b"+FG+"{0,40}\\b(zelle|cash ?app|venmo|interac|e-?transfer)\\b","\\b(acceptez|accepter|deposez|reclamez|recevez)\\b"+FG+"{0,20}\\b(virement|transfert) (interac|electronique)\\b","\\b(cliquez|appuyez|touchez)\\b"+FG+"{0,20}\\b(accepter|deposer|recevoir|reclamer) (le |la |votre |ce |cet )?(depot|virement|transfert|paiement|argent|fonds)\\b"],
- fraud:["\\b(activite|transaction|achat|operation|connexion|tentative de connexion|paiement)s? (suspecte?s?|inhabituelle?s?|frauduleu(x|se|ses)|non autorisee?s?)\\b"],
- notmine:["\\bsi (ce n'est pas|ce n'etait pas) (vous|toi)\\b|\\bsi vous n'avez pas (effectue|autorise|fait|demande|reconnu)\\b|\\bsi tu n'as pas (fait|autorise|demande)\\b"],
- verify:["\\b(veuillez|merci de|vous devez|vous devrez)\\b"+FG+"{0,20}\\b(confirmer|verifier|mettre a jour|actualiser|valider|authentifier)\\b","\\b(confirmez|verifiez|validez|actualisez|authentifiez)\\b"+FG+"{0,20}\\b(votre|ton|vos|tes) (identite|compte|informations|coordonnees|donnees|carte)\\b","\\bmettez a jour (vos|votre) (informations|coordonnees|donnees|compte)\\b"],
- secrecy:["\\b(n'en|ne) (parle|parlez|dis|dites|raconte|racontez)( rien| pas| a personne)?\\b"+FG+"{0,20}\\b(personne|papa|maman|famille|banque|ta femme|ton mari|tes enfants|vos enfants|votre famille|ta famille)\\b","\\bgarde(z)? (ca|cela|le|la) (secret|pour (toi|vous)|entre nous)\\b","\\bne (le|la|lui|leur) (dis|dites) (rien|pas)\\b"],
- relief:["\\b(subvention|aide|allocation|credit|cheque|remboursement) (gouvernementale?|federale?|du gouvernement|d'urgence)\\b"+FG+"{0,40}\\b(eligible|admissible|recevoir|approuve|approuvee|droit)\\b","\\bvous (etes|avez ete) (eligible|admissible)\\b"+FG+"{0,40}\\b(aide|subvention|allocation|remboursement|argent|prestation)\\b"],
- romance:["\\b(soldat|militaire|medecin|ingenieur|docteur)\\b"+FG+"{0,40}\\b(plateforme petroliere|a l'etranger|en mission|onu|nations unies|syrie|afghanistan|yemen|irak)\\b","\\b(je ne peux pas|impossible de) (faire )?(d'|un |une |des )?(appel video|appels video|appel en video|videoconference)\\b"],
- utility:["\\b(facture|paiement|solde|retard)\\b[^\\n]{0,100}\\b(coupe|coupee|couper|coupure|interrompu|interrompue)\\b","\\b(coupe|coupee|couper|coupure)\\b[^\\n]{0,80}\\b(payez|payer|reglez|regler|paiement immediat)\\b"],
- taxref:["\\bremboursement (d'impot|d'impots|de taxes|fiscal|de l'irs|de l'arc)\\b"+FG+"{0,40}\\b(en attente|disponible|pret|approuve|reclamez|acceptez|cliquez)\\b","\\b(reclamez|acceptez|recevez)\\b"+FG+"{0,30}\\bremboursement (d'impot|d'impots|de taxes|fiscal)\\b"],
- loan:["\\b(pret|credit|financement)\\b"+FG+"{0,30}\\b(approuve|preapprouve|accorde|accepte)\\b"],
- points:["\\b(points|milles|recompenses)\\b"+FG+"{0,30}\\b(expirent|expireront|vont expirer|expirera)\\b"],
- qr:["\\b(scannez|scanner|scanne|numerisez) (le |ce |notre )?(code )?qr\\b"],
- boss:["\\bje suis (en|a une|dans une) (reunion|conference)\\b"+FG+"{0,80}\\b(achete|achetes|acheter|cartes?|service|faveur)\\b","\\b(peux-tu|pouvez-vous|tu peux|vous pouvez) me rendre (un )?(petit )?service\\b"],
- sext:["\\b(videos?|photos?) (intimes?|compromettantes?|privees?)\\b"+FG+"{0,60}\\b(envoyer|diffuser|publier|famille|amis|contacts)\\b","\\bj'ai (pirate|hacke) (votre|ton) (appareil|ordinateur|telephone|webcam|camera)\\b"],
- rental:["\\bje ne (peux|pourrai) pas (vous|te) (faire visiter|montrer) (la maison|l'appartement|le logement)\\b"],
- pet:["\\b(chiot|chiots|chaton|chatons|chien|chienne)\\b"+FG+"{0,50}\\b(transport|livraison|cage|assurance|vaccins|expedition)\\b"],
- onlypay:["\\b(seulement|uniquement) (par )?(zelle|cash ?app|venmo|interac|cartes? cadeaux?|bitcoin)\\b","\\bj'accepte (seulement |uniquement )?(zelle|cash ?app|les cartes cadeaux)\\b"],
- upgrade:["\\bcompte (professionnel|entreprise|business)\\b"+FG+"{0,40}\\b(payez|payer|debloquer|mettre a niveau)\\b","\\b(passer|passez|mettre a niveau|convertir|convertissez)\\b"+FG+"{0,30}\\bcompte (zelle |venmo |cash app )?(affaires|professionnel|entreprise|business)\\b"],
- buyer:["\\b(j'envoie|je vais envoyer|j'enverrai) (un |mon )?(coursier|chauffeur|livreur|transporteur|cousin|frere|agent)\\b"],
- medicare:["\\b(medicare|medicaid|ramq|carte soleil)\\b"+FG+"{0,40}\\b(numero|nouvelle carte|gratuit|gratuite|verifier|confirmer)\\b"],
- payroll:["\\b(changer|modifier|mettre a jour|mettez a jour|modifiez|changez)\\b"+FG+"{0,20}\\b(depot direct|depot de paie|coordonnees bancaires|informations bancaires|rib)\\b"],
- charity:["\\b(don|dons|donation|contribution)\\b"+FG+"{0,40}\\b(zelle|cash ?app|interac|cartes? cadeaux?|bitcoin|crypto)\\b"],
- urgent:["\\b(immediatement|tout de suite|de toute urgence|urgent|urgente|derniere chance|dernier avis|dernier rappel|avis final|places limitees|sans delai|des maintenant|au plus vite|le plus vite possible)\\b","\\b(dans|sous|d'ici) (les )?\\d+ ?(heures|h|minutes|min)\\b"],
- app:["\\b(ecrivez|ecris|contactez|contacte|ajoutez|ajoute|rejoignez|rejoins|parlons|continuons|discutons|ecrire|contacter|joindre|retrouvez|parler|discuter|montrer)\\b"+FG+"{0,30}\\b(whatsapp|telegram|signal|wechat)\\b"],
- stranger:["\\b(mauvais numero|faux numero|erreur de numero|je me suis trompe de numero|je me suis trompee de numero)\\b","\\bj'ai (vu|trouve) (votre|ton) (profil|compte|photo)\\b","\\b(vous vous souvenez|tu te souviens) de moi\\b"],
- generic:["\\b(cher|chere) (client|cliente|utilisateur|utilisatrice|membre|abonne|abonnee|titulaire)\\b","\\b(chers clients|madame, monsieur|madame/monsieur)\\b"],
- click:["\\b(cliquez|clique|cliquer|appuyez|touchez|ouvrez)\\b"+FG+"{0,15}\\b(lien|ici|bouton)\\b","\\b(cliquez|appuyez|touchez) (pour|sur)\\b"],
- call:["\\b(appelez|appelle|appeler|contactez|composez|joignez|telephonez)\\b"+FG+"{0,40}"+ANUM]
+ safeacct:["\0","\0","\0"],
+ official:["\0","\0"],
+ secret:["\0","\0","\0"],
+ gift:["\0","\0","\0"],
+ crypto:["\0","\0","\0"],
+ wire:["\0","\0"],
+ threat:["\0","\0","\0"],
+ delivery:["\0","\0"],
+ toll:["\0"],
+ ticket:["\0","\0"],
+ prize:["\0","\0","\0","\0"],
+ fee:["\0","\0","\0"],
+ family:["\0","\0"],
+ newnum:["\0","\0","\0"],
+ invest:["\0","\0","\0","\0","\0"],
+ job:["\0","\0","\0"],
+ recovery:["\0"],
+ overpay:["\0"],
+ tech:["\0","\0","\0","\0","\0","\0"],
+ remote:["\0","\0"],
+ p2p:["\0","\0","\0"],
+ fraud:["\0"],
+ notmine:["\0"],
+ verify:["\0","\0","\0"],
+ secrecy:["\0","\0","\0"],
+ relief:["\0","\0"],
+ romance:["\0","\0"],
+ utility:["\0","\0"],
+ taxref:["\0","\0"],
+ loan:["\0"],
+ points:["\0"],
+ qr:["\0"],
+ boss:["\0","\0"],
+ sext:["\0","\0"],
+ rental:["\0"],
+ pet:["\0"],
+ onlypay:["\0","\0"],
+ upgrade:["\0","\0"],
+ buyer:["\0"],
+ medicare:["\0"],
+ payroll:["\0"],
+ charity:["\0"],
+ urgent:["\0","\0"],
+ app:["\0"],
+ stranger:["\0","\0","\0"],
+ generic:["\0","\0"],
+ click:["\0","\0"],
+ call:["\0"]
 };
 for (const r of RULES) if (XRE.fr[r.id]) r.re.push(...XRE.fr[r.id].map(s => XL(fold(s), 'fr')));
 NEGX.fr = /(?:^|[^a-z])(ne|n'|jamais|personne)\s*((le|la|les|lui|leur|jamais|pas|ce|cet|cette|votre|vos|ton|tes|ni|a)\s+)*$/;
@@ -1275,13 +1268,14 @@ function xlangs0(text, lang, ft){
  if (lang === 'fr' || distinct(FRW, f()) >= 2) on.fr = true;
  // r12d: German and Japanese
  if (R12D && (lang === 'de' || distinct(DEW, f()) >= 2)) on.de = true;
+ if (R14ON && (lang === 'id' || distinct(IDW, f()) >= 2)) on.id = true; // r14: Indonesian
  if (R12D && (lang === 'ja' || (text.match(JAKANA) || []).length >= 3)) on.ja = true;
  return on;
 }
 // r11c (phone app): with SC._also(code), the languages a check looks for are also those it would look for with the page
 // in that language (same order as xlangs0 gives them)
 let XALSO = null;
-const XORD = ["zh","vi","tl","ko","pt","ru","ar","ht","hi","fr","de","ja"];
+const XORD = ["zh","vi","tl","ko","pt","ru","ar","ht","hi","fr","de","id","ja"];
 function xlangs(text, lang, ft){
  const a = xlangs0(text, lang, ft);
  if (!XALSO || XALSO === lang) return a;
@@ -1799,7 +1793,7 @@ function headers(text, lang){
  const H = hparse(T);
  if (!H) return null;
  const decoded = mrebuild(T, H) != null;
- const D = {es: ES, vi: VI, zh: ZH, tl: TL, ko: KO, pt: PT, ru: RU, ar: AR, ht: HT, hi: HI, fr: FR, ...(R12D ? {de: DE, ja: JA} : {})}[lang];
+ const D = {es: ES, vi: VI, zh: ZH, tl: TL, ko: KO, pt: PT, ru: RU, ar: AR, ht: HT, hi: HI, fr: FR, ...(R12D ? {de: DE, ja: JA} : {}), ...(R14ON ? {id: ID} : {})}[lang];
  const findings = H.findings.map(f => { const e = (D && D[f.id]) || HDR_EN[f.id], o = e(f.args); return {id: f.id, w: f.w, note: !!f.note, t: o.t, y: o.y, args: f.args, spans: f.spans}; });
  return {from: H.from, replyTo: H.replyTo, returnPath: H.returnPath, subject: H.subject, auth: H.auth, blocks: H.blocks, findings, decoded};
 }
@@ -2438,6 +2432,8 @@ const R12E = true;
 const R13 = true; // r13: fixes for the r12d and r12e fresh sets (Japanese and German, games, links, money); see the r13 block
 const R13B = true; // r13b: spaced and stylized writing read plainly; calm call-back notices, cash pickups, pay-first fees; see the r13b block
 const R13BON = R13 && R13B; // r13b builds on r13: with R13 off (the older checks' engines) r13b is off too
+const R14 = true; // r14: honest "we will never ask..." warnings, a narrower call-back sign, Indonesian; see the r14 block
+const R14ON = R13BON && R14; // r14 builds on r13b: with R13B off (or R13, which turns r13b off) r14 is off too
 // r12e: fixes for the red team's second batch. Everything r12e adds to the engine is behind the line above (set to false,
 // the engine is exactly engine.pre-r12e.js: same-r12e.js shows it). With it on: four new signs, with their texts in all 14
 // languages (gamescam: free Robux, V-Bucks, Nitro or skins, "I reported your account by mistake", trades that need your
@@ -2852,7 +2848,7 @@ const SHOPIDS = ['shopsale','shoptimer','shoppay','shopname'];
 const BRANDNAME = {es: nom, vi: VN, zh: ZN, tl: TN, ko: KN, pt: PN, ru: RN, ar: AN, ht: HN, hi: HIN, fr: FRN};
 const LOGINISH = /(log-?in|sign-?in|signon|verif|account|passw|billing|payment|pay|wallet|bank|secure|update|confirm|checkout|card|ssn|refund)/i;
 function link(str, lang){
- const D = {es: ES, vi: VI, zh: ZH, tl: TL, ko: KO, pt: PT, ru: RU, ar: AR, ht: HT, hi: HI, fr: FR, ...(R12D ? {de: DE, ja: JA} : {})}[lang];
+ const D = {es: ES, vi: VI, zh: ZH, tl: TL, ko: KO, pt: PT, ru: RU, ar: AR, ht: HT, hi: HI, fr: FR, ...(R12D ? {de: DE, ja: JA} : {}), ...(R14ON ? {id: ID} : {})}[lang];
  const done = (base, F) => {
   F.sort((a, b) => b.w - a.w);
   const score = F.reduce((a, f) => a + f.w, 0), max = F.length ? F[0].w : 0;
@@ -3259,107 +3255,107 @@ if (R12D) {
  const JNUM = '(?<![0-9０-９])(0[0-9]{1,4}-[0-9]{1,4}-[0-9]{3,4}|0[0-9]{9,10}|０[０-９]{1,4}－[０-９]{1,4}－[０-９]{3,4})(?![0-9０-９])';
  const PCT = '(7\\d|8\\d|9[0-5]) ?%';
  XRE.de = {
-  safeacct:["\\b(sicheres|sicheren|geschutztes|geschutzten|neues|neuen|treuhand|sicherheits|schutz)\\w{0,3} ?konto\\b"+DG+"{0,60}\\b(uberweisen|transferieren|verschieben|einzahlen|bringen|umbuchen)\\b","\\b(uberweisen|transferieren|verschieben|umbuchen|bringen sie)\\b"+DG+"{0,50}\\b(sicheres|sicheren|geschutztes|geschutzten|treuhand|sicherheits)\\w{0,3} ?konto\\b","\\b(ihr|ihre|euer) (geld|erspartes|ersparnisse|vermogen|guthaben)\\b"+DG+"{0,40}\\b(nicht (mehr )?sicher|in gefahr|gefahrdet)\\b","\\b(bargeld|gold|schmuck|wertsachen)\\b"+DG+"{0,50}\\bzur (sicherheit|sicheren verwahrung|verwahrung)\\b|\\bzur (sicherheit|sicheren verwahrung|verwahrung)\\b"+DG+"{0,50}\\b(bargeld|gold|schmuck|wertsachen)\\b"],
-  official:["\\b(polizei|kriminalpolizei|bka|bundeskriminalamt|europol|interpol|staatsanwaltschaft|zollbehorde|finanzamt|bundeszentralamt|gericht|botschaft|konsulat|fbi|irs|uscis|einwanderungsbehorde)\\b"+DG+"{0,60}\\b(geldwasche|ermittlung\\w*|verfahren|haftbefehl|festnahme|strafanzeige|betrugs\\w*|bande|missbrauch\\w*|verdacht|verdachtig\\w*|straftat\\w*|drogen\\w*)\\b","\\bhier (spricht|ist) (die |der |das )?(polizei|kriminalpolizei|staatsanwaltschaft|bundeskriminalamt|europol|interpol|kommissar|polizeibeamter?|oberkommissar|hauptkommissar)\\b","\\b(gegen sie|gegen dich) (lauft|lauf|wurde)\\b"+DG+"{0,30}\\b(verfahren|ermittlung\\w*|anzeige|haftbefehl)\\b"],
-  secret:["\\b(code|pin|tan|sms-code|bestatigungscode)\\b"+DG+"{0,40}\\b(schicken|senden|nennen|geben|sagen|lesen) sie (ihn|ihm|es|sie) (mir|uns)\\b","\\b(echte person|echter mensch|kein bot|keine betrugerin|kein betruger)\\b[^\\n]{0,80}\\bcode\\b","\\b(brauche|benotige|brauchen|benotigen)\\b"+DG+"{0,30}\\b(die|ihre|eine|deine) (tan|pushtan|phototan|mobiletan|sms-tan)\\b","\\b(nennen|sagen|geben|schicken|senden|teilen|mitteilen|lesen|durchgeben|ubermitteln|bestatigen|vorlesen|weitergeben|eingeben|tippen)\\b"+DG+"{0,40}\\b(tan|pushtan|phototan|mobiletan|sms-tan|pin|pin-codes?|geheimzahl|passwort|kennwort|zugangsdaten|kartennummer|kartendaten|kreditkartendaten|bankdaten|cvv|cvc|prufnummer|sicherheitscode|bestatigungscode|verifizierungscode|sms-code)\\b","\\b(tan|pushtan|phototan|pin|geheimzahl|passwort|kennwort|zugangsdaten|kartennummer|cvv|sicherheitscode|bestatigungscode)\\b"+DG+"{0,50}\\b(nennen|mitteilen|durchgeben|vorlesen|weitergeben|schicken sie|senden sie|sagen sie|geben sie (mir|uns))\\b","\\b(tan|pushtan|pin|sms-code|bestatigungscode|code)\\b"+DG+"{0,40}\\b(die|den) (sie|du) (gleich|gerade|jetzt|per sms|von uns|von ihrer bank)\\w*"+DG+"{0,30}\\b(bekommen|erhalten|bekommst|erhaltst)\\b"],
-  gift:["\\b(schick|schicke|schicken|senden|sende|bezahl\\w*|zahl\\w*)\\b[^\\n]{0,40}\\b(mit|per|in|als) (gutscheinkarten|geschenkkarten|guthabenkarten|paysafecards?|itunes-karten|apple-karten|google-play-karten)\\b","\\b(paysafe ?card|paysafecards?|apple[- ]?(karten?|gutscheine?|gift ?cards?)|itunes[- ]?(karten?|gutscheine?)|google[- ]?play[- ]?(karten?|gutscheine?)|steam[- ]?(karten?|gutscheine?)|geschenkkarten?|guthabenkarten?|gutscheinkarten?)\\b"+DG+"{0,60}\\b(codes?|pins?|pin-codes?|nummern?|foto|fotos|rubbel\\w*)\\b","\\b(kauf|kaufe|kaufen|besorg|besorge|besorgen|hol|holen)\\b"+DG+"{0,40}\\b(paysafe ?card|paysafecards?|apple[- ]?(karten?|gift ?cards?)|itunes[- ]?karten?|google[- ]?play[- ]?karten?|steam[- ]?karten?|gutscheinkarten?|geschenkkarten?)\\b","\\b(mit|per|in) (paysafe ?card|paysafecards?|apple[- ]?karten|itunes[- ]?karten|google[- ]?play[- ]?karten|geschenkkarten|gutscheinkarten)\\b"+DG+"{0,20}\\b(bezahl\\w*|zahlen|beglichen|begleichen)\\b"],
-  crypto:["\\b(bitcoin|krypto|btc)[- ]?(automat|automaten|geldautomat\\w*|atm)\\b","\\b(investieren|einzahlen|uberweisen|senden|schicken|kaufen|zahlen|bezahlen|einzahlung|zahle|schick)\\b"+DG+"{0,40}\\b(bitcoin|btc|krypto\\w*|usdt|tether|ethereum)\\b","\\b(bitcoin|krypto|usdt)[- ]?(adresse|wallet)\\b"],
-  wire:["\\b(bote|botin|kurier|abholer|kollege|kollegin|beamter|beamtin|mitarbeiter|mitarbeiterin)\\b"+DG+"{0,40}\\b(holt|abholen|abholt|vorbei)\\b"+DG+"{0,40}\\b(geld|bargeld|gold|schmuck|umschlag|ersparnisse)\\b|\\b(holt|holen)\\b"+DG+"{0,15}\\b(das |ihr |ihre )?(bargeld|gold|schmuck)\\b"+DG+"{0,40}\\bab\\b","\\b(bargeld|geld) (abheben|holen)\\b"+DG+"{0,40}\\b(ubergeben|abgeholt|bote|kurier)\\b","\\b(per post|im umschlag|in einem umschlag)\\b"+DG+"{0,30}\\b(bargeld|geld) (schicken|senden)\\b"],
-  threat:["\\b(haftbefehl|festnahme|verhaftung|pfandung|zwangsvollstreckung|strafanzeige|kontopfandung)\\b","\\b(ihr|ihre|ihren|ihrem|dein|deine)\\b"+DG+"{0,5}\\b(konto|karte|zugang|online-?banking|banking|anschluss|vertrag|steuer-?id|account|nummer|kundenkonto|mitgliedschaft)\\b"+DG+"{0,40}\\b(gesperrt|sperren|eingeschrankt|deaktiviert|gekundigt|eingefroren|abgeschaltet|stillgelegt|ausgesetzt|geloscht|blockiert)\\b","\\b(sperren|deaktivieren|kundigen|schliessen|schließen|loschen) wir (ihr\\w* |den |die |das )?(konto|karte|zugang|account|online-?banking)\\b"],
-  delivery:["\\b(paket|sendung|lieferung|bestellung|packchen|zustellung)\\w*\\b"+DG+"{0,60}\\b(nicht zugestellt|nicht zustellen|nicht zustellbar|konnte nicht|kann nicht|liegt (im|in unserem) (lager|depot|verteilzentrum)|wird (an den absender )?zuruck(geschickt|gesendet)|wird zuruck an|unvollstandig\\w*|adresse (ist )?(unvollstandig|falsch|fehlerhaft|ungultig)|zustellgebuhr\\w*|zollgebuhr\\w*|nachgebuhr\\w*|einfuhrabgabe\\w*|ausstehende?n? gebuhr\\w*|vernichtet|zuruckgehalten|angehalten|wartet auf (zustellung|zahlung|bestatigung))","\\b(zahlen|bezahlen|begleichen|uberweisen)\\b"+DG+"{0,30}\\b(zustellgebuhr|versandgebuhr|zollgebuhr|liefergebuhr|nachgebuhr|einfuhrabgabe|zustellungsgebuhr)\\w*","\\b(paket|sendung|packchen)\\w*\\b[^\\n]{0,100}\\b(zahlen|bezahlen|begleichen)\\b"+DG+"{0,30}\\b(gebuhr|zoll|einfuhr|versandkost)\\w*"],
-  toll:["\\b(maut\\w*|toll collect|vignette|autobahngebuhr\\w*|ez ?pass|e-?zpass|sunpass)\\b"+DG+"{0,40}\\b(offen|unbezahlt|ausstehend|nicht bezahlt|uberfallig|strafe|bu(ss|ß)geld|mahnung|nachzahlung)"],
-  ticket:["\\b(bu(ss|ß)geld|strafzettel|knollchen|verwarnungsgeld|parkversto(ss|ß)|geschwindigkeitsversto(ss|ß))\\w*"+DG+"{0,50}\\b(zahlen|bezahlen|offen|unbezahlt|fallig|uberfallig|frist|fuhrerschein)","\\bfuhrerschein\\w*\\b"+DG+"{0,30}\\b(entzogen|entzug|gesperrt|eingezogen|ausgesetzt)\\b"],
-  prize:["\\bsie haben\\b"+DG+"{0,40}\\bgewonnen\\b","\\b(herzlichen )?gluckwunsch\\w*\\b"+DG+"{0,60}\\b(gewonnen|gewinner|gewinnerin|ausgewahlt|ausgelost|preis|hauptgewinn)\\b","\\bals (gewinner|gewinnerin) (ausgewahlt|ausgelost|gezogen)\\b","\\b(lotterie|gewinnspiel|verlosung|lotto)\\b"+DG+"{0,40}\\b(gewonnen|gewinner|gewinnerin|ausgewahlt)\\b"],
-  fee:["\\b(zahlen|bezahlen|uberweisen|begleichen)\\b"+DG+"{0,30}\\b(gebuhr|bearbeitungsgebuhr|vorab|vorher|versandkosten|steuer|steuern|versicherung|kaution|provision)\\w*\\b"+DG+"{0,40}\\b(erhalten|auszahl\\w*|freischalt\\w*|gewinn\\w*|kredit|darlehen|freigabe|bearbeitung|lieferung|versand)\\b","\\b(um|fur die|fur den) (ihren?|deinen?|die|den) (gewinn|preis|kredit|auszahlung|erstattung)\\w*\\b"+DG+"{0,40}\\b(zahlen|gebuhr|bezahlen|uberweisen)\\b","\\b(vorab|vorher|zuerst)\\b"+DG+"{0,20}\\b(eine )?(bearbeitungsgebuhr|gebuhr)\\w*","\\b(brauche|benotige)\\b"+DG+"{0,20}\\bgeld\\b"+DG+"{0,30}\\b(zoll\\w*|gebuhr\\w*|flugticket\\w*|krankenhaus\\w*|visum)"],
-  family:["\\b(mama|papa|mami|papi|oma|opa|omi|opi|mutti|vati)\\b[, !]+(ich bin('?s| es)|das ist meine neue (nummer|handynummer))\\b","\\b(ich hatte einen unfall|ich habe einen unfall (gebaut|verursacht)|ich bin (bei der polizei|im gefangnis|im krankenhaus|verhaftet|festgenommen worden|festgenommen)|die polizei hat mich|ich stecke in (schwierigkeiten|der klemme))\\b[^\\n]{0,100}(\\bgeld\\b|\\bkaution\\b|\\banwalt\\b|\\buberweis\\w*|\\beuro\\b|€)"],
-  newnum:["\\b(das ist|hier ist) meine neue (nummer|handynummer)\\b|\\bmeine neue (nummer|handynummer)\\b|\\bneue handynummer\\b","\\b(mein|das) handy (ist|war) (kaputt|kaputtgegangen|ins wasser gefallen|weg|verloren|gestohlen|defekt)\\b","\\b(die )?alte (nummer|handynummer) (kannst du|konnt ihr|bitte) (loschen|vergessen)\\b"],
-  invest:["\\d+([.,]\\d+)? ?%"+DG+"{0,20}\\b(pro|am|je|jeden|in der|jede) (tag|woche|monat)\\b","\\bgarantiert\\w* (rendite|gewinn\\w*|ertrag|ertrage|zinsen|profit)\\b|\\b(rendite|gewinn\\w*|profit)\\b"+DG+"{0,15}\\bgarantiert\\b","\\b(ohne|kein|null) risiko\\b|\\brisikolos\\w*","\\b(trading|krypto|investment|anlage|investitions)[- ]?(plattform|gruppe|signal\\w*)\\b","\\bki[- ]?(trading|handel|bot)\\b","\\b(verdienen|verdient|verdienst|verdiene)\\b"+DG+"{0,50}\\d[\\d.,]* ?(€|euro\\b)"+DG+"{0,10}\\b(im|pro|jeden|am) (monat|tag|woche)\\b"],
-  job:["\\b(produkte|videos|bewertungen|beitrage|hotels|apps)\\b"+DG+"{0,15}\\b(bewerten|liken|anschauen|testen)\\b"+DG+"{0,80}(€|\\beuro\\b|\\bverdien\\w*|\\bbezahlt\\b|\\bprovision\\b)","\\b(verdienen|verdiene|verdient|verdienst)\\b"+DG+"{0,20}\\d+"+DG+"{0,15}\\b(am tag|pro tag|pro stunde|taglich|pro woche|in der woche|pro aufgabe)\\b","\\d+ ?\\$? ?(bis|-) ?\\d+ ?(€|euro\\b|\\$)"+DG+"{0,5}\\b(pro|am|je) (tag|stunde)\\b"+DG+"{0,60}","\\b(nebenjob|heimarbeit|minijob|job von zu hause|arbeit von zu hause)\\b"+DG+"{0,80}(€|\\bkeine erfahrung\\b|\\bam tag\\b|\\bpro tag\\b|\\bwhatsapp\\b|\\btelegram\\b)"],
-  recovery:["\\b(zuruckholen|zuruckzuholen|zuruckzubekommen|zuruckbekommen|wiederbeschaffen|wiederbeschaffung|ruckforderung)\\b"+DG+"{0,40}\\b(verlorene?n?|gestohlene?n?|betrogene?n?|investition\\w*)\\b","\\b(verlorene?s?n?|gestohlene?s?n?) (geld|gelder|vermogen|investitionen|kryptowahrung\\w*)\\b"+DG+"{0,40}\\b(zuruck\\w*|wieder\\w*)"],
-  overpay:["\\b(zu viel|versehentlich|aus versehen|irrtumlich)\\b"+DG+"{0,40}\\b(uberwiesen|gezahlt|bezahlt|geschickt|uberwies)\\b[^\\n]{0,80}\\b(zuruck|zuruckuberweisen|zuruckschicken|zuruckzahlen|erstatten)\\w*"],
-  tech:["\\b(virus|viren|schadsoftware|malware|trojaner)\\b"+DG+"{0,40}\\b(computer|rechner|pc|gerat|laptop|infiziert|gefunden|entdeckt)\\b","\\b(ihr|ihren|dein|deinen) ([a-z]+-)?(computer|rechner|pc|gerat|laptop)\\b"+DG+"{0,30}\\b(infiziert|gehackt|gesperrt|blockiert)\\b","\\b(microsoft|windows|apple)[- ]?(support|kundendienst|techniker|warnung|sicherheitswarnung)\\b","\\bschalten sie (ihn|ihren computer|das gerat|den computer|den rechner|ihr gerat) nicht aus\\b"],
-  remote:["\\b(anydesk|teamviewer|ultraviewer|rustdesk|quick ?support)\\b","\\b(fernzugriff|fernwartung|fernsteuerung)\\w*\\b"+DG+"{0,40}\\b(installieren|erlauben|zulassen|gewahren|einrichten)\\b"],
-  p2p:["\\b(zahle|zahlen|bezahle|bezahlen|schicke|schicken|sende|senden|uberweise|uberweisen|schick)\\b"+DG+"{0,30}\\b(paypal|zelle|venmo|cash ?app)\\b"+DG+"{0,15}\\b(freunde|friends|familie)\\b","\\bpaypal (freunde|friends)\\b"],
-  fraud:["\\b(ungewohnlich\\w*|verdachtig\\w*|unbefugt\\w*|betrugerisch\\w*|unautorisiert\\w*|auffallig\\w*) (aktivitat\\w*|transaktion\\w*|zahlung\\w*|kauf\\w*|einkauf\\w*|bestellung\\w*|anmeldung\\w*|zugriff\\w*|abbuchung\\w*|kontobewegung\\w*|nutzung|login\\w*|anmeldeversuch\\w*)"],
-  notmine:["\\bwenn (sie|du) (das|dies|diese (zahlung|bestellung|transaktion|anmeldung))? ?nicht (waren|warst|veranlasst|autorisiert|bestellt|getatigt|selbst)\\b","\\bfalls (sie|du) (diese (zahlung|bestellung|transaktion|anmeldung) )?nicht (veranlasst|autorisiert|getatigt)\\b"],
-  verify:["\\b(bitte|mussen|musst)\\b"+DG+"{0,30}\\b(bestatigen|verifizieren|aktualisieren|uberprufen|freischalten|legitimieren|reaktivieren)\\b","\\b(bestatigen|verifizieren|aktualisieren) sie (ihre|ihr|ihren) (identitat|konto|daten|zugang|angaben|zahlungsdaten|zahlungsmethode|kundendaten)\\b","\\bverifizieren sie sich\\b|\\bidentitat (bestatigen|verifizieren)\\b"],
-  secrecy:["\\b(sag|sage|sagen sie|erzahl|erzahle|erzahlen sie)\\b"+DG+"{0,15}\\b(niemandem|keinem|keiner)\\b","\\b(sag|sagen sie|erzahl|erzahlen sie)\\b"+DG+"{0,15}\\b(mama|papa|der familie|deiner familie|ihrer familie|der bank|ihrer bank|deiner bank)\\b"+DG+"{0,10}\\bnichts\\b","\\b(bleibt|bleibe|behalt|behalte|behalten sie) (das |es )?(unter uns|geheim|fur sich|fur dich)\\b","\\b(niemand|keiner) darf (davon|das) (wissen|erfahren)\\b"],
-  relief:["\\b(staatliche\\w*|soforthilfe|zuschuss|forderung|entlastung\\w*|hilfszahlung\\w*)\\b"+DG+"{0,40}\\b(anspruch|berechtigt|genehmigt)\\b"],
-  romance:["\\b(soldat|soldatin|arzt|arztin|ingenieur|ingenieurin|offizier)\\b"+DG+"{0,40}\\b(olplattform|im ausland|im einsatz|un-mission|uno|vereinten nationen|syrien|afghanistan|jemen|irak)\\b","\\b(kann|konnen) (leider )?(keinen|kein|keine) (videoanrufe?|videochats?|videotelefonate?|video)\\b"],
-  utility:["\\b(rechnung|zahlung|betrag|stromrechnung|gasrechnung)\\w*\\b[^\\n]{0,100}\\b(abgeschaltet|abschalten|abgestellt|sperrung|gesperrt)\\b","\\b(abgeschaltet|abgestellt|sperrung)\\b"+DG+"{0,80}\\b(zahlung|zahlen|bezahlen)\\b"],
-  taxref:["\\b(ruckerstattung|erstattung|steuererstattung|ruckzahlung)\\b[^\\n]{0,80}\\b(bestatigen|angeben|eingeben|aktualisieren|hinterlegen)\\b"+DG+"{0,20}\\b(bankverbindung|bankdaten|iban|kontodaten|kartendaten)\\b","\\b(steuer(ruck)?erstattung|erstattung (vom|des) finanzamt\\w*)\\b"+DG+"{0,60}\\b(anspruch|formular|ausfullen|beantragen|bestatigen|link|klicken|wartet|bereit|verfugbar)\\b","\\banspruch auf (eine |ihre )?steuer(ruck)?erstattung\\b"],
-  loan:["\\b(kredit|darlehen|sofortkredit)\\b"+DG+"{0,30}\\b(genehmigt|bewilligt|zugesagt)\\b"],
-  points:["\\b(punkte|payback-?punkte|meilen|pramien|bonuspunkte)\\b"+DG+"{0,30}\\b(verfallen|laufen ab|ablaufen)\\b"],
-  qr:["\\b(scannen sie|scanne|scannen) (den |diesen )?qr"],
-  boss:["\\bich bin (gerade |noch )?(in einer|im) (besprechung|meeting|termin|konferenz|sitzung)\\b"+DG+"{0,80}\\b(kauf\\w*|karten|gefallen|besorg\\w*)\\b","\\b(kauf\\w*|besorg\\w*)\\b[^\\n]{0,100}\\bich bin (gerade |noch )?(in einer|im) (besprechung|meeting|konferenz|sitzung)\\b","\\b(kannst du|konnen sie) mir (einen |kurz einen )?(kleinen )?gefallen tun\\b"],
-  sext:["\\bich habe (ihr|ihren|dein|deinen) (gerat|computer|handy|webcam|kamera|konto|e-?mail\\w*)\\b"+DG+"{0,20}\\b(gehackt|infiziert|ubernommen)\\b","\\b(intime|peinliche|kompromittierende) (videos?|aufnahmen|fotos|bilder)\\b[^\\n]{0,80}\\b(kontakte|veroffentlich\\w*|verschick\\w*|bitcoin|zahlen)\\b","\\bvideo von (ihnen|dir) (aufgenommen|gemacht)\\b"],
-  rental:["\\b(ich|wir) (wohne|wohnen|lebe|leben|bin|sind|arbeite|arbeiten) (derzeit |gerade |zurzeit |leider )?im ausland\\b[^\\n]{0,100}\\b(schlussel|kaution|besichtigung|zeigen|wohnung|miete)\\b","\\bschlussel (per|mit der) post\\b"],
-  pet:["\\b(welpe|welpen|katzchen|kitten)\\w*\\b[^\\n]{0,100}\\b(transport\\w*|versand\\w*|versicherung|impfung\\w*)\\b[^\\n]{0,60}(€|\\beuro\\b|\\bzahl\\w*|\\buberweis\\w*)"],
-  onlypay:["\\b(nur|ausschlie(ss|ß)lich) (per |uber |mit |via |in )?(paypal freunde|paysafe\\w*|bitcoin|krypto|gutscheinkarten|geschenkkarten|western union|apple-?karten)\\b","\\b(kann|konnen) nur (mit|per|in) (paysafe\\w*|bitcoin|krypto|gutscheinkarten|geschenkkarten|apple-?karten)\\b"],
-  buyer:["\\b(zahle|bezahle|uberweise|gebe) (ihnen|dir) (gerne )?mehr als\\b","\\b(ich schicke|ich sende|ich beauftrage|ich organisiere) (ihnen |dir )?(einen |eine )?(kurier|spedition|boten|fahrer|transportfirma|link)\\b","\\b(kurier|spedition|bote)\\b"+DG+"{0,20}\\b(holt|abholen|abholt)\\b"+DG+"{0,30}\\b(artikel|ware)\\b","\\b(sicher bezahlen|sicheres bezahlen|zahlung (ist )?(eingegangen|erhalten))\\b[^\\n]{0,80}\\b(bestatigen|empfang|kartendaten|freigeben|link)\\b","\\b(kann|konnen) (leider )?nicht (personlich|selbst) (kommen|vorbeikommen|abholen)\\b"],
-  payroll:["\\b(andern|aktualisieren|anpassen|andern sie)\\b"+DG+"{0,30}\\b(bankverbindung|kontoverbindung|iban|gehaltskonto|lohnkonto)\\b"],
-  charity:["\\b(spende|spenden|spendenaufruf)\\b"+DG+"{0,40}\\b(paypal freunde|bitcoin|krypto|gutscheinkarten|geschenkkarten|paysafe\\w*)\\b"],
-  urgent:["\\b(sofort|umgehend|unverzuglich|dringend|letzte (mahnung|warnung|chance|erinnerung)|heute noch|noch heute|schnellstmoglich|so schnell wie moglich)\\b","\\b(innerhalb (von )?|in )\\d+ ?(stunden|std|minuten|min)\\b"],
-  app:["\\b(schreib|schreiben sie|schreibt|kontaktier\\w*|melde dich|melden sie sich|fug\\w*|hinzufugen|wechseln wir|lass uns|uns)\\b"+DG+"{0,30}\\b(whatsapp|telegram|signal|wechat)\\b"],
-  stranger:["\\b(falsche nummer|falsch verbunden|verwahlt|an die falsche nummer)\\b","\\bich habe (ihr|dein) (profil|foto)\\b","\\b(erinnern sie sich|erinnerst du dich) an mich\\b"],
-  generic:["\\b(sehr geehrte|lieber|liebe|geschatzte?r?) (kundin|kunde|kunden|nutzer|nutzerin|mitglied|kontoinhaber\\w*)\\b"],
-  click:["\\b(klicken|tippen|klick|tipp)\\b"+DG+"{0,15}\\b(link|hier|button|schaltflache)\\b","\\b(klicken sie|tippen sie) (auf|hier)\\b","\\b(hier|unter folgendem link|uber den link|uber diesen link|link unten)\\b"+DG+"{0,15}\\b(bestatigen|aktualisieren|bezahlen|zahlen|ansehen|anmelden|einloggen)\\b"],
-  call:["\\b(rufen sie|ruf|rufen|kontaktieren sie|wahlen sie|anrufen)\\b"+DG+"{0,40}("+DNUM+"|"+ANUM+")"],
-  sellerpay:["\\b(vorkasse|vorab|im voraus|zuerst)\\b"+DG+"{0,40}\\b(uberweisen|uberweisung|bezahlen|zahlen)\\b"+DG+"{0,40}\\b(dann|danach)\\b"+DG+"{0,20}\\b(schicke|sende|versende|verschicke)\\b"],
-  taskpay:["\\b(provision|verdienst|auszahlung|gewinn)\\w*\\b[^\\n]{0,80}\\b(usdt|tether)\\b","\\b(um|zum)\\b"+DG+"{0,30}\\b(provision|verdienst|guthaben|gewinne?|auszahlung)\\w*\\b"+DG+"{0,60}\\b(aufladen|einzahlen|einzahlung|aufzuladen|einzuzahlen)\\b","\\b(aufladen|einzahlen|aufzuladen|einzuzahlen)\\b"+DG+"{0,60}\\b(aufgaben|auftrage|freischalten|auszahlen|abheben)\\b"],
-  jobmule:["\\b(job|stelle|arbeit|verdienst|gehalt|pro paket|bezahlung)\\b[^\\n]{0,100}\\b(pakete|sendungen)\\b"+DG+"{0,40}\\b(annehmen|empfangen|weiterleiten|umpacken|weiterversenden)\\b"],
-  shopsale:["\\b(raumungsverkauf|ausverkauf|geschaftsaufgabe|wir schlie(ss|ß)en|alles muss raus)\\b[^\\n]{0,120}?"+PCT+"|\\b"+PCT+" (rabatt )?auf alles\\b"],
-  shoppay:["\\b(zahlung|bezahlen|zahlen)\\b"+DG+"{0,30}\\b(uberweisung|vorkasse|paypal freunde|bitcoin|krypto|gutscheinkarten)\\b"+DG+"{0,40}(\\brabatt\\b|\\bextra\\b|\\bzusatzlich\\b|\\d+ ?%)"]
+  safeacct:["\0","\0","\0","\0"],
+  official:["\0","\0","\0"],
+  secret:["\0","\0","\0","\0","\0","\0"],
+  gift:["\0","\0","\0","\0"],
+  crypto:["\0","\0","\0"],
+  wire:["\0","\0","\0"],
+  threat:["\0","\0","\0"],
+  delivery:["\0","\0","\0"],
+  toll:["\0"],
+  ticket:["\0","\0"],
+  prize:["\0","\0","\0","\0"],
+  fee:["\0","\0","\0","\0"],
+  family:["\0","\0"],
+  newnum:["\0","\0","\0"],
+  invest:["\0","\0","\0","\0","\0","\0"],
+  job:["\0","\0","\0","\0"],
+  recovery:["\0","\0"],
+  overpay:["\0"],
+  tech:["\0","\0","\0","\0"],
+  remote:["\0","\0"],
+  p2p:["\0","\0"],
+  fraud:["\0"],
+  notmine:["\0","\0"],
+  verify:["\0","\0","\0"],
+  secrecy:["\0","\0","\0","\0"],
+  relief:["\0"],
+  romance:["\0","\0"],
+  utility:["\0","\0"],
+  taxref:["\0","\0","\0"],
+  loan:["\0"],
+  points:["\0"],
+  qr:["\0"],
+  boss:["\0","\0","\0"],
+  sext:["\0","\0","\0"],
+  rental:["\0","\0"],
+  pet:["\0"],
+  onlypay:["\0","\0"],
+  buyer:["\0","\0","\0","\0","\0"],
+  payroll:["\0"],
+  charity:["\0"],
+  urgent:["\0","\0"],
+  app:["\0"],
+  stranger:["\0","\0","\0"],
+  generic:["\0"],
+  click:["\0","\0","\0"],
+  call:["\0"],
+  sellerpay:["\0"],
+  taskpay:["\0","\0","\0"],
+  jobmule:["\0"],
+  shopsale:["\0"],
+  shoppay:["\0"]
  };
  XRE.ja = {
-  safeacct:["(安全な|保護|別の|新しい|専用の)口座"+JG+"{0,20}(移|振り?込|送金|預け)","(預金|貯金|お金|資産|財産)"+JG+"{0,20}(守る|保護する|安全にする)ため"],
-  official:["(警察|警視庁|検察|検察庁|金融庁|国税庁|税務署|総務省|厚生労働省|裁判所|大使館|領事館|入国管理局|出入国在留管理庁)"+JG+"{0,60}(事件|犯罪|捜査|逮捕|容疑|関与|マネーロンダリング|資金洗浄|差し押さえ|詐欺グループ|犯人)","(こちら|私は)"+JG+"{0,5}(警察|警視庁|検察|刑事|捜査二課|金融庁)(の|です)"],
-  secret:["(本物の人|実在する人|実在の人|人間であること|ロボットではない|ロボットでない)"+JG+"{0,10}確認[^\\n]{0,60}(コード|番号)","(暗証番号|パスワード|認証コード|確認コード|ワンタイムパスワード|セキュリティコード|カード番号|カード情報|口座番号|ログイン情報)"+JG+"{0,15}((教えて|入力して|送って|送信して|伝えて|知らせて|返信して|読み上げて)(ください|下さい|いただ|頂)|お知らせ(くださ|下さ)|ご入力|ご回答|ご返信)"],
-  gift:["(ギフトカード|ギフト券|プリペイドカード|iTunesカード|Google ?Playカード|アップルカード|Appleギフトカード)[^\\n]{0,60}(裏の)?(番号|コード)[^\\n]{0,20}(写真|送って|教えて)","(ギフトカード|ギフト券|プリペイドカード|電子マネー|iTunesカード|Google ?Playカード|アップルカード|WebMoney|ウェブマネー|ビットキャッシュ)"+JG+"{0,40}(番号|コード|写真)"+JG+"{0,15}(教えて|送って|知らせて|お知らせ|写真)","(コンビニ)"+JG+"{0,30}(ギフトカード|電子マネー|プリペイド)"+JG+"{0,20}(購入|買って)","(ギフトカード|電子マネー|プリペイドカード)"+JG+"{0,20}(購入して|買って)"+JG+"{0,40}(番号|コード)"],
-  crypto:["(ビットコイン|暗号資産|仮想通貨)"+JG+"{0,5}(ATM|ＡＴＭ)","(ビットコイン|暗号資産|仮想通貨|USDT|テザー)"+JG+"{0,30}(で支払|で払|送金して|入金して|購入して|で送)"],
-  wire:["(現金|キャッシュカード|通帳)"+JG+"{0,30}(取りに|受け取りに|回収に)(伺|行|来|参)","(レターパック|宅配便|封筒)"+JG+"{0,20}(現金|お金)"+JG+"{0,10}(送って|入れて)","(現金|お金)"+JG+"{0,15}(レターパック|宅配便)で"],
-  threat:["(未納|未払い|滞納|延滞)[^\\n]{0,60}(裁判|訴訟|法的(手続|措置)|差し押さえ|差押)","(法的措置|強制執行|差し押さえ|差押え|逮捕状|財産を差し押)","(アカウント|口座|カード|回線|電話番号)"+JG+"{0,15}(停止|凍結|ロック|削除|制限|利用停止)(しました|されました|します|いたします|されます|となります|になります)"],
-  delivery:["(お荷物|荷物|配達|配送|お届け)"+JG+"{0,40}(不在のため|不在の為|ご不在|持ち帰|宛先不明|住所(に)?不備|住所が不明|保管中|再配達(の)?手続|再配達手数料|関税)","(不在通知|不在連絡)","再配達"+JG+"{0,20}(こちら|下記|URL|リンク)","(お荷物|荷物|お届け|配送)"+JG+"{0,30}(お支払い|支払い|送料)"+JG+"{0,10}(が確認できて(い)?ません|が未完了|が完了していません|未払い|未納)"],
-  toll:["(ETC|ＥＴＣ|高速(道路)?料金|有料道路|通行料金?)"+JG+"{0,30}(未払|未納|無効|停止|延滞)","(未払い?|未納|滞納)の(ETC|ＥＴＣ|通行料金?|高速(道路)?料金|有料道路(の)?料金)"],
-  ticket:["(交通違反|反則金|駐車違反)"+JG+"{0,30}(支払|未納|期限)"],
-  prize:["(当選|ご当選)[^\\n]{0,80}(受け取|手数料|送料|賞金|振込|口座)","(当選のお知らせ)"+JG+"{0,30}(当選|万円|プレゼント)","抽選で"+JG+"{0,30}(万円|プレゼント|賞品)","(おめでとうございます)"+JG+"{0,40}(当選|賞金|景品|選ばれ)"],
-  fee:["(手数料|保証金|送料|税金|関税|登録料|解約料)"+JG+"{0,20}(の支払|を支払|をお?振り?込|を入金|をチャージ|が必要)","(受け取|受取|引き出|出金)"+JG+"{0,15}(には|ために|するには)"+JG+"{0,30}(手数料|税金|保証金|入金|支払)"],
-  family:["(母さん|お母さん|おかあさん|かあさん|父さん|お父さん|おとうさん|おばあちゃん|おじいちゃん|ばあちゃん|じいちゃん)[、,！!？?]?\\s*(俺|オレ|おれ|僕|ぼく|わたし|私)(だけど|だよ|です)","(会社のお金|使い込|(書類|カバン|かばん|鞄|小切手)を?(なくし|無くし|失くし|紛失|落と)|示談金|小切手|事故を起こし|痴漢|借金)[^\\n]{0,80}(必要|万円|振り?込|払)"],
-  newnum:["(携帯|スマホ|電話)"+JG+"{0,10}(変わった|変えた|なくした|無くした|落とした|壊れた|壊れて|水没)","(新しい番号|番号が変わ)"],
-  invest:["(月利|日利|週利|年利)"+JG+"{0,5}[0-9０-９]+","(元本保証|必ず儲か|絶対に儲か|確実に儲か|損はさせない|リスクなし|ノーリスク|高配当保証|必ず利益)","(投資グループ|投資サークル|投資コミュニティ|投資の先生|株の先生)","(投資|暗号資産|仮想通貨|FX)"+JG+"{0,40}(毎日|毎週|毎月|確実に|簡単に)(の)?(利益|儲)","(叔父|おじ|叔母|おば|先生|いとこ)(が|は)"+JG+"{0,5}投資の(専門家|プロ)"],
-  job:["(1日|一日|日給|月収|日収)"+JG+"{0,10}[0-9０-９,]+"+JG+"{0,5}(万円|円|ドル|＄)"+JG+"{0,20}(稼|簡単|可能|以上)","(スマホ|在宅|副業)"+JG+"{0,40}(簡単|稼げ|高収入|誰でも)","(いいね|フォロー|レビュー|評価)(を押す|をする|する)だけ"],
-  recovery:["(被害金|失ったお金|騙し取られた|だまし取られた|詐欺被害)"+JG+"{0,30}(取り戻|返金|回収)"],
-  overpay:["(誤って|間違えて|多く)"+JG+"{0,20}(振り込|送金|入金)[^\\n]{0,60}(返金|返して|振り込んで)"],
-  tech:["(ウイルス|ウィルス|マルウェア|トロイの木馬)"+JG+"{0,20}(感染|検出|発見)","(マイクロソフト|Microsoft|ウィンドウズ|Windows|アップル|Apple)"+JG+"{0,10}(サポート|セキュリティ警告|警告)","電源を切ら(ず|ないで)"],
-  remote:["(anydesk|teamviewer|ultraviewer|quick ?support)","(遠隔操作|リモート操作|リモートサポート)"+JG+"{0,30}(アプリ|ソフト|インストール|許可)"],
-  fraud:["(不正利用|不正アクセス|不審な(ログイン|アクセス|取引)|第三者による(ログイン|アクセス|不正))"],
-  notmine:["(お心当たりがない場合|心当たりのない場合|身に覚えのない|ご本人のご利用でない場合)"],
-  verify:["(本人確認|ご本人確認|お客様情報の(更新|再登録|確認)|情報の(更新|再登録)|再登録|ログインして(ください|手続き)|ログインし、)","(情報|カード情報|お支払い情報|アカウント情報|登録情報)を?(再確認|更新|再入力)して(ください|下さい)"],
-  secrecy:["(誰にも|だれにも|家族にも|家族には|銀行には|銀行にも)"+JG+"{0,10}(言わないで|話さないで|内緒|秘密|相談しないで)"],
-  relief:["(給付金|補助金|助成金|支援金)"+JG+"{0,30}(受け取|対象|支給)"],
-  romance:["(軍人|医師|医者|エンジニア|兵士)"+JG+"{0,30}(海外|国連|戦地|派遣|石油)","(ビデオ通話|テレビ電話)"+JG+"{0,10}(できません|できない)"],
-  utility:["(電気|ガス|水道)(料金)?"+JG+"{0,30}(停止|止め)"+JG+"{0,30}(支払|払)","(料金|未払|未納)"+JG+"{0,40}(停止|止め)","(お支払い|支払い)がない場合"+JG+"{0,30}(停止|止め)"],
-  taxref:["(還付|払い戻し|払戻)[^\\n]{0,100}(ATM|ＡＴＭ)","(ATM|ＡＴＭ)"+JG+"{0,30}(還付|払い戻し)"],
-  loan:["(融資|ローン)"+JG+"{0,20}(審査通過|承認|可決)"],
-  points:["ポイント"+JG+"{0,20}(失効|期限切れ)"],
-  qr:["QRコード"+JG+"{0,10}(読み取|スキャン)"],
-  boss:["(会議中|打ち合わせ中)[^\\n]{0,60}(買って|購入|ギフトカード)","(買って|購入して|ギフトカード)[^\\n]{0,60}(会議中|打ち合わせ中)"],
-  sext:["(デバイス|パソコン|スマホ|カメラ|アカウント)"+JG+"{0,10}(ハッキング|乗っ取)","(恥ずかしい|わいせつな|アダルト)"+JG+"{0,10}(動画|映像|写真)"],
-  rental:["(海外にいる|海外在住|海外に住んで)[^\\n]{0,80}(鍵|内見|部屋|敷金|家賃)"],
-  pet:["(子犬|子猫)[^\\n]{0,60}(輸送費|送料|ワクチン代|保険料)"],
-  onlypay:["(ギフトカード|電子マネー|ビットコイン|暗号資産)(のみ|だけ|でしか)"],
-  payroll:["(給与|給料)"+JG+"{0,20}(振込先|口座)"+JG+"{0,15}(変更|更新)"],
-  charity:["(寄付|募金)"+JG+"{0,30}(ギフトカード|ビットコイン|暗号資産|電子マネー)"],
-  urgent:["(至急|今すぐ|ただちに|直ちに|本日中|今日中|期限切れ|最終通知|最終警告|緊急)","すぐに"+JG+"{0,25}(お電話|ご連絡|お支払い)(ください|下さい)","[0-9０-９]+(時間|分)以内"],
-  app:["(LINE|ライン|WhatsApp|テレグラム|Telegram)"+JG+"{0,15}(で連絡|に追加|を追加|で話|に移|でやり取り|に招待|のグループ|グループに)"],
-  stranger:["(間違えて送|送り間違|突然のメッセージ失礼|突然のご連絡失礼|宛先を間違え|間違えてしまいました)"],
-  generic:["(お客様各位|会員様各位|ご利用者様|お客さま|お客様)"],
-  click:["(下記|以下|こちら)(の)?(URL|リンク|ＵＲＬ)?(より|から)","(URL|リンク)を(クリック|タップ)","タップして"],
-  call:["(電話|お電話|ご連絡|連絡|問い?合わ?せ|問合せ)"+JG+"{0,20}"+JNUM,JNUM+JG+"{0,10}(まで|へ|に)(お電話|電話|ご連絡|連絡)","(窓口|サポート|担当者?|センター|事務局)"+JG+"{0,5}"+ANUM+JG+"{0,5}(まで|へ|に)(お電話|ご連絡)"],
-  taskpay:["(タスク|報酬|出金|引き出)"+JG+"{0,30}(チャージ|入金|保証金)"+JG+"{0,20}(して|が必要|してください)","(出金|引き出)"+JG+"{0,20}(先に|まず)"+JG+"{0,30}(入金|支払|チャージ)","(先に|まず)"+JG+"{0,30}(入金|チャージ)"+JG+"{0,30}(出金|引き出|報酬)"],
-  sellerpay:["(先に|前払い|先払い)"+JG+"{0,20}(振り込|送金|支払)"+JG+"{0,40}(発送|送り|お送り)"],
-  shopsale:["(閉店|店じまい|在庫一掃)"+JG+"{0,60}"+PCT+"|全品"+JG+"{0,5}"+PCT+"(オフ|OFF|引き)?|(閉店|在庫一掃)"+JG+"{0,40}([1-3])割"],
-  buyer:["(提示価格|希望価格|出品価格|販売価格|言い値)(より|以上に?)(多く|高く|上乗せして)"+JG+"{0,5}(払|支払|お支払)","(引っ越し業者|運送業者|配送業者|業者|代理人|知人)(に|が)"+JG+"{0,10}(取りに|引き取りに|受け取りに)(行かせ|来させ|伺わせ|行ってもら|来てもら)"]
+  safeacct:["\0","\0"],
+  official:["\0","\0"],
+  secret:["\0","\0"],
+  gift:["\0","\0","\0","\0"],
+  crypto:["\0","\0"],
+  wire:["\0","\0","\0"],
+  threat:["\0","\0","\0"],
+  delivery:["\0","\0","\0","\0"],
+  toll:["\0","\0"],
+  ticket:["\0"],
+  prize:["\0","\0","\0","\0"],
+  fee:["\0","\0"],
+  family:["\0","\0"],
+  newnum:["\0","\0"],
+  invest:["\0","\0","\0","\0","\0"],
+  job:["\0","\0","\0"],
+  recovery:["\0"],
+  overpay:["\0"],
+  tech:["\0","\0","\0"],
+  remote:["\0","\0"],
+  fraud:["\0"],
+  notmine:["\0"],
+  verify:["\0","\0"],
+  secrecy:["\0"],
+  relief:["\0"],
+  romance:["\0","\0"],
+  utility:["\0","\0","\0"],
+  taxref:["\0","\0"],
+  loan:["\0"],
+  points:["\0"],
+  qr:["\0"],
+  boss:["\0","\0"],
+  sext:["\0","\0"],
+  rental:["\0"],
+  pet:["\0"],
+  onlypay:["\0"],
+  payroll:["\0"],
+  charity:["\0"],
+  urgent:["\0","\0","\0"],
+  app:["\0"],
+  stranger:["\0"],
+  generic:["\0"],
+  click:["\0","\0","\0"],
+  call:["\0","\0","\0"],
+  taskpay:["\0","\0","\0"],
+  sellerpay:["\0"],
+  shopsale:["\0"],
+  buyer:["\0","\0"]
  };
  const done = new Set(); // each id's patterns go to the first rule with that id (taskpay has two)
  for (const r of RULES) {
@@ -4073,7 +4069,7 @@ function r13bSigns(c){
  const sp = m => [m.index, m.index + m[0].length];
  const neg = (s, m) => R12CNEG.test(s.slice(Math.max(0, m.index - 40), m.index));
  const one = (re, s) => { const m = all(re, s).filter(x => !neg(s, x)); return m.length ? m : null; };
- const risky = L.filter(R12CRISKY), card = R12CCARD.test(text);
+ const risky = L.filter(R12CRISKY), card = R12CCARD.test(text) || (R14ON && r14CardX(text)); // r14: the card's number in the other languages too
  const phones = r13bPhones(text), cb = [];
  // ---- callback: a pretext, and a number to call (or a reply, or a call to wait for)
  if (!card) {
@@ -4081,10 +4077,10 @@ function r13bSigns(c){
   if (ask) {
    const pre = one(R13BLEGAL, text) || one(R13BACCT, text) || (one(R13BCHG, text) && one(R13BCANCEL, text)) || (R13BCOMP.test(text) ? one(R13BTRAVEL, text) : null) ||
     (one(R13BWARR, text) && R13BWARR2.test(text) ? one(R13BWARR, text) : null);
-   if (pre) cb.push(...pre, ...ask, ...phones);
+   if (pre && !(R14ON && r14CbOk(text, L))) cb.push(...pre, ...ask, ...phones); // r14: not with the company's own channel or an ordinary reason, and no threat
   }
   const pp = phones.length ? one(R13BPAYPH, text) : null; if (pp && R13BNOW.test(text) && R13BODDFEE.test(text)) cb.push(...pp, ...phones);
-  const pc = one(R13BPRE, text); if (pc && R13BPRE2.test(text)) cb.push(...pc, ...all(R13BPRE2, text));
+  const pc = one(R13BPRE, text); if (pc && R13BPRE2.test(text) && !(R14ON && r14CbPreOk(text, pc))) cb.push(...pc, ...all(R13BPRE2, text));
   const rv = one(R13BREVIEW, text); if (rv && R13BREPLY.test(text) && R13BAVOID.test(text)) cb.push(...rv, ...all(R13BREPLY, text));
   for (const lg of ['es', 'pt', 'ru', 'tl', 'ja']) {
    if ((lg !== 'es' && !xon[lg]) || !phones.length) continue; const X = R13BCBX[lg], s = lg === 'ru' ? ruf(text) : lg === 'ja' ? text : ft;
@@ -4158,7 +4154,359 @@ function r13bWeights(c){
  }
 }
 // ---- end r13b ----
-const TR = {es:ES, vi:VI, zh:ZH, tl:TL, ko:KO, pt:PT, ru:RU, ar:AR, ht:HT, hi:HI, fr:FR, ...(R12D ? {de:DE, ja:JA} : {})};
+// ---- r14 ----
+// r14 (1): honest warnings. A notice that says "we will never ask you to pay by gift card", "never share your code", "we will
+// never call asking for ..." (or "if anyone asks you to ..., it's a scam", "gift cards can't be used to pay ...") names the
+// trick only to warn about it. The asking signs (R14NEGIDS) keep only the highlights that are not inside such a warning; a
+// sign left with none is dropped. This runs twice: right after the sign patterns (so the signs built on them see it) and
+// again before the score (for highlights added later). It reads the clause around each highlight in every language the
+// text is in (English always, plus the languages xlangs turned on, plus Spanish when the page is in Spanish or the text
+// reads Spanish): a "never / don't / no one" word before it in that clause (after it in Korean, Japanese and Hindi, and
+// also after it in German), with nothing in between that starts a new instruction ("..., but buy", "..., go and send",
+// "just", "if you don't ... ", "don't forget to ...").
+const R14NEGIDS = ['gift', 'wire', 'crypto', 'p2p', 'secret', 'remote', 'safeacct', 'onlypay', 'fee', 'verify', 'boss', 'click', 'call', 'codeask', 'payapp'];
+const R14CLB = /[.!?\n;:。！？؟।…]/;
+const r14plain = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd');
+const R14L = {
+ en: {
+  neg: /\b(?:never|not|nobody|no ?one|cannot|neither|nor|at no time|under no circumstances?|no (?:legitimate|legit|real|government|federal|state|bank|company|agency|business|court|official|police|irs|reputable|genuine|store|retailer|carrier|employer|honest|trustworthy)s?(?: \w+)?)\b|\b(?:don|doesn|didn|won|wouldn|can|couldn|shouldn|isn|aren|wasn|weren|haven|hasn|mustn)'?t\b/g,
+  hypo: /\b(?:(?:if|when|whenever)\s+(?:someone|anyone|anybody|somebody|a stranger|a caller|a scammer|a person|they|someone claiming[^,]{0,30}|you(?:'re| are) asked|you get a (?:call|text|message))|(?:anyone|anybody|someone|somebody|a caller|a person)\s+(?:who|that))\b[^,]{0,30}?\b(?:asks?|asking|tells?|telling|wants?|demands?|requests?|pressures?|pressuring|instructs?|insists?|urges?|calls?)\b|\b(?:scammers?|fraudsters?|criminals?|crooks?|imposters?|impostors?|con artists?|thieves|bad actors)\b[^,]{0,25}?\b(?:asks?|tells?|wants?|demands?|requests?|pressures?|instructs?|insists?|urges?|may|might|often|usually|will|try|tries|trick|push|convince|use)\b/g,
+  cond: /\b(?:if|unless|or|otherwise|else|until)\s+(?:\S+\s+){0,2}$/,
+  anti: /^\s*(?:be\s+)?(?:forget|hesitate|delay|wait|panic|worry|miss|fail|ignore|lose|hang up|mind|be (?:late|alarmed|afraid|scared|shy)|stop|leave|put (?:this|it) off)\b/,
+  turn: /\b(?:but|however|just|only|instead|except|unless|rather|now|so|then|therefore|yet|first|please|why|until|if|whether|what (?:they|it|the \w+|those) (?:are|is|were) for|the reason)\b/,
+  brk: /,|\band\b|&|\s[-–—]\s/,
+  verb: /^\s*(?:buy|purchase|get|go|pay|send|read|text|scratch|wire|transfer|move|withdraw|deposit|put|give|hand|take|use|call|reply|click|tap|visit|download|install|enter|share|tell|keep|bring|mail|load|pick|grab|head|run|need|must|have to|should|you(?:'ll| will| must| need| have| should)|i need|we need|let|make|act|confirm|verify|provide|submit|open|follow|drive|walk|meet)\b/,
+  or: /\b(?:or|nor)\b/,
+  post: /^[^,]{0,40}?\b(?:is|are|it'?s|that'?s)\s+(?:always |definitely |probably |likely |almost always |100% )?(?:an? )?(?:scam|scammer|fraud|fraudster|imposter|impostor|criminal|trick)s?\b|^[^,]{0,15}?\b(?:are|is) (?:never|not) (?:accepted|used|taken|requested|valid)\b/,
+  inspan: /\b(?:can ?not|can'?t|cannot|are not|aren'?t|is not|isn'?t|may not|must not|should not|will not|won'?t|never)\s+(?:be\s+)?(?:used|accepted|taken|valid)\b/,
+  max: 90
+ },
+ es: {
+  neg: /\b(?:nunca|jamas|no|ni|nadie|ningun[oa]?|tampoco|en ningun (?:caso|momento))\b/g,
+  hypo: /\b(?:si|cuando)\s+(?:alguien|una persona|un desconocido|le llaman|alguna persona|un estafador)\b[^,]{0,30}?\b(?:pide|piden|solicita|exige|dice|pidiera|pidiendo)\b|\b(?:estafadores?|delincuentes|criminales|impostores?)\b[^,]{0,30}?\b(?:piden|pedir|exigen|dicen|podrian|pueden|suelen)\b/g,
+  cond: /\b(?:si|a menos que|o|sino|de lo contrario)\s+(?:\S+\s+){0,2}$/,
+  anti: /^\s*(?:se |te |lo |la )?(?:olvide|olvides|olvidar|tarde|tardes|demore|demores|espere|esperes|cuelgue|cuelgues|dude|dudes|preocupe|preocupes|pierda|pierdas|ignore|ignores|deje de|dejes de|falte|asuste|asustes)\b/,
+  turn: /\b(?:pero|sino|solo|solamente|unicamente|excepto|salvo|ahora|entonces|asi que|mejor|en cambio|por favor|si|a menos que|porque|luego|despues)\b/,
+  brk: /,|\by\b|\be\b/,
+  verb: /^\s*(?:compre|compra|comprar|envie|envia|enviar|mande|manda|pague|paga|lea|lee|transfiera|transfiere|deposite|deposita|retire|retira|saque|saca|vaya|ve|llame|llama|deme|dame|digame|dime|ingrese|instale|descargue|use|usa|entregue|ponga|tome|haga|necesito|necesita|tiene que|debe|hay que|vaya)\b/,
+  or: /\b(?:o|ni|u)\b/,
+  max: 90
+ },
+ pt: {
+  neg: /\b(?:nunca|jamais|nao|nem|ninguem|nenhum[a]?|em hipotese alguma)\b/g,
+  hypo: /\b(?:se|quando)\s+(?:alguem|alguma pessoa|um desconhecido|um golpista)\b[^,]{0,30}?\b(?:pedir|pede|solicitar|exigir|disser)\b|\b(?:golpistas?|criminosos|fraudadores?)\b[^,]{0,30}?\b(?:pedem|exigem|dizem|podem|costumam)\b/g,
+  cond: /\b(?:se|caso|senao|ou)\s+(?:\S+\s+){0,2}$/,
+  anti: /^\s*(?:se |te )?(?:esqueca|esquece|demore|espere|desligue|desliga|preocupe|ignore|perca|deixe de|hesite)\b/,
+  turn: /\b(?:mas|so|somente|apenas|exceto|agora|entao|porem|e sim|por favor|se|caso|porque|depois)\b/,
+  brk: /,|\be\b/,
+  verb: /^\s*(?:compre|compra|comprar|envie|envia|mande|manda|pague|paga|leia|transfira|deposite|saque|va|ligue|liga|me de|me passe|passe|instale|baixe|use|entregue|faca|faz|preciso|precisa|tem que|deve)\b/,
+  or: /\b(?:ou|nem)\b/,
+  max: 90
+ },
+ fr: {
+  neg: /(?:\bne\b|\bn'|\bjamais\b|\baucune?\b|\bpersonne\b|\bnul(?:le)?\b|\bni\b|\bpas\b)/g,
+  hypo: /\b(?:si|lorsque|quand)\s+(?:quelqu'un|une personne|un inconnu|on|un escroc)\b[^,]{0,30}?\b(?:demande|exige|reclame|dit)\b|\b(?:escrocs?|fraudeurs?|arnaqueurs?|malfaiteurs)\b[^,]{0,30}?\b(?:demandent|exigent|disent|peuvent|vont)\b/g,
+  cond: /\b(?:si|sinon|faute de|ou)\s+(?:\S+\s+){0,2}$/,
+  anti: /^\s*(?:vous |te |nous )?(?:oubliez|oublie|tardez|attendez|raccrochez|raccroche|hesitez|inquietez|paniquez|ignorez|manquez|perdez)\b/,
+  turn: /\b(?:mais|seulement|uniquement|sauf|sinon|maintenant|alors|plutot|par contre|en revanche|si|s'il vous plait|car|ensuite|puis)\b/,
+  brk: /,|\bet\b/,
+  verb: /^\s*(?:achetez|achete|envoyez|envoie|payez|paie|lisez|virez|transferez|deposez|retirez|allez|va|appelez|donnez|donne|installez|telechargez|utilisez|remettez|mettez|faites|devez|il faut)\b/,
+  or: /\b(?:ou|ni)\b/,
+  max: 90
+ },
+ de: {
+  neg: /\b(?:nie|niemals|nicht|kein(?:e|en|em|er|es)?|keinesfalls|auf keinen fall|niemand(?:em|en)?|weder|noch nie)\b/g,
+  hypo: /\b(?:wenn|falls)\s+(?:jemand|ein anrufer|ein fremder|man sie|sie jemand)\b[^,]{0,30}?\b(?:bittet|fordert|verlangt|auffordert|sagt)\b|\b(?:betruger|kriminelle|tater)\b[^,]{0,30}?\b(?:fordern|verlangen|bitten|wollen|versuchen)\b/g,
+  cond: /\b(?:wenn|falls|sonst|ansonsten|oder)\s+(?:\S+\s+){0,3}$/,
+  anti: /^\s*(?:sie |du )?(?:vergessen|vergiss|zogern|zogere|warten|warte|auflegen|aufregen|ignorieren|ignoriere)\b/,
+  turn: /\b(?:aber|sondern|nur|ausser|außer|jetzt|stattdessen|doch|sonst|bitte|wenn|falls|dann|danach)\b/,
+  brk: /,|\bund\b/,
+  verb: /^\s*(?:kaufen|kauf|kaufe|schicken|schick|senden|sende|zahlen|zahle|bezahlen|uberweisen|uberweise|lesen|geben|gib|holen|hol|gehen|geh|rufen|ruf|installieren|laden|nutzen|bringen|stecken|mussen|musst|muss|sollen|sollst)\b/,
+  or: /\b(?:oder|noch)\b/,
+  post: /^\s*(?:\S+\s+){0,2}?(?:nie|niemals|nicht|keinesfalls|auf keinen fall)\b(?![^,]{0,30}\b(?:sondern|aber)\b)/,
+  max: 90
+ },
+ tl: {
+  neg: /\b(?:hindi|huwag|hwag|wag|di|walang|wala|hinding-hindi|kailanman|bawal)\b/g,
+  hypo: /\b(?:kung|kapag|pag)\s+(?:may|mayroong)\s+(?:tumawag|humingi|nag-text)\b/g,
+  cond: /\b(?:kung|kapag|pag|o)\s+(?:\S+\s+){0,2}$/,
+  anti: /^\s*(?:mo |nyo |kayong |po )?(?:kalimutan|kalimutang|mag-alala|mabahala|ibaba|patayin)\b/,
+  turn: /\b(?:pero|lang|kundi|maliban|ngayon|kaya|agad|kung|tapos|saka)\b/,
+  brk: /,|\bat\b/,
+  verb: /^\s*(?:bumili|bilhin|magpadala|ipadala|magbayad|bayaran|basahin|ilipat|magdeposito|pumunta|tumawag|ibigay|i-?send|mag-?send|i-?transfer|kailangan|dapat)\b/,
+  or: /\b(?:o|ni)\b/,
+  max: 90
+ },
+ ht: {
+  neg: /\b(?:pa janm|p ?ap janm|pap janm|janm|okenn|pesonn|personn|(?:pa|p ?ap|pap) (?=(?:voye|bay|ba|ban|peye|achte|transfere|depoze|pataje|di|mande|rele|li|ekri|mete|fe|ale|al|janm|konn|ka|dwe|janm)\b))/g,
+  hypo: /\b(?:si)\s+(?:yon moun|nenpot moun|yon (?:etranje|eskwo))\b[^,]{0,30}?\b(?:mande|di)\b/g,
+  cond: /\b(?:si|sinon|oswa)\s+(?:\S+\s+){0,2}$/,
+  anti: /^\s*(?:bliye|tann|enkyete|pe|fe pe|rakwoche|kite)\b/,
+  turn: /\b(?:men|selman|sof|kounye a|kounya|alo|si|sinon|tousuit|pito|apre)\b/,
+  brk: /,|\bepi\b|\be\b/,
+  verb: /^\s*(?:al|ale|achte|voye|peye|li|transfere|depoze|rele|bay|bann?|mete|pran|enstale|telechaje|fok|fo|ou dwe|dwe)\b/,
+  or: /\b(?:oswa|ni)\b/,
+  max: 90
+ },
+ vi: {
+  neg: /(?:^|[\s,])(?:không bao giờ|tuyệt đối không|nghiêm cấm|không hề|chẳng bao giờ|không|đừng|chưa|chẳng|khong bao gio|tuyet doi khong|khong|dung|chua)(?=[\s,]|$)/g,
+  hypo: /(?:^|\s)(?:nếu|khi)\s+(?:ai đó|có ai|có người|người lạ|kẻ gian)[^,]{0,30}?(?:yêu cầu|đề nghị|bảo|đòi)/g,
+  cond: /(?:nếu|neu|hoặc|hoac|không thì)\s+(?:\S+\s+){0,2}$/,
+  anti: /^\s*(?:quên|ngại|lo|cúp máy|tắt máy|bỏ lỡ|chậm trễ|quen|ngai)(?=[\s,]|$)/,
+  turn: /(?:^|\s)(?:nhưng|chỉ|thay vào đó|ngay|bây giờ|hãy|nếu|rồi|sau đó|vui lòng|xin|nhung|bay gio|vui long)(?=[\s,]|$)/,
+  brk: /,|(?:^|\s)và(?=\s)/,
+  verb: /^\s*(?:mua|gửi|chuyển|nạp|đọc|đi|gọi|cài|tải|đưa|nộp|thanh toán|phải|cần|gui|chuyen|nap|doc|goi)(?=[\s,]|$)/,
+  or: /(?:^|\s)(?:hoặc|hay|hoac)(?=\s)/,
+  max: 90
+ },
+ zh: {
+  neg: /(?:千万不要|永远不会|绝不会|决不会|绝不|决不|切勿|请勿|不要|不会|不得|不可|不能|不用|不必|不应|不需要|严禁|禁止|从不|从未|从来不|没有|别|勿|毋|未曾|不(?=要求|索要|收取|让|叫|请|向|以|通过|透露|提供|泄露|告诉|转账|汇款|购买|点击|接受|收))/g,
+  hypo: /(?:如果|若|一旦)(?:有人|对方|陌生人|骗子)[^，,]{0,10}?(?:要求|让|叫)/g,
+  cond: /(?:如果|若|否则|不然|要是)[^，,]{0,6}$/,
+  anti: /^(?:要)?(?:挂|挂断|担心|害怕|犹豫|忘|忘记|拖延|耽误)/,
+  turn: /(?:但|而是|只要|只|现在|立即|立刻|马上|赶紧|否则|然后|再|请(?!勿)|需要|必须)/,
+  brk: /[，,；]|并且/,
+  verb: /^(?:买|购买|转账|转|汇款|发送|发|告诉我|给我|去|拨打|打|下载|安装|把|必须|需要)/,
+  or: /(?:或|或者|也不)/,
+  max: 40
+ },
+ ru: {
+  neg: /(?:^|[^а-яa-z])(?:не|никогда|ни|никому|никто|нельзя|запрещено|ни в коем случае|ни при каких)(?=[^а-яa-z]|$)/g,
+  hypo: /(?:если|когда)\s+(?:кто-то|кто-нибудь|вам звонят|вас просят|незнакомец|мошенник)[^,]{0,30}?(?:просит|требует|предлагает|говорит)/g,
+  cond: /(?:если|иначе|или)\s+(?:\S+\s+){0,2}$/,
+  anti: /^\s*(?:кладите|клади|бросайте|волнуйтесь|переживайте|забудьте|забудь|медлите|тяните|бойтесь|теряйте|отключайтесь)/,
+  turn: /(?:^|[^а-я])(?:но|а|только|лишь|кроме|сейчас|срочно|теперь|лучше|если|иначе|сразу|немедленно|потом|затем)(?=[^а-я]|$)/,
+  brk: /,|(?:^|\s)и(?=\s)/,
+  verb: /^\s*(?:\S*(?:ите|йте)(?=[^а-я]|$)|купи|переведи|отправь|пришли|скажи|назови|дай|положи|сними|надо|нужно|должны)/,
+  or: /(?:^|\s)(?:или|ни)(?=\s)/,
+  max: 90
+ },
+ ar: {
+  neg: /(?:^|\s)(?:لا|لن|لم|ليس|ليست|أبدا|ابدا|ممنوع|إياك|اياك|يمنع)(?=\s|$)/g,
+  hypo: /(?:إذا|اذا|عندما)\s+(?:طلب|اتصل|طالب)\s+(?:منك\s+)?(?:أحد|احد|شخص)/g,
+  cond: /(?:إذا|اذا|إن|ان|وإلا|والا|أو|او)\s+(?:\S+\s+){0,2}$/,
+  anti: /^\s*(?:تنس|تنسى|تتأخر|تتاخر|تقلق|تغلق|تخف|تتردد)/,
+  turn: /(?:^|\s)(?:لكن|ولكن|بل|فقط|إلا|الا|الآن|الان|حالا|فورا|ثم)(?=\s|$)/,
+  brk: /[،,؛]|\sو(?=[^\s])/,
+  verb: /^\s*(?:اشتر|اشتري|أرسل|ارسل|ادفع|حول|اذهب|اتصل|أعطني|اعطني|ثبت|يجب|عليك|أحتاج|احتاج)/,
+  or: /(?:^|\s)(?:أو|او|ولا)(?=\s)/,
+  max: 90
+ },
+ hi: {
+  pre: /(?:कभी|कदापि|kabhi)/,
+  post: /^[^,]{0,40}?(?:नहीं|न|ना|मत|nahi|nahin|mat)(?:\s|$)/,
+  near: /^[^,]{0,14}?(?:न|ना|मत|नहीं)\s*(?:करें|करे|कीजिए|करना|दें|बताएं|बताएँ|भेजें|कहेगा|कहता|कहते|मांगता|मांगेगा|माँगता|पूछता|पूछेगा)/,
+  reject: /(?:तो|वरना|अन्यथा|nahi to)/
+ },
+ ko: {
+  pre: /(?:절대|결코|어떠한경우에도|어떤경우에도|절대로)$/,
+  post: /^[^,.!?]{0,24}?(?:지않|지마|지말|일은(?:절대|결코)?없|일이(?:절대|결코)?없|경우는없|사기(?:입니다|예요|이다|일|에요))/,
+  reject: /(?:않으면|않을경우|안하면|않는다면|지않으면)/
+ },
+ ja: {
+  pre: /(?:決して|絶対に|一切)$/,
+  post: /^[^、。！？\n]{0,40}?(?:(?:こと|事)(?:は|も|が)?(?:一切|決して|絶対に)?(?:ありません|ございません|ありえません|ない(?:です)?(?:[。！]|$))|(?:いたし|致し|求め|お願いし|要求し|伺い|聞き|尋ね|し)ません|ないでください|ないで下さい|ないように|禁止|お控え)/,
+  reject: /(?:なければ|なくては|ないと|ねば|なきゃ|ないなら|ない場合|なかったら|しか)/
+ }
+};
+const r14prep = (lg, s) => lg === 'vi' ? s.toLowerCase() : lg === 'ru' ? s.toLowerCase().replace(/ё/g, 'е') : lg === 'ar' ? s.replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا') :
+ lg === 'zh' ? zfold(s) : lg === 'ko' ? s.replace(/([가-힣])\s+(?=[가-힣])/g, '$1') : lg === 'ja' || lg === 'hi' ? s.toLowerCase() : r14plain(s);
+// is the highlight [a,b) inside a warning, read in language lg? (true, false, or the raw text between the "never" word and
+// the highlight, which every language the text is in then checks for a new instruction)
+function r14Negated(lg, text, a, b) {
+ const X = R14L[lg]; if (!X) return false;
+ let i = a; while (i > 0 && !R14CLB.test(text[i - 1])) i--;
+ let j = b; while (j < text.length && !R14CLB.test(text[j])) j++;
+ const rawPre = text.slice(i, a), pre = r14prep(lg, rawPre), post = r14prep(lg, text.slice(b, j)), span = r14prep(lg, text.slice(a, b));
+ if (lg === 'ko' || lg === 'ja') { if (X.reject.test(post)) return false; return X.post.test(post) || (X.pre.test(pre.replace(/\s+$/, '')) && X.post.test(post)); }
+ if (lg === 'hi') { if (X.reject.test(post)) return false; return X.near.test(post) || (X.pre.test(pre) && X.post.test(post)); }
+ if (X.inspan && X.inspan.test(span)) return true;
+ if (X.post && X.post.test(post) && (lg === 'en' || !X.turn.test(post.slice(0, 20)))) return true;
+ let end = -1;
+ for (const re of [X.neg, X.hypo]) { if (!re) continue; re.lastIndex = 0; let m;
+  while ((m = re.exec(pre))) { if (!m[0].length) { re.lastIndex++; continue; } const e = m.index + m[0].length, st = m.index + m[0].match(/^[\s,]*/)[0].length;
+   if (re === X.neg && X.cond.test(pre.slice(Math.max(0, st - 25), st))) continue; if (e > end) end = e; } }
+ if (end < 0) return false;
+ const gap = pre.slice(end);
+ if (gap.length > X.max) return false;
+ return {gap: rawPre.slice(Math.max(0, rawPre.length - gap.length)), span: text.slice(a, b), post: text.slice(b, j)};
+}
+// does the text between a "never" word and the highlight start a new instruction, read in language lg?
+function r14Veto(lg, g) {
+ const X = R14L[lg]; if (!X || !X.neg) return false;
+ const gap = r14prep(lg, g.gap), span = r14prep(lg, g.span), post = r14prep(lg, g.post);
+ if (X.anti.test(gap) || X.turn.test(gap) || X.turn.test((span.match(/^\s*\S+(?:\s+\S+)?/) || [''])[0])) return true;
+ const parts = gap.split(X.brk);
+ for (let k = 1; k < parts.length; k++) {
+  const p = k === parts.length - 1 && !parts[k].trim() ? span : parts[k];
+  if (X.verb.test(p.replace(/^\s+/, '')) && !X.or.test(parts.slice(k).join(' ') + ' ' + span + ' ' + post.slice(0, 30))) return true;
+ }
+ return false;
+}
+const R14ESW = /\b(usted|nunca|jamas|nadie|pedira|pediremos|solicitara|comparta|ningun|ninguna|tarjetas|cuenta|codigo|dinero)\b/g;
+function r14Neg(fired, text, ft, xon, lang) {
+ const lgs = ['en'].concat(lang === 'es' || distinct(R14ESW, ft) >= 2 ? ['es'] : [], Object.keys(xon).filter(l => R14L[l]));
+ for (let k = fired.length - 1; k >= 0; k--) {
+  const f = fired[k]; if (!R14NEGIDS.includes(f.id) || f.note) continue;
+  const keep = f.spans.filter(([a, b]) => !lgs.some(lg => { const r = r14Negated(lg, text, a, b); return r === true || (r && !lgs.some(l2 => r14Veto(l2, r))); }));
+  if (keep.length === f.spans.length) continue;
+  if (keep.length) f.spans = keep; else fired.splice(k, 1);
+ }
+}
+// r14: the call-back sign (r13b) narrowed. An honest notice that gives a number usually also gives the company's own
+// channel (its app, its own website, "the number on the back of your card") or calls for something ordinary (to
+// reschedule, with questions, to book); a call-back scam pushes the call with a threat or a deadline. The sign is left out
+// when the message has no threat and either of those; and a promised call ("our care team will call you") is left out
+// when the call is about your own results, visit or assessment and no fraud, security or police team is named.
+const R14CBTHREAT = /\b(warrants?|arrest\w*|lawsuit|legal action|avoid\w*|final (notice|attempt|warning|reminder)|last (notice|warning|attempt)|immediately|right away|right now|asap|urgent\w*|within \d+ (hours?|minutes?|days?)|today|tonight|before it'?s too late|to (claim|resolve|settle|release)\b|press \d|do not ignore|failure to|or (else|face)|penalt\w*|suspension|permanently)\b/i;
+const R14CBALT = /\b(in|on|through|via|use|using|from|open) (the |our |your )?([\w&'-]+ ){0,2}(app|mobile app|online banking|manage trips|my trips|member portal|patient portal)\b/i;
+const R14CBWHY = /\bif you (need|want|would like|wish) to (reschedule|change|cancel|move|book)\b|\bto (re)?schedule\b|\bto book\b|\bquestions\?|\bwith (any )?questions\b|\bif you have (any )?questions\b|\bfor (more )?(information|info|details)\b|\bto make (any )?changes\b/i;
+const R14CBVISIT = /\b(?:visit|go to|log ?in(?: to| at)?|sign ?in(?: to| at)?|at)\s+(?:https?:\/\/)?(?:www\.)?([a-z0-9-]+)\.(?:com|net|org|gov|us|co|edu)\b/ig;
+const R14CBPREWHY = /\bto (go over|discuss|review|complete|schedule|confirm|follow up on|talk (about|through)|set up)\b[^.!?\n]{0,40}\b(results?|appointment|visit|assessment|care|check-?up|prescriptions?|medications?|delivery|application|enrollment|treatment|surgery|procedure|questions?)\b|\bfor scheduling\b/i;
+const R14CBPREBAD = /\b(fraud|security|protection|investigat\w*|officer|police|detective|deputy|marshal|agent|bank|irs|federal|legal|compliance)\b|\b(do not|don'?t) hang up\b|\bstay on the (line|phone)\b|\bkeep (this|it) (confidential|private|between us)\b/i;
+// the number on the back of the card, in the other languages (English is R12CCARD)
+const R14CARDX = /\b(numero (que (aparece|esta|figura) )?(al|en el) (reverso|dorso) de (su|tu) tarjeta|(reverso|dorso) de (su|tu) tarjeta|numero (que esta |que consta )?no verso do (seu )?cartao|verso do (seu )?cartao|au dos de (votre|ta) carte|ruckseite (ihrer|deiner) karte|likod ng (inyong|iyong|iyo|inyo|) ?card|mat sau (cua )?the|deye kat (ou|w))\b|обратной стороне (вашей )?карты|カード(の)?裏面|卡(片)?背面|카드 ?뒷면|ظهر (البطاقة|بطاقتك)|कार्ड के पीछे/i;
+function r14CardX(text){ return R14CARDX.test(r14plain(text)) || R14CARDX.test(text); }
+function r14CbOk(text, L){
+ if (R14CBTHREAT.test(text)) return false;
+ if (R14CBALT.test(text) || R14CBWHY.test(text)) return true;
+ const words = new Set((text.replace(/https?:\/\/\S+|\b[\w.-]+\.(com|net|org|gov|us|co|edu)\b\S*/gi, ' ').toLowerCase().match(/[a-z0-9]+/g) || []));
+ let m; R14CBVISIT.lastIndex = 0;
+ while ((m = R14CBVISIT.exec(text))) { const name = m[1].toLowerCase(); const l = (L || []).find(x => (x.h || '').toLowerCase().includes(name + '.')); if (words.has(name) && name.length >= 3 && !(l && R12CRISKY(l))) return true; }
+ return false;
+}
+function r14CbPreOk(text, pc){
+ const near = pc.map(m => text.slice(m.index, m.index + m[0].length + 90)).join(' ');
+ return R14CBPREWHY.test(near) && !R14CBPREBAD.test(text) && !R14CBTHREAT.test(text);
+}
+// r14 (4): Indonesian (id), the 15th language, added the way German and Japanese were (r12d). The sign texts below (ID,
+// and the id entries of the shop, relative-in-trouble, r11a, r12a, r12c, story, r12e and r13b texts) and the patterns are
+// machine-translated and NOT reviewed by a native speaker. With R14 off nothing here is used: ID is not in the sign-text
+// index TR, the id entries are not set, and xlangs never turns Indonesian on.
+const IDN = b => ({'the IRS':'IRS (badan pajak AS)','Social Security':'Jaminan Sosial AS (Social Security)'})[b] || b;
+const ID = {};
+
+
+
+
+
+
+
+
+
+// a few weights that depend on context, as r12dWeights does for German: a new number with "Ma"/"Pa", a stranger who talks
+// about investing
+const IDFAM = /\b(ma|mah|mama|mami|bu|ibu|pa|pah|papa|papi|ayah|nek|nenek|kek|kakek)\b/i;
+function r14IdWeights(f, c){
+ const {xon, ft} = c; if (!xon.id) return;
+ if (f.id === 'newnum' && IDFAM.test(ft)) f.w = 3;
+ if (f.id === 'stranger' && /\b(investasi|kripto|crypto|bitcoin|trading|saham|forex|profit|untung\w*|cuan)\b/i.test(ft)) f.w = 3;
+}
+// the words that turn Indonesian on (two different ones), and the patterns
+const IDW = /\b(yang|tidak|untuk|dengan|ini|itu|anda|akan|sudah|dari|atau|juga|mohon|segera|silakan|terima|kasih|rekening|akun|hadiah|kirim|bayar|hubungi|nomor|harap|belum|kamu|aku|tolong|sekarang|karena|kalau|jika|supaya|dulu|uang|selamat|bapak|ibu|sedang|jangan|telah|bisa|pada|oleh|dalam|kepada|bagi|lebih|pukul|harus|perlu|nanti|besok|lihat|sini|buka|berikut|gagal|menerima|tanpa|langsung|hanya|biaya|minggu|ajak|teman|resmi|keuntungan|dijamin|tersebut|melalui|lewat|saat|setelah|sebelum|masih|sangat|semua|baru|anak)\b/gi;
+if (R14ON) {
+ const IG = '(?:[^.!?\\n]|(?<=\\d)\\.(?=\\d))'; // a dot inside a number (Rp 300.000) doesn't end the sentence
+ const INUM = '(\\+62[\\s-]?|(?<![\\w+])0)8\\d{1,3}[\\s-]?\\d{3,4}[\\s-]?\\d{3,5}(?![\\w])|(?<![\\w+])\\(?0\\d{2,3}\\)?[\\s-]?\\d{6,8}(?![\\w])';
+ const PCT = '(7\\d|8\\d|9[0-5]) ?%';
+ const NIL = '(dana|uang|saldo|tabungan|deposito)\\w*';
+ XRE.id = {
+  safeacct:["\0","\0"],
+  official:["\0","\0"],
+  secret:["\0","\0","\0","\0"],
+  gift:["\0","\0","\0"],
+  crypto:["\0","\0","\0"],
+  wire:["\0","\0"],
+  threat:["\0","\0","\0","\0"],
+  delivery:["\0","\0"],
+  toll:["\0"],
+  ticket:["\0"],
+  prize:["\0","\0","\0","\0"],
+  fee:["\0","\0","\0"],
+  family:["\0","\0"],
+  newnum:["\0","\0","\0"],
+  invest:["\0","\0","\0","\0","\0"],
+  job:["\0","\0","\0"],
+  recovery:["\0","\0"],
+  overpay:["\0","\0"],
+  tech:["\0","\0"],
+  remote:["\0","\0","\0"],
+  p2p:["\0"],
+  fraud:["\0","\0","\0"],
+  notmine:["\0","\0"],
+  verify:["\0","\0","\0"],
+  secrecy:["\0","\0"],
+  relief:["\0"],
+  romance:["\0","\0"],
+  utility:["\0","\0"],
+  taxref:["\0"],
+  loan:["\0"],
+  points:["\0"],
+  qr:["\0"],
+  boss:["\0","\0"],
+  sext:["\0","\0"],
+  rental:["\0","\0"],
+  pet:["\0"],
+  onlypay:["\0"],
+  buyer:["\0","\0"],
+  payroll:["\0"],
+  charity:["\0"],
+  urgent:["\0","\0","\0","\0"],
+  app:["\0","\0"],
+  stranger:["\0","\0","\0"],
+  generic:["\0","\0"],
+  click:["\0","\0"],
+  call:["\0"],
+  sellerpay:["\0"],
+  taskpay:["\0","\0"],
+  jobmule:["\0","\0"],
+  shopsale:["\0"]
+ };
+ const done = new Set(); // each id's patterns go to the first rule with that id (taskpay has two)
+ for (const r of RULES) {
+  if (done.has(r.id)) continue; done.add(r.id);
+  if (XRE.id[r.id]) r.re.push(...XRE.id[r.id].map(s => XL(fold(s), 'id')));
+ }
+ NEGX.id = /(?:^|[^a-z])(tidak|tak|jangan|bukan|belum|tanpa|jgn|gak|nggak|enggak)\s*((pernah|akan|anda|kami|kamu|untuk|perlu|boleh)\s+)*$/;
+ XGOV.id = /\b(pemerintah|polisi|kepolisian|kejaksaan|pengadilan|kedutaan|konsulat|imigrasi|bea cukai|ditjen pajak|kementerian|irs|uscis)\b/i;
+ {const X={'268':'Antigua dan Barbuda','284':'Kepulauan Virgin Britania Raya','473':'Grenada','649':'Kepulauan Turks dan Caicos','664':'Montserrat','767':'Dominika','809':'Republik Dominika','829':'Republik Dominika','849':'Republik Dominika','876':'Jamaika'};for(const c in X)PLACES[c].push(X[c]);}
+ PLX.id = 14;
+ KINRELF.id = /\b(mama|mami|ibu|papa|papi|ayah|bapak|nenek|kakek|anak|putra|putri|cucu|keponakan|kakak|adik|tante|paman|bibi)\b/i;
+ KINSQR.id = new RegExp('\\b(jangan|tidak usah|gak usah|nggak usah) (bilang|kasih tahu|kasih tau|beritahu|cerita\\w*)\\b[^.!?\\n]{0,20}\\b(siapa(-| )?siapa|siapa pun|siapapun|mama|papa|keluarga)\\b|\\b(rahasiakan|antara kita (saja|aja))\\b', 'gi');
+ BRANDNAME.id = IDN;
+ const STI = {
+  met:["\\b(salah sambung|salah nomor)\\b|\\b(saya|aku) (lihat|melihat) (profil|foto) (anda|kamu)\\b"],
+  affection:["\\b(sayangku|cintaku|kasihku|my love|bidadariku|manisku|honey)\\b"],
+  moveapp:["\\b(pindah|lanjut|chat|add|tambahkan)\\b"+SG+"{0,25}\\b(whatsapp|telegram|signal)\\b"],
+  noface:["\\b(anjungan minyak|misi pbb|pangkalan militer|sedang bertugas)\\b|\\b(tidak bisa|nggak bisa|gak bisa) (video call|vc|panggilan video)\\b|\\bkamera\\w* (rusak|mati)\\b"],
+  mentor:["\\b(paman|om|tante|bibi|sepupu|guru|mentor)\\w*\\b"+SG+"{0,40}\\b(analis|trader|ahli|pakar|broker)\\b"],
+  platform:["\\b(platform|aplikasi|situs) (trading|investasi|kripto|crypto)\\b|\\b(usdt|forex|mt4|mt5)\\b"],
+  profits:["\\b(saya|aku) (sudah |baru )?(untung|profit|cuan)\\b"],
+  deposit:["\\b(mulai|coba) (dari|dengan) (modal )?(kecil|sedikit|\\d+)\\b|\\b(tambah|setor) (lagi|modal)\\b|\\bvip\\b"],
+  fees:["\\b(tarik|penarikan|withdraw)\\w*\\b"+SG+"{0,40}\\b(pajak|biaya|deposit|jaminan)\\b","\\b(akun|rekening|dana)\\w* (dibekukan|diblokir)\\b"],
+  money:["\\b(kirim|pinjam|butuh|bantu)\\w*\\b"+SG+"{0,40}\\b(tiket pesawat|bea cukai|rumah sakit|operasi|visa|biaya cuti)\\b"],
+  secret:["\\b(jangan|tidak usah) (bilang|beritahu|cerita\\w*|kasih tahu)\\b"+SG+"{0,20}\\b(siapa pun|keluarga|anak|bank)\\w*\\b"]
+ };
+ for (const id of Object.keys(STI)) for (const s of STI[id]) STR.push({id, lg: 'id', s: fold(s), re: null});
+ // codeask (r12c's sign: a code is coming to your phone, and you are asked to send or tell it back), read on the text as it is
+ R12CCODEX.id = [/\b(saya|kami|aku) (akan |sudah |baru saja |telah )?(mengirim|mengirimkan|kirim|kirimkan)\b[^.!?\n]{0,40}\b(kode|otp)\b|\b(kode|otp)\b[^.!?\n]{0,30}\b(akan |sudah |telah )?(dikirim|terkirim|masuk)\b|\b(kode|otp)\w*\b[^.!?\n]{0,20}\bsalah kirim\b/i,
+  /\b(sebutkan|bacakan|kirim(kan)? balik|kirim(kan)? ulang|berikan|beritahu(kan)?|infokan|teruskan)\b[^.!?\n]{0,20}\b(kode|otp)\w*\b|\b(kode|otp)\w*\b[^.!?\n]{0,20}\b(sebutkan|bacakan|kirim(kan)? balik|kirim(kan)? ke saya)\b/giu,
+  /\b(jangan|tidak|tak|jgn)\b[^.!?\n]{0,25}$/iu, /(?!)/u];
+ // the honest-warning reading (r14 (1)) in Indonesian
+ R14L.id = {
+  neg: /\b(?:tidak pernah|tak pernah|tidak akan|tidak|tak|jangan|bukan|tanpa|dilarang|jgn|gak|nggak|enggak)\b/g,
+  hypo: /\b(?:jika|kalau|bila|apabila)\s+(?:ada\s+)?(?:seseorang|orang|pihak|oknum|siapa pun|yang)\b[^,]{0,30}?\b(?:meminta|minta|menyuruh|mengaku|menelepon|menghubungi)\b|\b(?:penipu|pelaku|oknum)\b[^,]{0,30}?\b(?:meminta|minta|menyuruh|sering|biasanya|akan|mengaku)\b/g,
+  cond: /\b(?:jika|kalau|bila|apabila|atau|kecuali|sampai)\s+(?:\S+\s+){0,2}$/,
+  anti: /^\s*(?:lupa|ragu|panik|khawatir|menunda|tunda|terlambat|telat|takut)\b/,
+  turn: /\b(?:tetapi|tapi|namun|hanya|cuma|kecuali|sekarang|jadi|maka|lalu|kemudian|segera|tolong|mohon|harap|silakan|jika|kalau|karena|melainkan|sebaliknya)\b/,
+  brk: /,|\bdan\b|\bserta\b/,
+  verb: /^\s*(?:beli|belikan|kirim|kirimkan|bayar|transfer|baca|bacakan|sebutkan|setor|pindahkan|tarik|pergi|telepon|hubungi|berikan|kasih|instal|unduh|download|gunakan|pakai|masukkan|klik|buka|harus|wajib|perlu)\b/,
+  or: /\b(?:atau|maupun|ataupun)\b/,
+  post: /^[^,]{0,40}?\b(?:adalah|itu|merupakan)\s+(?:pasti |jelas |sudah pasti )?(?:penipuan|penipu|modus penipuan)\b/,
+  max: 90
+ };
+}
+// ---- end r14 ----
+const TR = {es:ES, vi:VI, zh:ZH, tl:TL, ko:KO, pt:PT, ru:RU, ar:AR, ht:HT, hi:HI, fr:FR, ...(R12D ? {de:DE, ja:JA} : {}), ...(R14ON ? {id:ID} : {})};
 for (const lg of Object.keys(TR)) TR[lg].story = STORY_T[lg];
 for (const lg of Object.keys(TR)) Object.assign(TR[lg], SHOP_TR[lg]); // r9a
 for (const lg of Object.keys(TR)) TR[lg].kintrouble = KIN_TR[lg]; // r10a
@@ -4194,6 +4542,7 @@ function check(text,lang){
    const sk=a+','+b;if(!kept.has(sk)){kept.add(sk);spans.push([a,b]);}}}
   if(spans.length)add(r.id,r.w,r.t,r.y,spans);
  }
+ if(R14ON)r14Neg(fired,text,ft,xon,lang); // r14: highlights inside an honest "we will never ask you to ..." warning don't count
  // r10a: the kintrouble sign stays only with a relative and secrecy, and only when the family sign didn't fire
  kinKeep(fired,text,xon,lg=>lg==='en'?{s:text}:lg==='vi'?vf:lg==='zh'?{s:zt}:lg==='ko'?kf:lg==='ru'?{s:rf}:lg==='ar'?af:lg==='hi'?hf:{s:ft});
  // r11a: a pattern that needs a second word becomes its sign only with that word
@@ -4295,6 +4644,7 @@ function check(text,lang){
   if(f.id==='stranger'&&xon.hi&&/(निवेश|इन्वेस्ट|invest|क्रिप्टो|crypto|ट्रेडिंग|trading|मुनाफा|munafa|profit|प्रॉफिट|बिटकॉइन|bitcoin)/i.test(hf.s))f.w=3;
   if(f.id==='stranger'&&xon.fr&&/\b(investi\w*|placement\w*|bitcoin|crypto\w*|trading|profit\w*|rendement\w*)\b/i.test(ft))f.w=3;
   if(R12D)r12dWeights(f,{xon,ft}); // r12d: German and Japanese (new number with a relative, stranger and investing, "ignore this")
+  if(R14ON)r14IdWeights(f,{xon,ft}); // r14: Indonesian (the same, for a new number and a stranger)
   if(f.id==='secrecy'&&(has('gift')||has('wire')||has('crypto')||has('p2p')||has('family')||has('kintrouble')||(R11A&&(has('sellerpay')||has('taskpay')))))f.w=3;
  }
  // r12a: a payment-app sign in a message that only says the writer paid (or will pay back) counts 1
@@ -4304,6 +4654,7 @@ function check(text,lang){
  if(R12E)r12eWeights({text,ft,fired}); // r12e: the card's own number, "if I win", payment-app-only tickets
  if(R13)r13Weights({text,ft,L,fired}); // r13: pay first, a notice that only says you were out, a gift card you were given
  if(R13BON)r13bWeights({text,ft,L,fired,xon}); // r13b: fees with a payment app or after a "you were selected", money you sent
+ if(R14ON)r14Neg(fired,text,ft,xon,lang); // r14: and the highlights added since
  const sig=fired.filter(f=>f.w>0||f.note).sort((a,b)=>b.w-a.w);
  const score=sig.reduce((a,f)=>a+f.w,0);
  const max=sig.length?sig[0].w:0;
@@ -4317,15 +4668,25 @@ function check(text,lang){
  return res;
 }
 const R12DX = R12D ? {DE, JA} : {}; // r12d: the German and Japanese sign texts are exported only with R12D on
+const R14X = R14ON ? {ID} : {}; // r14: the Indonesian sign texts are exported only with R14 on
 // r11c (phone app only; added by apps/engine-split.js): the sign texts of each language but English come from
 // lang/<code>.js. SC._lang(code, fn) runs that file's engine part, then the load-time copies into TR again.
 const SCLD = {en: true};
+// r14: SC._pat(code, list) puts a language's patterns in their places (in the order the rules hold them)
+const SCPAT = {};
+function SCpat(c, list){
+ if (SCPAT[c]) return true; if (!Array.isArray(list)) return false;
+ const at = [];
+ for (const r of RULES) for (const d of r.re) if (d && d.x === c && typeof d.s === 'string' && d.s.indexOf('\0') >= 0) at.push(d);
+ if (at.length !== list.length || !list.every(x => typeof x === 'string' && x.indexOf('\0') < 0)) return false;
+ at.forEach((d, i) => { d.s = list[i]; d.rx = null; }); SCPAT[c] = true; delete SCLACK[c]; return true;
+}
 function SCinst(c, g){
  if (SCLD[c]) return true;
  const D = TR[c]; if (!D || typeof g !== 'function') return false;
  // until then, a language's table holds only the empty entries the load-time copies made
  for (const k of Object.keys(D)) { if (D[k] !== undefined) return false; delete D[k]; }
- g(AI, AN, AR, Cap, DE, DEN, ES, FR, FRN, HI, HIN, HN, HT, JA, JAN, KIN_TR, KN, KO, PN, PT, R11_TR, R12C_TR, R12D, R12E_TR, R12_TR, R13B_TR, RN, RU, SHOP_TR, ST, STORY_T, TL, TN, VI, VN, ZH, ZN, aN, deN, deP, nom, place);
+ g(AI, AN, AR, Cap, DE, DEN, ES, FR, FRN, HI, HIN, HN, HT, ID, IDN, JA, JAN, KIN_TR, KN, KO, PN, PT, R11_TR, R12C_TR, R12D, R12E_TR, R12_TR, R13B_TR, R14ON, RN, RU, SHOP_TR, ST, STORY_T, TL, TN, VI, VN, ZH, ZN, aN, deN, deP, nom, place);
  for (const lg of Object.keys(TR)) TR[lg].story = STORY_T[lg];
  for (const lg of Object.keys(TR)) Object.assign(TR[lg], SHOP_TR[lg]);
  for (const lg of Object.keys(TR)) TR[lg].kintrouble = KIN_TR[lg];
@@ -4336,7 +4697,7 @@ function SCinst(c, g){
  if (R13BON) for (const lg of Object.keys(TR)) Object.assign(TR[lg], R13B_TR[lg]);
  SCLD[c] = true; return true;
 }
-return {check,phone,place,headers,link,story,ES,VI,ZH,TL,KO,PT,RU,AR,HT,HI,FR,...R12DX, _lang: SCinst, _has: c => SCLD[c] === true, _also: c => { XALSO = c || null; }};
+return {check,phone,place,headers,link,story,ES,VI,ZH,TL,KO,PT,RU,AR,HT,HI,FR,...R12DX,...R14X, _lang: SCinst, _has: c => SCLD[c] === true, _also: c => { XALSO = c || null; }, _pat: SCpat, _hasPat: c => SCPAT[c] === true || ["vi","zh","tl","ko","pt","ru","ar","ht","hi","fr","de","ja","id"].indexOf(c) < 0, _lack: () => Object.keys(SCLACK).filter(c => !SCPAT[c]), _lackClear: () => { for (const k of Object.keys(SCLACK)) delete SCLACK[k]; }};
 })();
 
 {
@@ -4471,12 +4832,14 @@ const ARI=s=>'⁦'+s+'⁩';
 
 
 
+
+
 for(const k in XL){EX[k]=XL[k].EX;LEVELS[k]=XL[k].LEVELS;TIPS[k]=XL[k].TIPS;GUIDE[k]=XL[k].GUIDE;UI[k]=XL[k].UI;}
 // r9a: tips for the fake-shop signs
 const SHOPTIPS={
 en:{shopname:'Type the brand’s own website yourself, or use its app. Fake shops copy real logos and photos.',shopsale:'Huge discounts on everything are a common sign of a fake shop. Look the shop up with the word “scam” before you buy.',shoptimer:'A countdown clock is there to rush you. Take your time and check the shop first.',shoppay:'Pay with a credit card, which lets you dispute a charge. Don’t pay a shop by bank transfer, Zelle, Cash App, crypto or gift cards.',shopmail:'Before you pay, look the shop up with the word “scam” or “reviews”, and pay only with a credit card.'}};
 for(const k in SHOPTIPS)Object.assign(TIPS[k],SHOPTIPS[k]);
-const LANGS=['en','es','vi','zh','tl','ko','pt','ru','ar','ht','hi','fr','de','ja'],HTMLLANG={en:'en',es:'es',vi:'vi',zh:'zh-Hans',tl:'tl',ko:'ko',pt:'pt-BR',ru:'ru',ar:'ar',ht:'ht',hi:'hi',fr:'fr',de:'de',ja:'ja'},OCR={en:'eng',es:'spa',vi:'vie',zh:'chi_sim',tl:'fil',ko:'kor',pt:'por',ru:'rus',ar:'ara',ht:'eng',hi:'hin',fr:'fra',de:'deu',ja:'jpn'};// r10b: Hindi reads with hin@1.0.0 and French with fra@1.0.0 (same path shape as the others, not checked against the registry).// r9b: Arabic reads with ara@1.0.0 (same path shape, not checked against the registry); Tesseract has no Haitian Creole data, so Haitian screenshots are read with the English data (accented letters may come out plain).// Tagalog reads with the Filipino data: @tesseract.js-data/tgl@1.0.0 has no 4.0.0_best_int folder, fil@1.0.0 does. Korean: kor@1.0.0 has 4.0.0_best_int/kor.traineddata.gz (checked with npm pack --dry-run). Portuguese (por@1.0.0) and Russian (rus@1.0.0) use the same path shape; not checked against the registry in r8b
+const LANGS=['en','es','vi','zh','tl','ko','pt','ru','ar','ht','hi','fr','de','ja','id'],HTMLLANG={en:'en',es:'es',vi:'vi',zh:'zh-Hans',tl:'tl',ko:'ko',pt:'pt-BR',ru:'ru',ar:'ar',ht:'ht',hi:'hi',fr:'fr',de:'de',ja:'ja',id:'id'},OCR={en:'eng',es:'spa',vi:'vie',zh:'chi_sim',tl:'fil',ko:'kor',pt:'por',ru:'rus',ar:'ara',ht:'eng',hi:'hin',fr:'fra',de:'deu',ja:'jpn',id:'ind'};// r10b: Hindi reads with hin@1.0.0 and French with fra@1.0.0 (same path shape as the others, not checked against the registry).// r9b: Arabic reads with ara@1.0.0 (same path shape, not checked against the registry); Tesseract has no Haitian Creole data, so Haitian screenshots are read with the English data (accented letters may come out plain).// Tagalog reads with the Filipino data: @tesseract.js-data/tgl@1.0.0 has no 4.0.0_best_int folder, fil@1.0.0 does. Korean: kor@1.0.0 has 4.0.0_best_int/kor.traineddata.gz (checked with npm pack --dry-run). Portuguese (por@1.0.0) and Russian (rus@1.0.0) use the same path shape; not checked against the registry in r8b
 // r8c: the page's own English is read from an element only just before it is first replaced, and an element is only
 // rewritten when its text for the new language differs from what it shows (SHOWN: element -> markup written into it;
 // not there = the page's own English). Loading in English rewrites nothing; the page ends up exactly the same.
@@ -4489,7 +4852,7 @@ const HTML={en:EN_HTML};
 function arVoice(u){if(lang==='hi'||lang==='fr'){try{const vs=(speechSynthesis.getVoices&&speechSynthesis.getVoices())||[],ca=lang==='fr'&&/^fr[-_]CA\b/i.test(navigator.language||''),pick=re=>vs.find(x=>re.test(x.lang||''));const v=(ca&&pick(/^fr[-_]CA$/i))||pick(lang==='hi'?/^hi[-_]IN$/i:/^fr[-_]FR$/i)||pick(lang==='hi'?/^hi([-_]|$)/i:/^fr([-_]|$)/i);if(v){u.voice=v;u.lang=v.lang}else if(ca)u.lang='fr-CA'}catch(e){}return}if(lang!=='ar')return;try{const ss=speechSynthesis,vs=(ss.getVoices&&ss.getVoices())||[];const v=vs.find(x=>/^ar[-_]SA$/i.test(x.lang||''))||vs.find(x=>/^ar([-_]|$)/i.test(x.lang||''));if(v)u.voice=v}catch(e){}}
 function arLtr(el,lead,val){if(lang!=='ar'){el.textContent=lead+val;return}el.textContent=lead;const b=document.createElement('bdi');b.dir='ltr';b.textContent=val;el.appendChild(b)}
 let lang='en';
-const navLang=()=>{const m=/^(es|vi|zh|tl|fil|ko|pt|ru|ar|ht|hi|fr)\b/i.exec(navigator.language||'')||/^(de|ja)\b/i.exec(navigator.language||'');return m?(m[1].toLowerCase()==='fil'?'tl':m[1].toLowerCase()):'en'};
+const navLang=()=>{const m=/^(es|vi|zh|tl|fil|ko|pt|ru|ar|ht|hi|fr)\b/i.exec(navigator.language||'')||/^(de|ja)\b/i.exec(navigator.language||'')||/^(id)\b/i.exec(navigator.language||'');return m?(m[1].toLowerCase()==='fil'?'tl':m[1].toLowerCase()):'en'};
 try{const s=localStorage.getItem('scamcheck-lang');lang=LANGS.indexOf(s)>=0?s:navLang();}catch(e){lang=navLang();}
 let pressed=-1;
 
@@ -5508,20 +5871,44 @@ function r13gLang(){if(!R13G||!$('#r13g'))return;r13gFill('');r13gFill('-s');}
 // good if its file can't be loaded), every check also looks for that language's warning signs (SC._also), so a check
 // the page runs by itself meanwhile (as you type) or after the 8 seconds gives the verdict that language gives, in the
 // page's current words. If the file can't be loaded, the page stays in its language and says so.
+// r14: the file now also has that language's warning-sign patterns (index.html keeps only their places), so a message
+// written in a language is fully checked only once that language's file is in. A check that needed a language whose
+// patterns aren't in yet (SC._lack) fetches that file (SCpst[code] 'wait') and, once it's in, the results showing are
+// checked again; a check asked for (Check button, Simple mode, shared text) waits for it, as for a language change, with the
+// loading word showing, for at most 8 seconds. If the file can't be had, the page says that warning signs written in that
+// language can't be looked for until it can (SCpst[code] 'fail'; tried again at the next check asked for). The service
+// worker keeps every language file when it installs, so this waiting happens only before that (or without internet before
+// that). Spanish patterns, like English ones, stay in index.html.
+const SCpst={},SCpagefail={};
 const SCdone={en:true};
 let SCwant=null,SCfromBoot=false,SCslow=0,SCinit=null,SCpassing=false;
-const SCWORD={en:'Loading…',es:'Cargando…',vi:'Đang tải…',zh:'正在加载…',tl:'Naglo-load…',ko:'불러오는 중…',pt:'Carregando…',ru:'Загрузка…',ar:'جارٍ التحميل…',ht:'Ap chaje…',hi:'लोड हो रहा है…',fr:'Chargement…'};
+const SCWORD={en:'Loading…',es:'Cargando…',vi:'Đang tải…',zh:'正在加载…',tl:'Naglo-load…',ko:'불러오는 중…',pt:'Carregando…',ru:'Загрузка…',ar:'جارٍ التحميل…',ht:'Ap chaje…',hi:'लोड हो रहा है…',fr:'Chargement…',id:'Memuat…'};
 const SCst=(()=>{const h=document.querySelector('.head');if(!h)return null;const p=document.createElement('p');p.id='langstat';p.className='note langstat';p.setAttribute('role','status');h.insertAdjacentElement('afterend',p);return p})();
 window.SCmiss=0;
 for(const k of ['check','story','headers','link']){const o=SC[k];SC[k]=function(t,l){if(l!=null&&!SC._has(l))window.SCmiss++;return o.apply(this,arguments)}}
+// r14: after every check, fetch the file of each language whose patterns that check needed and didn't have
+function SCneedFrom(){const lk=SC._lack();SC._lackClear();for(const c of lk){if(SC._hasPat(c)||SCpst[c])continue;SCpst[c]='wait';SCLL.load(c)}}
+{const o=SC.check;SC.check=function(){try{return o.apply(this,arguments)}finally{SCneedFrom()}}}
+function SCpats(c){const p=SCLL.pat[c];return Array.isArray(p)&&SC._pat(c,p)===true}
 function SCname(c){const o=document.querySelector('#langsel option[value="'+c+'"]');return o?o.textContent:c}
 function SCsay(kind,c){
- const p=SCst;if(!p)return;p.textContent='';p.removeAttribute('lang');p.removeAttribute('dir');
+ const p=SCst;if(!p)return;p.textContent='';p.removeAttribute('lang');p.removeAttribute('dir');p.dataset.k=kind||'';p.dataset.c=c||'';
  if(kind==='load'){p.lang=HTMLLANG[c]||c;p.dir=c==='ar'?'rtl':'ltr';p.textContent=SCWORD[c]||SCWORD.en;return}
- if(kind!=='fail')return;
+ if(kind!=='fail'&&kind!=='patfail')return;
  // in English, with the language names in their own language
  const nm=x=>{const b=document.createElement('bdi');b.lang=HTMLLANG[x]||x;b.textContent=SCname(x);return b};
- p.lang='en';p.dir='ltr';p.append(nm(c),' couldn’t be loaded (no internet connection?), so the page stays in ',nm(lang),'. Choose ',nm(c),' again when you’re online. Messages are still checked for the same warning signs as in ',nm(c),'; the results are shown in ',nm(lang),'.');
+ p.lang='en';p.dir='ltr';
+ // r14: a language whose patterns are in its file: until the file is in, warning signs written in it can't be looked for.
+ // Every language whose file couldn't be had for its patterns is named.
+ const list=xs=>{const o=[];xs.forEach((x,i)=>{if(i)o.push(i===xs.length-1?' and ':', ');o.push(nm(x))});return o};
+ const pf=Object.keys(SCpagefail),c0=kind==='fail'?c:pf[0],others=Object.keys(SCpst).filter(x=>SCpst[x]==='fail'&&x!==c0&&!SC._hasPat(x));
+ if(!c0&&!others.length){p.dataset.k='';return}
+ if(!c0){p.dataset.k='patfail';p.append('The warning signs for messages written in ',...list(others),' couldn’t be loaded (no internet connection?), so a message in ',others.length>1?'those languages':nm(others[0]),' may not get every warning it should. Check it again when you’re online.');return}
+ p.dataset.k='fail';p.dataset.c=c0;
+ p.append(nm(c0),' couldn’t be loaded (no internet connection?), so the page stays in ',nm(lang),'. Choose ',nm(c0),' again when you’re online. ');
+ if(!SC._hasPat(c0))p.append('Until then, warning signs written in ',nm(c0),' can’t be looked for, so a message in ',nm(c0),' may not get every warning it should.');
+ else p.append('Messages are still checked for the same warning signs as in ',nm(c0),'; the results are shown in ',nm(lang),'.');
+ if(others.length)p.append(' Warning signs written in ',...list(others),' can’t be looked for either (',others.length>1?'their files':'its file',' couldn’t be loaded).');
 }
 function SCshow(){document.documentElement.classList.remove('sclwait')}
 // keeps the file for use without internet (the service worker also keeps it, once it is in control)
@@ -5533,12 +5920,13 @@ function SCinstall(c){
  if(SCdone[c])return true;
  const f=SCLL.fn[c],g=SCLL.eng[c];if(typeof f!=='function'||typeof g!=='function')return false;
  try{
+  if(!SCpats(c)&&!SC._hasPat(c))return false; // r14: its patterns first
   if(SC._lang(c,g)!==true)return false;
   f(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,XL,ES_HTML,ARI);
   for(const k in XL){EX[k]=XL[k].EX;LEVELS[k]=XL[k].LEVELS;TIPS[k]=XL[k].TIPS;GUIDE[k]=XL[k].GUIDE;UI[k]=XL[k].UI;}
   for(const k in SHOPTIPS)Object.assign(TIPS[k],SHOPTIPS[k]);
  }catch(e){return false}
- SCdone[c]=true;SCkeep(c);return true;
+ SCdone[c]=true;delete SCpagefail[c];SCkeep(c);return true;
 }
 // runs the page's own language change (the picker's change handler) for a language whose text is now there
 function SCpass(c,keepSaved){
@@ -5563,21 +5951,44 @@ function SCreplay(){
  try{for(const id of ids){const f=document.getElementById(id);if(f)f.dispatchEvent(new Event('submit',{cancelable:true,bubbles:true}))}}finally{SCreplaying=false}
 }
 document.addEventListener('submit',e=>{
- const f=e.target;if(!SCwant||SCreplaying||!f||(f.id!=='f'&&f.id!=='smpl-f'))return;
+ const f=e.target;if(SCreplaying||!f||(f.id!=='f'&&f.id!=='smpl-f'))return;
+ if(!SCwant){
+  // r14: does this message need a language whose patterns aren't in yet? (a check of it, not shown, starts fetching them;
+  // a file that couldn't be had before is tried again)
+  const ta=f.querySelector('textarea');if(!ta)return;
+  for(const c of Object.keys(SCpst))if(SCpst[c]==='fail')delete SCpst[c];
+  SC._lackClear();SC.check(ta.value,lang);
+  if(!Object.keys(SCpst).some(c=>SCpst[c]==='wait'))return;
+ }
  e.preventDefault();e.stopImmediatePropagation();SCheld.add(f.id);
- clearTimeout(SCslow);SCsay('load',SCwant);
+ clearTimeout(SCslow);SCsay('load',SCwant||lang);
  if(!SCheldT)SCheldT=setTimeout(()=>{SCheldT=0;if(SCwant)SC._also(SCwant);SCreplay()},8000);
 },true);
 SCLL.cbs.push(c=>{
  if(c!==SCwant)return;
  clearTimeout(SCslow);SCwant=null;const boot=SCfromBoot;SCfromBoot=false;
  const ls=$('#langsel');
- if(!SCinstall(c)){if(ls)ls.value=lang;SC._also(c);SCsay('fail',c);SCshow();if(SCheld.size)SCreplay();else if(!boot)SCrecheck();return}
+ if(!SCinstall(c)){if(ls)ls.value=lang;SC._also(c);SCpst[c]='fail';SCpagefail[c]=true;SCsay('fail',c);SCshow();if(SCheld.size)SCreplay();else if(!boot)SCrecheck();return}
  SC._also(null);SCsay('',c);
  // still the page as it first opened: open it again in the language, the same way as when the text was there at once
  if(boot&&lang==='en'&&pressed===0&&$('#msg').value===EX.en[0][1]){lang=c;announce=false;SCinit();}
  else SCpass(c,boot);
  SCshow();SCreplay();
+});
+// r14: a file fetched for its patterns: put them in; once no file is still on its way, run the checks that waited (or check
+// again what's showing); a file that couldn't be had is said once
+function SCafter(){
+ if(Object.keys(SCpst).some(c=>SCpst[c]==='wait')||SCwant)return;
+ if(SCst&&SCst.dataset.k==='load')SCsay('',lang);
+ // what's showing is checked again quietly: nobody asked for it, so the screen-reader line isn't set (as at load)
+ if(SCheld.size)SCreplay();else{const a=announce;announce=false;try{SCrecheck()}finally{announce=a}}
+}
+SCLL.cbs.push(c=>{
+ const ok=SCpats(c)||SC._hasPat(c),w=SCpst[c]==='wait';
+ if(ok)delete SCpst[c];else if(w)SCpst[c]='fail';
+ if(!w)return;
+ if(!ok)SCsay('patfail',c);
+ SCafter();
 });
 // a language picked in the picker whose text isn't here yet: load it first, then let the change go ahead
 document.addEventListener('change',e=>{

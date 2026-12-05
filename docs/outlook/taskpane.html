@@ -767,6 +767,7 @@ function xlangs(text, lang, ft){
  if (lang === 'fr' || distinct(FRW, f()) >= 2) on.fr = true;
  // r12d: German and Japanese
  if (R12D && (lang === 'de' || distinct(DEW, f()) >= 2)) on.de = true;
+ if (R14ON && (lang === 'id' || distinct(IDW, f()) >= 2)) on.id = true; // r14: Indonesian
  if (R12D && (lang === 'ja' || (text.match(JAKANA) || []).length >= 3)) on.ja = true;
  return on;
 }
@@ -1630,7 +1631,7 @@ function headers(text, lang){
  const H = hparse(T);
  if (!H) return null;
  const decoded = mrebuild(T, H) != null;
- const D = {es: ES, vi: VI, zh: ZH, tl: TL, ko: KO, pt: PT, ru: RU, ar: AR, ht: HT, hi: HI, fr: FR, ...(R12D ? {de: DE, ja: JA} : {})}[lang];
+ const D = {es: ES, vi: VI, zh: ZH, tl: TL, ko: KO, pt: PT, ru: RU, ar: AR, ht: HT, hi: HI, fr: FR, ...(R12D ? {de: DE, ja: JA} : {}), ...(R14ON ? {id: ID} : {})}[lang];
  const findings = H.findings.map(f => { const e = (D && D[f.id]) || HDR_EN[f.id], o = e(f.args); return {id: f.id, w: f.w, note: !!f.note, t: o.t, y: o.y, args: f.args, spans: f.spans}; });
  return {from: H.from, replyTo: H.replyTo, returnPath: H.returnPath, subject: H.subject, auth: H.auth, blocks: H.blocks, findings, decoded};
 }
@@ -2892,6 +2893,8 @@ const R12E = true;
 const R13 = true; // r13: fixes for the r12d and r12e fresh sets (Japanese and German, games, links, money); see the r13 block
 const R13B = true; // r13b: spaced and stylized writing read plainly; calm call-back notices, cash pickups, pay-first fees; see the r13b block
 const R13BON = R13 && R13B; // r13b builds on r13: with R13 off (the older checks' engines) r13b is off too
+const R14 = true; // r14: honest "we will never ask..." warnings, a narrower call-back sign, Indonesian; see the r14 block
+const R14ON = R13BON && R14; // r14 builds on r13b: with R13B off (or R13, which turns r13b off) r14 is off too
 // r12e: fixes for the red team's second batch. Everything r12e adds to the engine is behind the line above (set to false,
 // the engine is exactly engine.pre-r12e.js: same-r12e.js shows it). With it on: four new signs, with their texts in all 14
 // languages (gamescam: free Robux, V-Bucks, Nitro or skins, "I reported your account by mistake", trades that need your
@@ -3394,7 +3397,7 @@ const SHOPIDS = ['shopsale','shoptimer','shoppay','shopname'];
 const BRANDNAME = {es: nom, vi: VN, zh: ZN, tl: TN, ko: KN, pt: PN, ru: RN, ar: AN, ht: HN, hi: HIN, fr: FRN};
 const LOGINISH = /(log-?in|sign-?in|signon|verif|account|passw|billing|payment|pay|wallet|bank|secure|update|confirm|checkout|card|ssn|refund)/i;
 function link(str, lang){
- const D = {es: ES, vi: VI, zh: ZH, tl: TL, ko: KO, pt: PT, ru: RU, ar: AR, ht: HT, hi: HI, fr: FR, ...(R12D ? {de: DE, ja: JA} : {})}[lang];
+ const D = {es: ES, vi: VI, zh: ZH, tl: TL, ko: KO, pt: PT, ru: RU, ar: AR, ht: HT, hi: HI, fr: FR, ...(R12D ? {de: DE, ja: JA} : {}), ...(R14ON ? {id: ID} : {})}[lang];
  const done = (base, F) => {
   F.sort((a, b) => b.w - a.w);
   const score = F.reduce((a, f) => a + f.w, 0), max = F.length ? F[0].w : 0;
@@ -5058,7 +5061,7 @@ function r13bSigns(c){
  const sp = m => [m.index, m.index + m[0].length];
  const neg = (s, m) => R12CNEG.test(s.slice(Math.max(0, m.index - 40), m.index));
  const one = (re, s) => { const m = all(re, s).filter(x => !neg(s, x)); return m.length ? m : null; };
- const risky = L.filter(R12CRISKY), card = R12CCARD.test(text);
+ const risky = L.filter(R12CRISKY), card = R12CCARD.test(text) || (R14ON && r14CardX(text)); // r14: the card's number in the other languages too
  const phones = r13bPhones(text), cb = [];
  // ---- callback: a pretext, and a number to call (or a reply, or a call to wait for)
  if (!card) {
@@ -5066,10 +5069,10 @@ function r13bSigns(c){
   if (ask) {
    const pre = one(R13BLEGAL, text) || one(R13BACCT, text) || (one(R13BCHG, text) && one(R13BCANCEL, text)) || (R13BCOMP.test(text) ? one(R13BTRAVEL, text) : null) ||
     (one(R13BWARR, text) && R13BWARR2.test(text) ? one(R13BWARR, text) : null);
-   if (pre) cb.push(...pre, ...ask, ...phones);
+   if (pre && !(R14ON && r14CbOk(text, L))) cb.push(...pre, ...ask, ...phones); // r14: not with the company's own channel or an ordinary reason, and no threat
   }
   const pp = phones.length ? one(R13BPAYPH, text) : null; if (pp && R13BNOW.test(text) && R13BODDFEE.test(text)) cb.push(...pp, ...phones);
-  const pc = one(R13BPRE, text); if (pc && R13BPRE2.test(text)) cb.push(...pc, ...all(R13BPRE2, text));
+  const pc = one(R13BPRE, text); if (pc && R13BPRE2.test(text) && !(R14ON && r14CbPreOk(text, pc))) cb.push(...pc, ...all(R13BPRE2, text));
   const rv = one(R13BREVIEW, text); if (rv && R13BREPLY.test(text) && R13BAVOID.test(text)) cb.push(...rv, ...all(R13BREPLY, text));
   for (const lg of ['es', 'pt', 'ru', 'tl', 'ja']) {
    if ((lg !== 'es' && !xon[lg]) || !phones.length) continue; const X = R13BCBX[lg], s = lg === 'ru' ? ruf(text) : lg === 'ja' ? text : ft;
@@ -5143,7 +5146,468 @@ function r13bWeights(c){
  }
 }
 // ---- end r13b ----
-const TR = {es:ES, vi:VI, zh:ZH, tl:TL, ko:KO, pt:PT, ru:RU, ar:AR, ht:HT, hi:HI, fr:FR, ...(R12D ? {de:DE, ja:JA} : {})};
+// ---- r14 ----
+// r14 (1): honest warnings. A notice that says "we will never ask you to pay by gift card", "never share your code", "we will
+// never call asking for ..." (or "if anyone asks you to ..., it's a scam", "gift cards can't be used to pay ...") names the
+// trick only to warn about it. The asking signs (R14NEGIDS) keep only the highlights that are not inside such a warning; a
+// sign left with none is dropped. This runs twice: right after the sign patterns (so the signs built on them see it) and
+// again before the score (for highlights added later). It reads the clause around each highlight in every language the
+// text is in (English always, plus the languages xlangs turned on, plus Spanish when the page is in Spanish or the text
+// reads Spanish): a "never / don't / no one" word before it in that clause (after it in Korean, Japanese and Hindi, and
+// also after it in German), with nothing in between that starts a new instruction ("..., but buy", "..., go and send",
+// "just", "if you don't ... ", "don't forget to ...").
+const R14NEGIDS = ['gift', 'wire', 'crypto', 'p2p', 'secret', 'remote', 'safeacct', 'onlypay', 'fee', 'verify', 'boss', 'click', 'call', 'codeask', 'payapp'];
+const R14CLB = /[.!?\n;:。！？؟।…]/;
+const r14plain = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd');
+const R14L = {
+ en: {
+  neg: /\b(?:never|not|nobody|no ?one|cannot|neither|nor|at no time|under no circumstances?|no (?:legitimate|legit|real|government|federal|state|bank|company|agency|business|court|official|police|irs|reputable|genuine|store|retailer|carrier|employer|honest|trustworthy)s?(?: \w+)?)\b|\b(?:don|doesn|didn|won|wouldn|can|couldn|shouldn|isn|aren|wasn|weren|haven|hasn|mustn)'?t\b/g,
+  hypo: /\b(?:(?:if|when|whenever)\s+(?:someone|anyone|anybody|somebody|a stranger|a caller|a scammer|a person|they|someone claiming[^,]{0,30}|you(?:'re| are) asked|you get a (?:call|text|message))|(?:anyone|anybody|someone|somebody|a caller|a person)\s+(?:who|that))\b[^,]{0,30}?\b(?:asks?|asking|tells?|telling|wants?|demands?|requests?|pressures?|pressuring|instructs?|insists?|urges?|calls?)\b|\b(?:scammers?|fraudsters?|criminals?|crooks?|imposters?|impostors?|con artists?|thieves|bad actors)\b[^,]{0,25}?\b(?:asks?|tells?|wants?|demands?|requests?|pressures?|instructs?|insists?|urges?|may|might|often|usually|will|try|tries|trick|push|convince|use)\b/g,
+  cond: /\b(?:if|unless|or|otherwise|else|until)\s+(?:\S+\s+){0,2}$/,
+  anti: /^\s*(?:be\s+)?(?:forget|hesitate|delay|wait|panic|worry|miss|fail|ignore|lose|hang up|mind|be (?:late|alarmed|afraid|scared|shy)|stop|leave|put (?:this|it) off)\b/,
+  turn: /\b(?:but|however|just|only|instead|except|unless|rather|now|so|then|therefore|yet|first|please|why|until|if|whether|what (?:they|it|the \w+|those) (?:are|is|were) for|the reason)\b/,
+  brk: /,|\band\b|&|\s[-–—]\s/,
+  verb: /^\s*(?:buy|purchase|get|go|pay|send|read|text|scratch|wire|transfer|move|withdraw|deposit|put|give|hand|take|use|call|reply|click|tap|visit|download|install|enter|share|tell|keep|bring|mail|load|pick|grab|head|run|need|must|have to|should|you(?:'ll| will| must| need| have| should)|i need|we need|let|make|act|confirm|verify|provide|submit|open|follow|drive|walk|meet)\b/,
+  or: /\b(?:or|nor)\b/,
+  post: /^[^,]{0,40}?\b(?:is|are|it'?s|that'?s)\s+(?:always |definitely |probably |likely |almost always |100% )?(?:an? )?(?:scam|scammer|fraud|fraudster|imposter|impostor|criminal|trick)s?\b|^[^,]{0,15}?\b(?:are|is) (?:never|not) (?:accepted|used|taken|requested|valid)\b/,
+  inspan: /\b(?:can ?not|can'?t|cannot|are not|aren'?t|is not|isn'?t|may not|must not|should not|will not|won'?t|never)\s+(?:be\s+)?(?:used|accepted|taken|valid)\b/,
+  max: 90
+ },
+ es: {
+  neg: /\b(?:nunca|jamas|no|ni|nadie|ningun[oa]?|tampoco|en ningun (?:caso|momento))\b/g,
+  hypo: /\b(?:si|cuando)\s+(?:alguien|una persona|un desconocido|le llaman|alguna persona|un estafador)\b[^,]{0,30}?\b(?:pide|piden|solicita|exige|dice|pidiera|pidiendo)\b|\b(?:estafadores?|delincuentes|criminales|impostores?)\b[^,]{0,30}?\b(?:piden|pedir|exigen|dicen|podrian|pueden|suelen)\b/g,
+  cond: /\b(?:si|a menos que|o|sino|de lo contrario)\s+(?:\S+\s+){0,2}$/,
+  anti: /^\s*(?:se |te |lo |la )?(?:olvide|olvides|olvidar|tarde|tardes|demore|demores|espere|esperes|cuelgue|cuelgues|dude|dudes|preocupe|preocupes|pierda|pierdas|ignore|ignores|deje de|dejes de|falte|asuste|asustes)\b/,
+  turn: /\b(?:pero|sino|solo|solamente|unicamente|excepto|salvo|ahora|entonces|asi que|mejor|en cambio|por favor|si|a menos que|porque|luego|despues)\b/,
+  brk: /,|\by\b|\be\b/,
+  verb: /^\s*(?:compre|compra|comprar|envie|envia|enviar|mande|manda|pague|paga|lea|lee|transfiera|transfiere|deposite|deposita|retire|retira|saque|saca|vaya|ve|llame|llama|deme|dame|digame|dime|ingrese|instale|descargue|use|usa|entregue|ponga|tome|haga|necesito|necesita|tiene que|debe|hay que|vaya)\b/,
+  or: /\b(?:o|ni|u)\b/,
+  max: 90
+ },
+ pt: {
+  neg: /\b(?:nunca|jamais|nao|nem|ninguem|nenhum[a]?|em hipotese alguma)\b/g,
+  hypo: /\b(?:se|quando)\s+(?:alguem|alguma pessoa|um desconhecido|um golpista)\b[^,]{0,30}?\b(?:pedir|pede|solicitar|exigir|disser)\b|\b(?:golpistas?|criminosos|fraudadores?)\b[^,]{0,30}?\b(?:pedem|exigem|dizem|podem|costumam)\b/g,
+  cond: /\b(?:se|caso|senao|ou)\s+(?:\S+\s+){0,2}$/,
+  anti: /^\s*(?:se |te )?(?:esqueca|esquece|demore|espere|desligue|desliga|preocupe|ignore|perca|deixe de|hesite)\b/,
+  turn: /\b(?:mas|so|somente|apenas|exceto|agora|entao|porem|e sim|por favor|se|caso|porque|depois)\b/,
+  brk: /,|\be\b/,
+  verb: /^\s*(?:compre|compra|comprar|envie|envia|mande|manda|pague|paga|leia|transfira|deposite|saque|va|ligue|liga|me de|me passe|passe|instale|baixe|use|entregue|faca|faz|preciso|precisa|tem que|deve)\b/,
+  or: /\b(?:ou|nem)\b/,
+  max: 90
+ },
+ fr: {
+  neg: /(?:\bne\b|\bn'|\bjamais\b|\baucune?\b|\bpersonne\b|\bnul(?:le)?\b|\bni\b|\bpas\b)/g,
+  hypo: /\b(?:si|lorsque|quand)\s+(?:quelqu'un|une personne|un inconnu|on|un escroc)\b[^,]{0,30}?\b(?:demande|exige|reclame|dit)\b|\b(?:escrocs?|fraudeurs?|arnaqueurs?|malfaiteurs)\b[^,]{0,30}?\b(?:demandent|exigent|disent|peuvent|vont)\b/g,
+  cond: /\b(?:si|sinon|faute de|ou)\s+(?:\S+\s+){0,2}$/,
+  anti: /^\s*(?:vous |te |nous )?(?:oubliez|oublie|tardez|attendez|raccrochez|raccroche|hesitez|inquietez|paniquez|ignorez|manquez|perdez)\b/,
+  turn: /\b(?:mais|seulement|uniquement|sauf|sinon|maintenant|alors|plutot|par contre|en revanche|si|s'il vous plait|car|ensuite|puis)\b/,
+  brk: /,|\bet\b/,
+  verb: /^\s*(?:achetez|achete|envoyez|envoie|payez|paie|lisez|virez|transferez|deposez|retirez|allez|va|appelez|donnez|donne|installez|telechargez|utilisez|remettez|mettez|faites|devez|il faut)\b/,
+  or: /\b(?:ou|ni)\b/,
+  max: 90
+ },
+ de: {
+  neg: /\b(?:nie|niemals|nicht|kein(?:e|en|em|er|es)?|keinesfalls|auf keinen fall|niemand(?:em|en)?|weder|noch nie)\b/g,
+  hypo: /\b(?:wenn|falls)\s+(?:jemand|ein anrufer|ein fremder|man sie|sie jemand)\b[^,]{0,30}?\b(?:bittet|fordert|verlangt|auffordert|sagt)\b|\b(?:betruger|kriminelle|tater)\b[^,]{0,30}?\b(?:fordern|verlangen|bitten|wollen|versuchen)\b/g,
+  cond: /\b(?:wenn|falls|sonst|ansonsten|oder)\s+(?:\S+\s+){0,3}$/,
+  anti: /^\s*(?:sie |du )?(?:vergessen|vergiss|zogern|zogere|warten|warte|auflegen|aufregen|ignorieren|ignoriere)\b/,
+  turn: /\b(?:aber|sondern|nur|ausser|außer|jetzt|stattdessen|doch|sonst|bitte|wenn|falls|dann|danach)\b/,
+  brk: /,|\bund\b/,
+  verb: /^\s*(?:kaufen|kauf|kaufe|schicken|schick|senden|sende|zahlen|zahle|bezahlen|uberweisen|uberweise|lesen|geben|gib|holen|hol|gehen|geh|rufen|ruf|installieren|laden|nutzen|bringen|stecken|mussen|musst|muss|sollen|sollst)\b/,
+  or: /\b(?:oder|noch)\b/,
+  post: /^\s*(?:\S+\s+){0,2}?(?:nie|niemals|nicht|keinesfalls|auf keinen fall)\b(?![^,]{0,30}\b(?:sondern|aber)\b)/,
+  max: 90
+ },
+ tl: {
+  neg: /\b(?:hindi|huwag|hwag|wag|di|walang|wala|hinding-hindi|kailanman|bawal)\b/g,
+  hypo: /\b(?:kung|kapag|pag)\s+(?:may|mayroong)\s+(?:tumawag|humingi|nag-text)\b/g,
+  cond: /\b(?:kung|kapag|pag|o)\s+(?:\S+\s+){0,2}$/,
+  anti: /^\s*(?:mo |nyo |kayong |po )?(?:kalimutan|kalimutang|mag-alala|mabahala|ibaba|patayin)\b/,
+  turn: /\b(?:pero|lang|kundi|maliban|ngayon|kaya|agad|kung|tapos|saka)\b/,
+  brk: /,|\bat\b/,
+  verb: /^\s*(?:bumili|bilhin|magpadala|ipadala|magbayad|bayaran|basahin|ilipat|magdeposito|pumunta|tumawag|ibigay|i-?send|mag-?send|i-?transfer|kailangan|dapat)\b/,
+  or: /\b(?:o|ni)\b/,
+  max: 90
+ },
+ ht: {
+  neg: /\b(?:pa janm|p ?ap janm|pap janm|janm|okenn|pesonn|personn|(?:pa|p ?ap|pap) (?=(?:voye|bay|ba|ban|peye|achte|transfere|depoze|pataje|di|mande|rele|li|ekri|mete|fe|ale|al|janm|konn|ka|dwe|janm)\b))/g,
+  hypo: /\b(?:si)\s+(?:yon moun|nenpot moun|yon (?:etranje|eskwo))\b[^,]{0,30}?\b(?:mande|di)\b/g,
+  cond: /\b(?:si|sinon|oswa)\s+(?:\S+\s+){0,2}$/,
+  anti: /^\s*(?:bliye|tann|enkyete|pe|fe pe|rakwoche|kite)\b/,
+  turn: /\b(?:men|selman|sof|kounye a|kounya|alo|si|sinon|tousuit|pito|apre)\b/,
+  brk: /,|\bepi\b|\be\b/,
+  verb: /^\s*(?:al|ale|achte|voye|peye|li|transfere|depoze|rele|bay|bann?|mete|pran|enstale|telechaje|fok|fo|ou dwe|dwe)\b/,
+  or: /\b(?:oswa|ni)\b/,
+  max: 90
+ },
+ vi: {
+  neg: /(?:^|[\s,])(?:không bao giờ|tuyệt đối không|nghiêm cấm|không hề|chẳng bao giờ|không|đừng|chưa|chẳng|khong bao gio|tuyet doi khong|khong|dung|chua)(?=[\s,]|$)/g,
+  hypo: /(?:^|\s)(?:nếu|khi)\s+(?:ai đó|có ai|có người|người lạ|kẻ gian)[^,]{0,30}?(?:yêu cầu|đề nghị|bảo|đòi)/g,
+  cond: /(?:nếu|neu|hoặc|hoac|không thì)\s+(?:\S+\s+){0,2}$/,
+  anti: /^\s*(?:quên|ngại|lo|cúp máy|tắt máy|bỏ lỡ|chậm trễ|quen|ngai)(?=[\s,]|$)/,
+  turn: /(?:^|\s)(?:nhưng|chỉ|thay vào đó|ngay|bây giờ|hãy|nếu|rồi|sau đó|vui lòng|xin|nhung|bay gio|vui long)(?=[\s,]|$)/,
+  brk: /,|(?:^|\s)và(?=\s)/,
+  verb: /^\s*(?:mua|gửi|chuyển|nạp|đọc|đi|gọi|cài|tải|đưa|nộp|thanh toán|phải|cần|gui|chuyen|nap|doc|goi)(?=[\s,]|$)/,
+  or: /(?:^|\s)(?:hoặc|hay|hoac)(?=\s)/,
+  max: 90
+ },
+ zh: {
+  neg: /(?:千万不要|永远不会|绝不会|决不会|绝不|决不|切勿|请勿|不要|不会|不得|不可|不能|不用|不必|不应|不需要|严禁|禁止|从不|从未|从来不|没有|别|勿|毋|未曾|不(?=要求|索要|收取|让|叫|请|向|以|通过|透露|提供|泄露|告诉|转账|汇款|购买|点击|接受|收))/g,
+  hypo: /(?:如果|若|一旦)(?:有人|对方|陌生人|骗子)[^，,]{0,10}?(?:要求|让|叫)/g,
+  cond: /(?:如果|若|否则|不然|要是)[^，,]{0,6}$/,
+  anti: /^(?:要)?(?:挂|挂断|担心|害怕|犹豫|忘|忘记|拖延|耽误)/,
+  turn: /(?:但|而是|只要|只|现在|立即|立刻|马上|赶紧|否则|然后|再|请(?!勿)|需要|必须)/,
+  brk: /[，,；]|并且/,
+  verb: /^(?:买|购买|转账|转|汇款|发送|发|告诉我|给我|去|拨打|打|下载|安装|把|必须|需要)/,
+  or: /(?:或|或者|也不)/,
+  max: 40
+ },
+ ru: {
+  neg: /(?:^|[^а-яa-z])(?:не|никогда|ни|никому|никто|нельзя|запрещено|ни в коем случае|ни при каких)(?=[^а-яa-z]|$)/g,
+  hypo: /(?:если|когда)\s+(?:кто-то|кто-нибудь|вам звонят|вас просят|незнакомец|мошенник)[^,]{0,30}?(?:просит|требует|предлагает|говорит)/g,
+  cond: /(?:если|иначе|или)\s+(?:\S+\s+){0,2}$/,
+  anti: /^\s*(?:кладите|клади|бросайте|волнуйтесь|переживайте|забудьте|забудь|медлите|тяните|бойтесь|теряйте|отключайтесь)/,
+  turn: /(?:^|[^а-я])(?:но|а|только|лишь|кроме|сейчас|срочно|теперь|лучше|если|иначе|сразу|немедленно|потом|затем)(?=[^а-я]|$)/,
+  brk: /,|(?:^|\s)и(?=\s)/,
+  verb: /^\s*(?:\S*(?:ите|йте)(?=[^а-я]|$)|купи|переведи|отправь|пришли|скажи|назови|дай|положи|сними|надо|нужно|должны)/,
+  or: /(?:^|\s)(?:или|ни)(?=\s)/,
+  max: 90
+ },
+ ar: {
+  neg: /(?:^|\s)(?:لا|لن|لم|ليس|ليست|أبدا|ابدا|ممنوع|إياك|اياك|يمنع)(?=\s|$)/g,
+  hypo: /(?:إذا|اذا|عندما)\s+(?:طلب|اتصل|طالب)\s+(?:منك\s+)?(?:أحد|احد|شخص)/g,
+  cond: /(?:إذا|اذا|إن|ان|وإلا|والا|أو|او)\s+(?:\S+\s+){0,2}$/,
+  anti: /^\s*(?:تنس|تنسى|تتأخر|تتاخر|تقلق|تغلق|تخف|تتردد)/,
+  turn: /(?:^|\s)(?:لكن|ولكن|بل|فقط|إلا|الا|الآن|الان|حالا|فورا|ثم)(?=\s|$)/,
+  brk: /[،,؛]|\sو(?=[^\s])/,
+  verb: /^\s*(?:اشتر|اشتري|أرسل|ارسل|ادفع|حول|اذهب|اتصل|أعطني|اعطني|ثبت|يجب|عليك|أحتاج|احتاج)/,
+  or: /(?:^|\s)(?:أو|او|ولا)(?=\s)/,
+  max: 90
+ },
+ hi: {
+  pre: /(?:कभी|कदापि|kabhi)/,
+  post: /^[^,]{0,40}?(?:नहीं|न|ना|मत|nahi|nahin|mat)(?:\s|$)/,
+  near: /^[^,]{0,14}?(?:न|ना|मत|नहीं)\s*(?:करें|करे|कीजिए|करना|दें|बताएं|बताएँ|भेजें|कहेगा|कहता|कहते|मांगता|मांगेगा|माँगता|पूछता|पूछेगा)/,
+  reject: /(?:तो|वरना|अन्यथा|nahi to)/
+ },
+ ko: {
+  pre: /(?:절대|결코|어떠한경우에도|어떤경우에도|절대로)$/,
+  post: /^[^,.!?]{0,24}?(?:지않|지마|지말|일은(?:절대|결코)?없|일이(?:절대|결코)?없|경우는없|사기(?:입니다|예요|이다|일|에요))/,
+  reject: /(?:않으면|않을경우|안하면|않는다면|지않으면)/
+ },
+ ja: {
+  pre: /(?:決して|絶対に|一切)$/,
+  post: /^[^、。！？\n]{0,40}?(?:(?:こと|事)(?:は|も|が)?(?:一切|決して|絶対に)?(?:ありません|ございません|ありえません|ない(?:です)?(?:[。！]|$))|(?:いたし|致し|求め|お願いし|要求し|伺い|聞き|尋ね|し)ません|ないでください|ないで下さい|ないように|禁止|お控え)/,
+  reject: /(?:なければ|なくては|ないと|ねば|なきゃ|ないなら|ない場合|なかったら|しか)/
+ }
+};
+const r14prep = (lg, s) => lg === 'vi' ? s.toLowerCase() : lg === 'ru' ? s.toLowerCase().replace(/ё/g, 'е') : lg === 'ar' ? s.replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا') :
+ lg === 'zh' ? zfold(s) : lg === 'ko' ? s.replace(/([가-힣])\s+(?=[가-힣])/g, '$1') : lg === 'ja' || lg === 'hi' ? s.toLowerCase() : r14plain(s);
+// is the highlight [a,b) inside a warning, read in language lg? (true, false, or the raw text between the "never" word and
+// the highlight, which every language the text is in then checks for a new instruction)
+function r14Negated(lg, text, a, b) {
+ const X = R14L[lg]; if (!X) return false;
+ let i = a; while (i > 0 && !R14CLB.test(text[i - 1])) i--;
+ let j = b; while (j < text.length && !R14CLB.test(text[j])) j++;
+ const rawPre = text.slice(i, a), pre = r14prep(lg, rawPre), post = r14prep(lg, text.slice(b, j)), span = r14prep(lg, text.slice(a, b));
+ if (lg === 'ko' || lg === 'ja') { if (X.reject.test(post)) return false; return X.post.test(post) || (X.pre.test(pre.replace(/\s+$/, '')) && X.post.test(post)); }
+ if (lg === 'hi') { if (X.reject.test(post)) return false; return X.near.test(post) || (X.pre.test(pre) && X.post.test(post)); }
+ if (X.inspan && X.inspan.test(span)) return true;
+ if (X.post && X.post.test(post) && (lg === 'en' || !X.turn.test(post.slice(0, 20)))) return true;
+ let end = -1;
+ for (const re of [X.neg, X.hypo]) { if (!re) continue; re.lastIndex = 0; let m;
+  while ((m = re.exec(pre))) { if (!m[0].length) { re.lastIndex++; continue; } const e = m.index + m[0].length, st = m.index + m[0].match(/^[\s,]*/)[0].length;
+   if (re === X.neg && X.cond.test(pre.slice(Math.max(0, st - 25), st))) continue; if (e > end) end = e; } }
+ if (end < 0) return false;
+ const gap = pre.slice(end);
+ if (gap.length > X.max) return false;
+ return {gap: rawPre.slice(Math.max(0, rawPre.length - gap.length)), span: text.slice(a, b), post: text.slice(b, j)};
+}
+// does the text between a "never" word and the highlight start a new instruction, read in language lg?
+function r14Veto(lg, g) {
+ const X = R14L[lg]; if (!X || !X.neg) return false;
+ const gap = r14prep(lg, g.gap), span = r14prep(lg, g.span), post = r14prep(lg, g.post);
+ if (X.anti.test(gap) || X.turn.test(gap) || X.turn.test((span.match(/^\s*\S+(?:\s+\S+)?/) || [''])[0])) return true;
+ const parts = gap.split(X.brk);
+ for (let k = 1; k < parts.length; k++) {
+  const p = k === parts.length - 1 && !parts[k].trim() ? span : parts[k];
+  if (X.verb.test(p.replace(/^\s+/, '')) && !X.or.test(parts.slice(k).join(' ') + ' ' + span + ' ' + post.slice(0, 30))) return true;
+ }
+ return false;
+}
+const R14ESW = /\b(usted|nunca|jamas|nadie|pedira|pediremos|solicitara|comparta|ningun|ninguna|tarjetas|cuenta|codigo|dinero)\b/g;
+function r14Neg(fired, text, ft, xon, lang) {
+ const lgs = ['en'].concat(lang === 'es' || distinct(R14ESW, ft) >= 2 ? ['es'] : [], Object.keys(xon).filter(l => R14L[l]));
+ for (let k = fired.length - 1; k >= 0; k--) {
+  const f = fired[k]; if (!R14NEGIDS.includes(f.id) || f.note) continue;
+  const keep = f.spans.filter(([a, b]) => !lgs.some(lg => { const r = r14Negated(lg, text, a, b); return r === true || (r && !lgs.some(l2 => r14Veto(l2, r))); }));
+  if (keep.length === f.spans.length) continue;
+  if (keep.length) f.spans = keep; else fired.splice(k, 1);
+ }
+}
+// r14: the call-back sign (r13b) narrowed. An honest notice that gives a number usually also gives the company's own
+// channel (its app, its own website, "the number on the back of your card") or calls for something ordinary (to
+// reschedule, with questions, to book); a call-back scam pushes the call with a threat or a deadline. The sign is left out
+// when the message has no threat and either of those; and a promised call ("our care team will call you") is left out
+// when the call is about your own results, visit or assessment and no fraud, security or police team is named.
+const R14CBTHREAT = /\b(warrants?|arrest\w*|lawsuit|legal action|avoid\w*|final (notice|attempt|warning|reminder)|last (notice|warning|attempt)|immediately|right away|right now|asap|urgent\w*|within \d+ (hours?|minutes?|days?)|today|tonight|before it'?s too late|to (claim|resolve|settle|release)\b|press \d|do not ignore|failure to|or (else|face)|penalt\w*|suspension|permanently)\b/i;
+const R14CBALT = /\b(in|on|through|via|use|using|from|open) (the |our |your )?([\w&'-]+ ){0,2}(app|mobile app|online banking|manage trips|my trips|member portal|patient portal)\b/i;
+const R14CBWHY = /\bif you (need|want|would like|wish) to (reschedule|change|cancel|move|book)\b|\bto (re)?schedule\b|\bto book\b|\bquestions\?|\bwith (any )?questions\b|\bif you have (any )?questions\b|\bfor (more )?(information|info|details)\b|\bto make (any )?changes\b/i;
+const R14CBVISIT = /\b(?:visit|go to|log ?in(?: to| at)?|sign ?in(?: to| at)?|at)\s+(?:https?:\/\/)?(?:www\.)?([a-z0-9-]+)\.(?:com|net|org|gov|us|co|edu)\b/ig;
+const R14CBPREWHY = /\bto (go over|discuss|review|complete|schedule|confirm|follow up on|talk (about|through)|set up)\b[^.!?\n]{0,40}\b(results?|appointment|visit|assessment|care|check-?up|prescriptions?|medications?|delivery|application|enrollment|treatment|surgery|procedure|questions?)\b|\bfor scheduling\b/i;
+const R14CBPREBAD = /\b(fraud|security|protection|investigat\w*|officer|police|detective|deputy|marshal|agent|bank|irs|federal|legal|compliance)\b|\b(do not|don'?t) hang up\b|\bstay on the (line|phone)\b|\bkeep (this|it) (confidential|private|between us)\b/i;
+// the number on the back of the card, in the other languages (English is R12CCARD)
+const R14CARDX = /\b(numero (que (aparece|esta|figura) )?(al|en el) (reverso|dorso) de (su|tu) tarjeta|(reverso|dorso) de (su|tu) tarjeta|numero (que esta |que consta )?no verso do (seu )?cartao|verso do (seu )?cartao|au dos de (votre|ta) carte|ruckseite (ihrer|deiner) karte|likod ng (inyong|iyong|iyo|inyo|) ?card|mat sau (cua )?the|deye kat (ou|w))\b|обратной стороне (вашей )?карты|カード(の)?裏面|卡(片)?背面|카드 ?뒷면|ظهر (البطاقة|بطاقتك)|कार्ड के पीछे/i;
+function r14CardX(text){ return R14CARDX.test(r14plain(text)) || R14CARDX.test(text); }
+function r14CbOk(text, L){
+ if (R14CBTHREAT.test(text)) return false;
+ if (R14CBALT.test(text) || R14CBWHY.test(text)) return true;
+ const words = new Set((text.replace(/https?:\/\/\S+|\b[\w.-]+\.(com|net|org|gov|us|co|edu)\b\S*/gi, ' ').toLowerCase().match(/[a-z0-9]+/g) || []));
+ let m; R14CBVISIT.lastIndex = 0;
+ while ((m = R14CBVISIT.exec(text))) { const name = m[1].toLowerCase(); const l = (L || []).find(x => (x.h || '').toLowerCase().includes(name + '.')); if (words.has(name) && name.length >= 3 && !(l && R12CRISKY(l))) return true; }
+ return false;
+}
+function r14CbPreOk(text, pc){
+ const near = pc.map(m => text.slice(m.index, m.index + m[0].length + 90)).join(' ');
+ return R14CBPREWHY.test(near) && !R14CBPREBAD.test(text) && !R14CBTHREAT.test(text);
+}
+// r14 (4): Indonesian (id), the 15th language, added the way German and Japanese were (r12d). The sign texts below (ID,
+// and the id entries of the shop, relative-in-trouble, r11a, r12a, r12c, story, r12e and r13b texts) and the patterns are
+// machine-translated and NOT reviewed by a native speaker. With R14 off nothing here is used: ID is not in the sign-text
+// index TR, the id entries are not set, and xlangs never turns Indonesian on.
+const IDN = b => ({'the IRS':'IRS (badan pajak AS)','Social Security':'Jaminan Sosial AS (Social Security)'})[b] || b;
+const ID = {
+ safeacct:{t:'Anda diminta memindahkan uang ke rekening yang “aman”',y:'Tidak ada bank, instansi pemerintah, atau polisi sungguhan yang meminta Anda memindahkan uang untuk melindunginya, atau menyerahkannya kepada orang yang datang mengambil. Ini selalu penipuan.'},
+ ticket:{t:'Pesan ini menyebut Anda punya tilang atau denda yang belum dibayar',y:'SMS tentang tilang, denda, atau SIM yang diblokir adalah modus penipuan yang umum. Pengadilan dan instansi tidak meminta pembayaran lewat link di SMS, dan tidak mengirim surat tilang sebagai file aplikasi. Cek sendiri di situs atau aplikasi resmi, atau telepon nomor yang sudah Anda kenal.'},
+ upgrade:{t:'Pesan ini menyebut sebuah pembayaran tertahan sampai Anda mengubah akun atau membayar biaya',y:'Email palsu dari “aplikasi pembayaran” mengatakan uang Anda tertahan sampai Anda membuka akun bisnis atau mengembalikan uang kepada pembeli. Zelle, Venmo, Cash App, dan dompet digital tidak bekerja seperti itu. Cek saldo Anda di aplikasi yang asli.'},
+ buyer:{t:'Ada tanda-tanda pembeli palsu',y:'Pembeli palsu menawar lebih dari harga, tidak bisa datang sendiri, mengirim kurir atau link “pembayaran aman”, lalu meminta data kartu atau kode Anda. Temui pembeli secara langsung dan terima uang tunai, atau gunakan fitur pembayaran di aplikasi situs jual-beli itu.'},
+ taxref:{t:'Pesan ini menyebut ada pengembalian pajak untuk Anda',y:'Kantor pajak dan IRS tidak mengirim link lewat SMS atau email untuk mengambil pengembalian pajak. Cek sendiri di situs resmi dengan mengetik alamatnya sendiri.'},
+ points:{t:'Pesan ini menyebut poin hadiah Anda akan segera hangus',y:'SMS dengan link tentang poin yang akan hangus adalah jebakan yang umum. Cek poin Anda di aplikasi bank atau toko itu sendiri.'},
+ loan:{t:'Pesan ini menyebut pinjaman yang tidak Anda ajukan sudah disetujui',y:'Tawaran pinjaman yang tiba-tiba sering berujung pada “biaya di muka”. Pemberi pinjaman yang sah tidak meminta biaya sebelum meminjamkan uang.'},
+ utility:{t:'Pesan ini menyebut listrik, air, atau gas Anda akan diputus',y:'Perusahaan listrik dan air mengirim pemberitahuan tertulis lebih dulu, dan tidak meminta pembayaran seketika ke rekening petugas, dengan voucher, atau lewat link. Telepon nomor yang tertulis di tagihan Anda.'},
+ medicare:{t:'Pesan ini tentang Medicare atau alat kesehatan gratis',y:'Medicare tidak menelepon atau mengirim SMS atau email untuk menanyakan nomor Anda atau menawarkan alat atau tes gratis. Telepon 1-800-MEDICARE atau buka sendiri medicare.gov.'},
+ boss:{t:'Ini permintaan tolong yang aneh, mungkin dari “atasan” atau teman',y:'Penipu menyamar sebagai atasan, pemuka agama, atau teman yang sedang “rapat” dan perlu bantuan cepat, sering kali berupa voucher atau kartu hadiah. Telepon orang itu di nomor yang biasa Anda pakai.'},
+ notmine:{t:'Pesan ini menyebut Anda ditagih untuk pembelian yang tidak Anda lakukan',y:'Tagihan dan struk palsu dibuat supaya Anda panik dan menelepon “layanan pelanggan” mereka. Lebih baik cek akun Anda di aplikasi atau situs yang asli.'},
+ qr:{t:'Anda diminta memindai kode QR',y:'Kode QR adalah link yang tersembunyi. Penipu menempel kode palsu di mesin parkir dan mengirimkannya lewat pesan. Lebih baik ketik sendiri alamat situsnya.'},
+ newnum:{t:'Pesan ini dari nomor baru dan mengaku sebagai orang yang Anda kenal',y:'Sebelum membalas atau mengirim apa pun, tanyakan kepada orang itu di nomor yang sudah Anda simpan.'},
+ rental:{t:'Pemiliknya tidak bisa menunjukkan rumah atau kamar secara langsung',y:'Iklan sewa palsu memakai foto rumah sungguhan. “Pemiliknya” selalu sedang pergi dan meminta uang muka sebelum Anda melihatnya. Jangan membayar sebelum Anda masuk ke tempat itu dan tahu siapa pemiliknya.'},
+ pet:{t:'Pesan ini menjual hewan yang tidak bisa Anda lihat langsung',y:'Penipuan anak anjing memakai foto curian, lalu muncul biaya “pengiriman”, “kandang”, atau “asuransi”. Lihat hewannya secara langsung atau lewat video call sebelum membayar apa pun.'},
+ onlypay:{t:'Pesan ini hanya menerima pembayaran yang tidak bisa ditarik kembali',y:'Penjual yang jujur menerima pembayaran biasa yang ada perlindungan pembelinya. “Hanya voucher, kartu hadiah, atau kripto” dari orang yang tidak dikenal adalah tanda umum penjualan palsu.'},
+ fee:{t:'Pesan ini meminta biaya sebelum Anda menerima sesuatu',y:'Membayar biaya untuk mendapatkan hadiah, bantuan, pinjaman, pekerjaan, atau pengembalian dana justru itulah penipuannya. Lembaga yang sah tidak pernah membuat Anda membayar untuk itu.'},
+ invoice:{t:'Ini tagihan atau perpanjangan yang tidak terduga dengan nomor telepon',y:'Tagihan palsu dari “Norton”, “Geek Squad”, “PayPal”, atau “Amazon” dibuat supaya Anda menelepon untuk minta uang kembali. Orang yang mengangkat telepon akan mencoba masuk ke komputer atau rekening bank Anda. Lebih baik cek akun Anda di situs yang asli.'},
+ payroll:{t:'Anda diminta mengubah rekening untuk gaji',y:'Penjahat mengirim email palsu dari “HRD” atau “bagian penggajian” untuk mengalihkan gaji. Tanyakan langsung atau lewat nomor yang Anda kenal sebelum mengubah apa pun.'},
+ charity:{t:'Pesan ini meminta donasi lewat aplikasi pembayaran atau rekening pribadi',y:'Lembaga amal sungguhan punya situs sendiri dan memberi bukti donasi. Ajakan donasi setelah bencana lewat dompet digital pribadi, voucher, atau kripto adalah penipuan yang umum. Berdonasilah ke lembaga yang sudah Anda kenal.'},
+ remote:{t:'Anda diminta memasang aplikasi atau file yang bisa mengendalikan ponsel atau komputer Anda',y:'Aplikasi seperti AnyDesk atau TeamViewer, dan file .apk yang dikirim lewat pesan (“foto paket”, “undangan”, “surat tilang”), bisa membuat orang asing mengendalikan perangkat dan mobile banking Anda. Bantuan teknis sungguhan tidak menghubungi Anda tiba-tiba dan tidak meminta ini. Jangan buka atau pasang file seperti itu.'},
+ sext:{t:'Pesan ini mengaku punya video memalukan tentang Anda',y:'Email pemerasan seperti ini dikirim ke jutaan orang. Mereka hampir tidak pernah punya apa-apa. Jangan membalas dan jangan membayar.'},
+ crypto:{t:'Pesan ini meminta kripto atau mesin ATM bitcoin',y:'Hanya penipu yang meminta Anda membayar dengan kripto atau memasukkan uang tunai ke mesin bitcoin. Begitu terkirim, uang itu hilang.'},
+ gift:{t:'Anda diminta membayar dengan voucher atau kartu hadiah',y:'Tidak ada perusahaan, bank, atau instansi sungguhan yang menerima pembayaran dengan voucher game, kartu Google Play, atau kartu hadiah. Orang yang menanyakan kodenya adalah penipu.'},
+ secret:{t:'Pesan ini menanyakan data pribadi',y:'Bank dan perusahaan sungguhan tidak menanyakan kata sandi, PIN, atau kode OTP yang mereka kirim lewat SMS. Orang yang menanyakan kode ingin masuk ke akun Anda.'},
+ wire:{t:'Anda diminta mentransfer uang atau menyerahkan uang tunai',y:'Uang yang ditransfer dan uang tunai yang diambil kurir atau dikirim lewat pos hampir tidak pernah kembali. Karena itulah penipu menginginkannya.'},
+ threat:{t:'Pesan ini mengancam Anda',y:'Ancaman penangkapan, tuntutan hukum, penyitaan, atau akun yang diblokir dibuat supaya Anda takut dan bertindak cepat. Polisi dan instansi tidak mengancam lewat SMS, email, atau telepon.'},
+ delivery:{t:'Pesan ini menyebut ada masalah dengan paket',y:'SMS paket palsu termasuk penipuan yang paling sering. Jasa pengiriman tidak mengirim link atau file untuk membayar biaya atau mengubah alamat. Lacak paket di aplikasi atau situs jasa pengirimannya.'},
+ toll:{t:'Pesan ini menyebut Anda belum membayar tol',y:'Pesan tentang tunggakan tol yang berisi link hampir selalu penipuan. Cek akun tol Anda dengan mengetik sendiri alamat situs operatornya.'},
+ prize:{t:'Pesan ini menyebut Anda memenangkan sesuatu',y:'Kalau Anda tidak ikut, Anda tidak menang. Hadiah sungguhan tidak pernah meminta biaya atau data bank Anda supaya bisa diterima.'},
+ family:{t:'Pesan ini mengaku sebagai keluarga, dengan nomor baru atau dalam kesulitan',y:'Penipu menyamar sebagai anak, cucu, atau kerabat lain yang sedang kesulitan. Telepon orang itu di nomor yang sudah Anda simpan, atau anggota keluarga lain, sebelum mengirim apa pun.'},
+ invest:{t:'Pesan ini menjanjikan uang mudah dari investasi',y:'Keuntungan yang dijamin atau sangat tinggi adalah tanda investasi bodong, penipuan yang paling merugikan. Investasi sungguhan tidak pernah menjanjikan Anda tidak bisa rugi.'},
+ job:{t:'Pesan ini menawarkan uang mudah untuk pekerjaan sederhana',y:'Tawaran kerja yang tidak Anda minta dan membayar mahal untuk menyukai video atau memberi rating produk adalah penipuan tugas. Pada akhirnya Anda diminta membayar untuk “membuka” penghasilan Anda. Jangan pernah membayar supaya dibayar.'},
+ recovery:{t:'Pesan ini menawarkan untuk mengembalikan uang yang hilang',y:'Orang yang pernah kehilangan uang karena penipuan sering didatangi lagi oleh “jasa pemulihan dana” palsu. Lembaga sungguhan tidak memungut biaya untuk mengembalikan uang Anda.'},
+ overpay:{t:'Pesan ini menyebut Anda menerima terlalu banyak dan harus mengirim balik uang',y:'Dalam penipuan ini, pembayaran pertama nanti dibatalkan, dan uang yang Anda kirim balik adalah uang Anda sendiri. Tunggu sampai bank Anda memastikan dana itu benar-benar masuk sebelum mengembalikan apa pun.'},
+ tech:{t:'Pesan ini menyebut perangkat Anda terkena virus atau Anda ditagih sesuatu',y:'Peringatan virus palsu dan tagihan perpanjangan palsu dibuat supaya Anda menelepon “bantuan teknis”. Microsoft, Apple, dan toko tidak menghubungi Anda untuk memperbaiki komputer Anda.'},
+ p2p:{t:'Anda diminta membayar lewat aplikasi pembayaran',y:'Pembayaran lewat dompet digital atau aplikasi transfer seperti uang tunai: sulit ditarik kembali. Gunakan hanya dengan orang yang Anda kenal baik.'},
+ fraud:{t:'Ini peringatan tentang “transaksi mencurigakan”',y:'Bank sungguhan juga mengirim pesan seperti ini, karena itu penipu menirunya. Jangan pakai nomor atau link dari pesan itu. Telepon nomor di belakang kartu Anda.'},
+ verify:{t:'Anda diminta “memverifikasi” atau “memperbarui” akun Anda',y:'Pesan phishing ingin Anda memasukkan data lewat link mereka. Lebih baik buka aplikasi perusahaan itu atau ketik sendiri alamat situsnya.'},
+ secrecy:{t:'Anda diminta merahasiakannya',y:'Penipu menyuruh Anda tidak bercerita kepada keluarga atau bank, karena mereka akan mengenali penipuannya. Bicarakan dulu dengan orang yang Anda percaya.'},
+ relief:{t:'Pesan ini menawarkan uang dari pemerintah atau bantuan utang',y:'Instansi pemerintah tidak mengirim SMS atau menelepon untuk membagikan bantuan, dan tidak pernah memungut biaya untuk itu.'},
+ romance:{t:'Ada tanda-tanda penipuan cinta',y:'Penipu menyamar sebagai tentara, dokter, atau pekerja di luar negeri, mendapatkan kepercayaan Anda, menghindari video call, lalu butuh uang untuk biaya atau perjalanan.'},
+ official:{t:'Pesan ini mengaku dari polisi, kedutaan, atau instansi pemerintah',y:'Penipu menyamar sebagai polisi, konsulat, atau instansi pemerintah dan sering berkata nama, paspor, atau rekening Anda terlibat kejahatan. Petugas sungguhan tidak menelepon atau mengirim pesan untuk meminta uang atau data pribadi. Tutup teleponnya dan cari sendiri nomor kantor itu.'},
+ urgent:{t:'Pesan ini mendesak Anda',y:'Penipu mendesak supaya Anda tidak sempat memeriksa. Perusahaan sungguhan memberi Anda waktu.'},
+ app:{t:'Pesan ini ingin pindah ke aplikasi lain',y:'Pindah ke WhatsApp atau Telegram membawa Anda keluar dari platform yang bisa memperingatkan Anda atau memblokir penipunya.'},
+ stranger:{t:'Ini pesan ramah dari orang asing',y:'Sebagian penipuan dimulai dengan “salah sambung” atau sapaan tiba-tiba, menjadi pertemanan, lalu berubah menjadi tawaran investasi. Paling aman tidak membalas.'},
+ generic:{t:'Pesan ini tidak menyebut nama Anda',y:'Pesan untuk “Nasabah yang terhormat” dikirim ke ribuan orang sekaligus. Perusahaan tempat Anda menjadi pelanggan biasanya tahu nama Anda.'},
+ click:{t:'Pesan ini mendesak Anda membuka link',y:'Jangan membukanya. Buka aplikasi perusahaan itu atau ketik sendiri alamat situsnya.'},
+ call:{t:'Anda diminta menelepon nomor yang ada di pesan',y:'Penipu menulis nomor mereka sendiri di pesan. Cari sendiri nomornya, di rekening koran, kartu Anda, atau situs resmi.'},
+ ip:{t:'Link ini berupa deretan angka, bukan nama situs',y:'Perusahaan sungguhan memakai nama situs mereka, bukan alamat yang hanya berisi angka. Itu menyembunyikan siapa di balik link tersebut.'},
+ puny:{t:'Link ini memakai huruf yang disamarkan',y:'Alamat ini memakai karakter khusus yang bisa terlihat persis seperti nama situs sungguhan.'},
+ atsign:{t:'Link ini dibuat untuk menipu mata',y:'Semua yang ada sebelum tanda @ di sebuah link diabaikan. Situs sebenarnya adalah bagian sesudahnya.'},
+ short:{t:'Link ini dipendekkan, jadi Anda tidak bisa melihat tujuannya',y:'Link pendek menyembunyikan alamat yang sebenarnya. Perusahaan jarang mengirimnya dalam pesan tentang akun atau pembayaran.'},
+ tld:a=>({t:'Alamat situs ini memakai akhiran yang tidak biasa',y:'Akhiran seperti .'+a.tld+' murah dan disukai penipu. Perusahaan besar dan instansi pemerintah memakai alamat yang Anda kenal, seperti .co.id, .go.id, atau .com.'}),
+ fakename:a=>({t:'Link ini salah mengeja nama sebuah perusahaan',y:'Alamat ini meniru '+IDN(a.b)+' dengan huruf atau angka yang ditukar. Ini situs palsu yang dibuat supaya terlihat asli.'}),
+ lookalike:a=>({t:'Link ini menyamar sebagai situs '+IDN(a.b),y:'Link ini memakai nama '+IDN(a.b)+', tetapi situs sebenarnya adalah '+a.r+'. Situs asli '+IDN(a.b)+' adalah '+a.real+'.'}),
+ mismatch:a=>({t:'Pesan ini mengaku dari '+IDN(a.b)+', tetapi link-nya mengarah ke tempat lain',y:'Pesan ini menyebut '+IDN(a.b)+', tetapi link-nya mengarah ke '+a.r+', bukan ke '+a.real+'.'}),
+ govlink:a=>({t:'Pesan ini mengaku dari instansi pemerintah, tetapi link-nya bukan situs .gov',y:'Situs pemerintah AS berakhiran .gov. Link ini mengarah ke '+a.r+'.'}),
+ fakesender:a=>({t:'Alamat email ini salah mengeja nama sebuah perusahaan',y:'Alamat pengirimnya meniru '+IDN(a.b)+' dengan huruf atau angka yang ditukar.'}),
+ lookalikesender:a=>({t:'Email ini sebenarnya tidak dari '+IDN(a.b),y:'Email ini memakai nama '+IDN(a.b)+', tetapi dikirim dari '+a.r+'. '+IDN(a.b)+' mengirim email dari '+a.real+'.'}),
+ freemail:a=>({t:'Pesan ini mengaku dari perusahaan atau instansi, tetapi memakai alamat email gratis',y:'Pengirimnya memakai alamat pribadi di '+a.r+'. Perusahaan dan instansi sungguhan mengirim dari domain mereka sendiri.'}),
+ intlcode:a => a.code === '+222'
+  ? {t:'Pesan ini berisi nomor dengan kode +222 dari Afrika Barat', y:'FCC (badan komunikasi AS) memperingatkan tentang panggilan tengah malam dari kode +222. Ini nomor luar negeri: menelepon balik bisa membuat Anda kena biaya. Jangan menelepon balik nomor yang tidak Anda kenal.'}
+  : {t:'Pesan ini berisi nomor dengan kode area ' + a.code + ' (' + place(a.code, 'id', true) + ')', y:'Kode area ' + a.code + ' terlihat seperti nomor AS, tetapi sebenarnya nomor luar negeri. FTC (badan perlindungan konsumen AS) memperingatkan tentang panggilan “sekali dering” dari kode area seperti ini, sering dari Karibia. Menelepon balik bisa membuat Anda kena biaya. Jangan menelepon balik nomor yang tidak Anda kenal.'},
+ hdrfail: a => ({t: 'Email ini gagal dalam pemeriksaan yang menunjukkan siapa pengirim sebenarnya', y: 'Data tersembunyinya menunjukkan gagal pada ' + a.which.join(' dan ') + '. Pemeriksaan ini memastikan sebuah email memang dari alamat di baris “From” (pengirim). Gagal sering berarti seseorang menyamar sebagai pengirim itu.'}),
+ hdrweak: a => ({t: 'Satu pemeriksaan pengirim tidak sepenuhnya berhasil', y: 'Data tersembunyinya menunjukkan hasil lemah pada ' + a.which.join(' dan ') + '. Sebagian email asli juga begitu, jadi ini sendirian hanya tanda kecil.'}),
+ hdrreply: a => ({t: 'Balasan akan pergi ke alamat lain', y: 'Email ini dari ' + a.from + ', tetapi kalau Anda membalas, balasan Anda pergi ke ' + a.reply + '. Penipu melakukan ini supaya balasan Anda sampai ke mereka.'}),
+ hdrbrand: a => ({t: 'Nama pengirimnya ' + IDN(a.b) + ', tetapi alamat emailnya bukan', y: 'Nama yang tampil adalah ' + IDN(a.b) + ', tetapi email ini dari ' + a.d + '. ' + IDN(a.b) + ' mengirim email dari ' + a.real + '. Siapa pun bisa menulis nama apa saja di baris “From” (pengirim).'}),
+ hdrreturn: a => ({t: 'Email yang tidak terkirim akan kembali ke alamat lain', y: 'Salinan yang tidak bisa dikirim kembali ke ' + a.ret + ', bukan ke ' + a.from + '. Layanan email massal sering melakukan ini, jadi sendirian biasanya normal.'}),
+ idn: {t:'Nama situs ini memakai huruf di luar alfabet Inggris', y:'Banyak situs asli dalam bahasa lain ditulis seperti ini. Pastikan saja itu nama yang Anda harapkan. Sendirian, ini tanda kecil.'},
+ script: {t:'Link ini bukan alamat web biasa', y:'Link yang diawali “javascript:” atau “data:” tidak mengarah ke situs. Link seperti itu bisa menjalankan kode tersembunyi atau menampilkan halaman palsu langsung di layar Anda.'},
+ brandpath: a => ({t:'Link ini menyebut '+IDN(a.b)+', tetapi mengarah ke situs lain', y:'Link ini sebenarnya mengarah ke '+a.r+'. Kalau '+IDN(a.b)+' ada di bagian belakang link, itu belum berarti situs perusahaan tersebut.'}),
+ http: {t:'Link ini tidak aman dan terlihat seperti halaman masuk atau pembayaran', y:'Link ini diawali http, bukan https. Halaman masuk dan pembayaran biasanya memakai https. Sendirian, ini tanda kecil.'},
+ odd: {t:'Nama situs ini sangat panjang atau terlihat acak', y:'Penipu sering memakai nama panjang atau campur aduk yang bisa mereka buat dengan cepat. Sendirian, ini tanda kecil.'}
+};
+if (R14ON) SHOP_TR.id = ({
+ shopsale: {t:'Pesan ini menjanjikan diskon besar-besaran, seperti toko yang mau tutup', y:'Toko online palsu sering mengaku akan tutup atau memberi diskon 70 sampai 90% untuk semua barang supaya Anda terburu-buru. Belanjalah di situs yang Anda kenal, dan sebelum membeli, cari nama tokonya bersama kata “penipuan”.'},
+ shoptimer: {t:'Ada hitungan mundur yang mendesak Anda membeli sekarang', y:'Toko palsu menampilkan hitungan mundur supaya Anda membeli sebelum memeriksa. Jangan terburu-buru: cari nama tokonya bersama kata “penipuan” dan baca ulasan lebih dulu.'},
+ shoppay: {t:'Anda diminta membayar dengan cara yang sulit dibatalkan', y:'Diskon untuk pembayaran lewat transfer langsung, dompet digital pribadi, kripto, atau voucher, atau keterangan bahwa kartu kredit “tidak tersedia”, adalah tanda umum toko palsu. Uang yang dikirim seperti itu sulit kembali. Bayar dengan kartu kredit atau fitur pembayaran resmi marketplace, supaya bisa diklaim kalau ada masalah.'},
+ shopname: a => ({t:'Link ini terlihat seperti toko '+IDN(a.b)+', tetapi bukan situs '+IDN(a.b), y:'Toko palsu menggabungkan nama terkenal dengan kata seperti “outlet”, “sale”, atau “official”. Situs ini sebenarnya adalah '+a.r+'. Untuk membeli di '+IDN(a.b)+', ketik sendiri alamatnya atau pakai aplikasinya.'}),
+ shopmail: {t:'Satu-satunya kontak toko ini adalah alamat email gratis', y:'Toko palsu sering hanya mencantumkan alamat Gmail atau Outlook, tanpa alamat toko. Cari nama tokonya bersama kata “penipuan” dan baca ulasan sebelum membeli.'}
+});
+if (R14ON) KIN_TR.id = {t:'Seorang kerabat dalam kesulitan butuh uang dan meminta Anda tidak bercerita', y:'Penipu bisa meniru suara orang tersayang dari potongan video singkat di internet, lalu menelepon dengan panik tentang penangkapan, pengacara, atau kecelakaan. Tutup teleponnya dan hubungi orang itu di nomor yang sudah Anda simpan, atau ajukan pertanyaan yang hanya bisa dijawab olehnya. Kata sandi keluarga yang disepakati sebelumnya juga membantu.'};
+if (R14ON) R11_TR.id = {
+ sellerpay: {t:'Penjual atau pemilik sewa meminta pembayaran yang sulit ditarik kembali sebelum Anda menerima apa pun', y:'Penjual dan pemilik sewa palsu meminta transfer di muka, dompet digital pribadi, voucher, atau kripto, sering kali “tanpa pengembalian”. Uang itu hampir tidak bisa kembali. Lihat barang atau tempatnya langsung lebih dulu, atau bayar lewat fitur pembayaran resmi situs itu atau dengan kartu kredit.'},
+ taskpay: {t:'Anda diminta membayar atau top up sebelum menerima penghasilan Anda', y:'Penipuan “tugas” dan “kerja online” menunjukkan penghasilan palsu, lalu berkata Anda harus top up, menyetor, atau membayar biaya atau pajak untuk membuka tugas atau menarik uang. Setiap pembayaran hilang, dan mereka selalu meminta lebih. Pekerjaan sungguhan tidak pernah membuat Anda membayar supaya dibayar.'},
+ jobmule: {t:'“Pekerjaan” ini menyuruh Anda meneruskan uang atau paket untuk mereka', y:'Pekerjaan palsu mengirimi Anda cek untuk dicairkan lalu menyuruh Anda mengirim uang ke “pemasok”, atau menerima dan mengirim ulang paket, atau membiarkan pembayaran lewat rekening Anda. Ceknya nanti ditolak dan Anda berutang kepada bank, dan paket atau uangnya sering hasil curian, yang bisa membuat Anda berurusan dengan hukum. Jangan mencairkan cek dan jangan meneruskan uang atau paket untuk pemberi kerja yang belum pernah Anda temui.'}
+};
+if (R14ON) R12_TR.id = {shopsite: {t:'Link ini mengarah ke toko dengan alamat web murah yang tidak biasa', y:'Toko palsu menempelkan kata seperti “outlet” atau “sale” pada alamat web murah berakhiran .vip, .top, atau .shop, dan menawarkan harga yang terlalu bagus untuk jadi kenyataan. Sebelum membeli, cari nama tokonya bersama kata “penipuan” dan baca ulasan, atau belanja di situs yang Anda kenal.'}};
+if (R14ON) R12C_TR.id = {
+ codeask: {t:'Anda diminta menyebutkan kode yang dikirim ke ponsel Anda', y:'Bank, toko, atau perusahaan sungguhan tidak pernah meminta Anda membacakan, meneruskan, atau memberikan kode OTP yang mereka kirim lewat SMS. Kode itu membuka akun Anda atau menyetujui pembayaran. Jangan berikan kepada siapa pun; tutup teleponnya dan hubungi nomor di kartu Anda atau di situs resmi perusahaan itu.'},
+ disguise: {t:'Kata-katanya disamarkan dengan karakter aneh', y:'Angka sebagai pengganti huruf, titik atau spasi di antara huruf, karakter tak terlihat, dan bentuk huruf yang tidak biasa dipakai untuk lolos dari filter spam. Perusahaan sungguhan menulis dengan biasa.'},
+ filelure: {t:'Pesan ini menyebut ada file atau pesan yang dibagikan kepada Anda, tetapi link-nya bukan layanan yang asli', y:'Pesan palsu seperti “dokumen dibagikan”, “mohon tanda tangan”, dan “pesan suara baru” mengarah ke halaman yang mencuri kata sandi email Anda. Buka file itu di aplikasi atau situs yang biasa Anda pakai, atau tanyakan kepada pengirimnya dengan cara lain.'},
+ hiddenlink: {t:'Alamat asli link ini tersembunyi di balik kata-kata lain', y:'Di email ini, kata-kata yang akan Anda klik tidak mengarah ke tempat yang sama dengan link-nya. Lihat alamat asli yang tertulis di dalam kurung. Kalau Anda tidak mengenal situs itu, jangan dibuka.'},
+ bankchange: {t:'Pesan ini menyebut rekening bank sebuah perusahaan atau seseorang sudah berubah', y:'Email palsu seperti “kami sudah ganti rekening” mengalihkan pembayaran tagihan atau gaji ke rekening penipu. Sebelum mengubah data pembayaran, telepon perusahaan atau orang itu di nomor yang sudah Anda punya, bukan nomor di pesan itu.'},
+ paylink: {t:'Anda diminta membayar tagihan lewat link di pesan', y:'Tagihan dan biaya palsu bisa terdengar tenang dan sopan, tetapi link-nya mengarah ke halaman pembayaran yang mencuri data kartu Anda. Bayar hanya di aplikasi perusahaan itu atau dengan mengetik sendiri alamat situsnya.'}
+};
+if (R14ON) ST.id = {
+ met:{t:'Dimulai dari orang asing: “salah sambung” atau pesan di internet',y:'Banyak penipuan ini dimulai dengan SMS yang “tidak sengaja” terkirim, atau sapaan ramah dari orang yang belum pernah Anda temui.'},
+ affection:{t:'Kata-kata sayang dan panggilan mesra, sangat cepat',y:'Orang yang memanggil Anda “sayang” atau “cintaku” setelah beberapa hari sedang membangun kepercayaan dengan cepat.'},
+ moveapp:{t:'Percakapan pindah ke aplikasi lain',y:'Pindah ke WhatsApp, Telegram, atau aplikasi serupa membawa Anda keluar dari situs yang bisa memperingatkan Anda atau memblokir orang itu.'},
+ noface:{t:'Alasan untuk menghindari video call atau bertemu',y:'Tugas militer, pekerjaan di anjungan minyak, dokter di luar negeri, atau kamera rusak membuat Anda tidak bisa melihat siapa orang itu sebenarnya.'},
+ mentor:{t:'Seorang kerabat atau “mentor” yang paham investasi',y:'Paman, bibi, atau guru dengan “tips orang dalam” sering menjadi bagian dari cerita penipuan investasi.'},
+ platform:{t:'Aplikasi atau situs investasi yang dipilihkan orang itu',y:'“Platform” kripto, emas, atau forex yang disarankan kepada Anda bisa menampilkan angka palsu.'},
+ profits:{t:'Membanggakan keuntungan',y:'Tangkapan layar dengan keuntungan besar dibuat supaya Anda ingin ikut.'},
+ deposit:{t:'Mulai dengan setoran kecil, lalu lebih banyak',y:'Jumlah kecil di awal terlihat aman dan seolah-olah bertambah. Lalu Anda didesak menyetor lebih banyak.'},
+ fees:{t:'Pajak atau biaya sebelum Anda bisa menarik uang',y:'Kalau Anda harus membayar untuk menarik uang Anda sendiri, itu tanda jelas bahwa platformnya palsu.'},
+ money:{t:'Meminta uang untuk keadaan darurat, bea cukai, atau perjalanan',y:'Biaya rumah sakit, bea cukai, tiket pesawat, atau rekening yang diblokir adalah alasan umum untuk meminta uang.'},
+ secret:{t:'Meminta Anda merahasiakannya dari keluarga',y:'Keluarga atau bank Anda kemungkinan akan mengenali penipuannya, jadi Anda diminta tidak bercerita kepada mereka.'}
+};
+if (R14ON) STORY_T.id = {t:'Percakapan ini mengikuti langkah-langkah penipuan cinta atau investasi',y:'Penipuan seperti ini berjalan berminggu-minggu. Langkah-langkah yang ditemukan ada di bagian “Bagaimana percakapan ini berjalan”.'};
+if (R14ON) R12E_TR.id = {
+ gamescam: {t:'Ini trik umum untuk mencuri akun game', y:'Robux, V-Bucks, Nitro, diamond, atau skin gratis, “aku tidak sengaja melaporkan akunmu, hubungi admin ini”, dan tukar-menukar yang butuh kata sandimu atau kode yang dikirim lewat SMS adalah cara untuk mengambil alih akun game. Game tidak pernah membagikan barang lewat link dari orang lain, dan staf sungguhan tidak pernah menanyakan kata sandimu atau mengirim pesan di Discord. Jangan berikan login dan kode, dan tanyakan dulu kepada orang tua atau orang yang kamu percaya.'},
+ linkhide: {t:'Link atau nama file ini disamarkan', y:'Menulis link sebagai “hxxp” atau dengan [.] atau (dot), menyembunyikannya di dalam link situs lain, atau memakai karakter tersembunyi yang membalik nama file (supaya program .exe terlihat seperti .pdf) adalah trik untuk lolos dari filter dan menyembunyikan tujuan sebenarnya. Jangan dibuka. Kalau Anda butuh situs itu, ketik sendiri alamatnya.'},
+ freehost: {t:'Link ini mengarah ke halaman gratis yang bisa dibuat siapa saja', y:'Alamat berakhiran github.io, web.app, pages.dev, netlify.app, dan sejenisnya adalah halaman gratis yang bisa dibuat siapa saja dalam beberapa menit. Bank, layanan email, dan perusahaan sungguhan tidak meminta Anda masuk atau membayar di sana. Pakai aplikasi perusahaan itu atau ketik sendiri alamat situsnya.'},
+ macro: {t:'Anda diminta mengklik “Enable Editing” atau “Enable Content” di sebuah file', y:'Tombol itu di Word atau Excel membuat file menjalankan kode tersembunyi yang bisa memasang program jahat atau mencuri kata sandi. Tagihan atau dokumen sungguhan bisa dibaca tanpa tombol itu. Jangan diklik; tanyakan kepada pengirimnya dengan cara lain.'}
+};
+if (R14ON) R13B_TR.id = {callback: {t:'Pesan ini meminta Anda menelepon atau membalas tentang masalah yang tidak bisa Anda periksa', y:'Pemberitahuan yang tenang dari “pengadilan”, “bank”, “tim antipenipuan”, maskapai, atau garansi kendaraan yang meminta Anda menelepon nomor di pesan, membalas, atau menunggu telepon dari “petugas” mereka adalah awal banyak penipuan. Di telepon, Anda dibujuk untuk membayar atau memberikan kode. Cari sendiri nomornya (di kartu, tagihan, atau situs resmi kantor itu) dan telepon ke sana.'}};
+// a few weights that depend on context, as r12dWeights does for German: a new number with "Ma"/"Pa", a stranger who talks
+// about investing
+const IDFAM = /\b(ma|mah|mama|mami|bu|ibu|pa|pah|papa|papi|ayah|nek|nenek|kek|kakek)\b/i;
+function r14IdWeights(f, c){
+ const {xon, ft} = c; if (!xon.id) return;
+ if (f.id === 'newnum' && IDFAM.test(ft)) f.w = 3;
+ if (f.id === 'stranger' && /\b(investasi|kripto|crypto|bitcoin|trading|saham|forex|profit|untung\w*|cuan)\b/i.test(ft)) f.w = 3;
+}
+// the words that turn Indonesian on (two different ones), and the patterns
+const IDW = /\b(yang|tidak|untuk|dengan|ini|itu|anda|akan|sudah|dari|atau|juga|mohon|segera|silakan|terima|kasih|rekening|akun|hadiah|kirim|bayar|hubungi|nomor|harap|belum|kamu|aku|tolong|sekarang|karena|kalau|jika|supaya|dulu|uang|selamat|bapak|ibu|sedang|jangan|telah|bisa|pada|oleh|dalam|kepada|bagi|lebih|pukul|harus|perlu|nanti|besok|lihat|sini|buka|berikut|gagal|menerima|tanpa|langsung|hanya|biaya|minggu|ajak|teman|resmi|keuntungan|dijamin|tersebut|melalui|lewat|saat|setelah|sebelum|masih|sangat|semua|baru|anak)\b/gi;
+if (R14ON) {
+ const IG = '(?:[^.!?\\n]|(?<=\\d)\\.(?=\\d))'; // a dot inside a number (Rp 300.000) doesn't end the sentence
+ const INUM = '(\\+62[\\s-]?|(?<![\\w+])0)8\\d{1,3}[\\s-]?\\d{3,4}[\\s-]?\\d{3,5}(?![\\w])|(?<![\\w+])\\(?0\\d{2,3}\\)?[\\s-]?\\d{6,8}(?![\\w])';
+ const PCT = '(7\\d|8\\d|9[0-5]) ?%';
+ const NIL = '(dana|uang|saldo|tabungan|deposito)\\w*';
+ XRE.id = {
+  safeacct:["\\brekening (yang )?(aman|penampungan|perlindungan|sementara|khusus)\\b","\\b(pindahkan|pindah\\w*|amankan|selamatkan|lindungi)\\b"+IG+"{0,20}\\b"+NIL+"\\b"+IG+"{0,40}\\brekening (yang )?(baru|lain)\\b"],
+  official:["\\b(polisi|kepolisian|polda|polres|polsek|bareskrim|mabes polri|kejaksaan|jaksa|kpk|ojk|pengadilan|kedutaan|konsulat|imigrasi|bea cukai|ditjen pajak|interpol|bnn)\\b"+IG+"{0,60}\\b(pencucian uang|narkoba|narkotika|terlibat|tersangka|penyelidikan|penyidikan|surat penangkapan|surat panggilan|tindak pidana|kejahatan|sindikat)\\b","\\b(kami|saya) (adalah |petugas |dari |dari pihak )+(polisi|kepolisian|polda|polres|bareskrim|kejaksaan|ojk|bea cukai|kantor pajak|imigrasi|pengadilan)\\b"],
+  secret:["\\b(sebutkan|bacakan|kirim(kan)? (balik|ulang)|berikan|beritahu(kan)?|beri tahu|infokan|teruskan|forward)\\b"+IG+"{0,15}\\b(kode|otp|pin|password|kata sandi|cvv|nomor kartu)\\w*\\b","\\b(kode|otp|pin|password|kata sandi|cvv)\\w*\\b"+IG+"{0,25}\\b(kirim\\w*|sebutkan|bacakan|berikan|beritahu\\w*)\\b"+IG+"{0,15}\\b(ke saya|kepada saya|ke kami|kepada kami|ke nomor ini|ke sini)\\b","\\bmasukkan\\b"+IG+"{0,25}\\b(pin|password|kata sandi|cvv|nomor kartu|kode otp|otp)\\b","\\b(foto )?(ktp|kartu identitas)\\b"+IG+"{0,40}\\b(selfie|swafoto|nomor rekening|pin|kode otp|nama ibu kandung)\\b"],
+  gift:["\\b(belikan|beli\\w*|bayar\\w*|kirim\\w*)\\b"+IG+"{0,40}\\b(voucher (game|google play|steam|itunes|belanja)|kartu (google play|itunes|steam|hadiah)|gift ?cards?)\\b","\\b(voucher|gift ?cards?|kartu hadiah)\\w*\\b"+IG+"{0,60}\\b(kirim\\w*|foto\\w*|sebutkan)\\b"+IG+"{0,15}\\bkode\\w*","\\b(mem)?bayar\\w*\\b"+IG+"{0,30}\\b(dengan|pakai|memakai|lewat|menggunakan) (voucher|kartu hadiah|gift ?cards?)\\b"],
+  crypto:["\\b(atm|mesin) (bitcoin|kripto|crypto)\\b","\\b(bayar|kirim|transfer|setor|deposit)\\w*\\b"+IG+"{0,40}\\b(bitcoin|btc|usdt|tether|kripto|crypto|ethereum)\\b","\\bdalam bentuk (bitcoin|btc|usdt|kripto|crypto)\\b"],
+  wire:["\\b(petugas|kurir|kolega|rekan|utusan|orang suruhan)\\b"+IG+"{0,40}\\b(ambil|mengambil|menjemput|jemput)\\b"+IG+"{0,40}\\b(uang|tunai|emas|perhiasan|kartu atm|buku tabungan)\\b","\\b(transfer\\w*|kirim\\w*|setor\\w*|bayar\\w*)\\b"+IG+"{0,40}\\bke rekening (petugas|pengacara|pribadi)\\b"],
+  threat:["\\b(surat penangkapan|surat perintah penangkapan|akan ditangkap|penyitaan|disita|dipenjara|diproses hukum|dipidanakan|jalur hukum|tuntutan hukum)\\b","\\b(menghindari|hindari|terhindar dari) (penangkapan|penahanan|proses hukum|tuntutan)\\b","\\b(akun|rekening|kartu|atm|sim ?card|sim|layanan|nomor)\\w*\\b"+IG+"{0,30}\\b(akan |segera )(diblokir|dinonaktifkan|dibekukan|ditutup|dihapus)\\b(?!"+IG+"{0,30}\\b(jika|apabila|bila|kalau) (anda )?(salah|keliru) (memasukkan|input|mengisi)\\b)","\\b(akun|rekening|kartu)\\w* (anda|kamu) (telah |sudah )?(diblokir|dinonaktifkan|dibekukan)\\b"],
+  delivery:["\\b(paket|kiriman|pesanan|barang)\\w*\\b"+IG+"{0,60}\\b(gagal dikirim|gagal diantar|tidak dapat dikirim|tidak bisa dikirim|tertahan|ditahan|alamat (tidak lengkap|tidak valid|salah|tidak ditemukan))\\b","\\b(biaya|ongkos) (pengiriman ulang|kirim ulang|bea cukai|penyimpanan|gudang)\\b"],
+  toll:["\\b(tol|e-?toll|etoll)\\b"+IG+"{0,40}\\b(belum (dibayar|lunas)|tunggakan|denda|kurang bayar)\\b"],
+  ticket:["\\b(tilang|e-?tilang|etle)\\w*\\b"+IG+"{0,60}(\\bbayar\\w*|\\bbelum (di)?bayar\\b|\\bbelum lunas\\b|\\bdenda\\b|\\bbuka\\b|\\bunduh\\b|\\bdownload\\b|\\bbukti\\b|\\.apk\\b)"],
+  prize:["\\b(selamat)\\b"+IG+"{0,60}\\b(memenangkan|pemenang|terpilih sebagai pemenang|mendapatkan hadiah|mendapat hadiah)\\b","\\banda (telah |resmi )?(memenangkan|terpilih sebagai pemenang|mendapatkan hadiah|mendapat hadiah)\\b","\\b(klaim|tebus|cairkan)\\w* hadiah\\w*\\b","\\b(biaya|pajak) (hadiah|undian|pemenang)\\b"],
+  fee:["\\b(biaya|pajak|uang) (admin|administrasi|asuransi|pencairan|pendaftaran|materai|aktivasi|jaminan|hadiah)\\b"+IG+"{0,60}\\b(terlebih dahulu|dulu|di muka|lebih dulu|ditanggung pemenang)\\b","\\b(sebelum|agar|supaya|untuk)\\b"+IG+"{0,20}\\b(cair|dicairkan|pencairan|menerima (dana|hadiah|pinjaman)|diproses)\\b"+IG+"{0,40}\\b(bayar|transfer|lunasi)\\w*\\b","\\b(bantu|tolong|pinjam)\\w*\\b"+IG+"{0,20}\\b(bayar|kirim)\\w* (biaya|uang) (cuti|perjalanan|tiket|bea cukai|rumah sakit|karantina|visa)\\b"],
+  family:["\\b(ma|mah|mama|mami|bu|ibu|pa|pah|papa|papi|ayah|nek|nenek|kek|kakek)\\b[, !]+(ini (aku|saya)|aku pakai nomor|saya pakai nomor|ini nomor (baru|aku|saya))\\b","\\b(aku|saya|anak (ibu|bapak))\\b"+IG+"{0,30}\\b(ditangkap|ditahan|kecelakaan|di kantor polisi)\\b[^\\n]{0,100}\\b(uang|transfer|kirim|tebusan|jaminan)\\b"],
+  newnum:["\\b(ini|pakai) nomor (baru|baruku|teman|temanku|teman aku)\\b|\\bnomor (baru|baruku) (aku|saya)\\b","\\b(hp|handphone|ponsel|nomor)\\w*(-?ku\\b| (aku|saya|ku|lama)\\b)"+IG+"{0,15}\\b(hilang|rusak|dicuri|kecemplung|mati)\\b","\\bsimpan nomor (baru )?(ini|aku|saya)\\b"],
+  invest:["\\b(profit|untung|keuntungan|imbal hasil|return|cuan)\\b"+IG+"{0,20}\\d+([.,]\\d+)? ?%"+IG+"{0,20}\\b(per|setiap|tiap|sehari|seminggu)\\b","\\d+([.,]\\d+)? ?% (per|setiap|tiap) (hari|minggu)\\b","\\b(dijamin|garansi|pasti) (untung|profit|cuan|balik modal)\\b|\\b(modal|profit|keuntungan|untung)\\b"+IG+"{0,20}\\b(kembali )?dijamin\\b","\\b(tanpa|bebas|nol) risiko\\b","\\b(robot trading|trading robot|grup vip|kelas trading|sinyal trading|copy trade)\\b"],
+  job:["\\b(rating|like|review|ulasan|follow)\\b"+IG+"{0,40}\\b(komisi|dibayar|upah|dapat (uang|rp))\\b","\\b(kerja|bisnis|pekerjaan) (online|sampingan|paruh waktu|dari rumah)\\b"+IG+"{0,60}\\b(komisi|rp ?\\d|penghasilan|cuan|per hari)\\b","\\b(komisi|penghasilan|upah)\\b"+IG+"{0,20}\\brp ?\\d[\\d.,]*"+IG+"{0,20}\\b(per (hari|tugas|jam|paket)|sehari)\\b"],
+  recovery:["\\b(dana|uang)\\b"+IG+"{0,40}\\b(tertipu|ditipu|penipuan)\\b"+IG+"{0,40}\\b(kembali|dikembalikan|dipulihkan)\\b","\\b(pemulihan dana|tim pemulihan)\\b"],
+  overpay:["\\b(kelebihan|salah transfer|tidak sengaja|tak sengaja|keliru)\\b"+IG+"{0,40}\\b(transfer|kirim|bayar)\\w*\\b[^\\n]{0,80}\\b(kembalikan|transfer balik|kirim balik)\\w*","\\b(transfer|bayar)\\w* lebih\\b"+IG+"{0,40}\\b(kelebihan\\w*|sisanya)\\b"+IG+"{0,40}\\b(kirim|transfer|kembalikan)\\w*"],
+  tech:["\\b(virus|malware|trojan)\\b"+IG+"{0,40}\\b(hp|ponsel|perangkat|komputer|laptop|terdeteksi|terinfeksi|ditemukan)\\b","\\b(hp|ponsel|perangkat|komputer|laptop) (anda|kamu)\\b"+IG+"{0,30}\\b(terinfeksi|diretas|di-?hack|terkena virus|dikunci|terkunci)\\b"],
+  remote:["\\b(anydesk|teamviewer|ultraviewer|rustdesk|quick ?support|airdroid)\\b","\\b(izinkan|berikan|aktifkan)\\b"+IG+"{0,20}\\b(akses penuh|akses jarak jauh|aksesibilitas)\\b","[\\w-]+\\.apk\\b"],
+  p2p:["\\b(bayar|transfer|kirim)\\w*\\b"+IG+"{0,30}\\b(dana|ovo|gopay|shopeepay|linkaja)\\b"+IG+"{0,20}\\bpribadi\\b"],
+  fraud:["\\b(transaksi|aktivitas|pembelian|pembayaran|penarikan|login|akses|percobaan masuk) (yang )?(mencurigakan|tidak dikenal|tidak wajar|tidak sah|ilegal)\\b","\\b(login|masuk) dari perangkat (yang )?(tidak dikenal|baru|lain)\\b","\\bterindikasi\\b"+IG+"{0,30}\\b(penipuan|mencurigakan|ilegal|pencucian)\\b"],
+  notmine:["\\b(jika|bila|apabila|kalau) (ini |itu |transaksi ini |pesanan ini |login ini )?bukan (anda|kamu)\\b","\\b(jika|bila|apabila|kalau) (anda|kamu) tidak (melakukan|merasa melakukan|mengenali)\\b"],
+  verify:["\\b(verifikasi|konfirmasi|perbarui|perbaharui|validasi|aktivasi) (ulang )?(data|akun|identitas|rekening|kartu)\\b","\\b(mohon|harap|segera|silakan|wajib)\\b"+IG+"{0,30}\\b(verifikasi ulang|validasi|aktivasi ulang|reaktivasi)\\b","\\bpembaruan data\\b"],
+  secrecy:["\\b(jangan|tidak usah|gak usah|nggak usah|jgn) (beritahu|bilang|kasih tahu|kasih tau|cerita|ceritakan|beri tahu|telepon|hubungi)\\w*\\b"+IG+"{0,20}\\b(siapa(-| )?siapa|siapa pun|siapapun|keluarga|orang lain|bank|suami|istri|dia|mama|mamah|papa|papah|ibu|ayah|bapak|nenek|kakek|orang ?tua|ortu)\\b","\\b(rahasiakan|rahasia kita|antara kita (saja|aja))\\b"],
+  relief:["\\b(bantuan langsung tunai|blt|bansos|bantuan sosial|subsidi|prakerja|bantuan pemerintah|dana bantuan)\\b"+IG+"{0,60}\\b(cair|klaim|berhak|terpilih|isi data)\\b"],
+  romance:["\\b(tentara|dokter|insinyur|perwira|anggota militer)\\b"+IG+"{0,40}\\b(pbb|misi|suriah|afganistan|yaman|irak|anjungan minyak|kapal pesiar)\\b","\\b(tidak bisa|nggak bisa|gak bisa|tak bisa) (video call|vc|panggilan video)\\b"],
+  utility:["\\b(listrik|air|pdam|pln|gas)\\b"+IG+"{0,50}\\b(diputus|dimatikan|dicabut|pemutusan)\\b","\\b(pemutusan|diputus)\\b"+IG+"{0,60}\\b(bayar|pembayaran)\\b"],
+  taxref:["\\b(pengembalian pajak|restitusi pajak|refund pajak|pengembalian dana pajak)\\b[^\\n]{0,100}\\b(masukkan|isi|konfirmasi|kirim\\w*|klaim|cairkan|klik)\\b"],
+  loan:["\\b(pinjaman|kredit|dana tunai)\\b"+IG+"{0,40}\\b(disetujui|langsung cair|tanpa jaminan|tanpa bi checking|tanpa survei)\\b"],
+  points:["\\b(poin|point|reward)\\w*\\b"+IG+"{0,40}\\b(hangus|kedaluwarsa|kadaluarsa)\\b"],
+  qr:["\\b(scan|pindai)\\b"+IG+"{0,10}\\b(kode )?qr\\b"],
+  boss:["\\b(lagi|sedang) (rapat|meeting)\\b"+IG+"{0,60}\\b(beli\\w*|voucher|kartu|tolong)\\b","\\b(belikan|voucher)\\b[^\\n]{0,100}\\b(lagi|sedang) (rapat|meeting)\\b"],
+  sext:["\\b(rekaman|video|foto)\\b"+IG+"{0,20}\\b(pribadi|syur|telanjang|bugil|intim|memalukan)\\b[^\\n]{0,80}\\b(sebar|kontak|bayar|bitcoin)\\w*","\\b(saya|kami) (telah |sudah )?(meretas|membajak|hack)\\b"+IG+"{0,30}\\b(perangkat|hp|kamera|akun|email)\\b"],
+  rental:["\\b(saya|kami) (sedang |lagi )?(di luar kota|di luar negeri|tugas di luar)\\b[^\\n]{0,100}\\b(kunci|dp|uang muka|sewa|kontrak\\w*)\\b","\\bkunci\\b"+IG+"{0,20}\\b(dikirim|kirim|lewat kurir|via kurir)\\b"],
+  pet:["\\b(anak (anjing|kucing)|anjing|kucing|puppy|kitten)\\b[^\\n]{0,100}\\b(ongkir|ongkos kirim|biaya (kandang|vaksin|asuransi|pengiriman|karantina))\\b"],
+  onlypay:["\\b(hanya|cuma|khusus) (bisa |menerima )?(via |lewat |melalui |pakai |dengan )?(bitcoin|kripto|usdt|voucher|gift ?card|kartu hadiah)\\b"],
+  buyer:["\\b(saya|aku) (akan )?(transfer|bayar)\\w* lebih\\b","\\b(kurir|sopir|orang) (saya|suruhan saya|aku)\\b"+IG+"{0,40}\\b(ambil|jemput|mengambil)\\b"],
+  payroll:["\\b(perbarui|ubah|ganti|update)\\b"+IG+"{0,30}\\b(rekening gaji|rekening payroll)\\b"],
+  charity:["\\b(donasi|sumbangan|galang dana)\\b"+IG+"{0,60}\\b(pribadi|bitcoin|kripto|voucher)\\b"],
+  urgent:["\\b(segera|sekarang juga|hari ini juga|malam ini juga|secepatnya|peringatan terakhir|pemberitahuan terakhir|kesempatan terakhir)\\b","\\b(menghindari|hindari) (denda|biaya tambahan|biaya keterlambatan|pemblokiran|penalti)\\b","\\b(dalam (waktu )?|sebelum )\\d+ ?(jam|menit)\\b","\\bsebelum (pukul|jam) \\d"],
+  app:["\\b(gabung|masuk|pindah|lanjut|add)\\b"+IG+"{0,30}\\b(whatsapp|telegram|signal)\\b","\\bgrup (whatsapp|telegram|wa)\\b"],
+  stranger:["\\b(salah sambung|salah nomor|maaf mengganggu)\\b","\\b(saya|aku) (lihat|melihat) (profil|foto) (anda|kamu)\\b","\\b(masih ingat|ingat) (aku|saya)\\b"],
+  generic:["\\b(yth\\.?|yang terhormat|kepada) (nasabah|pelanggan|pengguna|customer|member)\\b","\\b(nasabah|pelanggan) (yth|yang terhormat)\\b"],
+  click:["\\b(klik|ketuk|tekan|kunjungi)\\b"+IG+"{0,15}\\b(link|tautan|di sini|disini|berikut)\\b","\\b(melalui|lewat|di) (link|tautan) (berikut|ini|di bawah)\\b"],
+  call:["\\b(hubungi|telepon|telpon|tlp|telp|call|wa|whatsapp)\\b"+IG+"{0,40}("+INUM+"|"+ANUM+")"],
+  sellerpay:["(?<!\\b(aku|saya|kami|sudah|udah) )\\b(transfer|bayar|dp)\\w*\\b"+IG+"{0,30}\\b(dulu|terlebih dahulu|di muka)\\b"+IG+"{0,40}\\b(baru|nanti|lalu)?\\b"+IG+"{0,20}\\b(kirim|dikirim|saya kirim)\\b"],
+  taskpay:["\\b(top ?up|isi) saldo\\b"+IG+"{0,40}\\b(tugas|komisi|penarikan|tarik)\\b","\\b(tugas|komisi|penarikan|menarik|tarik)\\w*\\b"+IG+"{0,60}\\b(top ?up|isi saldo|setor)\\b"],
+  jobmule:["\\b(terima|menerima)\\b"+IG+"{0,20}\\bpaket\\b"+IG+"{0,40}\\b(kirim ulang|teruskan|kirimkan lagi)\\b","\\b(uang|dana)\\b"+IG+"{0,40}\\bmasuk ke rekening (anda|kamu)\\b"+IG+"{0,40}\\b(teruskan|diteruskan)\\b"],
+  shopsale:["\\b(cuci gudang|obral|toko tutup|tutup toko|gulung tikar)\\b[^\\n]{0,120}?"+PCT+"|\\b(semua|seluruh) (produk|barang)\\b"+IG+"{0,10}\\bdiskon "+PCT]
+ };
+ const done = new Set(); // each id's patterns go to the first rule with that id (taskpay has two)
+ for (const r of RULES) {
+  if (done.has(r.id)) continue; done.add(r.id);
+  if (XRE.id[r.id]) r.re.push(...XRE.id[r.id].map(s => XL(fold(s), 'id')));
+ }
+ NEGX.id = /(?:^|[^a-z])(tidak|tak|jangan|bukan|belum|tanpa|jgn|gak|nggak|enggak)\s*((pernah|akan|anda|kami|kamu|untuk|perlu|boleh)\s+)*$/;
+ XGOV.id = /\b(pemerintah|polisi|kepolisian|kejaksaan|pengadilan|kedutaan|konsulat|imigrasi|bea cukai|ditjen pajak|kementerian|irs|uscis)\b/i;
+ {const X={'268':'Antigua dan Barbuda','284':'Kepulauan Virgin Britania Raya','473':'Grenada','649':'Kepulauan Turks dan Caicos','664':'Montserrat','767':'Dominika','809':'Republik Dominika','829':'Republik Dominika','849':'Republik Dominika','876':'Jamaika'};for(const c in X)PLACES[c].push(X[c]);}
+ PLX.id = 14;
+ KINRELF.id = /\b(mama|mami|ibu|papa|papi|ayah|bapak|nenek|kakek|anak|putra|putri|cucu|keponakan|kakak|adik|tante|paman|bibi)\b/i;
+ KINSQR.id = new RegExp('\\b(jangan|tidak usah|gak usah|nggak usah) (bilang|kasih tahu|kasih tau|beritahu|cerita\\w*)\\b[^.!?\\n]{0,20}\\b(siapa(-| )?siapa|siapa pun|siapapun|mama|papa|keluarga)\\b|\\b(rahasiakan|antara kita (saja|aja))\\b', 'gi');
+ BRANDNAME.id = IDN;
+ const STI = {
+  met:["\\b(salah sambung|salah nomor)\\b|\\b(saya|aku) (lihat|melihat) (profil|foto) (anda|kamu)\\b"],
+  affection:["\\b(sayangku|cintaku|kasihku|my love|bidadariku|manisku|honey)\\b"],
+  moveapp:["\\b(pindah|lanjut|chat|add|tambahkan)\\b"+SG+"{0,25}\\b(whatsapp|telegram|signal)\\b"],
+  noface:["\\b(anjungan minyak|misi pbb|pangkalan militer|sedang bertugas)\\b|\\b(tidak bisa|nggak bisa|gak bisa) (video call|vc|panggilan video)\\b|\\bkamera\\w* (rusak|mati)\\b"],
+  mentor:["\\b(paman|om|tante|bibi|sepupu|guru|mentor)\\w*\\b"+SG+"{0,40}\\b(analis|trader|ahli|pakar|broker)\\b"],
+  platform:["\\b(platform|aplikasi|situs) (trading|investasi|kripto|crypto)\\b|\\b(usdt|forex|mt4|mt5)\\b"],
+  profits:["\\b(saya|aku) (sudah |baru )?(untung|profit|cuan)\\b"],
+  deposit:["\\b(mulai|coba) (dari|dengan) (modal )?(kecil|sedikit|\\d+)\\b|\\b(tambah|setor) (lagi|modal)\\b|\\bvip\\b"],
+  fees:["\\b(tarik|penarikan|withdraw)\\w*\\b"+SG+"{0,40}\\b(pajak|biaya|deposit|jaminan)\\b","\\b(akun|rekening|dana)\\w* (dibekukan|diblokir)\\b"],
+  money:["\\b(kirim|pinjam|butuh|bantu)\\w*\\b"+SG+"{0,40}\\b(tiket pesawat|bea cukai|rumah sakit|operasi|visa|biaya cuti)\\b"],
+  secret:["\\b(jangan|tidak usah) (bilang|beritahu|cerita\\w*|kasih tahu)\\b"+SG+"{0,20}\\b(siapa pun|keluarga|anak|bank)\\w*\\b"]
+ };
+ for (const id of Object.keys(STI)) for (const s of STI[id]) STR.push({id, lg: 'id', s: fold(s), re: null});
+ // codeask (r12c's sign: a code is coming to your phone, and you are asked to send or tell it back), read on the text as it is
+ R12CCODEX.id = [/\b(saya|kami|aku) (akan |sudah |baru saja |telah )?(mengirim|mengirimkan|kirim|kirimkan)\b[^.!?\n]{0,40}\b(kode|otp)\b|\b(kode|otp)\b[^.!?\n]{0,30}\b(akan |sudah |telah )?(dikirim|terkirim|masuk)\b|\b(kode|otp)\w*\b[^.!?\n]{0,20}\bsalah kirim\b/i,
+  /\b(sebutkan|bacakan|kirim(kan)? balik|kirim(kan)? ulang|berikan|beritahu(kan)?|infokan|teruskan)\b[^.!?\n]{0,20}\b(kode|otp)\w*\b|\b(kode|otp)\w*\b[^.!?\n]{0,20}\b(sebutkan|bacakan|kirim(kan)? balik|kirim(kan)? ke saya)\b/giu,
+  /\b(jangan|tidak|tak|jgn)\b[^.!?\n]{0,25}$/iu, /(?!)/u];
+ // the honest-warning reading (r14 (1)) in Indonesian
+ R14L.id = {
+  neg: /\b(?:tidak pernah|tak pernah|tidak akan|tidak|tak|jangan|bukan|tanpa|dilarang|jgn|gak|nggak|enggak)\b/g,
+  hypo: /\b(?:jika|kalau|bila|apabila)\s+(?:ada\s+)?(?:seseorang|orang|pihak|oknum|siapa pun|yang)\b[^,]{0,30}?\b(?:meminta|minta|menyuruh|mengaku|menelepon|menghubungi)\b|\b(?:penipu|pelaku|oknum)\b[^,]{0,30}?\b(?:meminta|minta|menyuruh|sering|biasanya|akan|mengaku)\b/g,
+  cond: /\b(?:jika|kalau|bila|apabila|atau|kecuali|sampai)\s+(?:\S+\s+){0,2}$/,
+  anti: /^\s*(?:lupa|ragu|panik|khawatir|menunda|tunda|terlambat|telat|takut)\b/,
+  turn: /\b(?:tetapi|tapi|namun|hanya|cuma|kecuali|sekarang|jadi|maka|lalu|kemudian|segera|tolong|mohon|harap|silakan|jika|kalau|karena|melainkan|sebaliknya)\b/,
+  brk: /,|\bdan\b|\bserta\b/,
+  verb: /^\s*(?:beli|belikan|kirim|kirimkan|bayar|transfer|baca|bacakan|sebutkan|setor|pindahkan|tarik|pergi|telepon|hubungi|berikan|kasih|instal|unduh|download|gunakan|pakai|masukkan|klik|buka|harus|wajib|perlu)\b/,
+  or: /\b(?:atau|maupun|ataupun)\b/,
+  post: /^[^,]{0,40}?\b(?:adalah|itu|merupakan)\s+(?:pasti |jelas |sudah pasti )?(?:penipuan|penipu|modus penipuan)\b/,
+  max: 90
+ };
+}
+// ---- end r14 ----
+const TR = {es:ES, vi:VI, zh:ZH, tl:TL, ko:KO, pt:PT, ru:RU, ar:AR, ht:HT, hi:HI, fr:FR, ...(R12D ? {de:DE, ja:JA} : {}), ...(R14ON ? {id:ID} : {})};
 for (const lg of Object.keys(TR)) TR[lg].story = STORY_T[lg];
 for (const lg of Object.keys(TR)) Object.assign(TR[lg], SHOP_TR[lg]); // r9a
 for (const lg of Object.keys(TR)) TR[lg].kintrouble = KIN_TR[lg]; // r10a
@@ -5179,6 +5643,7 @@ function check(text,lang){
    const sk=a+','+b;if(!kept.has(sk)){kept.add(sk);spans.push([a,b]);}}}
   if(spans.length)add(r.id,r.w,r.t,r.y,spans);
  }
+ if(R14ON)r14Neg(fired,text,ft,xon,lang); // r14: highlights inside an honest "we will never ask you to ..." warning don't count
  // r10a: the kintrouble sign stays only with a relative and secrecy, and only when the family sign didn't fire
  kinKeep(fired,text,xon,lg=>lg==='en'?{s:text}:lg==='vi'?vf:lg==='zh'?{s:zt}:lg==='ko'?kf:lg==='ru'?{s:rf}:lg==='ar'?af:lg==='hi'?hf:{s:ft});
  // r11a: a pattern that needs a second word becomes its sign only with that word
@@ -5280,6 +5745,7 @@ function check(text,lang){
   if(f.id==='stranger'&&xon.hi&&/(निवेश|इन्वेस्ट|invest|क्रिप्टो|crypto|ट्रेडिंग|trading|मुनाफा|munafa|profit|प्रॉफिट|बिटकॉइन|bitcoin)/i.test(hf.s))f.w=3;
   if(f.id==='stranger'&&xon.fr&&/\b(investi\w*|placement\w*|bitcoin|crypto\w*|trading|profit\w*|rendement\w*)\b/i.test(ft))f.w=3;
   if(R12D)r12dWeights(f,{xon,ft}); // r12d: German and Japanese (new number with a relative, stranger and investing, "ignore this")
+  if(R14ON)r14IdWeights(f,{xon,ft}); // r14: Indonesian (the same, for a new number and a stranger)
   if(f.id==='secrecy'&&(has('gift')||has('wire')||has('crypto')||has('p2p')||has('family')||has('kintrouble')||(R11A&&(has('sellerpay')||has('taskpay')))))f.w=3;
  }
  // r12a: a payment-app sign in a message that only says the writer paid (or will pay back) counts 1
@@ -5289,6 +5755,7 @@ function check(text,lang){
  if(R12E)r12eWeights({text,ft,fired}); // r12e: the card's own number, "if I win", payment-app-only tickets
  if(R13)r13Weights({text,ft,L,fired}); // r13: pay first, a notice that only says you were out, a gift card you were given
  if(R13BON)r13bWeights({text,ft,L,fired,xon}); // r13b: fees with a payment app or after a "you were selected", money you sent
+ if(R14ON)r14Neg(fired,text,ft,xon,lang); // r14: and the highlights added since
  const sig=fired.filter(f=>f.w>0||f.note).sort((a,b)=>b.w-a.w);
  const score=sig.reduce((a,f)=>a+f.w,0);
  const max=sig.length?sig[0].w:0;
@@ -5302,7 +5769,8 @@ function check(text,lang){
  return res;
 }
 const R12DX = R12D ? {DE, JA} : {}; // r12d: the German and Japanese sign texts are exported only with R12D on
-return {check,phone,place,headers,link,story,ES,VI,ZH,TL,KO,PT,RU,AR,HT,HI,FR,...R12DX};
+const R14X = R14ON ? {ID} : {}; // r14: the Indonesian sign texts are exported only with R14 on
+return {check,phone,place,headers,link,story,ES,VI,ZH,TL,KO,PT,RU,AR,HT,HI,FR,...R12DX,...R14X};
 })();
 
 (function(){
@@ -5323,6 +5791,8 @@ LV.hi=["कोई आम चेतावनी संकेत नहीं म�
 LV.fr=["Aucun signe d’alerte courant trouvé", "Un peu de prudence", "Signes d’alerte trouvés", "Signes nets d’arnaque"];TX.fr={"signs": "Ce que nous avons remarqué", "todo": "Que faire maintenant", "steps": ["N’ouvrez pas les liens et n’appelez pas les numéros de ce courriel.", "Vérifiez par un autre moyen : ouvrez l’application de l’entreprise, tapez vous-même son site, ou appelez le numéro indiqué sur votre carte ou votre facture.", "N’envoyez jamais d’argent, de cartes-cadeaux, de crypto ou de codes à quelqu’un qui vous a contacté sans prévenir."], "none": "Cela ne prouve pas qu’il est sans danger. S’il demande de l’argent, des codes ou des mots de passe, vérifiez d’abord par un autre moyen.", "report": "Signaler sur reportfraud.ftc.gov (site en anglais)", "rurl": "https://reportfraud.ftc.gov", "foot": "C’est une aide, pas un verdict. Il vérifie le courriel dans Outlook, sur votre appareil, et ne l’envoie nulle part.", "err": "Impossible de lire ce courriel."};
 // German and Japanese (r12d). The FTC report site is in English only, and the link says so.
 LV.de=["Keine üblichen Warnzeichen gefunden","Etwas Vorsicht","Warnzeichen gefunden","Deutliche Zeichen für Betrug"];TX.de={"signs":"Was uns aufgefallen ist","todo":"Was Sie jetzt tun können","steps":["Öffnen Sie keine Links in dieser E-Mail und rufen Sie keine Nummern daraus an.","Prüfen Sie es auf anderem Weg: Öffnen Sie die App der Firma, tippen Sie ihre Website selbst ein oder rufen Sie die Nummer auf Ihrer Karte oder Rechnung an.","Schicken Sie niemals Geld, Gutscheinkarten, Krypto oder Codes an jemanden, der Sie unerwartet kontaktiert hat."],"none":"Das beweist nicht, dass sie sicher ist. Wenn nach Geld, Codes oder Passwörtern gefragt wird, prüfen Sie es zuerst auf anderem Weg.","report":"Auf reportfraud.ftc.gov melden (Website auf Englisch)","rurl":"https://reportfraud.ftc.gov","foot":"Das ist eine Hilfe, kein Urteil. Die E-Mail wird in Outlook auf Ihrem Gerät geprüft und nirgendwohin geschickt.","err":"Diese E-Mail konnte nicht gelesen werden."};
+// Indonesian (r14). Machine-translated, not reviewed by a native speaker. The FTC report site is in English only, and the link says so.
+LV.id=["Tidak ditemukan tanda bahaya yang umum","Sedikit hati-hati","Ditemukan tanda bahaya","Tanda penipuan yang jelas"];TX.id={"signs":"Yang kami perhatikan","todo":"Yang bisa Anda lakukan sekarang","steps":["Jangan buka link di email ini dan jangan telepon nomor yang ada di dalamnya.","Periksa dengan cara lain: buka aplikasi perusahaan itu, ketik sendiri alamat situsnya, atau telepon nomor di kartu atau tagihan Anda.","Jangan pernah mengirim uang, kartu hadiah, kripto, atau kode kepada orang yang tiba-tiba menghubungi Anda."],"none":"Ini tidak membuktikan bahwa email ini aman. Jika ada yang meminta uang, kode, atau kata sandi, periksa dulu dengan cara lain.","report":"Laporkan di reportfraud.ftc.gov (situs dalam bahasa Inggris)","rurl":"https://reportfraud.ftc.gov","foot":"Ini alat bantu, bukan keputusan. Email diperiksa di dalam Outlook di perangkat Anda dan tidak dikirim ke mana pun.","err":"Email ini tidak bisa dibaca."};
 LV.ja=["よくある危険信号は見つかりませんでした","少し注意してください","危険信号が見つかりました","詐欺の可能性がとても高いです"];TX.ja={"signs":"気づいたこと","todo":"今すること","steps":["このメールのリンクを開かず、書かれている番号に電話しないでください。","別の方法で確認しましょう。会社のアプリを開くか、サイトを自分で入力するか、カードや請求書にある番号に電話してください。","突然連絡してきた相手に、お金、ギフトカード、暗号資産、コードを送ってはいけません。"],"none":"安全だという証明ではありません。お金、コード、パスワードを求められたら、まず別の方法で確認してください。","report":"reportfraud.ftc.govに報告する（英語のサイト）","rurl":"https://reportfraud.ftc.gov","foot":"これは手助けで、判定ではありません。メールはお使いの端末のOutlookの中でチェックされ、どこにも送られません。","err":"このメールを読めませんでした。"};
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function fromHtml(html){
@@ -5354,7 +5824,7 @@ function render(r,lang){
 window.__scamCheck={check:check,render:render};
 function run(){
   var item=Office.context.mailbox.item;
-  var L=Office.context.displayLanguage||'',lang=/^es/i.test(L)?'es':/^vi/i.test(L)?'vi':/^zh/i.test(L)?'zh':/^(tl|fil)/i.test(L)?'tl':/^ko/i.test(L)?'ko':/^pt/i.test(L)?'pt':/^ru/i.test(L)?'ru':/^ar/i.test(L)?'ar':/^ht/i.test(L)?'ht':/^hi/i.test(L)?'hi':/^fr/i.test(L)?'fr':/^de/i.test(L)?'de':/^ja/i.test(L)?'ja':'en';
+  var L=Office.context.displayLanguage||'',lang=/^es/i.test(L)?'es':/^vi/i.test(L)?'vi':/^zh/i.test(L)?'zh':/^(tl|fil)/i.test(L)?'tl':/^ko/i.test(L)?'ko':/^pt/i.test(L)?'pt':/^ru/i.test(L)?'ru':/^ar/i.test(L)?'ar':/^ht/i.test(L)?'ht':/^hi/i.test(L)?'hi':/^fr/i.test(L)?'fr':/^de/i.test(L)?'de':/^ja/i.test(L)?'ja':/^(id|in)([-_]|$)/i.test(L)?'id':'en';
   var from=item.from?(item.from.displayName+' <'+item.from.emailAddress+'>'):'';
   item.body.getAsync(Office.CoercionType.Html,function(res){
     if(res.status!==Office.AsyncResultStatus.Succeeded){document.getElementById('out').textContent=TX[lang].err;return}
