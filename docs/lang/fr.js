@@ -1,5 +1,5 @@
 // Is this a scam? phone app: the page text in fr. Made by apps/build-apps.js from page.html; do not edit.
-SCLANG("fr","340bf18f0c",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,XL,ES_HTML,ARI){
+SCLANG("fr","29f7bebfe6",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,XL,ES_HTML,ARI){
 XL.fr={
 EX:[
  ["Message de péage","EZDriveMA : vous avez un péage impayé de 6,99 $ pour votre véhicule. Payez dans les 12 heures pour éviter des frais de retard de 50 $ : https://ezdrivema-tolls.top/pay"],
@@ -223,6 +223,14 @@ R12BT.fr={offer:'Le texte est petit ou il y a trop de boutons ? Le mode simple a
  ['Vous avez gagné un prix','Si vous devez payer pour recevoir un prix, il n’y a pas de prix.',"Félicitations ! Vous avez gagné 850 000 $ et une voiture neuve au Grand Tirage National. Pour réclamer votre prix, payez des frais de dossier de 250 $ sous 48 heures. Appelez notre bureau des gains au 555-017-7321."],
  ['Fausse boutique en ligne','Des réductions énormes et un paiement par Zelle ou carte-cadeau sont des signes de fausse boutique.',"Liquidation avant fermeture ! Bottes de marque à -85 %, seulement 19,99 $ aujourd’hui. Stock limité : https://bottes-outlet.shop Payez par Zelle ou carte-cadeau et obtenez 10 % de réduction en plus."]
 ]};
+R13GT.fr={h:'Arnaques dans les jeux vidéo : petit guide pour les enfants et les parents',note:'Les arnaqueurs vont là où les enfants jouent : chats de jeu, chats vocaux et commentaires de vidéos. Méfie-toi de ces ruses.',
+ items:[
+ ['Robux, V-Bucks ou skins gratuits','Personne ne donne gratuitement de l’argent ou des objets de jeu. Un message ou un site qui en promet veut ton identifiant. Obtiens-les seulement dans le jeu ou dans sa boutique officielle.'],
+ ['« Donne-moi tes objets d’abord »','Pendant un échange, l’arnaqueur te demande de donner en premier, ou amène un ami « intermédiaire » pour garder tes objets. Ensuite, ils disparaissent avec tout. Échange seulement dans la fenêtre d’échange du jeu lui-même.'],
+ ['« J’ai signalé ton compte par erreur »','Un joueur dit que ton compte sera banni si tu ne parles pas à un « admin ». Cet « admin » fait partie de l’arnaque. Le vrai personnel du jeu ne t’écrit pas pour régler un signalement.'],
+ ['Fausses cartes cadeaux et faux codes','Un code de carte cadeau donné par un inconnu, ou un site qui propose de « vérifier » ta carte, c’est un piège. Ne tape jamais le numéro d’une carte cadeau sur un site que quelqu’un t’a envoyé.'],
+ ['Ne donne jamais ton identifiant ni ton code de validation en deux étapes','Ton mot de passe et le code que le jeu t’envoie par SMS ou e-mail sont pour toi seul. Quiconque te les demande, même un ami, veut voler ton compte.'],
+ ['Que faire','Arrête-toi et parles-en à un parent ou à un adulte de confiance. Bloque et signale le joueur dans le jeu. Si tu as donné ton mot de passe, change-le et active la connexion en deux étapes.']]};
 },
 // the engine's sign texts in this language
 function(AI,AN,AR,Cap,DE,DEN,ES,FR,FRN,HI,HIN,HN,HT,JA,JAN,KIN_TR,KN,KO,PN,PT,R11_TR,R12C_TR,R12D,R12E_TR,R12_TR,RN,RU,SHOP_TR,ST,STORY_T,TL,TN,VI,VN,ZH,ZN,aN,deN,deP,nom,place){

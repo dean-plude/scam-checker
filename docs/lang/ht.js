@@ -1,5 +1,5 @@
 // Is this a scam? phone app: the page text in ht. Made by apps/build-apps.js from page.html; do not edit.
-SCLANG("ht","340bf18f0c",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,XL,ES_HTML,ARI){
+SCLANG("ht","29f7bebfe6",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,XL,ES_HTML,ARI){
 XL.ht={
 EX:[
  ["Mesaj peyaj","EZDriveMA: Ou gen yon peyaj ki pa peye sou machin ou ($6.99). Pou evite yon amann reta $50, peye nan 12 èdtan: https://ezdrivema-tolls.top/pay"],
@@ -224,6 +224,14 @@ R12BT.ht={offer:'Ekriti a twò piti oswa gen twòp bouton? Mòd senp lan gen pi 
  ['Ou genyen yon pri','Si ou dwe peye pou w resevwa yon pri, pa gen okenn pri.',"Konpliman! Ou genyen $850,000 ak yon machin nèf nan Tiraj Nasyonal la. Pou reklame pri ou, peye yon frè tretman $250 nan 48 èdtan. Rele biwo pri nou an nan 555-017-7321."],
  ['Fo boutik sou entènèt','Gwo rabè ak peye pa Zelle oswa kat kado se siy yon fo boutik.',"Gwo vant paske n ap fèmen! Bòt mak 85% rabè, sèlman $19.99 jodi a. Rete kèk grenn: https://bootsoutlet-sale.shop Peye pa Zelle oswa kat kado pou jwenn 10% rabè anplis."]
 ]};
+R13GT.ht={h:'Eskwokri nan jwèt: yon ti gid pou timoun ak paran',note:'Eskwo yo ale kote timoun yo jwe: chat nan jwèt, chat vokal ak kòmantè sou videyo. Fè atansyon ak trik sa yo.',
+ items:[
+ ['Robux, V-Bucks oswa skin gratis','Pèsonn pa bay lajan oswa bagay jwèt gratis. Yon mesaj oswa yon sit ki pwomèt sa vle login ou. Pran yo sèlman andedan jwèt la oswa nan boutik ofisyèl li.'],
+ ['“Ban m bagay ou yo anvan”','Nan yon echanj, eskwo a mande w bay anvan, oswa li mennen yon zanmi “entèmedyè” pou kenbe bagay ou yo. Apre sa yo disparèt ak tout. Fè echanj sèlman nan fenèt echanj jwèt la menm.'],
+ ['“Mwen rapòte kont ou pa erè”','Yon jwè di kont ou pral bloke si ou pa pale ak yon “admin”. “Admin” sa a fè pati eskwokri a. Vrè anplwaye jwèt la pa voye mesaj ba ou pou ranje yon rapò.'],
+ ['Fo kat kado ak fo kòd','Yon kòd kat kado yon moun ou pa konnen ba ou, oswa yon sit ki ofri pou “verifye” kat ou, se yon pyèj. Pa janm tape nimewo yon kat kado nan yon sit yon moun voye ba ou.'],
+ ['Pa janm bay login ou oswa kòd verifikasyon 2 etap ou','Modpas ou ak kòd jwèt la voye ba ou pa tèks oswa imèl se pou ou sèlman. Nenpòt moun ki mande yo, menm yon zanmi, ap eseye pran kont ou.'],
+ ['Kisa pou w fè','Kanpe epi di yon paran oswa yon granmoun ou fè konfyans. Bloke epi rapòte jwè a nan jwèt la. Si ou te bay modpas ou, chanje l epi aktive koneksyon 2 etap.']]};
 },
 // the engine's sign texts in this language
 function(AI,AN,AR,Cap,DE,DEN,ES,FR,FRN,HI,HIN,HN,HT,JA,JAN,KIN_TR,KN,KO,PN,PT,R11_TR,R12C_TR,R12D,R12E_TR,R12_TR,RN,RU,SHOP_TR,ST,STORY_T,TL,TN,VI,VN,ZH,ZN,aN,deN,deP,nom,place){

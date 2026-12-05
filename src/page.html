@@ -3038,7 +3038,7 @@ function applyLang(){
  linkRender();
  callRender();
  hlpLang();vcRender(); // r10a
- selfRender();smplLang();/*r11b*/r12bLang();/*r12b*/
+ selfRender();smplLang();/*r11b*/r12bLang();/*r12b*//*r13{*/r13gLang();/*}r13*/
  // a spoken quiz update from the old language would now be read with the wrong voice
  const ql=$('#qlive');if(ql)ql.textContent='';
  try{quizRender();reportRender()}catch(e){}
@@ -4305,7 +4305,157 @@ function r12bLang(){
   if(big)r12bOffer();
  }
 }
-// end r12b
+/*r13{*/
+// r13: a short "Gaming scams" guide for kids and parents, behind the one flag line below, R13G (set to false, nothing of it is
+// made). It is a closed <details> right after the "Scams going around now" cards (#guide), and a second one in simple mode,
+// before "More": a real summary button (Enter or Space opens it, a screen reader reads it as a button that is collapsed or
+// expanded), a short note and six plain points. It names real game brands only as the things scammers pretend to give away.
+// All text, in 14 languages, is in R13GT; nothing is fetched. r13-dom-test.js checks it.
+// The 13 languages other than English (es vi zh tl ko pt ru ar ht hi fr de ja) are machine-made and not yet checked by a
+// native speaker.
+const R13G = true;
+const R13GT={en:{h:'Gaming scams: a short guide for kids and parents',note:'Scammers go where kids play: game chats, voice chats and video comments. Look out for these tricks.',
+ items:[
+ ['Free Robux, V-Bucks or skins','Nobody gives away free game money or items. A message or site that promises them wants your login. Get them only inside the game or its own store.'],
+ ['“Give me your items first”','In a trade, a scammer asks you to go first, or brings a “middleman” friend to hold your items. Then they leave with everything. Trade only in the game’s own trade window.'],
+ ['“I reported your account by mistake”','A player says your account will be banned unless you talk to an “admin”. The “admin” is part of the scam. Real game staff don’t message you to fix a report.'],
+ ['Fake gift cards and codes','A gift card code from a stranger, or a site that offers to “check” your card, is a trick. Never type a gift card number into a site someone sent you.'],
+ ['Never share your login or 2-step code','Your password and the code the game sends you by text or email are only for you. Anyone who asks for them, even a friend, is trying to take your account.'],
+ ['What to do','Stop and tell a parent or an adult you trust. Block and report the player in the game. If you shared a password, change it and turn on 2-step sign-in.']]},
+es:{h:'Estafas en videojuegos: guía breve para niños y padres',note:'Los estafadores van a donde juegan los niños: chats de juegos, chats de voz y comentarios de videos. Cuidado con estos trucos.',
+ items:[
+ ['Robux, V-Bucks o skins gratis','Nadie regala dinero ni objetos de juegos. Un mensaje o sitio que los promete quiere tu usuario y contraseña. Consíguelos solo dentro del juego o en su tienda oficial.'],
+ ['“Dame tus objetos primero”','En un intercambio, el estafador te pide que vayas primero, o trae a un amigo “intermediario” para guardar tus objetos. Luego se va con todo. Intercambia solo en la ventana de intercambio del propio juego.'],
+ ['“Denuncié tu cuenta por error”','Un jugador dice que van a bloquear tu cuenta si no hablas con un “administrador”. Ese “administrador” es parte de la estafa. El personal real del juego no te escribe para arreglar una denuncia.'],
+ ['Tarjetas de regalo y códigos falsos','Un código de tarjeta de regalo de un desconocido, o un sitio que ofrece “revisar” tu tarjeta, es una trampa. Nunca escribas el número de una tarjeta de regalo en un sitio que alguien te envió.'],
+ ['Nunca compartas tu usuario ni tu código de verificación','Tu contraseña y el código que el juego te envía por mensaje o correo son solo para ti. Quien te los pida, aunque sea un amigo, quiere quitarte la cuenta.'],
+ ['Qué hacer','Para y cuéntaselo a tu mamá, tu papá o un adulto de confianza. Bloquea y denuncia al jugador en el juego. Si compartiste una contraseña, cámbiala y activa la verificación en dos pasos.']]},
+vi:{h:'Lừa đảo trong game: hướng dẫn ngắn cho trẻ em và cha mẹ',note:'Kẻ lừa đảo đến nơi trẻ em chơi: khung chat trong game, chat thoại và bình luận video. Hãy cẩn thận với những mánh khóe này.',
+ items:[
+ ['Robux, V-Bucks hay skin miễn phí','Không ai tặng tiền hay vật phẩm game miễn phí. Tin nhắn hoặc trang web hứa hẹn những thứ đó là muốn lấy thông tin đăng nhập của bạn. Chỉ nhận chúng trong game hoặc cửa hàng chính thức của game.'],
+ ['“Đưa đồ của bạn trước đi”','Khi trao đổi, kẻ lừa đảo bảo bạn đưa trước, hoặc rủ một người bạn làm “trung gian” giữ đồ của bạn. Sau đó chúng lấy hết rồi biến mất. Chỉ trao đổi trong cửa sổ trao đổi của chính game.'],
+ ['“Mình lỡ báo cáo nhầm tài khoản của bạn”','Một người chơi nói tài khoản của bạn sẽ bị khóa nếu bạn không nói chuyện với “admin”. “Admin” đó cũng là kẻ lừa đảo. Nhân viên thật của game không nhắn tin cho bạn để gỡ báo cáo.'],
+ ['Thẻ quà tặng và mã giả','Mã thẻ quà tặng từ người lạ, hoặc trang web đề nghị “kiểm tra” thẻ của bạn, là một cái bẫy. Đừng bao giờ nhập số thẻ quà tặng vào trang web do người khác gửi.'],
+ ['Không bao giờ chia sẻ thông tin đăng nhập hay mã xác minh 2 bước','Mật khẩu và mã mà game gửi cho bạn qua tin nhắn hoặc email chỉ dành cho bạn. Ai hỏi những thứ đó, kể cả bạn bè, là đang muốn chiếm tài khoản của bạn.'],
+ ['Nên làm gì','Dừng lại và kể với bố mẹ hoặc một người lớn mà bạn tin tưởng. Chặn và báo cáo người chơi đó trong game. Nếu bạn đã đưa mật khẩu, hãy đổi ngay và bật đăng nhập 2 bước.']]},
+zh:{h:'游戏诈骗：给孩子和家长的简短指南',note:'骗子会去孩子们玩的地方：游戏聊天、语音聊天和视频评论区。请当心下面这些骗术。',
+ items:[
+ ['免费的Robux、V-Bucks或皮肤','没有人会免费送游戏币或道具。承诺送这些东西的消息或网站，是想拿到你的账号密码。只在游戏里或它的官方商店获取。'],
+ ['“你先把东西给我”','交易时，骗子要你先给，或者找一个“中间人”朋友帮忙保管你的物品。然后他们拿走所有东西就消失了。只用游戏自带的交易窗口交易。'],
+ ['“我不小心举报了你的账号”','有玩家说你的账号会被封，除非你去找一个“管理员”。这个“管理员”也是骗子。真正的游戏工作人员不会私信你来处理举报。'],
+ ['假礼品卡和兑换码','陌生人给的礼品卡码，或者说要帮你“查一下”卡的网站，都是陷阱。永远不要把礼品卡号码输入别人发给你的网站。'],
+ ['绝不分享你的登录信息或两步验证码','你的密码，以及游戏通过短信或邮件发给你的验证码，只属于你。任何人向你要这些，哪怕是朋友，都是想盗走你的账号。'],
+ ['该怎么办','停下来，告诉父母或你信任的大人。在游戏里屏蔽并举报这个玩家。如果你已经给出了密码，马上修改，并开启两步验证。']]},
+tl:{h:'Mga scam sa games: maikling gabay para sa mga bata at magulang',note:'Pumupunta ang mga scammer kung saan naglalaro ang mga bata: game chat, voice chat at comments sa mga video. Mag-ingat sa mga panlolokong ito.',
+ items:[
+ ['Libreng Robux, V-Bucks o skins','Walang namimigay ng libreng game money o items. Ang mensahe o site na nangangako nito ay gustong makuha ang login mo. Kunin lang ang mga ito sa loob ng game o sa sarili nitong store.'],
+ ['“Ibigay mo muna ang items mo”','Sa trade, sasabihin ng scammer na ikaw muna, o magdadala siya ng kaibigang “middleman” na hahawak ng items mo. Pagkatapos, aalis sila dala ang lahat. Mag-trade lang sa sariling trade window ng game.'],
+ ['“Na-report ko ang account mo nang hindi sinasadya”','Sasabihin ng isang player na maba-ban ang account mo kung hindi ka kakausap sa isang “admin”. Kasabwat sa scam ang “admin” na iyon. Hindi ka pinapadalhan ng mensahe ng totoong staff ng game para ayusin ang isang report.'],
+ ['Pekeng gift card at code','Ang gift card code mula sa estranghero, o site na nag-aalok na “i-check” ang card mo, ay panloloko. Huwag kailanman i-type ang numero ng gift card sa site na ipinadala ng iba.'],
+ ['Huwag kailanman ibigay ang login o 2-step code mo','Para sa iyo lang ang password mo at ang code na ipinapadala ng game sa text o email. Sinumang humingi nito, kahit kaibigan, ay gustong agawin ang account mo.'],
+ ['Ano ang gagawin','Huminto at sabihin sa magulang o sa isang nakatatandang pinagkakatiwalaan mo. I-block at i-report ang player sa loob ng game. Kung naibigay mo ang password, palitan ito at i-on ang 2-step verification.']]},
+ko:{h:'게임 사기: 어린이와 부모님을 위한 짧은 안내',note:'사기꾼은 아이들이 노는 곳에 나타납니다. 게임 채팅, 음성 채팅, 영상 댓글에서 이런 수법을 조심하세요.',
+ items:[
+ ['무료 Robux, V-Bucks, 스킨','게임 머니나 아이템을 공짜로 주는 사람은 없습니다. 그런 것을 준다는 메시지나 사이트는 여러분의 로그인 정보를 노립니다. 게임 안이나 공식 상점에서만 받으세요.'],
+ ['“네 아이템 먼저 줘”','거래할 때 사기꾼은 먼저 주라고 하거나, 아이템을 맡아 줄 “중개인” 친구를 데려옵니다. 그리고 전부 가지고 사라집니다. 게임 자체의 거래 창에서만 거래하세요.'],
+ ['“실수로 네 계정을 신고했어”','어떤 플레이어가 “관리자”와 이야기하지 않으면 계정이 정지된다고 말합니다. 그 “관리자”도 사기꾼입니다. 진짜 게임 직원은 신고를 해결해 주겠다고 메시지를 보내지 않습니다.'],
+ ['가짜 기프트카드와 코드','모르는 사람이 주는 기프트카드 코드나, 카드를 “확인”해 주겠다는 사이트는 함정입니다. 누군가 보내 준 사이트에 기프트카드 번호를 절대 입력하지 마세요.'],
+ ['로그인 정보와 2단계 인증 코드는 절대 알려 주지 마세요','비밀번호와 게임이 문자나 이메일로 보내는 코드는 여러분만 써야 합니다. 친구라도 그것을 달라고 하면 계정을 빼앗으려는 것입니다.'],
+ ['이렇게 하세요','멈추고 부모님이나 믿을 수 있는 어른에게 말하세요. 게임 안에서 그 플레이어를 차단하고 신고하세요. 비밀번호를 알려 줬다면 바로 바꾸고 2단계 인증을 켜세요.']]},
+pt:{h:'Golpes em jogos: guia rápido para crianças e pais',note:'Golpistas vão aonde as crianças jogam: chats de jogos, chats de voz e comentários de vídeos. Fique de olho nestes truques.',
+ items:[
+ ['Robux, V-Bucks ou skins grátis','Ninguém dá dinheiro ou itens de jogo de graça. Uma mensagem ou site que promete isso quer o seu login. Consiga esses itens só dentro do jogo ou na loja oficial dele.'],
+ ['“Me passa seus itens primeiro”','Numa troca, o golpista pede que você vá primeiro, ou traz um amigo “intermediário” para guardar seus itens. Depois some com tudo. Troque só na janela de troca do próprio jogo.'],
+ ['“Denunciei sua conta sem querer”','Um jogador diz que sua conta vai ser banida se você não falar com um “administrador”. Esse “administrador” faz parte do golpe. A equipe de verdade do jogo não manda mensagem para resolver denúncia.'],
+ ['Cartões-presente e códigos falsos','Um código de cartão-presente de um desconhecido, ou um site que oferece “verificar” seu cartão, é uma armadilha. Nunca digite o número de um cartão-presente num site que alguém mandou para você.'],
+ ['Nunca compartilhe seu login nem o código de verificação em duas etapas','Sua senha e o código que o jogo manda por SMS ou e-mail são só seus. Quem pedir isso, mesmo um amigo, está tentando roubar sua conta.'],
+ ['O que fazer','Pare e conte para seu pai, sua mãe ou um adulto de confiança. Bloqueie e denuncie o jogador no jogo. Se você passou a senha, troque-a e ative a verificação em duas etapas.']]},
+ru:{h:'Мошенничество в играх: короткая памятка для детей и родителей',note:'Мошенники приходят туда, где играют дети: в игровые чаты, голосовые чаты и комментарии к видео. Остерегайтесь этих уловок.',
+ items:[
+ ['Бесплатные Robux, V-Bucks или скины','Никто не раздаёт игровую валюту или предметы бесплатно. Сообщение или сайт с такими обещаниями хочет получить ваш логин. Получайте их только в самой игре или в её официальном магазине.'],
+ ['«Сначала отдай свои предметы»','При обмене мошенник просит вас отдать первым или приводит друга-«посредника», который якобы подержит ваши вещи. Потом они исчезают со всем. Меняйтесь только в окне обмена самой игры.'],
+ ['«Я случайно пожаловался на твой аккаунт»','Игрок говорит, что ваш аккаунт заблокируют, если вы не напишете «администратору». Этот «администратор» тоже мошенник. Настоящие сотрудники игры не пишут вам, чтобы снять жалобу.'],
+ ['Поддельные подарочные карты и коды','Код подарочной карты от незнакомца или сайт, который предлагает «проверить» вашу карту, — это ловушка. Никогда не вводите номер подарочной карты на сайте, который вам кто-то прислал.'],
+ ['Никогда не сообщайте свой логин или код двухэтапной проверки','Ваш пароль и код, который игра присылает в SMS или по почте, — только для вас. Кто их просит, даже друг, пытается украсть ваш аккаунт.'],
+ ['Что делать','Остановитесь и расскажите родителям или взрослому, которому доверяете. Заблокируйте игрока и пожалуйтесь на него в игре. Если вы сообщили пароль, смените его и включите двухэтапную проверку.']]},
+ar:{h:'الاحتيال في الألعاب: دليل قصير للأطفال والآباء',note:'يذهب المحتالون إلى حيث يلعب الأطفال: دردشات الألعاب والدردشات الصوتية وتعليقات الفيديو. انتبه لهذه الحيل.',
+ items:[
+ ['عملات Robux أو V-Bucks أو أزياء مجانية','لا أحد يوزّع أموال الألعاب أو عناصرها مجانًا. الرسالة أو الموقع الذي يعد بذلك يريد بيانات دخولك. احصل عليها من داخل اللعبة أو متجرها الرسمي فقط.'],
+ ['«أعطني أغراضك أولًا»','في التبادل، يطلب منك المحتال أن تبدأ أولًا، أو يُحضر صديقًا «وسيطًا» ليحتفظ بأغراضك. ثم يختفون ومعهم كل شيء. تبادل فقط من نافذة التبادل داخل اللعبة نفسها.'],
+ ['«أبلغت عن حسابك بالخطأ»','يقول لاعب إن حسابك سيُحظر إذا لم تتحدث مع «مشرف». هذا «المشرف» جزء من الاحتيال. موظفو اللعبة الحقيقيون لا يراسلونك لإصلاح بلاغ.'],
+ ['بطاقات هدايا ورموز مزيفة','رمز بطاقة هدايا من شخص غريب، أو موقع يعرض «فحص» بطاقتك، هو خدعة. لا تكتب أبدًا رقم بطاقة هدايا في موقع أرسله لك أحد.'],
+ ['لا تشارك أبدًا بيانات دخولك أو رمز التحقق بخطوتين','كلمة المرور والرمز الذي ترسله لك اللعبة برسالة نصية أو بريد إلكتروني لك وحدك. من يطلبهما منك، حتى لو كان صديقًا، يحاول سرقة حسابك.'],
+ ['ماذا تفعل','توقف وأخبر أحد والديك أو شخصًا بالغًا تثق به. احظر اللاعب وأبلغ عنه داخل اللعبة. إذا شاركت كلمة المرور، غيّرها وفعّل تسجيل الدخول بخطوتين.']]},
+ht:{h:'Eskwokri nan jwèt: yon ti gid pou timoun ak paran',note:'Eskwo yo ale kote timoun yo jwe: chat nan jwèt, chat vokal ak kòmantè sou videyo. Fè atansyon ak trik sa yo.',
+ items:[
+ ['Robux, V-Bucks oswa skin gratis','Pèsonn pa bay lajan oswa bagay jwèt gratis. Yon mesaj oswa yon sit ki pwomèt sa vle login ou. Pran yo sèlman andedan jwèt la oswa nan boutik ofisyèl li.'],
+ ['“Ban m bagay ou yo anvan”','Nan yon echanj, eskwo a mande w bay anvan, oswa li mennen yon zanmi “entèmedyè” pou kenbe bagay ou yo. Apre sa yo disparèt ak tout. Fè echanj sèlman nan fenèt echanj jwèt la menm.'],
+ ['“Mwen rapòte kont ou pa erè”','Yon jwè di kont ou pral bloke si ou pa pale ak yon “admin”. “Admin” sa a fè pati eskwokri a. Vrè anplwaye jwèt la pa voye mesaj ba ou pou ranje yon rapò.'],
+ ['Fo kat kado ak fo kòd','Yon kòd kat kado yon moun ou pa konnen ba ou, oswa yon sit ki ofri pou “verifye” kat ou, se yon pyèj. Pa janm tape nimewo yon kat kado nan yon sit yon moun voye ba ou.'],
+ ['Pa janm bay login ou oswa kòd verifikasyon 2 etap ou','Modpas ou ak kòd jwèt la voye ba ou pa tèks oswa imèl se pou ou sèlman. Nenpòt moun ki mande yo, menm yon zanmi, ap eseye pran kont ou.'],
+ ['Kisa pou w fè','Kanpe epi di yon paran oswa yon granmoun ou fè konfyans. Bloke epi rapòte jwè a nan jwèt la. Si ou te bay modpas ou, chanje l epi aktive koneksyon 2 etap.']]},
+hi:{h:'गेम में ठगी: बच्चों और माता-पिता के लिए छोटी गाइड',note:'ठग वहाँ जाते हैं जहाँ बच्चे खेलते हैं: गेम चैट, वॉइस चैट और वीडियो कमेंट। इन चालों से सावधान रहें।',
+ items:[
+ ['मुफ़्त Robux, V-Bucks या स्किन','कोई भी गेम का पैसा या आइटम मुफ़्त में नहीं देता। जो मैसेज या साइट इसका वादा करे, वह आपका लॉगिन चाहती है। इन्हें सिर्फ़ गेम के अंदर या उसके आधिकारिक स्टोर से लें।'],
+ ['“पहले अपने आइटम मुझे दो”','ट्रेड में ठग आपसे पहले देने को कहता है, या आपके आइटम रखने के लिए एक “बिचौलिया” दोस्त ले आता है। फिर वे सब कुछ लेकर गायब हो जाते हैं। सिर्फ़ गेम की अपनी ट्रेड विंडो में ट्रेड करें।'],
+ ['“मैंने गलती से तुम्हारा अकाउंट रिपोर्ट कर दिया”','कोई खिलाड़ी कहता है कि अगर आपने किसी “एडमिन” से बात नहीं की तो आपका अकाउंट बैन हो जाएगा। वह “एडमिन” भी ठगी का हिस्सा है। गेम के असली कर्मचारी रिपोर्ट ठीक करने के लिए आपको मैसेज नहीं करते।'],
+ ['नकली गिफ़्ट कार्ड और कोड','किसी अनजान व्यक्ति का दिया गिफ़्ट कार्ड कोड, या आपका कार्ड “चेक” करने की बात कहने वाली साइट, एक जाल है। किसी की भेजी हुई साइट पर कभी भी गिफ़्ट कार्ड का नंबर न डालें।'],
+ ['अपना लॉगिन या 2-स्टेप कोड कभी किसी को न बताएँ','आपका पासवर्ड और गेम जो कोड SMS या ईमेल से भेजता है, सिर्फ़ आपके लिए है। जो भी इन्हें माँगे, चाहे दोस्त ही क्यों न हो, वह आपका अकाउंट छीनना चाहता है।'],
+ ['क्या करें','रुकें और माता-पिता या किसी भरोसेमंद बड़े को बताएँ। गेम में उस खिलाड़ी को ब्लॉक और रिपोर्ट करें। अगर आपने पासवर्ड बता दिया है, तो उसे बदलें और 2-स्टेप साइन-इन चालू करें।']]},
+fr:{h:'Arnaques dans les jeux vidéo : petit guide pour les enfants et les parents',note:'Les arnaqueurs vont là où les enfants jouent : chats de jeu, chats vocaux et commentaires de vidéos. Méfie-toi de ces ruses.',
+ items:[
+ ['Robux, V-Bucks ou skins gratuits','Personne ne donne gratuitement de l’argent ou des objets de jeu. Un message ou un site qui en promet veut ton identifiant. Obtiens-les seulement dans le jeu ou dans sa boutique officielle.'],
+ ['« Donne-moi tes objets d’abord »','Pendant un échange, l’arnaqueur te demande de donner en premier, ou amène un ami « intermédiaire » pour garder tes objets. Ensuite, ils disparaissent avec tout. Échange seulement dans la fenêtre d’échange du jeu lui-même.'],
+ ['« J’ai signalé ton compte par erreur »','Un joueur dit que ton compte sera banni si tu ne parles pas à un « admin ». Cet « admin » fait partie de l’arnaque. Le vrai personnel du jeu ne t’écrit pas pour régler un signalement.'],
+ ['Fausses cartes cadeaux et faux codes','Un code de carte cadeau donné par un inconnu, ou un site qui propose de « vérifier » ta carte, c’est un piège. Ne tape jamais le numéro d’une carte cadeau sur un site que quelqu’un t’a envoyé.'],
+ ['Ne donne jamais ton identifiant ni ton code de validation en deux étapes','Ton mot de passe et le code que le jeu t’envoie par SMS ou e-mail sont pour toi seul. Quiconque te les demande, même un ami, veut voler ton compte.'],
+ ['Que faire','Arrête-toi et parles-en à un parent ou à un adulte de confiance. Bloque et signale le joueur dans le jeu. Si tu as donné ton mot de passe, change-le et active la connexion en deux étapes.']]},
+de:{h:'Betrug in Spielen: kurzer Leitfaden für Kinder und Eltern',note:'Betrüger gehen dorthin, wo Kinder spielen: in Spiele-Chats, Sprach-Chats und Videokommentare. Achte auf diese Tricks.',
+ items:[
+ ['Gratis Robux, V-Bucks oder Skins','Niemand verschenkt Spielgeld oder Gegenstände. Eine Nachricht oder Seite, die das verspricht, will deine Zugangsdaten. Hol sie dir nur im Spiel selbst oder in seinem offiziellen Shop.'],
+ ['„Gib mir zuerst deine Items“','Beim Tauschen verlangt der Betrüger, dass du zuerst gibst, oder er bringt einen „Mittelsmann“ mit, der deine Items aufbewahren soll. Dann verschwinden sie mit allem. Tausche nur im Tauschfenster des Spiels selbst.'],
+ ['„Ich habe dein Konto aus Versehen gemeldet“','Ein Spieler sagt, dein Konto wird gesperrt, wenn du nicht mit einem „Admin“ redest. Dieser „Admin“ gehört zum Betrug. Echte Mitarbeiter des Spiels schreiben dir nicht, um eine Meldung zu klären.'],
+ ['Gefälschte Geschenkkarten und Codes','Ein Geschenkkarten-Code von einem Fremden oder eine Seite, die anbietet, deine Karte zu „prüfen“, ist eine Falle. Gib nie die Nummer einer Geschenkkarte auf einer Seite ein, die dir jemand geschickt hat.'],
+ ['Gib nie deine Zugangsdaten oder deinen Bestätigungscode weiter','Dein Passwort und der Code, den das Spiel dir per SMS oder E-Mail schickt, sind nur für dich. Wer danach fragt, auch ein Freund, will dein Konto stehlen.'],
+ ['Was du tun kannst','Hör auf und erzähl es deinen Eltern oder einem Erwachsenen, dem du vertraust. Blockiere und melde den Spieler im Spiel. Wenn du ein Passwort weitergegeben hast, ändere es und schalte die Zwei-Schritt-Anmeldung ein.']]},
+ja:{h:'ゲームの詐欺：子どもと保護者のための短いガイド',note:'詐欺師は子どもが遊ぶ場所にやってきます。ゲーム内チャット、ボイスチャット、動画のコメント欄で、次の手口に気をつけましょう。',
+ items:[
+ ['無料のRobux、V-Bucks、スキン','ゲームのお金やアイテムを無料で配る人はいません。それを約束するメッセージやサイトは、あなたのログイン情報をねらっています。ゲームの中か公式ストアでだけ手に入れましょう。'],
+ ['「先にアイテムをちょうだい」','交換のとき、詐欺師はあなたに先に渡すように言ったり、アイテムを預かる「仲介役」の友だちを連れてきたりします。そして全部持って消えてしまいます。交換はゲームにある交換画面だけで行いましょう。'],
+ ['「まちがえてあなたのアカウントを通報しちゃった」','あるプレイヤーが、「管理者」と話さないとアカウントが停止されると言ってきます。その「管理者」も詐欺の仲間です。本物のゲームのスタッフが、通報を取り消すためにメッセージを送ってくることはありません。'],
+ ['にせのギフトカードやコード','知らない人がくれるギフトカードのコードや、カードを「確認」してあげると言うサイトは、わなです。人から送られたサイトに、ギフトカードの番号を絶対に入力しないでください。'],
+ ['ログイン情報や2段階認証のコードは絶対に教えない','パスワードと、ゲームからSMSやメールで届くコードは、あなただけのものです。友だちでも、それを聞いてくる人はアカウントを乗っ取ろうとしています。'],
+ ['どうすればいい？','いったん止まって、保護者や信頼できる大人に話しましょう。ゲームの中でそのプレイヤーをブロックして通報しましょう。パスワードを教えてしまったら、すぐに変えて、2段階認証をオンにしましょう。']]}
+};
+const R13GCSS='.r13g{margin-top:18px;border:2px solid var(--line);border-radius:12px;background:var(--panel);max-width:40em}'+
+ '.r13g summary{cursor:pointer;padding:12px 16px;font-weight:700;min-height:48px;box-sizing:border-box;overflow-wrap:anywhere}'+
+ '.r13g-body{padding:0 16px 14px}.r13g-body .note{margin:0 0 10px;overflow-wrap:anywhere}'+
+ '.r13g-list{list-style:none;margin:0;padding:0;display:grid;gap:12px}.r13g-list li{border-top:1px solid var(--line);padding-top:10px}'+
+ '.r13g-list b{display:block;overflow-wrap:anywhere}.r13g-list p{margin:4px 0 0;overflow-wrap:anywhere}'+
+ '#simple .r13g{margin-top:24px;border-width:3px;border-color:var(--ink);background:var(--bg)}#simple .r13g summary{min-height:64px;font-size:clamp(22px,6.5vw,26px)}'+
+ '#simple .r13g-body,#simple .r13g-body .note,#simple .r13g-list p{font-size:clamp(20px,6vw,24px);line-height:1.35}';
+function r13gT(){return R13GT[lang]||R13GT.en}
+function r13gBox(sfx){
+ const d=document.createElement('details');d.className='r13g';d.id='r13g'+sfx;
+ d.innerHTML='<summary id="r13g'+sfx+'-h"></summary><div class="r13g-body"><p class="note" id="r13g'+sfx+'-n"></p><ul class="r13g-list" id="r13g'+sfx+'-l"></ul></div>';
+ return d;
+}
+function r13gFill(sfx){
+ const T=r13gT(),d=$('#r13g'+sfx);if(!d)return;
+ setT($('#r13g'+sfx+'-h'),T.h);setT($('#r13g'+sfx+'-n'),T.note);
+ const ul=$('#r13g'+sfx+'-l');ul.textContent='';
+ T.items.forEach(it=>{const li=document.createElement('li'),b=document.createElement('b'),p=document.createElement('p');b.textContent=it[0];p.textContent=it[1];li.append(b,p);ul.appendChild(li)});
+}
+function r13gLang(){if(!R13G||!$('#r13g'))return;r13gFill('');r13gFill('-s');}
+{
+ const g=$('#guide'),s=$('#simple');
+ if(R13G&&g){
+  const st=document.createElement('style');st.id='r13g-css';st.textContent=R13GCSS;const ms=document.getElementById('r12b-css')||document.querySelector('style');if(ms)ms.after(st);else document.head.appendChild(st); // after the page's own style and the r12b style, which stay first and second
+  g.parentNode.insertBefore(r13gBox(''),g.nextSibling);
+  const more=s&&s.querySelector('.smpl-more');if(more)s.insertBefore(r13gBox('-s'),more);
+ }
+}
+/*}r13*/// end r12b
 applyLang();
 $('#msg').value=EX[lang][0][1];pressed=0;document.querySelector('#chips .chip').setAttribute('aria-pressed','true');
 render();announce=true;

@@ -1,5 +1,5 @@
 // Is this a scam? phone app: the page text in es. Made by apps/build-apps.js from page.html; do not edit.
-SCLANG("es","340bf18f0c",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,XL,ES_HTML,ARI){
+SCLANG("es","29f7bebfe6",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,XL,ES_HTML,ARI){
 EX.es=[
  ['Mensaje de peaje',"Aviso de peaje: Su vehículo tiene un saldo de peaje pendiente de $6.99. Para evitar un recargo de $50, pague en las próximas 12 horas: https://peaje-txtag.top/pagar"],
  ['Mensaje de paquete',"USPS: Su paquete está retenido por una dirección incompleta. Actualice su dirección en las próximas 24 horas o será devuelto: https://usps-entrega.info/rastreo"],
@@ -193,6 +193,14 @@ R12BT.es={offer:'¿Le cuesta leer la letra pequeña o hay demasiados botones? El
  ['Ganó un premio','Si tiene que pagar para recibir un premio, no hay ningún premio.',"¡Felicidades! Usted ganó $850,000 y un carro nuevo en el Sorteo Nacional. Para reclamar su premio, pague un cargo de trámite de $250 en las próximas 48 horas. Llame a nuestra oficina de premios al 555-017-7321."],
  ['Tienda en línea falsa','Descuentos enormes y pagar con Zelle o tarjeta de regalo son señales de una tienda falsa.',"¡Liquidación por cierre! Botas de marca con 85% de descuento, solo $19.99 hoy. Quedan pocas: https://botas-outlet.shop Pague con Zelle o tarjeta de regalo y reciba 10% más de descuento."]
 ]};
+R13GT.es={h:'Estafas en videojuegos: guía breve para niños y padres',note:'Los estafadores van a donde juegan los niños: chats de juegos, chats de voz y comentarios de videos. Cuidado con estos trucos.',
+ items:[
+ ['Robux, V-Bucks o skins gratis','Nadie regala dinero ni objetos de juegos. Un mensaje o sitio que los promete quiere tu usuario y contraseña. Consíguelos solo dentro del juego o en su tienda oficial.'],
+ ['“Dame tus objetos primero”','En un intercambio, el estafador te pide que vayas primero, o trae a un amigo “intermediario” para guardar tus objetos. Luego se va con todo. Intercambia solo en la ventana de intercambio del propio juego.'],
+ ['“Denuncié tu cuenta por error”','Un jugador dice que van a bloquear tu cuenta si no hablas con un “administrador”. Ese “administrador” es parte de la estafa. El personal real del juego no te escribe para arreglar una denuncia.'],
+ ['Tarjetas de regalo y códigos falsos','Un código de tarjeta de regalo de un desconocido, o un sitio que ofrece “revisar” tu tarjeta, es una trampa. Nunca escribas el número de una tarjeta de regalo en un sitio que alguien te envió.'],
+ ['Nunca compartas tu usuario ni tu código de verificación','Tu contraseña y el código que el juego te envía por mensaje o correo son solo para ti. Quien te los pida, aunque sea un amigo, quiere quitarte la cuenta.'],
+ ['Qué hacer','Para y cuéntaselo a tu mamá, tu papá o un adulto de confianza. Bloquea y denuncia al jugador en el juego. Si compartiste una contraseña, cámbiala y activa la verificación en dos pasos.']]};
 },
 // the engine's sign texts in this language
 function(AI,AN,AR,Cap,DE,DEN,ES,FR,FRN,HI,HIN,HN,HT,JA,JAN,KIN_TR,KN,KO,PN,PT,R11_TR,R12C_TR,R12D,R12E_TR,R12_TR,RN,RU,SHOP_TR,ST,STORY_T,TL,TN,VI,VN,ZH,ZN,aN,deN,deP,nom,place){

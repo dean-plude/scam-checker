@@ -1,5 +1,5 @@
 // Is this a scam? phone app: the page text in tl. Made by apps/build-apps.js from page.html; do not edit.
-SCLANG("tl","340bf18f0c",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,XL,ES_HTML,ARI){
+SCLANG("tl","29f7bebfe6",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,XL,ES_HTML,ARI){
 XL.tl={
 EX:[
  ['Text tungkol sa toll',"Massachusetts EZDriveMA: May hindi pa nababayarang toll ang sasakyan ninyo na $6.99. Para maiwasan ang late fee na $50, magbayad sa loob ng 12 oras: https://ezdrivema-tolls.top/pay"],
@@ -197,6 +197,14 @@ R12BT.tl={offer:'Masyado bang maliit ang letra o sobrang dami ng button? Mas mal
  ['Nanalo ka raw ng premyo','Kung kailangan mong magbayad para makuha ang premyo, walang premyo.',"Congratulations! Nanalo ka ng $850,000 at bagong kotse sa National Sweepstakes. Para makuha ang premyo mo, magbayad ng $250 na processing fee sa loob ng 48 oras. Tawagan ang claims office namin sa 555-017-7321."],
  ['Pekeng online shop','Ang sobrang laking diskwento at pagbabayad sa Zelle o gift card ay palatandaan ng pekeng tindahan.',"Closing sale! Branded na boots, 85% off, $19.99 na lang ngayon. Kaunti na lang: https://bootsoutlet-sale.shop Magbayad sa Zelle o gift card para sa dagdag na 10% off."]
 ]};
+R13GT.tl={h:'Mga scam sa games: maikling gabay para sa mga bata at magulang',note:'Pumupunta ang mga scammer kung saan naglalaro ang mga bata: game chat, voice chat at comments sa mga video. Mag-ingat sa mga panlolokong ito.',
+ items:[
+ ['Libreng Robux, V-Bucks o skins','Walang namimigay ng libreng game money o items. Ang mensahe o site na nangangako nito ay gustong makuha ang login mo. Kunin lang ang mga ito sa loob ng game o sa sarili nitong store.'],
+ ['“Ibigay mo muna ang items mo”','Sa trade, sasabihin ng scammer na ikaw muna, o magdadala siya ng kaibigang “middleman” na hahawak ng items mo. Pagkatapos, aalis sila dala ang lahat. Mag-trade lang sa sariling trade window ng game.'],
+ ['“Na-report ko ang account mo nang hindi sinasadya”','Sasabihin ng isang player na maba-ban ang account mo kung hindi ka kakausap sa isang “admin”. Kasabwat sa scam ang “admin” na iyon. Hindi ka pinapadalhan ng mensahe ng totoong staff ng game para ayusin ang isang report.'],
+ ['Pekeng gift card at code','Ang gift card code mula sa estranghero, o site na nag-aalok na “i-check” ang card mo, ay panloloko. Huwag kailanman i-type ang numero ng gift card sa site na ipinadala ng iba.'],
+ ['Huwag kailanman ibigay ang login o 2-step code mo','Para sa iyo lang ang password mo at ang code na ipinapadala ng game sa text o email. Sinumang humingi nito, kahit kaibigan, ay gustong agawin ang account mo.'],
+ ['Ano ang gagawin','Huminto at sabihin sa magulang o sa isang nakatatandang pinagkakatiwalaan mo. I-block at i-report ang player sa loob ng game. Kung naibigay mo ang password, palitan ito at i-on ang 2-step verification.']]};
 },
 // the engine's sign texts in this language
 function(AI,AN,AR,Cap,DE,DEN,ES,FR,FRN,HI,HIN,HN,HT,JA,JAN,KIN_TR,KN,KO,PN,PT,R11_TR,R12C_TR,R12D,R12E_TR,R12_TR,RN,RU,SHOP_TR,ST,STORY_T,TL,TN,VI,VN,ZH,ZN,aN,deN,deP,nom,place){

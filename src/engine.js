@@ -818,6 +818,7 @@ function links(text){
   const h=s.split(/[\/?#:]/)[0];
   out.push({s,i,e:i+s.length,h,r:h,tld:h.split('.').pop(),at:false});more=true;
  }
+ if(R13&&r13Links(text,out))more=true; // r13: country endings after .co/.com, newer endings, text after a link
  if(more)out.sort((a,b)=>a.i-b.i);
  return out;
 }
@@ -2865,6 +2866,7 @@ function r12shopSite(l, text, ft){
 const R12C = true;
 const R12D = true;
 const R12E = true;
+const R13 = true; // r13: fixes for the r12d and r12e fresh sets (Japanese and German, games, links, money); see the r13 block
 // r12e: fixes for the red team's second batch. Everything r12e adds to the engine is behind the line above (set to false,
 // the engine is exactly engine.pre-r12e.js: same-r12e.js shows it). With it on: four new signs, with their texts in all 14
 // languages (gamescam: free Robux, V-Bucks, Nitro or skins, "I reported your account by mistake", trades that need your
@@ -4561,6 +4563,232 @@ function r12eFang(s){
  return o;
 }
 // ---- end r12e ----
+// ---- r13: general fixes for the r12d and r12e fresh sets' misses and false alarms (behind R13) ----
+// r13: no new sign. Every rule below raises or lowers a sign that was already there (or adds a pattern to one), so the
+// sign texts in all 14 languages are the ones already there. Every pattern is used only with R13 on; every gap is bounded.
+// What it does:
+//  - web addresses: a country ending after .co/.com (amazon.co.jp, amazon.com.br) is read whole; Japanese or Chinese text
+//    straight after a link is not part of it; newer endings (.dev, .page, .cloud ...) and hyphenated names with a country
+//    ending (shop-name.de) count as links; the regional sites of Amazon and Google, and the sites of game companies, a few
+//    German and Japanese banks, carriers and shops are known, so a link that only borrows their name is a look-alike;
+//  - games, in all 14 languages: a request for a game login, password or the code sent to you; free game money with a
+//    login or an outside link; "I reported your account by mistake, talk to the admin"; "give me your items first" (the
+//    middleman trick); an account "flagged for a terms violation" with an appeal link off the real site;
+//  - money: "only Zelle or Cash App" and "Venmo friends & family only"; paying first (before the address, keys or
+//    tickets) by a payment app that can't be undone; paying outside the app "to save fees" (Spanish, Portuguese,
+//    French, German, Tagalog); a work login with a password through a made-up looking site; a romance story that asks for
+//    money; German and Japanese patterns for the r12d misses (postage due, TAN apps that "expire", buyer "payment
+//    release" links, prizes written with 250.000 €, Syria doctors, daily percent profits, a code sent "by mistake");
+//  - context that lowers a sign: a delivery notice that only says you weren't home (no link, no number, no fee or
+//    address), a gift card the writer was given or used (no request for its numbers), a lottery word with "see if you won".
+// The patterns for languages other than English are machine-made and not yet checked by a native speaker.
+if (R13) {
+ const P = (id, list) => { const r = RULES.find(x => x.id === id); if (!r) throw new Error('r13: no rule ' + id); r.re.push(...list); };
+ const DG = '[^.!?\\n]', JG = '[^。！？!?\\n]';
+ // a gap that lets a number written with dots or commas (250.000 €, 1,45) and a German date (bis zum 15.) through
+ const DGN = '(?:[^.!?\\n]|(?<=\\d)[.,](?=\\d)|(?<=\\b\\d{1,2})\\.(?= ))';
+ // German (on the folded copy, like the r12d patterns)
+ P('prize', [XL(fold("\\bsie haben\\b" + DGN + "{0,60}(?<!\\bnicht )(?<!\\bnie )\\bgewonnen\\b"), 'de'), XL(fold("\\b(lotterie|gewinnspiel|verlosung|lotto)\\w*\\b" + DGN + "{0,60}(?<!\\bnicht )(?<!\\bnie )\\bgewonnen\\b"), 'de')]);
+ P('delivery', [XL(fold("\\b(porto|nachporto|strafporto|nachgebuhr|zustellgebuhr|zollgebuhr|lagergebuhr|versandgebuhr)\\w*\\b" + DGN + "{0,40}\\b(fehlt|fehlen|fehlend\\w*|ausstehend\\w*|nachzahl\\w*|begleichen|bezahlen|zahlen)\\b|\\b(fehlt|fehlendes?|ausstehendes?|unzureichendes?) (porto|nachporto|frankierung|gebuhr)\\b"), 'de')]);
+ P('verify', [XL(fold("\\b(pushtan|push-tan|phototan|photo-tan|chiptan|smarttan|mobiletan|securego|s-id-check|tan-verfahren|tan verfahren|sicherheitsverfahren|legitimationsverfahren|banking-app|sicherheits-app)\\w*\\b" + DGN + "{0,60}\\b(lauft|laufen|ablauf\\w*|abgelaufen|erneuer\\w*|aktualisier\\w*|reaktivier\\w*|registrier\\w*|freischalt\\w*|verlanger\\w*)\\b"), 'de'),
+  XL(fold("\\b(kontodaten|bankdaten|kundendaten|zugangsdaten|kartendaten|personlichen daten|ihre daten)\\b" + DGN + "{0,40}\\b(zu )?(bestatigen|aktualisieren|abgleichen|verifizieren|uberprufen)\\b"), 'de')]);
+ P('threat', [XL(fold("\\b(sperrung|einschrankung|deaktivierung|kundigung|schlie(ss|ß)ung)\\b" + DG + "{0,30}\\b(zu vermeiden|vorzubeugen|zu verhindern)\\b|\\bsonst (wird|werden) (ihr|ihre|das|der|die)\\b" + DG + "{0,30}\\b(gesperrt|deaktiviert|eingeschrankt|gekundigt)\\b"), 'de')]);
+ P('buyer', [XL(fold("\\b(bestatigen|bestatigung)\\b" + DG + "{0,60}\\b(damit|um)\\b" + DG + "{0,40}\\b(zahlung|geld|betrag|uberweisung)\\b" + DG + "{0,20}\\b(freigegeben|freizugeben|freigeschaltet|gutgeschrieben|ausgezahlt|auszuzahlen)\\b"), 'de')]);
+ // Japanese (on the text as it is)
+ P('romance', [XL("(軍人|医師|医者|外科医|エンジニア|兵士|看護師|技師)" + JG + "{0,30}(シリア|イエメン|アフガニスタン|イラク|ウクライナ|ソマリア|スーダン|リビア|ガザ|紛争地|平和維持|石油プラットフォーム|洋上)|(シリア|イエメン|アフガニスタン|イラク|ウクライナ|ソマリア|スーダン|リビア|ガザ|紛争地)" + JG + "{0,20}(で働く|で働いて|に派遣|に駐留|で勤務|に赴任)", 'ja')]);
+ P('app', [XL("(LINE|ライン|WhatsApp|テレグラム|Telegram|カカオトーク)" + JG + "{0,10}(でお話|で話しませんか|で話せ|でやりとり|でやり取り|のID|ID交換|に移動|で続き)", 'ja')]);
+ P('stranger', [XL("(プロフィールを見て|プロフィール拝見|お写真を見て)" + JG + "{0,30}(素敵|すてき|気になって|興味|ご連絡|メッセージ)", 'ja')]);
+ P('invest', [XL("(毎日|毎週|毎月|1日|一日|月に|週に)" + JG + "{0,3}[0-9０-９.．]+(%|％|パーセント)" + JG + "{0,5}(利益|利回り|リターン|配当|収益|儲け)(?!" + JG + "{0,10}(詐欺|怪しい|あやしい|ありえない|あり得ない|嘘|うそ))", 'ja')]);
+ P('crypto', [XL("(ビットコイン|暗号資産|仮想通貨|USDT|テザー|イーサリアム)" + JG + "{0,5}(で|にて)(入金|送金|支払|お支払|振り?込)", 'ja')]);
+ // a code sent "by mistake" to your phone (Japanese), read as the code coming to your phone
+ const J0 = R12CCODEX.ja[0];
+ R12CCODEX.ja[0] = new RegExp(J0.source + '|(コード|認証番号|確認番号|確認コード|暗証番号)[^。！？\\n]{0,20}(送ってしまいました|送ってしまった|送信してしまいました|送ってしまって|届いたと思います|届いていると思います|届いていませんか)', J0.flags);
+ // the regional sites of Amazon and Google; the sites of game companies, and of German and Japanese banks, carriers and shops
+ const B = n => BRANDS.find(b => b[0] === n);
+ B('Amazon')[3].push('amazon.co.jp', 'amazon.de', 'amazon.fr', 'amazon.es', 'amazon.it', 'amazon.nl', 'amazon.se', 'amazon.pl', 'amazon.com.be', 'amazon.com.br', 'amazon.com.mx', 'amazon.com.au', 'amazon.in', 'amazon.sg', 'amazon.ae', 'amazon.sa', 'amazon.com.tr', 'amazon.eg', 'amazon.cn');
+ B('Google')[3].push('google.co.jp', 'google.de', 'google.fr', 'google.es', 'google.it', 'google.com.br', 'google.com.mx', 'google.co.in', 'google.com.vn', 'google.com.ph', 'google.co.kr', 'google.ru', 'google.com.sa', 'google.com.au', 'google.co.uk', 'google.ca', 'google.com.hk', 'google.com.tw', 'google.ht');
+ B('DHL')[3].push('dhl.de');
+ BRANDS.push(
+  ['Roblox', /\broblox\b/i, ['roblox', 'robux'], ['roblox.com', 'rbxcdn.com', 'rbx.com']],
+  ['Discord', /\bdiscord\b/i, ['discord', 'discordapp'], ['discord.com', 'discord.gg', 'discord.gift', 'discordapp.com', 'discordapp.net', 'discord.media', 'discord.new', 'discordstatus.com']],
+  ['Epic Games', /\b(epic games|fortnite)\b/i, ['epicgames', 'fortnite'], ['epicgames.com', 'fortnite.com', 'unrealengine.com', 'epicgames.dev']],
+  ['Steam', /\bsteam (account|guard|support|wallet|trade|inventory|community)\b/i, ['steampowered', 'steamcommunity'], ['steampowered.com', 'steamcommunity.com', 'steam.tv', 'steamgames.com', 'steamstatic.com']],
+  ['Telekom', /\btelekom\b/i, ['telekom'], ['telekom.de', 'telekom.com', 't-online.de']],
+  ['SMBC', /三井住友銀行|三井住友カード|\bSMBC\b/i, ['smbc'], ['smbc.co.jp', 'smbc-card.com', 'vpass.ne.jp']],
+  ['Japan Post', /日本郵便|ゆうパック|郵便局/, ['japanpost'], ['japanpost.jp']],
+  ['Sagawa', /佐川急便/, ['sagawa'], ['sagawa-exp.co.jp']],
+  ['Yamato', /ヤマト運輸|クロネコヤマト/, ['kuronekoyamato'], ['kuronekoyamato.co.jp', 'yamato-hd.co.jp']],
+  ['Rakuten', /楽天|\brakuten\b/i, ['rakuten'], ['rakuten.co.jp', 'rakuten.com', 'rakuten.ne.jp', 'rakuten-bank.co.jp', 'rakuten-card.co.jp', 'rakuten-sec.co.jp']]);
+ R12EGAMEOK.push('robux.com');
+}
+// web addresses (links() calls this with R13 on)
+const R13CCX = /^\.(jp|uk|au|br|mx|in|kr|tw|hk|sg|nz|za|tr|ar|cn|vn|ph|my|id|th|il|eg|sa|ae|pe|cl|co|ve|ec|uy|py|bo|pk|bd|ng|ke|gh|ma|tn|dz|ht|do|pr|gt|cr|pa|sv|hn|ni|cu|jm|tt|ru|ua|by|kz|pl|it|es|fr|de|be|nl|pt|gr|at|ch)(?![A-Za-z0-9-])((?:\/[^\s<>"'\])]*)?)/;
+const R13SL = /\.(co|com|net|org|gov|ac|or|ne|go|edu)$/i;
+const R13CJK = /[\u3000-\u30ff\u3400-\u9fff\uac00-\ud7af\uff00-\uffef]/;
+const R13GTLD = 'dev|page|cloud|tech|website|space|club|pro|digital|network|center|services|host|email|world|best|lat|wiki|mobi|gg|bid|loan|men|party|stream|download|racing|science|autos|homes|hair|beauty|boats|cam|uno';
+const R13CC = 'de|jp|fr|es|it|nl|eu|ch|at|be|vn|ph|kr|br|mx|in|ht|sa|ae|uk|au|ca|pl|pt|ar|cl|pe|tw|hk|sg|my|id|th|tr|eg|ma|ng|ke|za|ua|kz|gr|se|no|dk|fi|cz|hu|ro|ie|nz';
+const R13BARE = new RegExp('(?<![\\w.@/\\\\-])((?:[a-z0-9-]+\\.)*[a-z0-9][a-z0-9-]*[a-z0-9]\\.(?:' + R13GTLD + ')|(?:[a-z0-9-]+\\.)*[a-z0-9]+(?:-[a-z0-9]+)+\\.(?:' + R13CC + '))(?![a-z0-9-])(?:\\/[^\\s<>"\'\\])]*)?', 'gi');
+function r13Links(text, out){
+ let added = false;
+ const fix = o => { let h = o.s.replace(/^https?:\/\//i, '').split(/[\/?#]/)[0].toLowerCase(); let at = false; if (h.includes('@')) { at = true; h = h.split('@').pop(); } h = h.replace(/:\d+$/, '').replace(/^www\./, ''); o.h = h; o.r = IPV4.test(h) ? h : reg(h); o.tld = h.split('.').pop(); o.at = at; o.e = o.i + o.s.length; };
+ for (const o of out) {
+  if (IPV4.test(o.h) || NUMHOST.test(o.h)) continue;
+  // Japanese, Chinese or Korean text right after a link's site name is not part of it
+  const k = o.s.search(R13CJK);
+  if (k > 0) { const pre = o.s.slice(0, k), host = pre.replace(/^https?:\/\//i, ''); if (!/[\/?#]/.test(host) && host.replace(/^www\./i, '').includes('.')) { o.s = pre.replace(/[.,!?;:]+$/, ''); fix(o); } }
+  // a country ending after .co, .com, .ne ... (amazon.co.jp, amazon.com.br), typed in small letters
+  if (!/[\/?#]/.test(o.s) && R13SL.test(o.h)) { const m = R13CCX.exec(text.slice(o.e)); if (m) { o.s += m[0].replace(/[.,!?;:]+$/, ''); fix(o); } }
+ }
+ // newer endings and hyphenated names with a country ending, typed without http:// or www.
+ R13BARE.lastIndex = 0; let m;
+ while ((m = R13BARE.exec(text))) {
+  const s = m[0].replace(/[.,!?;:]+$/, ''), i = m.index;
+  if (out.some(o => i < o.e && i + s.length > o.i)) continue;
+  if (i > 0 && text[i - 1] === '@') continue;
+  const o = {s, i}; fix(o); out.push(o); added = true;
+ }
+ return added;
+}
+// games, in all 14 languages
+const R13GNAME = /\b(roblox|robux|fortnite|v-?bucks|vbucks|pavos|minecraft|free ?fire|mobile legends|pubg|genshin|valorant|brawl stars|clash (of clans|royale)|adopt me|blox fruits|cs ?2|cs:?go|steam|discord|nitro|xbox|playstation|psn|nintendo)\b|ロブロックス|ロバックス|フォートナイト|マイクラ|マインクラフト|原神|王者荣耀|和平精英|原神|로블록스|로벅스|포트나이트|마인크래프트|배그|ببجي|شدات?|فري ?فاير|फ्री ?फायर|फ़्री ?फ़ायर|पबजी/i;
+const R13GCUR = /\b(robux|v-?bucks|vbucks|pavos|diamantes?|diamonds?|kim cuong|kim cương|gems?|gemas?|skins?|uc|nitro|minecoins?|coins?|moedas?)\b|ダイヤ|スキン|ロバックス|钻石|皮肤|点券|다이아|스킨|로벅스|алмаз\w*|скин\w*|جواهر|شدات?|शद|डायमंड\w*|स्किन/i;
+const R13FREE = /\b(free|freebies?|gratis|gr[aá]tis|de gra[cç]a|mi[eễ]n ph[ií]|mien phi|kostenlos\w*|umsonst|gratuit\w*|libreng|libre|giveaways?|giving away|regal\w*|dando|t[aặ]ng|tang|claim)\b|無料|タダ|プレゼント|もらえる|免费|免費|白送|무료|증정|지급|бесплатн\w*|раздач\w*|раздаю|مجان\w*|فري|फ्री|मुफ्त|मुफ़्त/i;
+const R13CREDN = /\b(passwords?|passwort|kennwort|contrase[nñ]as?|senhas?|mot de passe|mdp|m[aậ]t kh[aẩ]u|login|log-?in|username|usuario|usu[aá]rio|identifiant|otp|2fa|c[oó]digos?|codes?|tokens?|modpas|non itilizat[eè]|pin)\b|パスワード|ログイン|ログイン情報|アカウント情報|認証コード|密码|密碼|账号|帐号|账户密码|验证码|비밀번호|비번|아이디|인증번호|пароль|логин|код\w*|كلمة (المرور|السر)|اسم المستخدم|رمز|पासवर्ड|लॉगिन|ओटीपी|कोड/i;
+const R13ASKV = /\b(send|give|tell|dm|share|type|enter|put|gimme|log ?in with|sign ?in with|manda\w*|mande|env[ií]a\w*|dame|d[ií]me|pon|ingresa|introduce|me passa|passa|digita|coloca|envoie|envoyez|donne|donnez|tape|schick|sende|gib|nenn|g[uử]i|gui|nh[aậ]p|nhap|cho (m[iì]nh|t[oô]i|em|anh)|ibigay|ipadala|i-?send|send mo|pakisend|bigay|voye|ban m|bay m)\b|教えて|送って|入力して|ログインして|发给|发我|告诉|输入|登录|보내|알려|입력|로그인하|пришли|скинь|отправь|дай|введи|войди|أرسل|ارسل|اعطني|أعطني|ادخل|سجل الدخول|भेजो|भेजें|भेज दो|बताओ|दे दो|डालो/i;
+const R13CREDSKIP = /\b(wi-?fi|wlan|router|hotspot|netflix|hulu|disney|parental|screen ?time|family link|elternkontrolle|control parental|contr[oô]le parental)\b|ペアレンタル|フィルタリング|家长控制|자녀 보호/i;
+const R13REDEEM = /\b(redeem\w*|canje\w*|resgat\w*|einl[oö]s\w*|[eé]chang\w*|riscatt\w*|activa\w* (la|tu) tarjeta)\b|兑换|引き換え|チャージ方法|코드 등록|활성화|активир\w*/i;
+const R13ENTER = /^(type|enter|put|ingresa|introduce|digita|coloca|tape|nh[aậ]p|nhap|入力して|输入|입력|введи|ادخل)$/i;
+const R13YOUR = /\b(your|ur|yo|tu|tus|teu|tua|teus|tuas|seu|sua|seus|suas|ton|ta|tes|votre|vos|dein\w*|ihr|ihre|ihren|ihrem|c[uủ]a b[aạ]n|c[uủ]a em|mo|iyong|ninyo|ou|w)\b|свой|свои|своё|твой|твои|твоё|ваш\w*|あなたの|君の|お前の|你的|您的|你把|把你|너의|네 |당신의|حسابك|مرورك|تبعك|आपका|आपकी|तुम्हारा|तुम्हारी|अपना|अपनी/i;
+const R13STRONG = /^(パスワード|ログイン情報|アカウント情報|認証コード|密码|密碼|账户密码|验证码|비밀번호|비번|인증번호|كلمة المرور|كلمة السر|पासवर्ड|ओटीपी)$/;
+const R13TRADE = /\b(middle ?man|mm|trad(e|es|ing)|swap)\b/i;
+const R13NEVER = /\b(never|don'?t (share|give|tell|send)|do not (share|give|tell|send)|nunca|no (lo |la |los )?compartas|no (le |lo )?(des|digas)|jamais|ne (le |la )?(partagez|donnez|communiquez)|niemals|nicht weiter|kh[oô]ng (bao gi[oờ] )?(chia s[eẻ]|cung c[aấ]p|đưa|dua)|huwag|wag (mong|ibigay|ibahagi)|pa janm|pa (bay|pataje))\b|絶対に|教えないで|共有しないで|不要(告诉|透露|分享|提供)|切勿|절대|알려주지 마|никому не|не сообщайте|не передавайте|لا تشارك|لا تعط|أبدا|ابدا|कभी (भी )?(न|नहीं)|साझा न/i;
+const R13REPORT = new RegExp([
+ '\\b(aus versehen|versehentlich|irrt[uü]mlich)\\b[^.!?\\n]{0,30}\\b(gemeldet|reportet|gereportet)\\b|\\b(gemeldet|reportet)\\b[^.!?\\n]{0,30}\\b(aus versehen|versehentlich)\\b',
+ '\\b(signal[eé]\\w*|report[eé]\\w*)\\b[^.!?\\n]{0,30}\\b(par erreur|par accident|sans faire expr[eè]s)\\b|\\b(par erreur|par accident)\\b[^.!?\\n]{0,30}\\b(signal[eé]|report[eé])',
+ '\\b(report[eé]|reporte|denunci[eé])\\w*\\b[^.!?\\n]{0,30}\\b(por error|sin querer|por accidente|por equivocaci[oó]n)\\b|\\b(por error|sin querer|por accidente)\\b[^.!?\\n]{0,30}\\b(report|denunci)',
+ '\\b(denunciei|reportei|report[ae]i)\\b[^.!?\\n]{0,30}\\b(sem querer|por engano|por acidente|por erro)\\b|\\b(sem querer|por engano|por erro)\\b[^.!?\\n]{0,30}\\b(denunciei|reportei)\\b',
+ '\\b(na-?report|ni-?report|nai-?report)\\b[^.!?\\n]{0,30}\\b(by mistake|nang hindi sinasadya|di sinasadya|hindi sinasadya|aksidente)\\b',
+ '\\b(b[aá]o c[aá]o|report)\\b[^.!?\\n]{0,30}\\b(nh[aầ]m)\\b',
+ '(случайно|по ошибке)[^.!?\\n]{0,30}(пожаловал|зарепортил|жалобу|репорт)',
+ '(間違えて|誤って|うっかり)[^。！？\\n]{0,20}(通報|報告)', '(不小心|误|錯)[^。！？\\n]{0,10}(举报|舉報)', '(실수로|잘못)[^.!?\\n]{0,15}신고',
+ '(بالخطأ|عن طريق الخطأ)[^.!?\\n]{0,30}(بلغت|ابلغت|أبلغت|ريبورت)|(بلغت|ابلغت|أبلغت)[^.!?\\n]{0,30}(بالخطأ)',
+ '(गलती से|ग़लती से|galti se)[^।.!?\\n]{0,30}(रिपोर्ट|report)', '\\b(rap[oò]te|rep[oò]te|report)\\b[^.!?\\n]{0,30}\\b(pa er[eè]|pa aksidan|san f[eè] espr[eè])'].join('|'), 'i');
+const R13ACCT = /\b(account|acc|acct|profile|konto|compte|cuenta|conta|akawnt|account mo|t[aà]i kho[aả]n|kont)\b|аккаунт|アカウント|账号|帳號|帐号|계정|حساب|अकाउंट|खाता/i;
+const R13STAFF = /\b(admin|administrator|staff|moderator|mod|support|official|agent|employee)\b|администратор|админ|модератор|管理者|運営|管理员|客服|관리자|운영자|مشرف|ادمن|الأدمن|الدعم|एडमिन|सपोर्ट/i;
+const R13GIVEFIRST = /\b(give|send|trade|drop|pass|hand)( me)? (your|ur|all (your|ur)|the|those) (\w+ ){0,2}(pets?|items?|skins?|limiteds?|fruits?|knives|knife|inventory|stuff|robux|gems?|account)\b[^.!?\n]{0,25}\bfirst\b|\b(you|u) (go|give|send|trade) first\b/i;
+const R13VIOL = /\b((terms|tos|rules|policy|polic(y|ies)|community guidelines|guidelines|community standards) violations?|violat\w* (of )?(our |the )?(terms|tos|rules|polic\w*|guidelines|community))\b/i;
+const R13GONE = /\b(deleted|disabled|removed|suspended|terminated|banned|closed|locked|flagged)\b/i;
+// money
+const R13ONLY = /\b(only|strictly)( by| through| via| with| on| in)? (zelle|cash ?app|venmo|apple (pay|cash)|chime|gift ?cards?|bitcoin|crypto|paypal (friends|f ?& ?f)|friends (and|&) family|western union|moneygram)\b(?!['’])|\b(zelle|cash ?app|venmo|paypal)\b[^.!?\n]{0,30}\b(friends (and|&) family|f ?& ?f) only\b/i;
+const R13FIRST = /\b(after|once) (i (get|receive|see)|you (pay|send)|(the )?payment|payment (is|clears))\b|\b(before|then) i (send|ship|transfer|mail|deliver|give)\b|\b(adiant\w*|antecipad\w*|sinal|garantir a reserva|antes do envio|depois do pagamento|ap[oó]s o pagamento|depois te (mando|envio|passo))\b|\b(por adelantado|adelantar|anticipo|para apartar\w*|despu[eé]s del pago|luego te (mando|env[ií]o|paso))\b|\b(d'avance|acompte|avant (de|l'envoi)|apr[eè]s (le )?paiement)\b|\b(vorab|im voraus|vorkasse|anzahlung|nach (der )?zahlung|nach eingang)\b|\b(downpayment|down payment|paunang bayad|bago ko (ipadala|ibigay)|tapos ibibigay|saka ko (ibibigay|ipapadala))\b|\b(davans|an avans|apre ou (fin )?peye)\b/i;
+const R13PAYAPP = /\b(zelle|cash ?app|venmo|gcash|g-cash|maya|paymaya|pix|bizum|lydia|paypal|western union|moneygram|wise|revolut|wechat|alipay|momo|zalopay|qiwi|virement|[uü]berweisung|ueberweisung|transferencia|transfer[eê]ncia)\b|微信|支付宝|카카오페이|토스/i;
+const R13OFF = new RegExp([
+ '\\b(imbes na|sa halip na) sa (app|site|airbnb|booking|platform)\\b|\\bdiretso (kayo |ka |po )?(magbayad|bayad|mag-?send|magpadala)\\b|\\bmakakatipid (tayo |kayo |po )?sa (fees?|bayad|charge|service fee)\\b',
+ '\\b(en vez de|en lugar de|fuera de) (la |el )?(app|aplicaci[oó]n|plataforma|airbnb|p[aá]gina|sitio)\\b|\\b(pag(ar|as|ues|a|uen|ame)|p[aá]game|deposit\\w*|transfi[eé]re\\w*) (directo|directamente)\\b|\\b(nos )?ahorr(amos|ar|as) (la |las )?comisi[oó]n(es)?\\b',
+ '\\b(em vez de|ao inv[eé]s de|fora d[ao]) (app|aplicativo|plataforma|airbnb|site)\\b|\\b(pagar|paga|pague|me paga|pagamento) (direto|diretamente)\\b|\\beconomiz(ar|amos|a) (a |as |na |nas )?taxas?\\b',
+ '\\b(en dehors de|plut[oô]t que (par|sur)|au lieu de (passer par|payer sur)) (la plateforme|l\'appli|l\'application|airbnb|le site)\\b|\\b(payer|payez|paie|r[eé]gler|r[eé]glez) directement\\b|\\b[eé]viter les frais\\b',
+ '\\b(au(ss|ß)erhalb|statt [uü]ber|anstatt [uü]ber) (der |die |den )?(plattform|app|airbnb|seite)\\b|\\bdirekt (an mich )?(zahlen|bezahlen|[uü]berweisen)\\b|\\b(geb[uü]hren|provision) (sparen|umgehen)\\b'].join('|'), 'i');
+const R13IPAY = /\b(te (lo |la )?pag(o|ar[eé]|amos)|le pago|yo (te |le )?pago|vou te pagar|eu (te )?pago|te pago|j['e] ?te (paie|paye|r[eè]gle|vire|rembourse)|je vous (paie|paye|r[eè]gle|vire)|ich (zahle|bezahle|[uü]berweise|ueberweise) (dir|ihnen|euch)|babayaran ko|bayaran ko|ibabayad ko|ako na (ang )?magbabayad|mwen (ap |pral )?peye (ou|w))\b/i;
+const R13RENT = /\b(deposit|dep[oó]sito|depo|sinal|caution|kaution|reserv\w*|apart\w*|unit|bahay|depa|casa|apartamento|appartement|wohnung|ferienwohnung|ticket\w*|boletos?|entradas|ingressos?|billets?|downpayment|cuarto|kuwarto|condo)\b/i;
+const R13WORKOK = ['workday.com', 'myworkday.com', 'adp.com', 'okta.com', 'microsoftonline.com', 'office.com', 'sharepoint.com', 'bamboohr.com', 'ultipro.com', 'ukg.com', 'paycom.com', 'paylocity.com', 'gusto.com', 'rippling.com', 'successfactors.com', 'sapsf.com', 'dayforcehcm.com', 'ceridian.com', 'paychex.com', 'google.com', 'onelogin.com', 'duosecurity.com', 'pingidentity.com', 'benefitfocus.com', 'businessolver.com'];
+const R13PW = /\b(password|passcode|pass ?word|contrase[nñ]a|senha|mot de passe|passwort|kennwort)\b/i;
+const R13MONEY = new RegExp([
+ '\\b(i need|need you to send|can you (send|lend|wire)|could you (send|lend|wire)|please (send|lend|wire)|send me|lend me|wire me)\\b[^.!?\\n]{0,30}(\\$|€|£|\\d|money|cash|funds)',
+ '\\b(brauche|ben[oö]tige|brauchen)\\b(?:[^.!?\\n]|(?<=\\d)[.,](?=\\d)){0,30}(\\d|geld|€|euro)|\\b(schick|schicken sie|sende|senden sie|leih|leihen sie|[uü]berweis\\w*) (mir )?(?:[^.!?\\n]|(?<=\\d)[.,](?=\\d)){0,20}(\\d|geld|€)',
+ '\\b(j\'ai besoin de|envoie(-moi)?|envoyez(-moi)?|pr[eê]te(-moi)?|pr[eê]tez(-moi)?|virez(-moi)?)\\b[^.!?\\n]{0,30}(\\d|argent|€|euros?|\\$)',
+ '\\b(necesito|env[ií]ame|m[aá]ndame|pr[eé]stame|depos[ií]tame)\\b[^.!?\\n]{0,30}(\\d|dinero|plata|\\$|€)',
+ '\\b(preciso de|me (manda|envia|empresta)|manda pra mim)\\b[^.!?\\n]{0,30}(\\d|dinheiro|r\\$|\\$|€)',
+ '[0-9０-９,，.]+(万円|円|ドル)[^。！？!?\\n]{0,5}(を|が)?(送って|貸して|振り込んで|立て替えて|必要)|(航空券代|旅費|渡航費|手術代|入院費|関税|保証金)[^。！？!?\\n]{0,10}(が足りません|が足りない|を送って|を貸して|が必要)'].join('|'), 'i');
+// lowering: a delivery notice that only says you weren't home
+const R13NOTHOME = /\b(not (at )?home|nobody (was )?(home|available|there|in)|no one (was )?(home|available|there|in)|we missed you|left (a|you a) (notice|note|card|slip|delivery notice)|(notice|card|slip) (was )?left|pick (it |your (package|parcel) )?up (at|from)|collect (it|your (package|parcel)) (at|from)|parcel locker|post office|access point|nicht angetroffen|nicht zu ?hause|benachrichtigungskarte|zur abholung bereit|abholbereit|packstation|postfiliale|paketshop|absent|avis de passage|point relais|bureau de poste|no se encontraba|no hab[ií]a nadie|aviso de visita|punto de recogida|ausente|aviso de chegada|ponto de retirada|wala (po )?(kayo|tao) sa bahay|walang tao|kh[oô]ng c[oó] nh[aà]|v[aắ]ng nh[aà]|pa t(e)? lakay)\b|ご不在|不在のため|不在連絡票|不在票|再配達(を|の)(ご依頼|お申し込み|お申込み|依頼)|お届けに(伺|あが)|不在家|快递柜|丰巢|驿站|取件码|부재|경비실|무인택배함|не застал|вас не было дома|пункт выдачи|постамат|لم نجدك|لم يكن احد|نقطة الاستلام|घर पर (कोई )?नहीं/i;
+const R13DFEE = /\b(fees?|pay|paid|payment|charge|customs|dut(y|ies)|address|zip|card|zahl\w*|geb[uü]hr\w*|porto|zoll\w*|adresse|frais|payer|paiement|douane|tasas?|pag(o|ar|ue)|cobro|direcci[oó]n|aduana|taxas?|pagamento|endere[cç]o|alf[aâ]ndega|bayad|singil|fr[eè]|peye|adr[eè]s|ph[ií]|thanh to[aá]n|đ[iị]a ch[iỉ])\b|[$€£¥₱₹₩]|料金|支払|手数料|関税|住所|送料|费|付款|支付|地址|关税|요금|결제|주소|관세|수수료|плат\w*|оплат\w*|пошлин\w*|адрес|رسوم|دفع|عنوان|جمرك|شعبة|शुल्क|भुगतान|पता/i;
+// lowering: a gift card the writer was given or used (and no request for its numbers)
+const R13GIFTOWN = new RegExp([
+ '\\b(thanks?|thank you|thx|ty)\\b[^.!?\\n]{0,30}\\bgift ?cards?\\b|\\bgift ?cards? (that )?(you|grandma|grandpa|granny|mom|mum|dad|aunt\\w*|uncle|nana|papa|my \\w+) (gave|got|sent|bought) (me|us)\\b|\\b(i|we) (used|redeemed|spent|activated|loaded)\\b[^.!?\\n]{0,30}\\bgift ?cards?\\b|\\b(i|we) (bought|got|purchased)\\b[^.!?\\n]{0,40}\\bwith (the|my|our) [^.!?\\n]{0,20}gift ?cards?\\b',
+ '\\b(gracias|muchas gracias)\\b[^.!?\\n]{0,30}tarjetas? de regalo|tarjetas? de regalo (que )?(me|nos) (dio|dieron|regal[oó]|mand[oó])\\b|\\b(canje[eé]|us[eé]|gast[eé]|me compr[eé]|compr[eé])\\b[^.!?\\n]{0,40}\\b(la|mi|las|mis) tarjetas? de regalo',
+ '\\b(obrigad[oa]|valeu)\\b[^.!?\\n]{0,30}cart(ao|ão|oes|ões)[- ]presente|cart(ao|ão|oes|ões)[- ]presente (que )?(eu )?(ganhei|recebi|me deu|me deram)\\b|\\b(comprei|usei|resgatei)\\b[^.!?\\n]{0,40}cart(ao|ão|oes|ões)[- ]presente',
+ '\\bmerci\\b[^.!?\\n]{0,25}\\b(pour|de) (la|ta|votre|cette) cartes?[- ]cadeaux?|\\bcartes?[- ]cadeaux? (que |qu\')(tu m\'as|vous m\'avez|mamie m\'a|papi m\'a|on m\'a)|\\b(je me suis achet[eé]|j\'ai achet[eé]|j\'ai utilis[eé])\\b[^.!?\\n]{0,40}cartes?[- ]cadeaux?',
+ '\\bdanke\\b[^.!?\\n]{0,25}\\bf[uü]r (den|die|das) (gutschein|geschenkkarte|guthabenkarte)|\\b(habe|hab) (mir )?[^.!?\\n]{0,40}\\b(mit|von) (dem|der|meinem|meiner) (gutschein|geschenkkarte)',
+ '(もらった|いただいた|くれた)(ギフトカード|ギフト券|プリペイドカード|iTunesカード|Google ?Playカード|アマギフ)|(ギフトカード|ギフト券)(で|を使って)[^。！？\\n]{0,20}(買った|買いました|購入した|購入しました)',
+ '(给的|送的|给我的)(礼品卡|礼物卡|充值卡|游戏卡)|(用|拿)[^。！？\\n]{0,8}(礼品卡|礼物卡)[^。！？\\n]{0,15}(买了|充了)',
+ '(주신|준|받은) (문화상품권|기프트카드|상품권|구글 ?기프트카드)|(문화상품권|상품권|기프트카드)(으로|로)[^.!?\\n]{0,20}(샀|구매했|충전했)',
+ '\\b(cam on|cảm ơn)\\b[^.!?\\n]{0,30}(the qua tang|thẻ quà tặng)|(the qua tang|thẻ quà tặng)[^.!?\\n]{0,10}(da cho|đã cho)',
+ 'спасибо[^.!?\\n]{0,30}подарочн\\w* карт|(купил|купила|потратил|потратила)[^.!?\\n]{0,40}подарочн\\w* карт',
+ '(شكرا|شكراً)[^.!?\\n]{0,30}(بطاقة الهدايا|بطاقة هدية|بطاقة الهدية)|(اشتريت|استخدمت)[^.!?\\n]{0,30}بطاقة',
+ '\\bsalamat\\b[^.!?\\n]{0,30}\\bgift card|\\b(binili ko|bumili ako|ginamit ko)\\b[^.!?\\n]{0,40}\\bgift card',
+ '\\b(m[eè]si)\\b[^.!?\\n]{0,30}\\bkat kado|\\b(mwen )?(achte|itilize)\\b[^.!?\\n]{0,40}\\bkat kado|\\bkat kado\\b[^.!?\\n]{0,30}\\b(te )?ban mwen',
+ '(धन्यवाद|शुक्रिया|thanks?)[^।.!?\\n]{0,30}(गिफ्ट कार्ड|gift card)'].join('|'), 'i');
+const R13GIFTASK = /\b(send|text|give|tell|read|scratch|photo|picture|pic|snap|numbers?|codes?|pins?|back of|buy (me|some|a|more|another|\d)|get (me|some)|pick up|manda\w*|env[ií]a\w*|dame|d[ií]me|lee|raspa\w*|fotos?|n[uú]meros?|c[oó]digos?|c[oó]mprame|me passa|ach[eè]te-moi|achetez|gratte\w*|envoie\w*|schick\w*|sende|nenn|nummer|rubbel\w*|kauf mir|ipadala|i-?send|litrato|voye|k[oò]d|nimewo|ma so|chup)\b|番号|コード|写真|送って|教えて|買って|卡号|密码|照片|发给|发我|帮我买|핀번호|번호|사진|보내|사서|사줘|код|номер|фото|пришли|отправь|скинь|купи|رقم|كود|صورة|ارسل|أرسل|कोड|नंबर|फोटो|भेज/i;
+const R13SEEIF = /\b(see|check|find out|learn|know|tell) (if|whether) (you('ve| have)?|u|your (ticket|number)s?( (is|are|has|have))?) (won|win|is a winner|are a winner|a winner)\b/i;
+function r13Signs(c){
+ const {text, ft, L, fired, add} = c, has = id => fired.some(f => f.id === id);
+ const all = (re, s) => { const o = []; const r = new RegExp(re.source, re.flags.includes('g') ? re.flags : re.flags + 'g'); let m; while ((m = r.exec(s))) { if (!m[0].length) { r.lastIndex++; continue; } o.push(m); } return o; };
+ const raise = (id, w, spans) => { const t = fired.find(f => f.id === id); if (t) { if (t.w < w) t.w = w; t.spans.push(...spans); } else { const o = RULES.find(r => r.id === id) || R12C_EN[id] || R11_EN[id] || R12E_EN[id]; add(id, w, o.t, o.y, spans); } };
+ const sp = m => [m.index, m.index + m[0].length];
+ const ok = (l, list) => list.includes(l.r) || list.includes(l.h) || list.some(d => l.h.endsWith('.' + d));
+ const never = R13NEVER.test(text);
+ // ---- games
+ const game = R12EGAME.test(text) || R12EGCUR.test(text) || R13GNAME.test(text) || (R13GCUR.test(text) && R13FREE.test(text));
+ if (game) {
+  const out = L.filter(l => !ok(l, R12EGAMEOK));
+  // a game login, password or the code sent to you, asked for (verb and word within a few words, either order), in any
+  // language: the word must be the reader's own ("your password", "teu login"), or a password word in a language that
+  // leaves "your" out; "type" or "enter" counts only with an outside link; not wifi or parental-control passwords, and not
+  // a gift card redeemed on the real site
+  const cred = [];
+  // (the matches come in text order, so only the words within reach of each ask are looked at, and 20 pairs are enough)
+  if (!never && !R13CREDSKIP.test(text) && !(R13REDEEM.test(text) && !out.length)) { const CB = all(R13CREDN, text); let k0 = 0;
+   for (const a of all(R13ASKV, text)) { if (cred.length >= 40) break; while (k0 < CB.length && CB[k0].index + CB[k0][0].length + 25 < a.index) k0++;
+   for (let k = k0; k < CB.length && CB[k].index <= a.index + a[0].length + 40; k++) { const b = CB[k];
+   const d = b.index - (a.index + a[0].length), e = a.index - (b.index + b[0].length);
+   if (!((d >= 0 && d <= 40) || (e >= 0 && e <= 25))) continue;
+   if (R13ENTER.test(a[0]) && !out.length) continue;
+   const win = text.slice(Math.max(0, Math.min(a.index, b.index) - 5), b.index + b[0].length + 12);
+   if (R13YOUR.test(win) || R13STRONG.test(b[0])) cred.push(a, b); } } }
+  if (cred.length) raise('gamescam', 4, cred.map(sp));
+  // free game money or items next to a free/giveaway word, with an outside link or a login ask
+  const cur = all(R13GCUR, text), fr = cur.length ? all(R13FREE, text) : [];
+  let f0 = 0; const near = cur.filter(a => { while (f0 < fr.length && fr[f0].index < a.index - 60) f0++; return f0 < fr.length && fr[f0].index <= a.index + 60; }).slice(0, 40);
+  if (near.length && (out.length || cred.length) && (R13GNAME.test(text) || R12EGCUR.test(text))) raise('gamescam', cred.length ? 4 : 3, near.map(sp).concat(out.map(l => [l.i, l.e])));
+ }
+ // "give me your items first" in a game trade (the "middleman" trick)
+ if (game || R13TRADE.test(text)) { const gf = all(R13GIVEFIRST, text); if (gf.length) raise('gamescam', 3, gf.map(sp)); }
+ // "I reported your account by mistake", in any language: with a staff member to contact, or in a game
+ const rep = all(R13REPORT, text);
+ if (rep.length && R13ACCT.test(text) && (game || R13STAFF.test(text))) raise('gamescam', R13STAFF.test(text) ? 4 : 3, rep.map(sp));
+ // an account flagged for a terms violation, to be deleted, with an appeal or "verify" link off the real site
+ const vi = all(R13VIOL, text);
+ if (vi.length && R13GONE.test(text) && R12EAPPEAL.test(text)) { const bad = L.filter(l => !ok(l, R12ESOCOK) && !ok(l, R12EGAMEOK)); if (bad.length) raise('threat', 3, vi.map(sp).concat(bad.map(l => [l.i, l.e]))); }
+ // ---- money
+ const on = all(R13ONLY, text).filter(m => !R12CNEG.test(text.slice(Math.max(0, m.index - 40), m.index)));
+ if (on.length) raise('onlypay', 2, on.map(sp));
+ // paying outside the app "to save fees" (Spanish, Portuguese, French, German, Tagalog)
+ if (R13PAYAPP.test(text) && R13RENT.test(text) && !R13IPAY.test(text) && !R13IPAY.test(ft)) { const of = all(R13OFF, text).concat(all(R13OFF, ft)).filter((m, i, a) => a.findIndex(x => x.index === m.index) === i); if (of.length) raise('sellerpay', 3, of.map(sp)); }
+ // a work login with the password, through a made-up looking site
+ const wk = all(R12EWORK, text).filter(m => !R12CNEG.test(text.slice(Math.max(0, m.index - 40), m.index)) && R13PW.test(text.slice(m.index, m.index + m[0].length + 40)));
+ if (wk.length) { const bad = L.filter(l => !ok(l, R13WORKOK) && !BRANDS.some(b => b[3].includes(l.r)) && (TLDS.includes(l.tld) || ok(l, R12EFREEHOST) || (/-/.test(l.r) && LURE.split('|').concat(['hr', 'benefits?', 'portal', 'payroll', 'sso', 'enroll\\w*', 'staff', 'employee']).some(w => new RegExp('(^|[.-])' + w + '([.-]|$)').test(l.h))))); if (bad.length) raise('secret', 3, wk.map(sp).concat(bad.map(l => [l.i, l.e]))); }
+ // a romance story that asks for money
+ if (has('romance')) { const mo = all(R13MONEY, text).concat(all(R13MONEY, ft)); if (mo.length) raise('romance', 3, [sp(mo[0])]); }
+}
+function r13Weights(c){
+ const {text, ft, L, fired} = c, f = id => fired.find(x => x.id === id);
+ // pay first, by a payment that can't be undone: the address, keys or tickets come after
+ const o = f('onlypay'); if (o && o.w < 3 && (R13FIRST.test(text) || R13FIRST.test(ft))) o.w = 3;
+ const strong = g => fired.some(x => x !== g && x.w >= 2);
+ // a delivery notice that only says you weren't home: no link, no phone number, no fee, payment or address, nothing else
+ const d = f('delivery');
+ if (d && d.w > 1 && !L.length && R13NOTHOME.test(text) && !R13DFEE.test(text) && !/\d[\d\s().-]{7,}\d/.test(text) && !strong(d)) d.w = 1;
+ // a gift card the writer was given or used, with no request for its numbers or a photo, and no link
+ const g = f('gift');
+ if (g && !L.length && (R13GIFTOWN.test(text) || R13GIFTOWN.test(ft)) && !R13GIFTASK.test(text) && !R13GIFTASK.test(ft) && !fired.some(x => x !== g && x.w >= 2 && ASKS.includes(x.id))) g.w = 0;
+ // a code request that sits in a "never give this code to anyone" sentence (a bank's own code message), no link, nothing else
+ const sc = f('secret'), sent = ([a, b]) => { let i = a, j = b; while (i > 0 && !/[.!?\n。！？]/.test(text[i - 1])) i--; while (j < text.length && !/[.!?\n。！？]/.test(text[j])) j++; return text.slice(i, j); };
+ if (sc && !L.length && sc.spans.length && sc.spans.every(x => { const t = sent(x); return R13NEVER.test(t) && !/\b(only|except|but|nur|au(ss|ß)er|ausgenommen|sauf|seulement|excepto|salvo|solo|s[oó]lo|menos|exceto|apenas)\b/i.test(t); }) && !strong(sc)) sc.w = 0;
+ // a lottery word with "to see if you won", no link and nothing asked
+ const p = f('prize');
+ if (p && !L.length && R13SEEIF.test(text) && !fired.some(x => x !== p && x.w >= 2) && p.spans.every(([a, b]) => /^(lottery|sweepstakes|jackpot|you('ve| have)? won)$/i.test(text.slice(a, b)))) p.w = 0;
+}
+// ---- end r13 ----
 const TR = {es:ES, vi:VI, zh:ZH, tl:TL, ko:KO, pt:PT, ru:RU, ar:AR, ht:HT, hi:HI, fr:FR, ...(R12D ? {de:DE, ja:JA} : {})};
 for (const lg of Object.keys(TR)) TR[lg].story = STORY_T[lg];
 for (const lg of Object.keys(TR)) Object.assign(TR[lg], SHOP_TR[lg]); // r9a
@@ -4667,6 +4895,7 @@ function check(text,lang){
  // shared-file lures, bills to pay through a risky link, trading pitches, hidden email links)
  if(R12C)r12cSigns({text,ft,L,fired,add,anchors:anch,x:xon,on:['en','es'].concat(xon.pt?['pt']:[],xon.fr?['fr']:[]),src:lg=>lg==='en'?text:ft});
  if(R12E)r12eSigns({text,ft,L,fired,add,brands:brandsInText.map(b=>b[0])}); // r12e: the new signs and signs made of several parts
+ if(R13)r13Signs({text,ft,L,fired,add}); // r13: games, money and romance in all 14 languages
  // weights that depend on context
  // r12a: an everyday job phrase on its own counts 1; "payment only in" crypto or gift cards counts 3
  if(R12A){const j=fired.find(f=>f.id==='job');if(j&&j.w===3&&r12plainJob(j,text,ft,L,fired))j.w=1;
@@ -4702,6 +4931,7 @@ function check(text,lang){
   if(['en','es'].concat(Object.keys(xon)).some(lg=>R12PAID[lg]&&R12PAID[lg](src(lg))))p.w=1;}}
  if(R12C)r12cWeights({text,ft,fired}); // r12c
  if(R12E)r12eWeights({text,ft,fired}); // r12e: the card's own number, "if I win", payment-app-only tickets
+ if(R13)r13Weights({text,ft,L,fired}); // r13: pay first, a notice that only says you were out, a gift card you were given
  const sig=fired.filter(f=>f.w>0||f.note).sort((a,b)=>b.w-a.w);
  const score=sig.reduce((a,f)=>a+f.w,0);
  const max=sig.length?sig[0].w:0;

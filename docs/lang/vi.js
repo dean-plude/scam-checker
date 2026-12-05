@@ -1,5 +1,5 @@
 // Is this a scam? phone app: the page text in vi. Made by apps/build-apps.js from page.html; do not edit.
-SCLANG("vi","340bf18f0c",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,XL,ES_HTML,ARI){
+SCLANG("vi","29f7bebfe6",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,XL,ES_HTML,ARI){
 XL.vi={
 EX:[
  ['Tin nhắn phí cầu đường',"Massachusetts EZDriveMA: Xe của quý vị còn nợ phí cầu đường $6.99. Để tránh phí trễ hạn $50, hãy thanh toán trong vòng 12 giờ: https://ezdrivema-tolls.top/pay"],
@@ -197,6 +197,14 @@ R12BT.vi={offer:'Chữ quá nhỏ hay có quá nhiều nút? Chế độ đơn g
  ['Trúng thưởng','Nếu phải trả tiền mới nhận được giải thì không có giải nào cả.',"Chúc mừng! Quý khách đã trúng thưởng $850,000 và một chiếc xe mới trong chương trình Rút Thăm Quốc Gia. Để nhận giải, hãy trả phí thủ tục $250 trong vòng 48 giờ. Gọi văn phòng giải thưởng số 555-017-7321."],
  ['Cửa hàng online giả','Giảm giá quá nhiều và bắt trả bằng Zelle hay thẻ quà tặng là dấu hiệu cửa hàng giả.',"Xả kho đóng cửa! Giày bốt hàng hiệu giảm 85%, chỉ $19.99 hôm nay. Sắp hết hàng: https://giay-giamgia.shop Trả bằng Zelle hoặc thẻ quà tặng được giảm thêm 10%."]
 ]};
+R13GT.vi={h:'Lừa đảo trong game: hướng dẫn ngắn cho trẻ em và cha mẹ',note:'Kẻ lừa đảo đến nơi trẻ em chơi: khung chat trong game, chat thoại và bình luận video. Hãy cẩn thận với những mánh khóe này.',
+ items:[
+ ['Robux, V-Bucks hay skin miễn phí','Không ai tặng tiền hay vật phẩm game miễn phí. Tin nhắn hoặc trang web hứa hẹn những thứ đó là muốn lấy thông tin đăng nhập của bạn. Chỉ nhận chúng trong game hoặc cửa hàng chính thức của game.'],
+ ['“Đưa đồ của bạn trước đi”','Khi trao đổi, kẻ lừa đảo bảo bạn đưa trước, hoặc rủ một người bạn làm “trung gian” giữ đồ của bạn. Sau đó chúng lấy hết rồi biến mất. Chỉ trao đổi trong cửa sổ trao đổi của chính game.'],
+ ['“Mình lỡ báo cáo nhầm tài khoản của bạn”','Một người chơi nói tài khoản của bạn sẽ bị khóa nếu bạn không nói chuyện với “admin”. “Admin” đó cũng là kẻ lừa đảo. Nhân viên thật của game không nhắn tin cho bạn để gỡ báo cáo.'],
+ ['Thẻ quà tặng và mã giả','Mã thẻ quà tặng từ người lạ, hoặc trang web đề nghị “kiểm tra” thẻ của bạn, là một cái bẫy. Đừng bao giờ nhập số thẻ quà tặng vào trang web do người khác gửi.'],
+ ['Không bao giờ chia sẻ thông tin đăng nhập hay mã xác minh 2 bước','Mật khẩu và mã mà game gửi cho bạn qua tin nhắn hoặc email chỉ dành cho bạn. Ai hỏi những thứ đó, kể cả bạn bè, là đang muốn chiếm tài khoản của bạn.'],
+ ['Nên làm gì','Dừng lại và kể với bố mẹ hoặc một người lớn mà bạn tin tưởng. Chặn và báo cáo người chơi đó trong game. Nếu bạn đã đưa mật khẩu, hãy đổi ngay và bật đăng nhập 2 bước.']]};
 },
 // the engine's sign texts in this language
 function(AI,AN,AR,Cap,DE,DEN,ES,FR,FRN,HI,HIN,HN,HT,JA,JAN,KIN_TR,KN,KO,PN,PT,R11_TR,R12C_TR,R12D,R12E_TR,R12_TR,RN,RU,SHOP_TR,ST,STORY_T,TL,TN,VI,VN,ZH,ZN,aN,deN,deP,nom,place){

@@ -1,5 +1,5 @@
 // Is this a scam? phone app: the page text in de. Made by apps/build-apps.js from page.html; do not edit.
-SCLANG("de","340bf18f0c",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,XL,ES_HTML,ARI){
+SCLANG("de","29f7bebfe6",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,XL,ES_HTML,ARI){
 XL.de={
 EX:[
  ["Maut-SMS","EZDriveMA: Für Ihr Fahrzeug ist eine Mautgebühr von 6,99 $ offen. Zahlen Sie innerhalb von 12 Stunden, um eine Säumnisgebühr von 50 $ zu vermeiden: https://ezdrivema-tolls.top/pay"],
@@ -223,6 +223,14 @@ R12BT.de={offer:'Ist die Schrift zu klein oder sind es zu viele Knöpfe? Der ein
  ['Sie haben einen Preis gewonnen','Wenn Sie zahlen müssen, um einen Preis zu bekommen, gibt es keinen Preis.',"Herzlichen Glückwunsch! Sie haben 850.000 $ und ein neues Auto bei der Großen Nationalen Verlosung gewonnen. Um Ihren Preis zu bekommen, zahlen Sie innerhalb von 48 Stunden eine Bearbeitungsgebühr von 250 $. Rufen Sie unser Gewinnbüro unter 555-017-7321 an."],
  ['Falscher Onlineshop','Riesige Rabatte und Bezahlung per Zelle oder Geschenkkarte sind Zeichen für einen falschen Shop.',"Räumungsverkauf wegen Geschäftsaufgabe! Markenstiefel mit 85 % Rabatt, heute nur 19,99 $. Begrenzter Vorrat: https://stiefel-outlet.shop Zahlen Sie per Zelle oder Geschenkkarte und bekommen Sie zusätzlich 10 % Rabatt."]
 ]};
+R13GT.de={h:'Betrug in Spielen: kurzer Leitfaden für Kinder und Eltern',note:'Betrüger gehen dorthin, wo Kinder spielen: in Spiele-Chats, Sprach-Chats und Videokommentare. Achte auf diese Tricks.',
+ items:[
+ ['Gratis Robux, V-Bucks oder Skins','Niemand verschenkt Spielgeld oder Gegenstände. Eine Nachricht oder Seite, die das verspricht, will deine Zugangsdaten. Hol sie dir nur im Spiel selbst oder in seinem offiziellen Shop.'],
+ ['„Gib mir zuerst deine Items“','Beim Tauschen verlangt der Betrüger, dass du zuerst gibst, oder er bringt einen „Mittelsmann“ mit, der deine Items aufbewahren soll. Dann verschwinden sie mit allem. Tausche nur im Tauschfenster des Spiels selbst.'],
+ ['„Ich habe dein Konto aus Versehen gemeldet“','Ein Spieler sagt, dein Konto wird gesperrt, wenn du nicht mit einem „Admin“ redest. Dieser „Admin“ gehört zum Betrug. Echte Mitarbeiter des Spiels schreiben dir nicht, um eine Meldung zu klären.'],
+ ['Gefälschte Geschenkkarten und Codes','Ein Geschenkkarten-Code von einem Fremden oder eine Seite, die anbietet, deine Karte zu „prüfen“, ist eine Falle. Gib nie die Nummer einer Geschenkkarte auf einer Seite ein, die dir jemand geschickt hat.'],
+ ['Gib nie deine Zugangsdaten oder deinen Bestätigungscode weiter','Dein Passwort und der Code, den das Spiel dir per SMS oder E-Mail schickt, sind nur für dich. Wer danach fragt, auch ein Freund, will dein Konto stehlen.'],
+ ['Was du tun kannst','Hör auf und erzähl es deinen Eltern oder einem Erwachsenen, dem du vertraust. Blockiere und melde den Spieler im Spiel. Wenn du ein Passwort weitergegeben hast, ändere es und schalte die Zwei-Schritt-Anmeldung ein.']]};
 },
 // the engine's sign texts in this language
 function(AI,AN,AR,Cap,DE,DEN,ES,FR,FRN,HI,HIN,HN,HT,JA,JAN,KIN_TR,KN,KO,PN,PT,R11_TR,R12C_TR,R12D,R12E_TR,R12_TR,RN,RU,SHOP_TR,ST,STORY_T,TL,TN,VI,VN,ZH,ZN,aN,deN,deP,nom,place){

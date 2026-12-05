@@ -1,5 +1,5 @@
 // Is this a scam? phone app: the page text in zh. Made by apps/build-apps.js from page.html; do not edit.
-SCLANG("zh","340bf18f0c",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,XL,ES_HTML,ARI){
+SCLANG("zh","29f7bebfe6",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,XL,ES_HTML,ARI){
 XL.zh={
 EX:[
  ['过路费短信',"Massachusetts EZDriveMA：您的车辆有$6.99的过路费未付。为避免$50滞纳金，请在12小时内付款：https://ezdrivema-tolls.top/pay"],
@@ -197,6 +197,14 @@ R12BT.zh={offer:'字太小，或者按钮太多？简单模式字更大，按钮
  ['中奖通知','要先付钱才能领奖，就根本没有奖。',"恭喜！您在全国抽奖中赢得$850,000和一辆新车。领奖请在48小时内支付$250手续费。请致电我们的领奖办公室555-017-7321。"],
  ['假网店','超大折扣，又要你用Zelle或礼品卡付款，是假网店的迹象。',"清仓结业大甩卖！名牌靴子打1.5折，今天只要$19.99。数量不多：https://bootsoutlet-sale.shop 用Zelle或礼品卡付款再减10%。"]
 ]};
+R13GT.zh={h:'游戏诈骗：给孩子和家长的简短指南',note:'骗子会去孩子们玩的地方：游戏聊天、语音聊天和视频评论区。请当心下面这些骗术。',
+ items:[
+ ['免费的Robux、V-Bucks或皮肤','没有人会免费送游戏币或道具。承诺送这些东西的消息或网站，是想拿到你的账号密码。只在游戏里或它的官方商店获取。'],
+ ['“你先把东西给我”','交易时，骗子要你先给，或者找一个“中间人”朋友帮忙保管你的物品。然后他们拿走所有东西就消失了。只用游戏自带的交易窗口交易。'],
+ ['“我不小心举报了你的账号”','有玩家说你的账号会被封，除非你去找一个“管理员”。这个“管理员”也是骗子。真正的游戏工作人员不会私信你来处理举报。'],
+ ['假礼品卡和兑换码','陌生人给的礼品卡码，或者说要帮你“查一下”卡的网站，都是陷阱。永远不要把礼品卡号码输入别人发给你的网站。'],
+ ['绝不分享你的登录信息或两步验证码','你的密码，以及游戏通过短信或邮件发给你的验证码，只属于你。任何人向你要这些，哪怕是朋友，都是想盗走你的账号。'],
+ ['该怎么办','停下来，告诉父母或你信任的大人。在游戏里屏蔽并举报这个玩家。如果你已经给出了密码，马上修改，并开启两步验证。']]};
 },
 // the engine's sign texts in this language
 function(AI,AN,AR,Cap,DE,DEN,ES,FR,FRN,HI,HIN,HN,HT,JA,JAN,KIN_TR,KN,KO,PN,PT,R11_TR,R12C_TR,R12D,R12E_TR,R12_TR,RN,RU,SHOP_TR,ST,STORY_T,TL,TN,VI,VN,ZH,ZN,aN,deN,deP,nom,place){

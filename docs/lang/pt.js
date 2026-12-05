@@ -1,5 +1,5 @@
 // Is this a scam? phone app: the page text in pt. Made by apps/build-apps.js from page.html; do not edit.
-SCLANG("pt","340bf18f0c",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,XL,ES_HTML,ARI){
+SCLANG("pt","29f7bebfe6",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,XL,ES_HTML,ARI){
 XL.pt={
 EX:[
  ['Mensagem de pedágio',"Aviso de pedágio EZDriveMA: Seu veículo tem um pedágio pendente de $6.99. Para evitar uma multa de $50, pague em até 12 horas: https://ezdrivema-tolls.top/pay"],
@@ -223,6 +223,14 @@ R12BT.pt={offer:'A letra está pequena ou tem botões demais? O modo simples tem
  ['Você ganhou um prêmio','Se você precisa pagar para receber um prêmio, não existe prêmio.',"Parabéns! Você ganhou $850,000 e um carro novo no Sorteio Nacional. Para resgatar seu prêmio, pague uma taxa de processamento de $250 em até 48 horas. Ligue para nosso escritório de prêmios no 555-017-7321."],
  ['Loja online falsa','Descontos enormes e pagamento por Zelle ou cartão-presente são sinais de loja falsa.',"Liquidação de fechamento! Botas de marca com 85% de desconto, só $19.99 hoje. Últimas unidades: https://botas-outlet.shop Pague com Zelle ou cartão-presente e ganhe mais 10% de desconto."]
 ]};
+R13GT.pt={h:'Golpes em jogos: guia rápido para crianças e pais',note:'Golpistas vão aonde as crianças jogam: chats de jogos, chats de voz e comentários de vídeos. Fique de olho nestes truques.',
+ items:[
+ ['Robux, V-Bucks ou skins grátis','Ninguém dá dinheiro ou itens de jogo de graça. Uma mensagem ou site que promete isso quer o seu login. Consiga esses itens só dentro do jogo ou na loja oficial dele.'],
+ ['“Me passa seus itens primeiro”','Numa troca, o golpista pede que você vá primeiro, ou traz um amigo “intermediário” para guardar seus itens. Depois some com tudo. Troque só na janela de troca do próprio jogo.'],
+ ['“Denunciei sua conta sem querer”','Um jogador diz que sua conta vai ser banida se você não falar com um “administrador”. Esse “administrador” faz parte do golpe. A equipe de verdade do jogo não manda mensagem para resolver denúncia.'],
+ ['Cartões-presente e códigos falsos','Um código de cartão-presente de um desconhecido, ou um site que oferece “verificar” seu cartão, é uma armadilha. Nunca digite o número de um cartão-presente num site que alguém mandou para você.'],
+ ['Nunca compartilhe seu login nem o código de verificação em duas etapas','Sua senha e o código que o jogo manda por SMS ou e-mail são só seus. Quem pedir isso, mesmo um amigo, está tentando roubar sua conta.'],
+ ['O que fazer','Pare e conte para seu pai, sua mãe ou um adulto de confiança. Bloqueie e denuncie o jogador no jogo. Se você passou a senha, troque-a e ative a verificação em duas etapas.']]};
 },
 // the engine's sign texts in this language
 function(AI,AN,AR,Cap,DE,DEN,ES,FR,FRN,HI,HIN,HN,HT,JA,JAN,KIN_TR,KN,KO,PN,PT,R11_TR,R12C_TR,R12D,R12E_TR,R12_TR,RN,RU,SHOP_TR,ST,STORY_T,TL,TN,VI,VN,ZH,ZN,aN,deN,deP,nom,place){

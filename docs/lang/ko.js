@@ -1,5 +1,5 @@
 // Is this a scam? phone app: the page text in ko. Made by apps/build-apps.js from page.html; do not edit.
-SCLANG("ko","340bf18f0c",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,XL,ES_HTML,ARI){
+SCLANG("ko","29f7bebfe6",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,XL,ES_HTML,ARI){
 XL.ko={
 EX:[
  ['통행료 문자',"Massachusetts EZDriveMA: 고객님 차량에 미납 통행료 $6.99가 있습니다. 연체료 $50를 피하려면 12시간 이내에 결제하세요: https://ezdrivema-tolls.top/pay"],
@@ -202,6 +202,14 @@ R12BT.ko={offer:'글자가 작거나 버튼이 너무 많나요? 간단 모드�
  ['경품 당첨','상을 받으려고 돈을 내야 한다면, 상은 없습니다.',"축하합니다! 전국 경품 추첨에서 $850,000와 새 차에 당첨되셨습니다. 상품을 받으려면 48시간 안에 처리 수수료 $250를 내세요. 당첨 사무실 555-017-7321로 전화하세요."],
  ['가짜 온라인 쇼핑몰','엄청난 할인과 Zelle이나 기프트 카드로 결제하라는 것은 가짜 쇼핑몰의 신호입니다.',"폐업 정리 세일! 명품 부츠 85% 할인, 오늘만 $19.99. 수량 한정: https://bootsoutlet-sale.shop Zelle이나 기프트 카드로 결제하면 10% 추가 할인."]
 ]};
+R13GT.ko={h:'게임 사기: 어린이와 부모님을 위한 짧은 안내',note:'사기꾼은 아이들이 노는 곳에 나타납니다. 게임 채팅, 음성 채팅, 영상 댓글에서 이런 수법을 조심하세요.',
+ items:[
+ ['무료 Robux, V-Bucks, 스킨','게임 머니나 아이템을 공짜로 주는 사람은 없습니다. 그런 것을 준다는 메시지나 사이트는 여러분의 로그인 정보를 노립니다. 게임 안이나 공식 상점에서만 받으세요.'],
+ ['“네 아이템 먼저 줘”','거래할 때 사기꾼은 먼저 주라고 하거나, 아이템을 맡아 줄 “중개인” 친구를 데려옵니다. 그리고 전부 가지고 사라집니다. 게임 자체의 거래 창에서만 거래하세요.'],
+ ['“실수로 네 계정을 신고했어”','어떤 플레이어가 “관리자”와 이야기하지 않으면 계정이 정지된다고 말합니다. 그 “관리자”도 사기꾼입니다. 진짜 게임 직원은 신고를 해결해 주겠다고 메시지를 보내지 않습니다.'],
+ ['가짜 기프트카드와 코드','모르는 사람이 주는 기프트카드 코드나, 카드를 “확인”해 주겠다는 사이트는 함정입니다. 누군가 보내 준 사이트에 기프트카드 번호를 절대 입력하지 마세요.'],
+ ['로그인 정보와 2단계 인증 코드는 절대 알려 주지 마세요','비밀번호와 게임이 문자나 이메일로 보내는 코드는 여러분만 써야 합니다. 친구라도 그것을 달라고 하면 계정을 빼앗으려는 것입니다.'],
+ ['이렇게 하세요','멈추고 부모님이나 믿을 수 있는 어른에게 말하세요. 게임 안에서 그 플레이어를 차단하고 신고하세요. 비밀번호를 알려 줬다면 바로 바꾸고 2단계 인증을 켜세요.']]};
 },
 // the engine's sign texts in this language
 function(AI,AN,AR,Cap,DE,DEN,ES,FR,FRN,HI,HIN,HN,HT,JA,JAN,KIN_TR,KN,KO,PN,PT,R11_TR,R12C_TR,R12D,R12E_TR,R12_TR,RN,RU,SHOP_TR,ST,STORY_T,TL,TN,VI,VN,ZH,ZN,aN,deN,deP,nom,place){
