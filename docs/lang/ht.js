@@ -1,5 +1,5 @@
 // Is this a scam? phone app: the page text in ht. Made by apps/build-apps.js from page.html; do not edit.
-SCLANG("ht","5e4eb30027",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,XL,ES_HTML,ARI){
+SCLANG("ht","340bf18f0c",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,XL,ES_HTML,ARI){
 XL.ht={
 EX:[
  ["Mesaj peyaj","EZDriveMA: Ou gen yon peyaj ki pa peye sou machin ou ($6.99). Pou evite yon amann reta $50, peye nan 12 èdtan: https://ezdrivema-tolls.top/pay"],
@@ -226,7 +226,7 @@ R12BT.ht={offer:'Ekriti a twò piti oswa gen twòp bouton? Mòd senp lan gen pi 
 ]};
 },
 // the engine's sign texts in this language
-function(AI,AN,AR,Cap,DE,DEN,ES,FR,FRN,HI,HIN,HN,HT,JA,JAN,KIN_TR,KN,KO,PN,PT,R11_TR,R12C_TR,R12D,R12_TR,RN,RU,SHOP_TR,ST,STORY_T,TL,TN,VI,VN,ZH,ZN,aN,deN,deP,nom,place){
+function(AI,AN,AR,Cap,DE,DEN,ES,FR,FRN,HI,HIN,HN,HT,JA,JAN,KIN_TR,KN,KO,PN,PT,R11_TR,R12C_TR,R12D,R12E_TR,R12_TR,RN,RU,SHOP_TR,ST,STORY_T,TL,TN,VI,VN,ZH,ZN,aN,deN,deP,nom,place){
 Object.assign(HT, {
  safeacct:{t:'Li mande w deplase lajan w nan yon kont “an sekirite”',y:'Pa gen okenn vrè bank, biwo gouvènman oswa polisye ki mande w deplase lajan w pou pwoteje l. Se toujou yon eskwokri.'},
  ticket:{t:'Li di ou dwe yon kontravansyon oswa yon amann DMV',y:'FTC avèti mesaj sou kontravansyon an reta, amann DMV oswa lisans sispann se eskwokri. Tribinal ak DMV pa mande w peye pa yon lyen nan mesaj. Tcheke ak DMV oswa tribinal eta w la nan yon nimewo ou deja konnen.'},
@@ -339,4 +339,10 @@ ST.ht = {
  secret:{t:'Li mande w kache sa pou fanmi w',y:'Fanmi w oswa bank ou ta ka wè se yon eskwokri, se pou sa yo mande w pa di yo anyen.'}
 };
 STORY_T.ht = {t:'Konvèsasyon an swiv etap yon eskwokri damou oswa envestisman',y:'Eskwokri sa yo pran plizyè semèn. Etap nou jwenn yo nan “Kijan konvèsasyon sa a ap mache”.'};
+R12E_TR.ht = {
+  gamescam: {t:'Se yon ke trik pou vòlè kont jwèt', y:'Robux, V-Bucks, Nitro oswa skin gratis, “mwen te rapòte kont ou pa erè, ekri admin sa a”, ak echanj ki mande modpas ou oswa kòd yo te voye ba ou pa tèks, se tout fason pou pran kont jwèt. Jwèt yo pa janm bay anyen atravè lyen deyò, e vrè anplwaye pa janm mande modpas ou ni ekri w sou Discord. Pa bay login ou ni kòd ou, epi mande yon paran oswa yon moun ou fè konfyans.'},
+  linkhide: {t:'Lyen an oswa non dosye a degize', y:'Ekri yon lyen tankou “hxxp” oswa ak [.] oswa (dot), kache l anndan lyen yon lòt sit, oswa sèvi ak karaktè kache ki vire non yon dosye (pou yon pwogram .exe sanble yon .pdf) se trik pou pase anba filt yo epi kache kote li ale tout bon. Pa louvri l. Si ou bezwen sit la, tape adrès li ou menm.'},
+  freehost: {t:'Lyen an se yon paj entènèt gratis nenpòt moun ka fè', y:'Adrès ki fini ak github.io, web.app, pages.dev, netlify.app ak lòt ki sanble se paj gratis nenpòt moun ka monte nan kèk minit. Vrè bank, sèvis imèl ak konpayi pa mande w konekte oswa peye la. Sèvi ak aplikasyon konpayi an oswa tape sit li ou menm.'},
+  macro: {t:'Li mande w peze “enable editing” oswa “enable content” nan yon dosye', y:'Bouton sa yo nan Word oswa Excel kite yon dosye kouri kòd kache ki ka enstale viris oswa vòlè modpas. Yon vrè fakti oswa dokiman ka li san yo. Pa peze yo; verifye ak moun ki voye l la yon lòt jan.'}
+ };
 });

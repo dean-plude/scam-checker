@@ -1,5 +1,5 @@
 // Is this a scam? phone app: the page text in de. Made by apps/build-apps.js from page.html; do not edit.
-SCLANG("de","5e4eb30027",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,XL,ES_HTML,ARI){
+SCLANG("de","340bf18f0c",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,XL,ES_HTML,ARI){
 XL.de={
 EX:[
  ["Maut-SMS","EZDriveMA: Für Ihr Fahrzeug ist eine Mautgebühr von 6,99 $ offen. Zahlen Sie innerhalb von 12 Stunden, um eine Säumnisgebühr von 50 $ zu vermeiden: https://ezdrivema-tolls.top/pay"],
@@ -225,7 +225,7 @@ R12BT.de={offer:'Ist die Schrift zu klein oder sind es zu viele Knöpfe? Der ein
 ]};
 },
 // the engine's sign texts in this language
-function(AI,AN,AR,Cap,DE,DEN,ES,FR,FRN,HI,HIN,HN,HT,JA,JAN,KIN_TR,KN,KO,PN,PT,R11_TR,R12C_TR,R12D,R12_TR,RN,RU,SHOP_TR,ST,STORY_T,TL,TN,VI,VN,ZH,ZN,aN,deN,deP,nom,place){
+function(AI,AN,AR,Cap,DE,DEN,ES,FR,FRN,HI,HIN,HN,HT,JA,JAN,KIN_TR,KN,KO,PN,PT,R11_TR,R12C_TR,R12D,R12E_TR,R12_TR,RN,RU,SHOP_TR,ST,STORY_T,TL,TN,VI,VN,ZH,ZN,aN,deN,deP,nom,place){
 Object.assign(DE, {
  safeacct:{t:'Sie sollen Ihr Geld auf ein „sicheres“ Konto bringen',y:'Keine echte Bank, keine Behörde und keine Polizei verlangt, dass Sie Ihr Geld zum Schutz verschieben oder abholen lassen. Das ist immer Betrug.'},
  ticket:{t:'Es heißt, Sie hätten einen Strafzettel oder ein Bußgeld offen',y:'Die FTC warnt: SMS über unbezahlte Strafzettel, Bußgelder oder einen gesperrten Führerschein sind Betrug. Gerichte und Behörden verlangen keine Zahlung über einen Link in einer SMS. Fragen Sie selbst bei der Behörde nach, unter einer Nummer, die Sie schon kennen.'},
@@ -338,4 +338,10 @@ if (R12D) ST.de = {
  secret:{t:'Bittet Sie, es vor Ihrer Familie geheim zu halten',y:'Ihre Familie oder Ihre Bank würden den Betrug wohl erkennen, darum sollen Sie ihnen nichts sagen.'}
 };
 if (R12D) STORY_T.de = {t:'Das Gespräch folgt den Schritten eines Liebes- oder Anlagebetrugs',y:'Diese Betrügereien laufen über Wochen. Die gefundenen Schritte stehen unter „Wie dieses Gespräch verläuft“.'};
+R12E_TR.de = {
+  gamescam: {t:'Das ist ein häufiger Trick, um Spielkonten zu stehlen', y:'Gratis-Robux, V-Bucks, Nitro oder Skins, „ich habe dein Konto aus Versehen gemeldet, schreib diesem Admin“ und Tauschgeschäfte, für die dein Passwort oder der per SMS geschickte Code nötig ist, sind alles Wege, Spielkonten zu übernehmen. Spiele verschenken nie etwas über fremde Links, und echte Mitarbeiter fragen nie nach deinem Passwort und schreiben dir nicht auf Discord. Gib Login und Codes nicht weiter und frag zuerst deine Eltern oder jemanden, dem du vertraust.'},
+  linkhide: {t:'Der Link oder Dateiname ist getarnt', y:'Einen Link als „hxxp“ oder mit [.] oder (dot) zu schreiben, ihn im Link einer anderen Website zu verstecken oder versteckte Zeichen zu nutzen, die einen Dateinamen umdrehen (damit ein .exe-Programm wie eine .pdf aussieht), sind Tricks, um Filter zu umgehen und das wahre Ziel zu verbergen. Öffnen Sie ihn nicht. Wenn Sie die Seite brauchen, tippen Sie die Adresse selbst ein.'},
+  freehost: {t:'Der Link führt zu einer kostenlosen Seite, die jeder erstellen kann', y:'Adressen, die auf github.io, web.app, pages.dev, netlify.app und Ähnliches enden, sind kostenlose Seiten, die jeder in Minuten einrichten kann. Echte Banken, E-Mail-Anbieter und Firmen lassen Sie dort weder anmelden noch bezahlen. Nutzen Sie die App der Firma oder tippen Sie ihre Website selbst ein.'},
+  macro: {t:'Sie sollen in einer Datei „Bearbeitung aktivieren“ oder „Inhalt aktivieren“ anklicken', y:'Diese Schaltflächen in Word oder Excel lassen eine Datei versteckten Code ausführen, der Schadsoftware installieren oder Passwörter stehlen kann. Eine echte Rechnung oder ein echtes Dokument lässt sich auch ohne sie lesen. Klicken Sie nicht darauf; fragen Sie den Absender auf anderem Weg.'}
+ };
 });

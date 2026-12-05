@@ -1,5 +1,5 @@
 // Is this a scam? phone app: the page text in pt. Made by apps/build-apps.js from page.html; do not edit.
-SCLANG("pt","5e4eb30027",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,XL,ES_HTML,ARI){
+SCLANG("pt","340bf18f0c",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,XL,ES_HTML,ARI){
 XL.pt={
 EX:[
  ['Mensagem de pedágio',"Aviso de pedágio EZDriveMA: Seu veículo tem um pedágio pendente de $6.99. Para evitar uma multa de $50, pague em até 12 horas: https://ezdrivema-tolls.top/pay"],
@@ -225,7 +225,7 @@ R12BT.pt={offer:'A letra está pequena ou tem botões demais? O modo simples tem
 ]};
 },
 // the engine's sign texts in this language
-function(AI,AN,AR,Cap,DE,DEN,ES,FR,FRN,HI,HIN,HN,HT,JA,JAN,KIN_TR,KN,KO,PN,PT,R11_TR,R12C_TR,R12D,R12_TR,RN,RU,SHOP_TR,ST,STORY_T,TL,TN,VI,VN,ZH,ZN,aN,deN,deP,nom,place){
+function(AI,AN,AR,Cap,DE,DEN,ES,FR,FRN,HI,HIN,HN,HT,JA,JAN,KIN_TR,KN,KO,PN,PT,R11_TR,R12C_TR,R12D,R12E_TR,R12_TR,RN,RU,SHOP_TR,ST,STORY_T,TL,TN,VI,VN,ZH,ZN,aN,deN,deP,nom,place){
 Object.assign(PT, {
  safeacct:{t:'Pede para você passar seu dinheiro para uma conta “segura”',y:'Nenhum banco, órgão do governo ou policial de verdade pede para você mover seu dinheiro para protegê-lo. Isso é sempre golpe.'},
  ticket:{t:'Diz que você tem uma multa de trânsito ou do DMV',y:'A FTC avisa que mensagens sobre multas atrasadas, taxas do DMV ou suspensão da carteira de motorista são golpes. Tribunais e o DMV não cobram por link em mensagem de texto. Confirme com o DMV ou o tribunal do seu estado por um número que você já conhece.'},
@@ -338,4 +338,10 @@ ST.pt = {
  secret:{t:'Pede para esconder da família',y:'A família ou o seu banco provavelmente perceberiam o golpe, por isso pedem para você não contar.'}
 };
 STORY_T.pt = {t:'A conversa segue os passos de um golpe amoroso ou de investimento',y:'Esses golpes se desenrolam ao longo de semanas. Os passos encontrados estão em “Como esta conversa está indo”.'};
+R12E_TR.pt = {
+  gamescam: {t:'É um golpe comum para roubar contas de jogos', y:'Robux, V-Bucks, Nitro ou skins de graça, “denunciei sua conta sem querer, fale com este administrador” e trocas que pedem sua senha ou o código que chegou por SMS são formas de tomar contas de jogos. Os jogos nunca dão coisas por links de fora, e a equipe de verdade nunca pede sua senha nem manda mensagem pelo Discord. Não passe seu login nem códigos, e pergunte a um responsável ou a alguém de confiança.'},
+  linkhide: {t:'O link ou o nome do arquivo está disfarçado', y:'Escrever um link como “hxxp” ou com [.] ou (dot), escondê-lo dentro do link de outro site, ou usar caracteres ocultos que invertem o nome de um arquivo (para um programa .exe parecer um .pdf) são truques para passar pelos filtros e esconder para onde ele vai de verdade. Não abra. Se precisar do site, digite o endereço você mesmo.'},
+  freehost: {t:'O link é uma página gratuita que qualquer pessoa pode criar', y:'Endereços terminados em github.io, web.app, pages.dev, netlify.app e parecidos são páginas gratuitas que qualquer pessoa monta em minutos. Bancos, serviços de e-mail e empresas de verdade não pedem para você entrar na conta ou pagar ali. Use o aplicativo da empresa ou digite o site dela você mesmo.'},
+  macro: {t:'Pede que você clique em “habilitar edição” ou “habilitar conteúdo” num arquivo', y:'Esses botões do Word ou do Excel deixam o arquivo rodar um código escondido que pode instalar vírus ou roubar senhas. Uma fatura ou documento de verdade pode ser lido sem eles. Não clique; confirme com o remetente de outro jeito.'}
+ };
 });

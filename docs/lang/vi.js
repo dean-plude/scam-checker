@@ -1,5 +1,5 @@
 // Is this a scam? phone app: the page text in vi. Made by apps/build-apps.js from page.html; do not edit.
-SCLANG("vi","5e4eb30027",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,XL,ES_HTML,ARI){
+SCLANG("vi","340bf18f0c",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,XL,ES_HTML,ARI){
 XL.vi={
 EX:[
  ['Tin nhắn phí cầu đường',"Massachusetts EZDriveMA: Xe của quý vị còn nợ phí cầu đường $6.99. Để tránh phí trễ hạn $50, hãy thanh toán trong vòng 12 giờ: https://ezdrivema-tolls.top/pay"],
@@ -199,7 +199,7 @@ R12BT.vi={offer:'Chữ quá nhỏ hay có quá nhiều nút? Chế độ đơn g
 ]};
 },
 // the engine's sign texts in this language
-function(AI,AN,AR,Cap,DE,DEN,ES,FR,FRN,HI,HIN,HN,HT,JA,JAN,KIN_TR,KN,KO,PN,PT,R11_TR,R12C_TR,R12D,R12_TR,RN,RU,SHOP_TR,ST,STORY_T,TL,TN,VI,VN,ZH,ZN,aN,deN,deP,nom,place){
+function(AI,AN,AR,Cap,DE,DEN,ES,FR,FRN,HI,HIN,HN,HT,JA,JAN,KIN_TR,KN,KO,PN,PT,R11_TR,R12C_TR,R12D,R12E_TR,R12_TR,RN,RU,SHOP_TR,ST,STORY_T,TL,TN,VI,VN,ZH,ZN,aN,deN,deP,nom,place){
 Object.assign(VI, {
  safeacct:{t:'Bảo quý vị chuyển tiền sang một tài khoản “an toàn”',y:'Không có ngân hàng, cơ quan hay cảnh sát thật nào bảo quý vị chuyển tiền để bảo vệ tiền. Đây luôn là lừa đảo.'},
  ticket:{t:'Nói quý vị còn nợ tiền phạt giao thông hoặc tiền phạt của DMV',y:'FTC cảnh báo rằng tin nhắn về giấy phạt quá hạn, tiền phạt DMV hay bị treo bằng lái là lừa đảo. Tòa án và DMV không đòi trả tiền qua đường link trong tin nhắn. Hãy hỏi DMV hoặc tòa án của tiểu bang qua số điện thoại quý vị đã biết.'},
@@ -316,4 +316,10 @@ ST.vi = {
   secret:{t:'Bảo quý vị giấu gia đình',y:'Gia đình hay ngân hàng có lẽ sẽ nhận ra trò lừa, nên họ bảo quý vị đừng nói.'}
  };
 STORY_T.vi = {t:'Cuộc trò chuyện đi theo các bước của lừa đảo tình cảm hoặc đầu tư',y:'Những vụ lừa này kéo dài nhiều tuần. Các bước tìm thấy được liệt kê ở phần “Cuộc trò chuyện này đang diễn ra thế nào”.'};
+R12E_TR.vi = {
+  gamescam: {t:'Đây là mánh khóe thường gặp để chiếm tài khoản game', y:'Robux, V-Bucks, Nitro hay skin miễn phí, “mình lỡ báo cáo tài khoản của bạn, hãy nhắn cho admin này”, và những vụ đổi đồ cần mật khẩu hay mã được nhắn đến điện thoại đều là cách chiếm tài khoản game. Game không bao giờ tặng đồ qua đường link bên ngoài, và nhân viên thật không bao giờ hỏi mật khẩu hay nhắn tin qua Discord. Đừng đưa tên đăng nhập hay mã cho ai, và hãy hỏi cha mẹ hoặc người mình tin.'},
+  linkhide: {t:'Đường link hoặc tên tệp bị ngụy trang', y:'Viết đường link thành “hxxp” hoặc có [.] hay (dot), giấu nó trong đường link của trang khác, hoặc dùng ký tự ẩn để đảo ngược tên tệp (để một chương trình .exe trông như tệp .pdf) là mánh để lọt qua bộ lọc và che chỗ nó thật sự dẫn đến. Đừng mở. Nếu cần vào trang đó, hãy tự gõ địa chỉ.'},
+  freehost: {t:'Đường link là trang web miễn phí mà ai cũng tạo được', y:'Địa chỉ kết thúc bằng github.io, web.app, pages.dev, netlify.app và tương tự là trang miễn phí ai cũng lập được trong vài phút. Ngân hàng, dịch vụ email và công ty thật không bảo quý vị đăng nhập hay trả tiền ở đó. Hãy dùng ứng dụng của công ty hoặc tự gõ địa chỉ trang web của họ.'},
+  macro: {t:'Tin nhắn bảo quý vị bấm “bật chỉnh sửa” hoặc “bật nội dung” trong tệp', y:'Các nút đó trong Word hoặc Excel cho phép tệp chạy mã ẩn có thể cài phần mềm độc hại hoặc lấy cắp mật khẩu. Hóa đơn hay tài liệu thật đọc được mà không cần bấm. Đừng bấm; hãy hỏi lại người gửi bằng cách khác.'}
+ };
 });

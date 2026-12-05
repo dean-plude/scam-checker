@@ -1,5 +1,5 @@
 // Is this a scam? phone app: the page text in tl. Made by apps/build-apps.js from page.html; do not edit.
-SCLANG("tl","5e4eb30027",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,XL,ES_HTML,ARI){
+SCLANG("tl","340bf18f0c",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,XL,ES_HTML,ARI){
 XL.tl={
 EX:[
  ['Text tungkol sa toll',"Massachusetts EZDriveMA: May hindi pa nababayarang toll ang sasakyan ninyo na $6.99. Para maiwasan ang late fee na $50, magbayad sa loob ng 12 oras: https://ezdrivema-tolls.top/pay"],
@@ -199,7 +199,7 @@ R12BT.tl={offer:'Masyado bang maliit ang letra o sobrang dami ng button? Mas mal
 ]};
 },
 // the engine's sign texts in this language
-function(AI,AN,AR,Cap,DE,DEN,ES,FR,FRN,HI,HIN,HN,HT,JA,JAN,KIN_TR,KN,KO,PN,PT,R11_TR,R12C_TR,R12D,R12_TR,RN,RU,SHOP_TR,ST,STORY_T,TL,TN,VI,VN,ZH,ZN,aN,deN,deP,nom,place){
+function(AI,AN,AR,Cap,DE,DEN,ES,FR,FRN,HI,HIN,HN,HT,JA,JAN,KIN_TR,KN,KO,PN,PT,R11_TR,R12C_TR,R12D,R12E_TR,R12_TR,RN,RU,SHOP_TR,ST,STORY_T,TL,TN,VI,VN,ZH,ZN,aN,deN,deP,nom,place){
 Object.assign(TL, {
  safeacct:{t:'Pinalilipat kayo ng pera sa isang “ligtas” na account',y:'Walang totoong bangko, ahensya o pulis na mag-uutos sa inyong ilipat ang pera para maprotektahan ito. Laging scam ito.'},
  ticket:{t:'Sinasabing may utang kayong traffic ticket o multa sa DMV',y:'Nagbababala ang FTC na scam ang mga text tungkol sa overdue na ticket, multa sa DMV o suspensyon ng lisensya. Hindi naniningil ang korte at DMV sa pamamagitan ng link sa text. Tumawag sa DMV o korte ng inyong estado gamit ang numerong alam na ninyo.'},
@@ -316,4 +316,10 @@ ST.tl = {
   secret:{t:'Pinapalihim sa pamilya',y:'Malamang mapansin ng pamilya o ng bangko ninyo ang scam, kaya sinasabi nilang huwag ninyong sabihin.'}
  };
 STORY_T.tl = {t:'Sinusundan ng usapan ang mga hakbang ng romance o investment scam',y:'Ilang linggo ang itinatagal ng ganitong scam. Nakalista ang mga hakbang na nakita sa ilalim ng “Paano tumatakbo ang usapang ito”.'};
+R12E_TR.tl = {
+  gamescam: {t:'Karaniwang paraan ito para nakawin ang mga game account', y:'Libreng Robux, V-Bucks, Nitro o skins, “Na-report ko ang account mo nang hindi sinasadya, i-message mo ang admin na ito”, at mga trade na humihingi ng password o ng code na itinext sa inyo ay mga paraan para maagaw ang game account. Hindi namimigay ang mga laro sa pamamagitan ng link sa labas, at hindi kailanman hihingi ng password ang tunay na staff o magme-message sa Discord. Huwag ibigay ang inyong login o mga code, at magtanong muna sa magulang o taong pinagkakatiwalaan.'},
+  linkhide: {t:'Nakatago ang tunay na anyo ng link o ng pangalan ng file', y:'Ang pagsulat ng link bilang “hxxp” o may [.] o (dot), pagtatago nito sa loob ng link ng ibang website, o paggamit ng mga nakatagong character na bumabaligtad sa pangalan ng file (para magmukhang .pdf ang isang .exe na programa) ay mga paraan para malusutan ang mga filter at itago kung saan talaga ito papunta. Huwag itong buksan. Kung kailangan ninyo ang site, i-type ninyo mismo ang address.'},
+  freehost: {t:'Ang link ay libreng web page na kahit sino ay puwedeng gumawa', y:'Ang mga address na nagtatapos sa github.io, web.app, pages.dev, netlify.app at mga katulad ay libreng pahina na kahit sino ay makakagawa sa loob ng ilang minuto. Hindi kayo pinapa-sign in o pinagbabayad doon ng mga tunay na bangko, email provider at kompanya. Gamitin ang sariling app ng kompanya o i-type ninyo mismo ang website nila.'},
+  macro: {t:'Pinapapindot sa inyo ang “enable editing” o “enable content” sa isang file', y:'Ang mga button na iyon sa Word o Excel ay nagpapatakbo ng nakatagong code na puwedeng mag-install ng malware o magnakaw ng password. Nababasa ang tunay na invoice o dokumento kahit hindi pinipindot ang mga iyon. Huwag pindutin; kumpirmahin sa nagpadala sa ibang paraan.'}
+ };
 });

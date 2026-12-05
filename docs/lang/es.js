@@ -1,5 +1,5 @@
 // Is this a scam? phone app: the page text in es. Made by apps/build-apps.js from page.html; do not edit.
-SCLANG("es","5e4eb30027",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,XL,ES_HTML,ARI){
+SCLANG("es","340bf18f0c",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,XL,ES_HTML,ARI){
 EX.es=[
  ['Mensaje de peaje',"Aviso de peaje: Su vehículo tiene un saldo de peaje pendiente de $6.99. Para evitar un recargo de $50, pague en las próximas 12 horas: https://peaje-txtag.top/pagar"],
  ['Mensaje de paquete',"USPS: Su paquete está retenido por una dirección incompleta. Actualice su dirección en las próximas 24 horas o será devuelto: https://usps-entrega.info/rastreo"],
@@ -195,7 +195,7 @@ R12BT.es={offer:'¿Le cuesta leer la letra pequeña o hay demasiados botones? El
 ]};
 },
 // the engine's sign texts in this language
-function(AI,AN,AR,Cap,DE,DEN,ES,FR,FRN,HI,HIN,HN,HT,JA,JAN,KIN_TR,KN,KO,PN,PT,R11_TR,R12C_TR,R12D,R12_TR,RN,RU,SHOP_TR,ST,STORY_T,TL,TN,VI,VN,ZH,ZN,aN,deN,deP,nom,place){
+function(AI,AN,AR,Cap,DE,DEN,ES,FR,FRN,HI,HIN,HN,HT,JA,JAN,KIN_TR,KN,KO,PN,PT,R11_TR,R12C_TR,R12D,R12E_TR,R12_TR,RN,RU,SHOP_TR,ST,STORY_T,TL,TN,VI,VN,ZH,ZN,aN,deN,deP,nom,place){
 Object.assign(ES, {
  safeacct:{t:'Le pide mover su dinero a una cuenta “segura”',y:'Ningún banco, agencia ni policía de verdad le pide mover su dinero para protegerlo. Esto siempre es una estafa.'},
  ticket:{t:'Dice que usted debe una multa de tránsito o del DMV',y:'La FTC advierte que los mensajes sobre multas vencidas, cargos del DMV o suspensión de la licencia son estafas. Las cortes y el DMV no cobran con un enlace por mensaje de texto. Consulte con el DMV o la corte de su estado usando un número que usted ya conozca.'},
@@ -312,4 +312,10 @@ ST.es = {
   secret:{t:'Le pide que no le cuente a su familia',y:'Su familia o su banco probablemente se darían cuenta de la estafa, por eso le piden que no les diga.'}
  };
 STORY_T.es = {t:'La conversación sigue los pasos de una estafa amorosa o de inversión',y:'Estas estafas se desarrollan durante semanas. Los pasos encontrados aparecen en “Cómo va esta conversación”.'};
+R12E_TR.es = {
+  gamescam: {t:'Es un truco común para robar cuentas de juegos', y:'Robux, V-Bucks, Nitro o skins gratis, “reporté tu cuenta por error, escríbele a este administrador” y los intercambios que piden su contraseña o el código que le llegó por mensaje son formas de quedarse con cuentas de juegos. Los juegos nunca regalan cosas por enlaces de afuera, y el personal real nunca pide su contraseña ni le escribe por Discord. No comparta su usuario ni sus códigos, y pregúntele a un padre o a alguien de confianza.'},
+  linkhide: {t:'El enlace o el nombre del archivo está disfrazado', y:'Escribir un enlace como “hxxp” o con [.] o (dot), esconderlo dentro del enlace de otro sitio, o usar caracteres ocultos que dan vuelta el nombre de un archivo (para que un programa .exe parezca un .pdf) son trucos para burlar los filtros y ocultar a dónde va de verdad. No lo abra. Si necesita el sitio, escriba usted mismo su dirección.'},
+  freehost: {t:'El enlace es una página web gratis que cualquiera puede crear', y:'Las direcciones que terminan en github.io, web.app, pages.dev, netlify.app y parecidas son páginas gratis que cualquiera arma en minutos. Los bancos, servicios de correo y empresas de verdad no le piden iniciar sesión ni pagar ahí. Use la aplicación de la empresa o escriba usted mismo su sitio web.'},
+  macro: {t:'Le pide “habilitar edición” o “habilitar contenido” en un archivo', y:'Esos botones de Word o Excel dejan que un archivo ejecute código oculto que puede instalar programas maliciosos o robar contraseñas. Una factura o un documento real se puede leer sin ellos. No los toque; confirme con el remitente por otra vía.'}
+ };
 });

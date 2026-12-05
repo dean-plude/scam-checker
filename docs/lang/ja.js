@@ -1,5 +1,5 @@
 // Is this a scam? phone app: the page text in ja. Made by apps/build-apps.js from page.html; do not edit.
-SCLANG("ja","5e4eb30027",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,XL,ES_HTML,ARI){
+SCLANG("ja","340bf18f0c",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,XL,ES_HTML,ARI){
 XL.ja={
 EX:[
  ["通行料金のSMS","EZDriveMA：お客様の車両に未払いの通行料金6.99ドルがあります。延滞料50ドルを避けるため、12時間以内にお支払いください：https://ezdrivema-tolls.top/pay"],
@@ -225,7 +225,7 @@ R12BT.ja={offer:'文字が小さい、またはボタンが多すぎますか？
 ]};
 },
 // the engine's sign texts in this language
-function(AI,AN,AR,Cap,DE,DEN,ES,FR,FRN,HI,HIN,HN,HT,JA,JAN,KIN_TR,KN,KO,PN,PT,R11_TR,R12C_TR,R12D,R12_TR,RN,RU,SHOP_TR,ST,STORY_T,TL,TN,VI,VN,ZH,ZN,aN,deN,deP,nom,place){
+function(AI,AN,AR,Cap,DE,DEN,ES,FR,FRN,HI,HIN,HN,HT,JA,JAN,KIN_TR,KN,KO,PN,PT,R11_TR,R12C_TR,R12D,R12E_TR,R12_TR,RN,RU,SHOP_TR,ST,STORY_T,TL,TN,VI,VN,ZH,ZN,aN,deN,deP,nom,place){
 Object.assign(JA, {
  safeacct:{t:'お金を「安全な」口座に移すように言っています',y:'本物の銀行、役所、警察が、お金を守るために移すことや取りに来ることはありません。これは必ず詐欺です。'},
  ticket:{t:'交通違反の反則金や罰金が未払いだと言っています',y:'FTCは、未払いの違反金や免許停止についてのSMSは詐欺だと注意しています。裁判所や役所はSMSのリンクで支払いを求めません。知っている番号で、自分で役所に確かめてください。'},
@@ -338,4 +338,10 @@ if (R12D) ST.ja = {
  secret:{t:'家族に秘密にするように言います',y:'家族や銀行なら詐欺だと気づくので、話さないように言います。'}
 };
 if (R12D) STORY_T.ja = {t:'この会話は、ロマンス詐欺や投資詐欺の流れに沿っています',y:'こうした詐欺は何週間もかけて進みます。見つかった段階は「この会話の流れ」に書いてあります。'};
+R12E_TR.ja = {
+  gamescam: {t:'ゲームのアカウントを盗むよくある手口です', y:'無料のロバックス、V-Bucks、Nitro、スキン、「間違えて君のアカウントを通報しちゃった、この管理者に連絡して」、パスワードやSMSで届いたコードが必要な交換は、どれもゲームのアカウントを乗っ取る手口です。ゲームが外部のリンクで何かを配ることはなく、本物のスタッフがパスワードを聞いたりDiscordで連絡したりすることもありません。ログイン情報やコードは誰にも教えず、まず保護者や信頼できる人に相談しましょう。'},
+  linkhide: {t:'リンクやファイル名が偽装されています', y:'リンクを「hxxp」と書いたり[.]や(dot)を入れたりすること、別のサイトのリンクの中に隠すこと、見えない文字でファイル名を逆さにすること（.exeのプログラムを.pdfに見せる）は、フィルターをすり抜けて本当の行き先を隠す手口です。開かないでください。そのサイトが必要なら、アドレスを自分で入力してください。'},
+  freehost: {t:'リンク先は誰でも作れる無料のウェブページです', y:'github.io、web.app、pages.dev、netlify.appなどで終わるアドレスは、誰でも数分で作れる無料のページです。本物の銀行、メールサービス、会社がそこでログインや支払いを求めることはありません。会社の公式アプリを使うか、ウェブサイトのアドレスを自分で入力してください。'},
+  macro: {t:'ファイルの「編集を有効にする」や「コンテンツの有効化」を押すよう求めています', y:'WordやExcelのこれらのボタンを押すと、ファイルに隠されたプログラムが動き、ウイルスを入れたりパスワードを盗んだりすることがあります。本物の請求書や書類は押さなくても読めます。押さずに、別の方法で送り主に確認してください。'}
+ };
 });

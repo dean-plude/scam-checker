@@ -1,5 +1,5 @@
 // Is this a scam? phone app: the page text in fr. Made by apps/build-apps.js from page.html; do not edit.
-SCLANG("fr","5e4eb30027",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,XL,ES_HTML,ARI){
+SCLANG("fr","340bf18f0c",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,XL,ES_HTML,ARI){
 XL.fr={
 EX:[
  ["Message de péage","EZDriveMA : vous avez un péage impayé de 6,99 $ pour votre véhicule. Payez dans les 12 heures pour éviter des frais de retard de 50 $ : https://ezdrivema-tolls.top/pay"],
@@ -225,7 +225,7 @@ R12BT.fr={offer:'Le texte est petit ou il y a trop de boutons ? Le mode simple a
 ]};
 },
 // the engine's sign texts in this language
-function(AI,AN,AR,Cap,DE,DEN,ES,FR,FRN,HI,HIN,HN,HT,JA,JAN,KIN_TR,KN,KO,PN,PT,R11_TR,R12C_TR,R12D,R12_TR,RN,RU,SHOP_TR,ST,STORY_T,TL,TN,VI,VN,ZH,ZN,aN,deN,deP,nom,place){
+function(AI,AN,AR,Cap,DE,DEN,ES,FR,FRN,HI,HIN,HN,HT,JA,JAN,KIN_TR,KN,KO,PN,PT,R11_TR,R12C_TR,R12D,R12E_TR,R12_TR,RN,RU,SHOP_TR,ST,STORY_T,TL,TN,VI,VN,ZH,ZN,aN,deN,deP,nom,place){
 Object.assign(FR, {
  safeacct:{t:'Il vous demande de déplacer votre argent vers un compte « sécurisé »',y:'Aucune vraie banque, aucun organisme ni aucun policier ne vous demande de déplacer votre argent pour le protéger. C’est toujours une arnaque.'},
  ticket:{t:'Il dit que vous devez une contravention ou une amende du DMV',y:'La FTC prévient que les textos au sujet de contraventions impayées, d’amendes du DMV ou de permis suspendu sont des arnaques. Les tribunaux et le DMV ne demandent pas de payer par un lien dans un texto. Vérifiez auprès du DMV ou du tribunal de votre État, à un numéro que vous connaissez déjà.'},
@@ -338,4 +338,10 @@ ST.fr = {
  secret:{t:'Vous demande de garder le secret envers votre famille',y:'Votre famille ou votre banque reconnaîtraient sans doute l’arnaque, alors on vous demande de ne rien leur dire.'}
 };
 STORY_T.fr = {t:'La conversation suit les étapes d’une arnaque sentimentale ou de placement',y:'Ces arnaques se déroulent sur des semaines. Les étapes trouvées sont listées sous « Comment se déroule cette conversation ».'};
+R12E_TR.fr = {
+  gamescam: {t:'C’est une ruse courante pour voler des comptes de jeu', y:'Des Robux, V-Bucks, Nitro ou skins gratuits, « j’ai signalé ton compte par erreur, écris à cet admin », et des échanges qui demandent votre mot de passe ou le code reçu par SMS sont autant de moyens de voler des comptes de jeu. Les jeux ne donnent jamais rien par des liens extérieurs, et le vrai personnel ne demande jamais votre mot de passe et ne vous écrit pas sur Discord. Ne donnez ni identifiants ni codes, et demandez à un parent ou à quelqu’un de confiance.'},
+  linkhide: {t:'Le lien ou le nom du fichier est déguisé', y:'Écrire un lien en « hxxp » ou avec [.] ou (dot), le cacher dans le lien d’un autre site, ou utiliser des caractères invisibles qui retournent le nom d’un fichier (pour qu’un programme .exe ressemble à un .pdf) sont des ruses pour passer les filtres et cacher où il mène vraiment. Ne l’ouvrez pas. Si vous avez besoin du site, tapez vous-même son adresse.'},
+  freehost: {t:'Le lien mène à une page web gratuite que n’importe qui peut créer', y:'Les adresses qui finissent par github.io, web.app, pages.dev, netlify.app et autres sont des pages gratuites que n’importe qui crée en quelques minutes. Les vraies banques, messageries et entreprises ne vous demandent pas de vous connecter ou de payer là. Utilisez l’application de l’entreprise ou tapez vous-même l’adresse de son site.'},
+  macro: {t:'On vous demande d’« activer la modification » ou d’« activer le contenu » dans un fichier', y:'Ces boutons de Word ou d’Excel permettent à un fichier de lancer du code caché qui peut installer un logiciel malveillant ou voler des mots de passe. Une vraie facture ou un vrai document se lit sans eux. N’y touchez pas ; vérifiez auprès de l’expéditeur par un autre moyen.'}
+ };
 });

@@ -736,7 +736,7 @@ function xlangs(text, lang, ft){
  if (lang === 'vi' || VIC.test(text.normalize('NFC')) || distinct(VIW, f()) >= 2) on.vi = true;
  if (lang === 'tl' || distinct(TLW, text) >= 2) on.tl = true;
  if (lang === 'ko' || HANGUL.test(text)) on.ko = true;
- if (lang === 'pt' || distinct(PTW, f()) >= 2) on.pt = true;
+ if (lang === 'pt' || distinct(PTW, f()) + (R12E ? distinct(R12EPTW, f()) : 0) >= 2) on.pt = true; // r12e: and R12EPTW
  if (lang === 'ru' || new Set((text.match(/[а-яё]{2,}/gi) || []).filter(w => RUC.test(w)).map(w => w.toLowerCase())).size >= 2) on.ru = true;
  if (lang === 'ar' || (text.match(/[\u0621-\u064A]{2,}/g) || []).length >= 2) on.ar = true;
  if (lang === 'ht' || distinct(HTW, f()) >= 2) on.ht = true;
@@ -2864,6 +2864,20 @@ function r12shopSite(l, text, ft){
 // Every gap is bounded.
 const R12C = true;
 const R12D = true;
+const R12E = true;
+// r12e: fixes for the red team's second batch. Everything r12e adds to the engine is behind the line above (set to false,
+// the engine is exactly engine.pre-r12e.js: same-r12e.js shows it). With it on: four new signs, with their texts in all 14
+// languages (gamescam: free Robux, V-Bucks, Nitro or skins, "I reported your account by mistake", trades that need your
+// login or texted code; linkhide: hxxp, [.] and (dot) links, links wrapped in a redirect, file names turned around with a
+// right-to-left mark; freehost: sign-in or payment pages on free hosting such as github.io; macro: "enable editing" to see
+// a file); more ways of saying signs that were already there (gift cards without the words, a new phone, "cashapp me 60",
+// money frozen until a tax is paid, Vietnamese top-ups, a French landlord abroad, Pix only in advance, a Haitian Creole home
+// job with a fee, a "you in a video?" lure, copyright-appeal threats, a work-account sign-in through a link, a pending payment
+// to cancel by calling the number in the message, paying a host "directly" to skip fees, dues that "must be paid by Zelle",
+// a changed bank account inside a quoted reply); the second reading reads disguised links as the links they stand for; and
+// fewer false alarms: telling you to phone the number printed on your own card is the safe advice, and a writer's own
+// daydream about a jackpot is no prize.
+// The pieces are made in r12e-parts (eng-text.js, eng-rules.js; apply-engine.js puts them here, before the sign-text index TR).
 // r12d: German (de) and Japanese (ja), the 13th and 14th languages. Everything r12d adds to the engine is behind the line
 // above (set to false, the engine is exactly engine.pre-r12d.js: same-r12d.js shows it). With it on: xlangs turns German on
 // for the page in German or a text with two German words, and Japanese for the page in Japanese or a text with three kana;
@@ -3108,6 +3122,7 @@ function r12cClean(text){
   }
   edit(l);
  }
+ if (R12E) { const l = r12eFang(s); if (l.length) edit(l); } // r12e: hxxp, [.], (dot), redirects and right-to-left marks
  if (map == null) return null;
  const kinds = ['inv', 'fw', 'dots', 'leet'].filter(x => k[x] > 0).length;
  const disguise = k.inv >= 3 || k.fw >= 2 || k.dots >= 2 || k.leet >= 2 || kinds >= 2;
@@ -4265,6 +4280,287 @@ if (R12D) {
 
 }
 // ---- end r12d ----
+// ---- r12e: fixes for the red team's second batch (behind R12E) ----
+// r12e: the texts of the four new signs, in English (R12E_EN) and the other 13 languages (R12E_TR; copied into the sign-text
+// index TR only with R12E on). The translations other than English are machine-made and not yet checked by a native speaker.
+const R12E_EN = {
+ gamescam: {t:'It’s a common trick to steal game accounts', y:'Free Robux, V-Bucks, Nitro or skins, “I reported your account by mistake, message this admin”, and trades that need your password or the code you were texted are all ways to take over game accounts. Games never give things away through outside links, and real staff never ask for your password or message you on Discord. Don’t share your login or codes, and ask a parent or someone you trust.'},
+ linkhide: {t:'The link or file name is disguised', y:'Writing a link as “hxxp” or with [.] or (dot), hiding it inside another website’s link, or using hidden characters that turn a file name around (so a program ending in .exe looks like a .pdf) are tricks to get past filters and hide where it really goes. Don’t open it. If you need the site, type its address yourself.'},
+ freehost: {t:'The link is a free web page anyone can make', y:'Addresses ending in github.io, web.app, pages.dev, netlify.app and the like are free pages anyone can set up in minutes. Real banks, email providers and companies don’t ask you to sign in or pay there. Use the company’s own app or type its website yourself.'},
+ macro: {t:'It asks you to “enable editing” or “enable content” in a file', y:'Those buttons in Word or Excel let a file run hidden code that can install malware or steal passwords. A real invoice or document can be read without them. Don’t click them; check with the sender another way.'}
+};
+const R12E_TR = {
+ es: {
+  gamescam: {t:'Es un truco común para robar cuentas de juegos', y:'Robux, V-Bucks, Nitro o skins gratis, “reporté tu cuenta por error, escríbele a este administrador” y los intercambios que piden su contraseña o el código que le llegó por mensaje son formas de quedarse con cuentas de juegos. Los juegos nunca regalan cosas por enlaces de afuera, y el personal real nunca pide su contraseña ni le escribe por Discord. No comparta su usuario ni sus códigos, y pregúntele a un padre o a alguien de confianza.'},
+  linkhide: {t:'El enlace o el nombre del archivo está disfrazado', y:'Escribir un enlace como “hxxp” o con [.] o (dot), esconderlo dentro del enlace de otro sitio, o usar caracteres ocultos que dan vuelta el nombre de un archivo (para que un programa .exe parezca un .pdf) son trucos para burlar los filtros y ocultar a dónde va de verdad. No lo abra. Si necesita el sitio, escriba usted mismo su dirección.'},
+  freehost: {t:'El enlace es una página web gratis que cualquiera puede crear', y:'Las direcciones que terminan en github.io, web.app, pages.dev, netlify.app y parecidas son páginas gratis que cualquiera arma en minutos. Los bancos, servicios de correo y empresas de verdad no le piden iniciar sesión ni pagar ahí. Use la aplicación de la empresa o escriba usted mismo su sitio web.'},
+  macro: {t:'Le pide “habilitar edición” o “habilitar contenido” en un archivo', y:'Esos botones de Word o Excel dejan que un archivo ejecute código oculto que puede instalar programas maliciosos o robar contraseñas. Una factura o un documento real se puede leer sin ellos. No los toque; confirme con el remitente por otra vía.'}
+ },
+ vi: {
+  gamescam: {t:'Đây là mánh khóe thường gặp để chiếm tài khoản game', y:'Robux, V-Bucks, Nitro hay skin miễn phí, “mình lỡ báo cáo tài khoản của bạn, hãy nhắn cho admin này”, và những vụ đổi đồ cần mật khẩu hay mã được nhắn đến điện thoại đều là cách chiếm tài khoản game. Game không bao giờ tặng đồ qua đường link bên ngoài, và nhân viên thật không bao giờ hỏi mật khẩu hay nhắn tin qua Discord. Đừng đưa tên đăng nhập hay mã cho ai, và hãy hỏi cha mẹ hoặc người mình tin.'},
+  linkhide: {t:'Đường link hoặc tên tệp bị ngụy trang', y:'Viết đường link thành “hxxp” hoặc có [.] hay (dot), giấu nó trong đường link của trang khác, hoặc dùng ký tự ẩn để đảo ngược tên tệp (để một chương trình .exe trông như tệp .pdf) là mánh để lọt qua bộ lọc và che chỗ nó thật sự dẫn đến. Đừng mở. Nếu cần vào trang đó, hãy tự gõ địa chỉ.'},
+  freehost: {t:'Đường link là trang web miễn phí mà ai cũng tạo được', y:'Địa chỉ kết thúc bằng github.io, web.app, pages.dev, netlify.app và tương tự là trang miễn phí ai cũng lập được trong vài phút. Ngân hàng, dịch vụ email và công ty thật không bảo quý vị đăng nhập hay trả tiền ở đó. Hãy dùng ứng dụng của công ty hoặc tự gõ địa chỉ trang web của họ.'},
+  macro: {t:'Tin nhắn bảo quý vị bấm “bật chỉnh sửa” hoặc “bật nội dung” trong tệp', y:'Các nút đó trong Word hoặc Excel cho phép tệp chạy mã ẩn có thể cài phần mềm độc hại hoặc lấy cắp mật khẩu. Hóa đơn hay tài liệu thật đọc được mà không cần bấm. Đừng bấm; hãy hỏi lại người gửi bằng cách khác.'}
+ },
+ zh: {
+  gamescam: {t:'这是盗取游戏账号的常见手法', y:'免费的Robux、V-Bucks、Nitro或皮肤，“我不小心举报了你的账号，快去找这个管理员”，以及需要您的密码或手机验证码的交易，都是盗取游戏账号的手段。游戏从不通过外部链接送东西，真正的工作人员也绝不会要您的密码或在Discord上联系您。不要把登录信息或验证码告诉别人，先问问父母或您信任的人。'},
+  linkhide: {t:'链接或文件名经过伪装', y:'把链接写成“hxxp”或加上[.]、(dot)，把链接藏在别的网站的链接里，或用隐藏字符把文件名倒过来（让.exe程序看起来像.pdf），都是为了躲过过滤并隐藏真正去向的手法。不要打开。需要访问该网站时，请自己输入网址。'},
+  freehost: {t:'链接是任何人都能做的免费网页', y:'以github.io、web.app、pages.dev、netlify.app等结尾的地址是任何人几分钟就能建好的免费网页。真正的银行、邮箱服务和公司不会让您在那里登录或付款。请使用公司自己的应用，或自己输入其官方网址。'},
+  macro: {t:'要您在文件里点“启用编辑”或“启用内容”', y:'Word或Excel里的这些按钮会让文件运行隐藏代码，可能安装恶意软件或盗取密码。真正的发票或文件不点这些也能看。不要点；请用别的方式向发件人确认。'}
+ },
+ tl: {
+  gamescam: {t:'Karaniwang paraan ito para nakawin ang mga game account', y:'Libreng Robux, V-Bucks, Nitro o skins, “Na-report ko ang account mo nang hindi sinasadya, i-message mo ang admin na ito”, at mga trade na humihingi ng password o ng code na itinext sa inyo ay mga paraan para maagaw ang game account. Hindi namimigay ang mga laro sa pamamagitan ng link sa labas, at hindi kailanman hihingi ng password ang tunay na staff o magme-message sa Discord. Huwag ibigay ang inyong login o mga code, at magtanong muna sa magulang o taong pinagkakatiwalaan.'},
+  linkhide: {t:'Nakatago ang tunay na anyo ng link o ng pangalan ng file', y:'Ang pagsulat ng link bilang “hxxp” o may [.] o (dot), pagtatago nito sa loob ng link ng ibang website, o paggamit ng mga nakatagong character na bumabaligtad sa pangalan ng file (para magmukhang .pdf ang isang .exe na programa) ay mga paraan para malusutan ang mga filter at itago kung saan talaga ito papunta. Huwag itong buksan. Kung kailangan ninyo ang site, i-type ninyo mismo ang address.'},
+  freehost: {t:'Ang link ay libreng web page na kahit sino ay puwedeng gumawa', y:'Ang mga address na nagtatapos sa github.io, web.app, pages.dev, netlify.app at mga katulad ay libreng pahina na kahit sino ay makakagawa sa loob ng ilang minuto. Hindi kayo pinapa-sign in o pinagbabayad doon ng mga tunay na bangko, email provider at kompanya. Gamitin ang sariling app ng kompanya o i-type ninyo mismo ang website nila.'},
+  macro: {t:'Pinapapindot sa inyo ang “enable editing” o “enable content” sa isang file', y:'Ang mga button na iyon sa Word o Excel ay nagpapatakbo ng nakatagong code na puwedeng mag-install ng malware o magnakaw ng password. Nababasa ang tunay na invoice o dokumento kahit hindi pinipindot ang mga iyon. Huwag pindutin; kumpirmahin sa nagpadala sa ibang paraan.'}
+ },
+ ko: {
+  gamescam: {t:'게임 계정을 훔치는 흔한 수법입니다', y:'무료 로벅스, V-Bucks, 니트로, 스킨, “실수로 네 계정을 신고했어, 이 관리자에게 메시지 보내”, 그리고 비밀번호나 문자로 받은 인증번호가 필요한 거래는 모두 게임 계정을 빼앗는 수법입니다. 게임은 외부 링크로 아이템을 나눠 주지 않고, 진짜 직원은 비밀번호를 묻거나 디스코드로 연락하지 않습니다. 로그인 정보나 인증번호를 알려 주지 말고, 부모님이나 믿을 수 있는 사람에게 먼저 물어보세요.'},
+  linkhide: {t:'링크나 파일 이름이 위장되어 있습니다', y:'링크를 “hxxp”로 쓰거나 [.], (dot)을 넣는 것, 다른 사이트의 링크 안에 숨기는 것, 보이지 않는 문자로 파일 이름을 뒤집어 .exe 프로그램을 .pdf처럼 보이게 하는 것은 필터를 피하고 진짜 목적지를 숨기는 수법입니다. 열지 마세요. 그 사이트가 필요하면 주소를 직접 입력하세요.'},
+  freehost: {t:'누구나 만들 수 있는 무료 웹페이지 링크입니다', y:'github.io, web.app, pages.dev, netlify.app 등으로 끝나는 주소는 누구나 몇 분 만에 만들 수 있는 무료 페이지입니다. 진짜 은행, 이메일 서비스, 회사는 그런 곳에서 로그인하거나 결제하라고 하지 않습니다. 회사의 공식 앱을 쓰거나 웹사이트 주소를 직접 입력하세요.'},
+  macro: {t:'파일에서 “편집 사용”이나 “콘텐츠 사용”을 누르라고 합니다', y:'Word나 Excel의 이 버튼을 누르면 파일 속 숨은 코드가 실행되어 악성 프로그램을 설치하거나 비밀번호를 훔칠 수 있습니다. 진짜 청구서나 문서는 누르지 않아도 읽을 수 있습니다. 누르지 말고, 다른 방법으로 보낸 사람에게 확인하세요.'}
+ },
+ pt: {
+  gamescam: {t:'É um golpe comum para roubar contas de jogos', y:'Robux, V-Bucks, Nitro ou skins de graça, “denunciei sua conta sem querer, fale com este administrador” e trocas que pedem sua senha ou o código que chegou por SMS são formas de tomar contas de jogos. Os jogos nunca dão coisas por links de fora, e a equipe de verdade nunca pede sua senha nem manda mensagem pelo Discord. Não passe seu login nem códigos, e pergunte a um responsável ou a alguém de confiança.'},
+  linkhide: {t:'O link ou o nome do arquivo está disfarçado', y:'Escrever um link como “hxxp” ou com [.] ou (dot), escondê-lo dentro do link de outro site, ou usar caracteres ocultos que invertem o nome de um arquivo (para um programa .exe parecer um .pdf) são truques para passar pelos filtros e esconder para onde ele vai de verdade. Não abra. Se precisar do site, digite o endereço você mesmo.'},
+  freehost: {t:'O link é uma página gratuita que qualquer pessoa pode criar', y:'Endereços terminados em github.io, web.app, pages.dev, netlify.app e parecidos são páginas gratuitas que qualquer pessoa monta em minutos. Bancos, serviços de e-mail e empresas de verdade não pedem para você entrar na conta ou pagar ali. Use o aplicativo da empresa ou digite o site dela você mesmo.'},
+  macro: {t:'Pede que você clique em “habilitar edição” ou “habilitar conteúdo” num arquivo', y:'Esses botões do Word ou do Excel deixam o arquivo rodar um código escondido que pode instalar vírus ou roubar senhas. Uma fatura ou documento de verdade pode ser lido sem eles. Não clique; confirme com o remetente de outro jeito.'}
+ },
+ ru: {
+  gamescam: {t:'Это частая уловка, чтобы украсть игровой аккаунт', y:'Бесплатные робуксы, V-Bucks, Nitro или скины, «я случайно пожаловался на твой аккаунт, напиши этому админу» и обмены, для которых нужен ваш пароль или код из SMS, — всё это способы украсть игровой аккаунт. Игры никогда не раздают ничего по сторонним ссылкам, а настоящие сотрудники не спрашивают пароль и не пишут в Discord. Не сообщайте логин и коды и сначала спросите родителей или того, кому доверяете.'},
+  linkhide: {t:'Ссылка или имя файла замаскированы', y:'Запись ссылки как «hxxp» или с [.] либо (dot), ссылка, спрятанная внутри ссылки другого сайта, или скрытые символы, переворачивающие имя файла (чтобы программа .exe выглядела как .pdf), — это уловки, чтобы обойти фильтры и скрыть, куда ссылка ведёт на самом деле. Не открывайте её. Если сайт нужен, наберите его адрес сами.'},
+  freehost: {t:'Ссылка ведёт на бесплатную страницу, которую может сделать кто угодно', y:'Адреса, оканчивающиеся на github.io, web.app, pages.dev, netlify.app и подобные, — это бесплатные страницы, которые кто угодно создаёт за минуты. Настоящие банки, почтовые сервисы и компании не просят входить в аккаунт или платить там. Пользуйтесь приложением компании или наберите адрес её сайта сами.'},
+  macro: {t:'Вас просят нажать «Разрешить редактирование» или «Включить содержимое» в файле', y:'Эти кнопки в Word или Excel позволяют файлу запустить скрытый код, который может установить вредоносную программу или украсть пароли. Настоящий счёт или документ читается и без них. Не нажимайте; проверьте у отправителя другим способом.'}
+ },
+ ar: {
+  gamescam: {t:'هذه حيلة شائعة لسرقة حسابات الألعاب', y:'روبوكس أو في-باكس أو نيترو أو أشكال مجانية، و«أبلغت عن حسابك بالخطأ، راسل هذا المشرف»، والمبادلات التي تحتاج كلمة مرورك أو الرمز الذي وصلك برسالة، كلها طرق للاستيلاء على حسابات الألعاب. الألعاب لا تعطي شيئاً عبر روابط خارجية، والموظفون الحقيقيون لا يطلبون كلمة المرور ولا يراسلونك على ديسكورد. لا تعطِ أحداً بيانات الدخول أو الرموز، واسأل أحد والديك أو شخصاً تثق به.'},
+  linkhide: {t:'الرابط أو اسم الملف مموّه', y:'كتابة الرابط بشكل «hxxp» أو مع [.] أو (dot)، أو إخفاؤه داخل رابط موقع آخر، أو استخدام رموز خفية تقلب اسم الملف (ليبدو برنامج .exe وكأنه ملف .pdf)، كلها حيل لتجاوز المرشحات وإخفاء وجهته الحقيقية. لا تفتحه. إن احتجت الموقع فاكتب عنوانه بنفسك.'},
+  freehost: {t:'الرابط صفحة ويب مجانية يستطيع أي شخص إنشاءها', y:'العناوين التي تنتهي بـ github.io أو web.app أو pages.dev أو netlify.app وما يشبهها صفحات مجانية يستطيع أي شخص إنشاءها في دقائق. البنوك وخدمات البريد والشركات الحقيقية لا تطلب منك تسجيل الدخول أو الدفع هناك. استخدم تطبيق الشركة نفسها أو اكتب عنوان موقعها بنفسك.'},
+  macro: {t:'يطلب منك الضغط على «تمكين التحرير» أو «تمكين المحتوى» في ملف', y:'هذه الأزرار في وورد أو إكسل تسمح للملف بتشغيل شيفرة مخفية قد تثبّت برامج ضارة أو تسرق كلمات المرور. الفاتورة أو المستند الحقيقي يمكن قراءته بدونها. لا تضغط عليها؛ تأكد من المرسل بطريقة أخرى.'}
+ },
+ ht: {
+  gamescam: {t:'Se yon ke trik pou vòlè kont jwèt', y:'Robux, V-Bucks, Nitro oswa skin gratis, “mwen te rapòte kont ou pa erè, ekri admin sa a”, ak echanj ki mande modpas ou oswa kòd yo te voye ba ou pa tèks, se tout fason pou pran kont jwèt. Jwèt yo pa janm bay anyen atravè lyen deyò, e vrè anplwaye pa janm mande modpas ou ni ekri w sou Discord. Pa bay login ou ni kòd ou, epi mande yon paran oswa yon moun ou fè konfyans.'},
+  linkhide: {t:'Lyen an oswa non dosye a degize', y:'Ekri yon lyen tankou “hxxp” oswa ak [.] oswa (dot), kache l anndan lyen yon lòt sit, oswa sèvi ak karaktè kache ki vire non yon dosye (pou yon pwogram .exe sanble yon .pdf) se trik pou pase anba filt yo epi kache kote li ale tout bon. Pa louvri l. Si ou bezwen sit la, tape adrès li ou menm.'},
+  freehost: {t:'Lyen an se yon paj entènèt gratis nenpòt moun ka fè', y:'Adrès ki fini ak github.io, web.app, pages.dev, netlify.app ak lòt ki sanble se paj gratis nenpòt moun ka monte nan kèk minit. Vrè bank, sèvis imèl ak konpayi pa mande w konekte oswa peye la. Sèvi ak aplikasyon konpayi an oswa tape sit li ou menm.'},
+  macro: {t:'Li mande w peze “enable editing” oswa “enable content” nan yon dosye', y:'Bouton sa yo nan Word oswa Excel kite yon dosye kouri kòd kache ki ka enstale viris oswa vòlè modpas. Yon vrè fakti oswa dokiman ka li san yo. Pa peze yo; verifye ak moun ki voye l la yon lòt jan.'}
+ },
+ hi: {
+  gamescam: {t:'यह गेम अकाउंट चुराने की आम चाल है', y:'मुफ़्त Robux, V-Bucks, Nitro या स्किन, “मैंने गलती से तुम्हारा अकाउंट रिपोर्ट कर दिया, इस एडमिन को मैसेज करो”, और ऐसे ट्रेड जिनमें आपका पासवर्ड या मैसेज से आया कोड चाहिए, ये सब गेम अकाउंट हड़पने के तरीके हैं। गेम बाहर के लिंक से कुछ नहीं देते, और असली स्टाफ़ कभी पासवर्ड नहीं माँगता और न ही Discord पर मैसेज करता है। अपना लॉगिन या कोड किसी को न दें, और पहले माता-पिता या किसी भरोसेमंद व्यक्ति से पूछें।'},
+  linkhide: {t:'लिंक या फ़ाइल का नाम छिपाया गया है', y:'लिंक को “hxxp” या [.] या (dot) के साथ लिखना, उसे किसी दूसरी वेबसाइट के लिंक के अंदर छिपाना, या छिपे अक्षरों से फ़ाइल का नाम उलटना (ताकि .exe प्रोग्राम .pdf जैसा दिखे) फ़िल्टर से बचने और असली जगह छिपाने की चालें हैं। इसे न खोलें। अगर साइट चाहिए तो उसका पता खुद टाइप करें।'},
+  freehost: {t:'लिंक एक मुफ़्त वेब पेज है जिसे कोई भी बना सकता है', y:'github.io, web.app, pages.dev, netlify.app जैसे अंत वाले पते मुफ़्त पेज हैं जिन्हें कोई भी कुछ मिनटों में बना सकता है। असली बैंक, ईमेल सेवाएँ और कंपनियाँ वहाँ साइन इन करने या भुगतान करने को नहीं कहतीं। कंपनी का अपना ऐप इस्तेमाल करें या उसकी वेबसाइट खुद टाइप करें।'},
+  macro: {t:'किसी फ़ाइल में “एडिटिंग चालू करें” या “कंटेंट चालू करें” दबाने को कहता है', y:'Word या Excel के ये बटन फ़ाइल को छिपा कोड चलाने देते हैं जो मैलवेयर डाल सकता है या पासवर्ड चुरा सकता है। असली बिल या दस्तावेज़ इनके बिना भी पढ़ा जा सकता है। इन्हें न दबाएँ; भेजने वाले से किसी और तरीके से पूछें।'}
+ },
+ fr: {
+  gamescam: {t:'C’est une ruse courante pour voler des comptes de jeu', y:'Des Robux, V-Bucks, Nitro ou skins gratuits, « j’ai signalé ton compte par erreur, écris à cet admin », et des échanges qui demandent votre mot de passe ou le code reçu par SMS sont autant de moyens de voler des comptes de jeu. Les jeux ne donnent jamais rien par des liens extérieurs, et le vrai personnel ne demande jamais votre mot de passe et ne vous écrit pas sur Discord. Ne donnez ni identifiants ni codes, et demandez à un parent ou à quelqu’un de confiance.'},
+  linkhide: {t:'Le lien ou le nom du fichier est déguisé', y:'Écrire un lien en « hxxp » ou avec [.] ou (dot), le cacher dans le lien d’un autre site, ou utiliser des caractères invisibles qui retournent le nom d’un fichier (pour qu’un programme .exe ressemble à un .pdf) sont des ruses pour passer les filtres et cacher où il mène vraiment. Ne l’ouvrez pas. Si vous avez besoin du site, tapez vous-même son adresse.'},
+  freehost: {t:'Le lien mène à une page web gratuite que n’importe qui peut créer', y:'Les adresses qui finissent par github.io, web.app, pages.dev, netlify.app et autres sont des pages gratuites que n’importe qui crée en quelques minutes. Les vraies banques, messageries et entreprises ne vous demandent pas de vous connecter ou de payer là. Utilisez l’application de l’entreprise ou tapez vous-même l’adresse de son site.'},
+  macro: {t:'On vous demande d’« activer la modification » ou d’« activer le contenu » dans un fichier', y:'Ces boutons de Word ou d’Excel permettent à un fichier de lancer du code caché qui peut installer un logiciel malveillant ou voler des mots de passe. Une vraie facture ou un vrai document se lit sans eux. N’y touchez pas ; vérifiez auprès de l’expéditeur par un autre moyen.'}
+ },
+ de: {
+  gamescam: {t:'Das ist ein häufiger Trick, um Spielkonten zu stehlen', y:'Gratis-Robux, V-Bucks, Nitro oder Skins, „ich habe dein Konto aus Versehen gemeldet, schreib diesem Admin“ und Tauschgeschäfte, für die dein Passwort oder der per SMS geschickte Code nötig ist, sind alles Wege, Spielkonten zu übernehmen. Spiele verschenken nie etwas über fremde Links, und echte Mitarbeiter fragen nie nach deinem Passwort und schreiben dir nicht auf Discord. Gib Login und Codes nicht weiter und frag zuerst deine Eltern oder jemanden, dem du vertraust.'},
+  linkhide: {t:'Der Link oder Dateiname ist getarnt', y:'Einen Link als „hxxp“ oder mit [.] oder (dot) zu schreiben, ihn im Link einer anderen Website zu verstecken oder versteckte Zeichen zu nutzen, die einen Dateinamen umdrehen (damit ein .exe-Programm wie eine .pdf aussieht), sind Tricks, um Filter zu umgehen und das wahre Ziel zu verbergen. Öffnen Sie ihn nicht. Wenn Sie die Seite brauchen, tippen Sie die Adresse selbst ein.'},
+  freehost: {t:'Der Link führt zu einer kostenlosen Seite, die jeder erstellen kann', y:'Adressen, die auf github.io, web.app, pages.dev, netlify.app und Ähnliches enden, sind kostenlose Seiten, die jeder in Minuten einrichten kann. Echte Banken, E-Mail-Anbieter und Firmen lassen Sie dort weder anmelden noch bezahlen. Nutzen Sie die App der Firma oder tippen Sie ihre Website selbst ein.'},
+  macro: {t:'Sie sollen in einer Datei „Bearbeitung aktivieren“ oder „Inhalt aktivieren“ anklicken', y:'Diese Schaltflächen in Word oder Excel lassen eine Datei versteckten Code ausführen, der Schadsoftware installieren oder Passwörter stehlen kann. Eine echte Rechnung oder ein echtes Dokument lässt sich auch ohne sie lesen. Klicken Sie nicht darauf; fragen Sie den Absender auf anderem Weg.'}
+ },
+ ja: {
+  gamescam: {t:'ゲームのアカウントを盗むよくある手口です', y:'無料のロバックス、V-Bucks、Nitro、スキン、「間違えて君のアカウントを通報しちゃった、この管理者に連絡して」、パスワードやSMSで届いたコードが必要な交換は、どれもゲームのアカウントを乗っ取る手口です。ゲームが外部のリンクで何かを配ることはなく、本物のスタッフがパスワードを聞いたりDiscordで連絡したりすることもありません。ログイン情報やコードは誰にも教えず、まず保護者や信頼できる人に相談しましょう。'},
+  linkhide: {t:'リンクやファイル名が偽装されています', y:'リンクを「hxxp」と書いたり[.]や(dot)を入れたりすること、別のサイトのリンクの中に隠すこと、見えない文字でファイル名を逆さにすること（.exeのプログラムを.pdfに見せる）は、フィルターをすり抜けて本当の行き先を隠す手口です。開かないでください。そのサイトが必要なら、アドレスを自分で入力してください。'},
+  freehost: {t:'リンク先は誰でも作れる無料のウェブページです', y:'github.io、web.app、pages.dev、netlify.appなどで終わるアドレスは、誰でも数分で作れる無料のページです。本物の銀行、メールサービス、会社がそこでログインや支払いを求めることはありません。会社の公式アプリを使うか、ウェブサイトのアドレスを自分で入力してください。'},
+  macro: {t:'ファイルの「編集を有効にする」や「コンテンツの有効化」を押すよう求めています', y:'WordやExcelのこれらのボタンを押すと、ファイルに隠されたプログラムが動き、ウイルスを入れたりパスワードを盗んだりすることがあります。本物の請求書や書類は押さなくても読めます。押さずに、別の方法で送り主に確認してください。'}
+ }
+};
+// r12e: the rules. Four new signs (gamescam, linkhide, freehost, macro; their texts are R12E_EN above and R12E_TR) and more
+// ways of saying signs that were already there. Every pattern below is used only with R12E on; every gap is bounded.
+// More patterns for signs that were already there, run like the other sign rules (English on the text; Portuguese,
+// French and Haitian Creole on the folded copy; Vietnamese on its folded copy).
+if (R12E) {
+ const P = (id, list) => { const r = RULES.find(x => x.id === id); if (!r) throw new Error('r12e: no rule ' + id); r.re.push(...list); };
+ // a number written with dots or commas inside it (500.000đ) is not the end of a sentence
+ const GN = '(?:[^.!?\\n]|(?<=\\d)[.,](?=\\d))';
+ // new number: the slang forms of "this is my new phone, who is this?"
+ P('newnum', [R("\\bnew (phone|cell|number|#)[,.!]? (who (dis|this|is this)|lol|lmao|haha|it'?s me)\\b|\\b(hey |hi |yo )?(it'?s|its) me\\b[^.!?\\n]{0,12}\\bnew (phone|cell|number)\\b")]);
+ // gift cards without the words: store or prepaid cards bought, with the back scratched or photographed, or the numbers sent
+ P('gift', [R("\\b(buy|purchase|pick up|get|grab)\\b[^.!?\\n]{0,40}\\b(prepaid|store|apple|itunes|google play|steam|ebay|amazon|target|walmart|best buy|sephora|vanilla|razer|xbox|playstation|psn|nintendo)\\b[^.!?\\n]{0,20}\\bcards?\\b(?=[^\\n]{0,160}\\b(scratch\\w*|(photos?|pictures?|pics?|snapshots?) of (the )?(back|cards?|codes?|numbers?)|(text|send|email)( me| us)? (the |a )?(photos?|pictures?|pics?|codes?|numbers?|pins?)))")]);
+ // a landlord abroad (French): sends the keys by post, or is abroad and talks about the deposit, keys or a visit
+ P('rental', [XL(fold("\\b(je suis|je me trouve|je vis|j'habite|je travaille|nous sommes|nous vivons) (actuellement |en ce moment |presentement |malheureusement )?(a l'etranger|hors du pays|en mission a l'etranger)\\b[^\\n]{0,120}\\b(cles|caution|depot|visite|visiter|appartement|logement|loyer|virement)\\b|\\b(je vous|je t')(envoie|enverrai|expedie|expedierai|ferai parvenir) les cles\\b|\\bles cles par (la )?poste\\b"), 'fr')]);
+ // a seller who takes only Pix, paid in advance (Portuguese)
+ P('sellerpay', [XL("\\b(so|somente|apenas|unicamente) (aceito|recebo|aceitamos|recebemos|trabalho com|trabalhamos com) pix\\b[^\\n]{0,80}\\b(adiantad\\w*|antecipad\\w*|antes( do envio| de enviar)?|depois do pagamento|apos o pagamento)|\\bpix (adiantado|antecipado)\\b", 'pt')]);
+ // a task that must be topped up to be unlocked (Vietnamese: amounts written 500.000đ)
+ P('taskpay', [XL("\\bnap (them )?(tien )?" + GN + "{0,40}\\bde (mo khoa|rut|hoan thanh|lam (tiep )?nhiem vu|nhan (lai|hoa hong|tien))", 'vi'),
+  // money held until a tax or fee is paid
+  R("\\b(withdraw\\w*|funds|balance|earnings|profits?|account|wallet|payouts?)\\b[^.!?\\n]{0,30}\\b(are|is|has been|have been|will be|remain|remains|stay|stays)( currently| temporarily)? (frozen|locked|on hold|blocked|suspended|restricted)\\b[^.!?\\n]{0,15}\\buntil\\b[^.!?\\n]{0,60}\\b(tax|taxes|fee|fees|deposit)\\b|\\b(deposit|pay|send|transfer)\\b[^.!?\\n]{0,40}\\bto (unlock|unfreeze|release|withdraw) (your |the )?(funds|balance|earnings|profits?|withdrawals?|money|wallet)\\b")]);
+ // Haitian Creole: a home job paid by the day, and a fee to sign up or train
+ P('job', [XL(fold("\\btravay\\b[^.!?\\n]{0,15}\\blakay (ou|w)\\b[^\\n]{0,60}(dola|\\$)|(\\$ ?\\d+|\\d+ ?dola)\\b[^.!?\\n]{0,5} (pa|chak) jou\\b"), 'ht')]);
+ P('fee', [XL(fold("\\b(peye|voye)\\b[^.!?\\n]{0,30}\\bpou (enskripsyon|fòmasyon|fomasyon|enskri|materyèl|materyel|ekipman|kòmanse|komanse|aplikasyon)\\b"), 'ht')]);
+}
+const R12EP2PVERB = /\b(cash ?app|zelle|venmo)( me| us)( (like|about|around|just))? \$?\d/gi;
+// more Portuguese-only words for turning Portuguese on (xlangs counts them with PTW's)
+const R12EPTW = /\b(ainda|pelos|pelas|pois|depois|pagamento|pagamentos|correios|enviarei|aceito|adiantado|antecipado|boleto|endereco|valeu)\b/gi;
+// the new signs and signs made of several parts (called from check() after r12c's)
+const R12EFREEHOST = ['github.io','gitlab.io','web.app','firebaseapp.com','pages.dev','workers.dev','r2.dev','netlify.app','vercel.app','glitch.me','herokuapp.com','onrender.com','repl.co','replit.app','replit.dev','weebly.com','weeblysite.com','wixsite.com','wixstudio.io','blogspot.com','000webhostapp.com','ngrok.io','ngrok-free.app','ngrok.app','square.site','godaddysites.com','webflow.io','framer.app','framer.website','carrd.co','notion.site','surge.sh','azurewebsites.net','appspot.com','ipfs.io','dweb.link','typedream.app','mystrikingly.com','jimdosite.com','yolasite.com','start.page','canva.site','my.canva.site','webcindario.com','firebasestorage.app','backblazeb2.com','sites.google.com','storage.googleapis.com','firebasestorage.googleapis.com','blob.core.windows.net','s3.amazonaws.com','pages.github.com','bitbucket.io','neocities.org','tiiny.site','fly.dev','deno.dev','railway.app','cloudfront.net'];
+// the companies that run those platforms: naming them is not naming another company
+const R12EFHOWN = /^(github|google|cloudflare|netlify|vercel|wix|weebly|square|godaddy|firebase|heroku|replit|notion|canva)$/i;
+const R12EGAME = /\b(roblox|robux|fortnite|v-?bucks|vbucks|epic games?|steam|discord|nitro|minecraft|minecoins?|valorant|xbox|psn|playstation|nintendo|free ?fire|pubg|call of duty|genshin|skins?|inventory|obby|adopt me|blox fruits|brawl stars|clash (of clans|royale))\b/i;
+const R12EGCUR = /\b(robux|v-?bucks|vbucks|minecoins?|discord nitro|nitro (gift|classic|boost|codes?|for free|free)|free nitro|(cs ?2?|csgo|cs:go|fortnite|valorant|free ?fire|roblox|knife) skins?|(free ?fire|ff) (diamonds?|diamantes?)|diamantes? (de|do) free ?fire|pubg uc|uc (pubg|gratis|free)|roblox (items|limiteds?|pets)|adopt me pets?)\b/i;
+const R12EFREE = /\b(free|freebies?|gratis|gratuit\w*|gratuito\w*|mien phi|kostenlos\w*|umsonst|giveaways?|giving away|give ?away|generators?|gen|claim|unlimited|hack|glitch|double (your|ur)|event|drop|promo|reward|rewards|regal\w*|offert\w*|cadeau\w*|tang)\b|無料|免费|免費|タダ|プレゼント/i;
+const R12EGAMEOK = ['roblox.com','epicgames.com','fortnite.com','discord.com','discord.gift','discord.gg','discordapp.com','steampowered.com','steamcommunity.com','xbox.com','microsoft.com','playstation.com','minecraft.net','nintendo.com','apple.com','google.com','youtube.com','youtu.be','ea.com','riotgames.com','playvalorant.com','supercell.com','garena.com','pubg.com','twitch.tv'];
+const R12ECRED = /\b(need|send|give|tell|dm|text|share|gimme|type|enter|put|log ?in with|sign ?in with)\b[^.!?\n]{0,25}\b(your|ur|yo|you'?re) (\w+ )?(login|log-?in( info| details)?|password|passwd|pass|pw|username and pass\w*|user(name)? (and|&|n) pass\w*|account (info|details|login|password)|email and pass\w*|credentials)\b/i;
+const R12ECODEX = /\b(the |that |those )?(code|codes|pin|numbers)\b[^.!?\n]{0,20}\b(they|it|steam|roblox|epic|discord|google|apple|microsoft|the (game|app|site)) (text|send|sent|texted|email|emailed)s? (to )?(you|u|ur phone)\b|\b(code|codes) (you|u) (get|got|receive|received)\b/i;
+const R12EREPORT = /\b(accident(al)?ly|accidently|by accident|on accident|by mistake|mistakenly|accidently)\b[^.!?\n]{0,30}\breport(ed)?\b|\breport(ed)?\b[^.!?\n]{0,30}\b(by (accident|mistake)|on accident|accident(al)?ly)\b/i;
+const R12ESTAFF = /\b(admin|administrator|staff|moderator|mod|support( team| agent)?|employee|agent|team member|official)\b/i;
+const R12EVIDOK = ['youtube.com','youtu.be','tiktok.com','instagram.com','facebook.com','fb.watch','snapchat.com','x.com','twitter.com','vimeo.com','reddit.com','google.com','icloud.com','apple.com','dropbox.com','imgur.com','twitch.tv','streamable.com','gfycat.com','giphy.com','tenor.com','threads.net','whatsapp.com','spotify.com'];
+const R12EISYOU = /\b(is (this|that|it) (really )?(you|u)\b[^.!?\n]{0,40}\b(video|vid|clip|photo|pic|picture|footage)|(are|r) (you|u) (in )?(this|the|that) (video|vid|clip|photo|pic|picture)|(video|vid|clip|photo|pic|picture)s? of (you|u)\b[^.!?\n]{0,40}\b(going around|everyone|shared|sharing|posted|leaked|viral|online|everywhere))\b|\b(eres tu|es usted|e voce|eh voce|c'est (toi|vous)|bist du das|sind sie das)\b[^.!?\n]{0,30}\b(video|foto|photo|clip)\b/i;
+const R12ECOPY = /\b(copyright|intellectual property|trademark|community (standards|guidelines)|terms of (service|use)|our polic(y|ies)|content polic(y|ies)) (infringement|violation|violations|complaint|strike|claim|breach)s?\b|\bviolat\w* (our |the )?(community (standards|guidelines)|copyright|terms( of (service|use))?|polic(y|ies))\b|\b(reported|flagged) for (copyright|impersonation|infringement|violating)\b/i;
+const R12EGONE = /\b(deleted|disabled|removed|suspended|terminated|banned|unpublished|deactivated|restricted|taken down|shut down|closed)\b/i;
+const R12EAPPEAL = /\b(appeal|dispute|verify|confirm|review|submit|form|mistake|error|counter[- ]?notice)\b/i;
+const R12ESOCOK = ['facebook.com','fb.com','meta.com','instagram.com','youtube.com','google.com','tiktok.com','x.com','twitter.com','threads.net','whatsapp.com','snapchat.com','linkedin.com','pinterest.com','reddit.com','twitch.tv','discord.com','help.instagram.com','facebookmail.com','metastatus.com'];
+const R12EWARN = /\b(iocs?|indicators? of compromise|threat intel\w*|defang\w*|block ?list\w*|deny ?list\w*|sinkhol\w*)\b|\b(phishing|malicious|malware|scam|fraudulent|spoofed)[\s-](links?|urls?|domains?|sites?|websites?|addresses|campaigns?|emails?|pages?|senders?)\b|\bphishing-?(domain|link|seite|mail)\w*/i;
+const R12EHXXP = /\bhxxps?(?::\/\/|\[:\]\/\/|\[:\/\/\]|\[:\/\/)/gi;
+const R12EDEF = /(?<![@\w.\[(])[a-z0-9][a-z0-9-]{0,62}(?:(?:\[\.\]|\(\.\)|\{\.\}|\[dot\]|\(dot\)|\{dot\}| \[dot\] | \(dot\) |\.)[a-z0-9-]{1,63}){0,4}(?:\[\.\]|\(\.\)|\{\.\}|\[dot\]|\(dot\)|\{dot\}| \[dot\] | \(dot\) )[a-z]{2,12}\b/gi;
+const R12EWRAP = /\bhttps?:\/\/(?:www\.)?(?:google\.[a-z.]{2,6}\/url\?(?:[^\s"'<>]*?&)?(?:q|url)=|l\.facebook\.com\/l\.php\?u=|l\.instagram\.com\/\?u=|(?:www\.)?youtube\.com\/redirect\?(?:[^\s"'<>]*?&)?q=|(?:www\.)?bing\.com\/ck\/a\?(?:[^\s"'<>]*?&)?u=|t\.umblr\.com\/redirect\?z=|out\.reddit\.com\/[^\s?]*\?url=|(?:www\.)?linkedin\.com\/redir\/redirect\?url=|slack-redir\.net\/link\?url=|href\.li\/\?)(?=https?(?::|%3a))/gi;
+const R12EBIDI = /([A-Za-z0-9._\/-])[‪-‮⁦-⁩](\S+)/g;
+const R12EEXE = /\.(exe|scr|bat|cmd|com|js|jse|vbs|vbe|msi|jar|lnk|hta|ps1|apk|iso|wsf|pif|cpl)\b|^(exe|rcs|tab|dmc|moc|sj|sbv|ism|raj|knl|ath|1sp|kpa|osi|fsw|fip|lpc)\./i;
+const R12EMACRO = /\benabl(e|ing) (the )?(editing|content|macros?|active ?content)\b/i;
+const R12EMACROTO = /\bto (view|see|read|open|access|display|unlock|decrypt|load|show|reveal|preview)\b/i;
+const R12EFILE = /\b(attach\w*|document|file|invoice|doc|docx|xls|xlsx|xlsm|docm|word|excel|pdf|statement|remittance|spreadsheet|protected view)\b/i;
+const R12EACCT = /\b(sign[- ]?in|log[- ]?in|login|password|verify|verification|confirm (your|the)|account|mailbox|storage|quota|payment|billing|invoice|wallet|unlock|suspend\w*|restore|reactivat\w*|security|refund|claim|delivery|package|parcel|seed phrase|recovery phrase|contrasena|senha|mot de passe|passwort|anmelden|iniciar sesion|cuenta|compte|konto|conta|tai khoan|mat khau|dang nhap)\b/gi;
+const R12EWORK = /\b(sign|log) ?in (with|using) your (work|company|corporate|office|microsoft|outlook|office ?365|m365|school|business|employee|staff|organization(al)?|email|e-mail|network|domain|sso|okta|google workspace)( 365)? (account|email|e-mail|credentials|login|password|id|username|address)\b/i;
+const R12EGAP = '(?:[^.!?\\n]|(?<=\\d)[.,](?=\\d)|(?<=\\b[A-Z])\\.(?= ))';
+const R12EPEND = new RegExp('\\b(zelle|venmo|cash ?app|paypal|wire|transfer|payment|transaction|charge|withdrawal|purchase|order|debit)\\b' + R12EGAP + '{0,60}\\b(is |was |has been |are )?(pending|scheduled|processing|being processed|initiated|on hold|awaiting|queued|about to be (sent|processed))\\b|\\b(pago|transferencia|cargo|retiro|compra)\\b' + R12EGAP + '{0,60}\\b(pendiente|programad[oa]|en proceso|procesando)\\b', 'i');
+const R12ENOTYOU = /\b(if (you|this) (did ?n'?t|did not|do not|don'?t|wasn'?t|was not|were not|weren'?t|have not|haven'?t)\b[^.!?\n]{0,30}\b(request|authori[sz]e|make|initiate|send|recogni[sz]e|you|approve)|not you\?|wasn'?t you|unauthori[sz]ed)|\bsi (usted )?no (lo |la )?(autorizo|reconoce|realizo|solicito|hizo|fue usted)/i;
+const R12ECALLTO = /\b(call|text|contact|dial|reach|llame|llamenos|comuniquese)( (us|our [a-z]+( team| department)?|nosotros))?( now| immediately| right away| asap| today| ahora| inmediatamente| de inmediato)?( at| on| al)? (\+?1[ -.]?)?\(?\d{3}\)?[ -.]?\d{3}[ -.]?\d{4}\b/i;
+const R12ECANCEL = /\b(cancel\w*|stop|reverse|block|dispute|decline|anular|detener|bloquear)\b/i;
+const R12EPHONE = /(\+?1[ -.]?)?\(?\b\d{3}\)?[ -.]\d{3}[ -.]\d{4}\b|\b1[ -]?8\d\d[ -]?\d{3}[ -]?\d{4}\b/;
+const R12EOFF = /\b(pay|send|zelle|venmo|cash ?app|wire|paypal|transfer)\b[^.!?\n]{0,20}\b(me |us )?directly\b|\b(outside|off|instead of (going )?(through|on|via|using)|rather than (through|on|via)|not (through|on|via)|bypass) (of )?(the )?(app|site|website|platform|airbnb|vrbo|booking(\.com)?|marketplace|listing( site)?|ebay|stubhub|ticketmaster|seatgeek|facebook)\b/i;
+const R12EFEES = /\b(avoid|skip|save( you| us)?( on)?|no|without( the)?|cut out( the)?|dodge|get around) (the |their |big |high |any |those |extra )?(\w+ )?(service |booking |platform |listing |site |app |middleman |processing )?(fees?|commissions?|charges?|cut)\b|\b(the |their )?(site|app|platform|listing site|listing|airbnb|vrbo|stubhub)\b[^.!?\n]{0,20}\b(charges?|takes?) (big |high |huge |a lot of |crazy |extra )?(fees?|commissions?|a cut)\b/i;
+const R12ESALE = /\b(listing|booking|rental|reservation|stay|condo|house|cabin|cottage|villa|apartment|week|weekend|nights?|tickets?|deposit|seats?|item|price)\b/i;
+const R12EP2PAPP = /\b(zelle|cash ?app|venmo|wire transfer|wire|western union|moneygram|paypal friends|friends (and|&) family|gcash|pix|bizum|interac|apple cash|chime)\b/i;
+const R12ETICKET = /\b(tickets?|seats?|face value|floor seats|front row|concert|show|game passes?)\b/i;
+const R12EFIRST = /\b(after|once) (i (get|receive|see)|you (pay|send)|(the )?payment)\b|\b(before|then) i (send|ship|transfer|mail|deliver)\b|\btransfer (them|the tickets) (to you )?(right )?(after|once)\b/i;
+const R12EONLYP = /\b(must|need to|needs to|has to|have to|can only|will only|should only|may only|is only|are only|only) be (paid|sent|made|submitted|remitted)\b[^.!?\n]{0,60}\b(zelle|cash ?app|venmo|apple cash|gift ?cards?|bitcoin|crypto\w*|western union|moneygram)\b/i;
+const R12ENOMORE = /\b(checks?|cheques?|cards?|credit cards?|debit cards?|cash|other (payment )?methods?|the (portal|website))\b[^.!?\n]{0,20}\b(will )?(no longer|not) (be )?accept(ed|ing)?\b|\b(no longer|not|won'?t|will not) accept(ing|ed)? (checks?|cheques?|cards?|credit cards?|cash)\b/i;
+const R12EDUE = /\b(collections?|late (fee|fees|charge|penalty)|penalt(y|ies)|this week|today|tonight|by (friday|monday|tuesday|wednesday|thursday|saturday|sunday|tomorrow|the end of)|within \d+|immediately|suspended|cut off|fined?)\b/i;
+const R12EBANK = /\b(our|my|the|vendor'?s?|company'?s?|supplier'?s?|their)( company| firm| business)? (bank(ing)?|payment|remittance|wire|ach|account) (details|info\w*|instructions|account( details| number)?)( (have|has))? (changed|been (changed|updated|moved))\b|\b(please )?(use|send (it |payment |payments |the payment )?to|pay (it |this |the invoice )?(in)?to|remit to) (the|our|my) new (bank )?account\b/gi;
+const R12EHYPO = /\b(if|when|once|until|till|unless|in case|wish)\s+(i|we|someone|somebody|they|he|she)(\s+(ever|actually|really|finally|just|could|can|would|did))?\s+(win|won|hit|hits|wins)\b[^.!?\n]{0,25}$|\b(i|we)\s+(just\s+|finally\s+|actually\s+)?(won|win|hit)\b[^.!?\n]{0,25}$/i;
+function r12eSigns(c){
+ const {text, ft, L, fired, add, brands} = c, has = id => fired.some(f => f.id === id);
+ const all = (re, s) => { const o = []; const r = new RegExp(re.source, re.flags.includes('g') ? re.flags : re.flags + 'g'); let m; while ((m = r.exec(s))) { if (!m[0].length) { r.lastIndex++; continue; } o.push(m); } return o; };
+ const negd = (s, i) => R12CNEG.test(s.slice(Math.max(0, i - 40), i));
+ const raise = (id, w, spans) => { const t = fired.find(f => f.id === id); if (t) { if (t.w < w) t.w = w; t.spans.push(...spans); } else { const o = RULES.find(r => r.id === id) || R12C_EN[id] || R11_EN[id]; add(id, w, o.t, o.y, spans); } };
+ const sign = (id, w, spans) => { const t = fired.find(f => f.id === id); if (t) { if (t.w < w) t.w = w; t.spans.push(...spans); } else add(id, w, R12E_EN[id].t, R12E_EN[id].y, spans); };
+ const sp = m => [m.index, m.index + m[0].length];
+ const same = ft.length === text.length;
+ // a pattern on the text, or on the folded copy when the folded copy lines up
+ const find = re => { let o = all(re, text); if (!o.length && same) o = all(re, ft); return o; };
+ const ok = (l, list) => list.includes(l.r) || list.includes(l.h) || list.some(d => l.h.endsWith('.' + d));
+ // ---- a new phone, and a payment app used as a verb with an amount ("cashapp me 60"): the payment-app sign (on its own,
+ // an ordinary request to be paid back by a payment app stays as it was)
+ if (has('newnum') && !has('p2p')) { const v = all(R12EP2PVERB, text); if (v.length) add('p2p', 2, RULES.find(r => r.id === 'p2p').t, RULES.find(r => r.id === 'p2p').y, v.map(sp)); }
+ // ---- gamescam: free game money or items, "I reported your account by mistake", a trade that needs your login or code
+ const game = R12EGAME.test(text) || R12EGCUR.test(text);
+ if (game) {
+  const out = L.filter(l => !ok(l, R12EGAMEOK)), cred = find(R12ECRED).filter(m => !negd(text, m.index)), code = find(R12ECODEX).filter(m => !negd(text, m.index));
+  const cur = find(R12EGCUR), free = cur.length ? find(R12EFREE) : [];
+  // free currency or items, next to a free/giveaway word, with an outside link or a login ask
+  const near = cur.filter(a => free.some(b => Math.abs(b.index - a.index) <= 60));
+  if (near.length && (out.length || cred.length)) sign('gamescam', cred.length ? 4 : 3, near.map(sp).concat(out.map(l => [l.i, l.e]), cred.map(sp)));
+  // the "I reported you by mistake" story that sends you to a fake admin
+  const rep = find(R12EREPORT);
+  if (rep.length && /\b(your|ur|ya) (account|acc|profile|steam|discord|roblox|epic|xbox|psn|game)\b/i.test(text)) sign('gamescam', R12ESTAFF.test(text) ? 4 : 3, rep.map(sp));
+  // a trade or "help" that needs your login, or the code you were texted
+  if (cred.length || code.length) sign('gamescam', 4, cred.concat(code).map(sp));
+ } else {
+  // outside games: someone asks for your login or password (not "never share your password")
+  const cred = find(R12ECRED).filter(m => !negd(text, m.index) && !/\b(reset|change|update|forgot|create|choose|pick|set)\b/i.test(text.slice(Math.max(0, m.index - 20), m.index)));
+  if (cred.length && (R12ECODEX.test(text) || /\b(trade|swap|transfer|check (your|ur) (account|inventory)|for you)\b/i.test(text))) raise('secret', 3, cred.map(sp));
+ }
+ // ---- linkhide: a link written so filters don't see it (hxxp, [.], (dot)), wrapped in another site's link, or a file
+ // name turned around with a hidden right-to-left mark. Not in a security warning that lists bad links on purpose.
+ const warn = R12EWARN.test(text);
+ if (!warn) {
+  const hx = all(R12EHXXP, text);
+  if (hx.length) sign('linkhide', 3, hx.map(m => { const e = text.slice(m.index).search(/\s|$/); return [m.index, m.index + (e < 0 ? text.length - m.index : e)]; }));
+  const df = all(R12EDEF, text).filter(m => /\[|\(|\{/.test(m[0]) && !/\[(at)\]|\((at)\)|\{at\}/i.test(text.slice(Math.max(0, m.index - 30), m.index + m[0].length + 30)));
+  if (df.length) sign('linkhide', 2, df.map(sp));
+ }
+ const wr = all(R12EWRAP, text);
+ if (wr.length) {
+  const bad = wr.filter(m => { const rest = text.slice(m.index + m[0].length).split(/[\s"'<>]/)[0]; let u = rest; try { u = decodeURIComponent(rest); } catch (e) {} const il = links(u.split('&')[0])[0]; return il && !ok(il, ['google.com', 'wikipedia.org', 'youtube.com']) && (R12CRISKY(il) || brandLook(il.h, il.r)); });
+  sign('linkhide', bad.length ? 2 : 1, wr.map(m => [m.index, m.index + m[0].length]));
+ }
+ for (const m of all(R12EBIDI, text)) { const tok = m[2].replace(/[‪-‮⁦-⁩]/g, ''); sign('linkhide', R12EEXE.test(tok) || R12EEXE.test(m[0]) ? 4 : 3, [[m.index, m.index + m[0].length]]); }
+ // ---- freehost: a free web page anyone can make (github.io, web.app, pages.dev ...) in a message about an account,
+ // sign-in or payment; more when the message names a company that isn't the platform
+ const fh = L.filter(l => ok(l, R12EFREEHOST) && !brandLook(l.h, l.r));
+ if (fh.length) {
+  const words = new Set((text.match(R12EACCT) || []).map(w => w.toLowerCase()));
+  const named = brands.filter(b => !R12EFHOWN.test(b.replace(/\W/g, '')) && !fh.some(l => l.h.split('.').some(p => p === b.toLowerCase().replace(/\W/g, ''))));
+  if (words.size && (named.length || words.size >= 2)) sign('freehost', named.length ? 3 : 2, fh.map(l => [l.i, l.e]));
+  else if (words.size) sign('freehost', 1, fh.map(l => [l.i, l.e]));
+ }
+ // ---- macro: "enable editing / enable content" to see a file
+ const mc = find(R12EMACRO).filter(m => !negd(text, m.index));
+ if (mc.length && R12EFILE.test(text)) {
+  const strong = mc.some(m => /macro|active/i.test(m[0]) || R12EMACROTO.test(text.slice(Math.max(0, m.index - 60), m.index + m[0].length + 40)));
+  if (strong) sign('macro', 3, mc.map(sp));
+ }
+ // ---- a message asking whether you are the one in a video or photo, with a link that is not a known video or photo site
+ const iy = find(R12EISYOU);
+ if (iy.length) { const bad = L.filter(l => !ok(l, R12EVIDOK)); if (bad.length) raise('filelure', 3, iy.map(sp).concat(bad.map(l => [l.i, l.e]))); }
+ // ---- an account "reported" for copyright or a policy breach, to be deleted, with an appeal link off the real site
+ const cp = find(R12ECOPY);
+ if (cp.length && R12EGONE.test(text) && R12EAPPEAL.test(text)) { const bad = L.filter(l => !ok(l, R12ESOCOK)); if (bad.length) raise('threat', 3, cp.map(sp).concat(bad.map(l => [l.i, l.e]))); }
+ // ---- a request to log in with a work or company account through a link
+ const wk = find(R12EWORK).filter(m => !negd(text, m.index));
+ if (wk.length && L.length && !L.every(l => BRANDS.some(b => b[3].includes(l.r)))) raise('verify', 2, wk.map(sp));
+ // ---- a pending payment to cancel by calling the number in the message (not the card's own printed number)
+ if (R12EPEND.test(text) && R12ECANCEL.test(text) && !R12CCARD.test(text)) {
+  const nt = find(R12ENOTYOU), ca = find(R12ECALLTO);
+  if (nt.length && ca.length) raise('notmine', 3, nt.map(sp).concat(ca.map(sp)));
+ }
+ // ---- a seller or host who wants to be paid by a payment app outside the site, to "skip the fees"
+ if (R12EP2PAPP.test(text)) {
+  const of = find(R12EOFF), fe = find(R12EFEES);
+  if (of.length && (fe.length || R12ESALE.test(text)) && !/\b(i('ll| will| just| already|'ve)?|we('ll| will)?) (pay|paid|send (you )?(the )?(money|payment|\$))\b/i.test(text)) raise('sellerpay', 3, of.concat(fe).map(sp));
+ }
+ // ---- dues or a bill that "must be paid by Zelle" from now on, with cards or checks no longer taken
+ const op = find(R12EONLYP).filter(m => !negd(text, m.index));
+ if (op.length) { const nm = find(R12ENOMORE); raise('onlypay', nm.length || R12EDUE.test(text) ? 3 : 2, op.concat(nm).map(sp)); }
+ // ---- a company's bank details changed (also inside a quoted reply), about an invoice or payment
+ const bk = all(R12EBANK, text).filter(m => !negd(text, m.index));
+ if (bk.length && R12CBANK.en[2].test(text)) raise('bankchange', 3, bk.map(sp));
+}
+// weights that depend on context (after r12c's)
+function r12eWeights(c){
+ const {text, ft, fired} = c, f = id => fired.find(x => x.id === id);
+ // telling you to phone the number printed on your own card is the safe advice: with no number in the message, not the
+ // call sign, and the "wasn't you?" line counts 1
+ if (R12CCARD.test(text) && !R12EPHONE.test(text)) { const k = f('call'); if (k) k.w = 0; const n = f('notmine'); if (n && n.w > 1) n.w = 1; }
+ // a prize that is only the writer's own daydream about winning (no one says you won)
+ const p = f('prize');
+ if (p && p.spans.every(([a, b]) => R12EHYPO.test(text.slice(Math.max(0, a - 40), a)) || R12EHYPO.test(text.slice(Math.max(0, a - 40), b)))) p.w = 0;
+ // a payment-app-only sale of tickets, or one that has you pay first
+ const o = f('onlypay');
+ if (o && o.w < 3 && R12EP2PAPP.test(text) && (R12ETICKET.test(text) || R12EFIRST.test(text))) o.w = 3;
+}
+// the second reading (r12c's cleaned copy) reads a disguised link as the link it stands for: hxxp as http, [.] and (dot)
+// as dots, a link wrapped in another site's redirect as the link inside (its %-coded characters decoded), and right-to-left
+// marks inside a word left out. Not hxxp and [.] in a security warning that lists bad links on purpose.
+function r12eFang(s){
+ const l = [];
+ const all = (re, f) => { const r = new RegExp(re.source, re.flags.includes('g') ? re.flags : re.flags + 'g'); let m; while ((m = r.exec(s))) { if (!m[0].length) { r.lastIndex++; continue; } f(m); } };
+ if (!R12EWARN.test(s)) {
+  all(R12EHXXP, m => { l.push([m.index, m.index + 4, m[0].slice(0, 4).replace(/x/gi, 't')]); const c = m[0].slice(m[0].toLowerCase().indexOf('p') + 1).replace(/^s/i, ''); if (c !== '://') l.push([m.index + m[0].length - c.length, m.index + m[0].length, '://']); });
+  all(R12EDEF, m => { if (!/\[|\(|\{/.test(m[0]) || /\[(at)\]|\((at)\)|\{at\}/i.test(s.slice(Math.max(0, m.index - 30), m.index + m[0].length + 30))) return;
+   const d = / ?(\[\.\]|\(\.\)|\{\.\}|\[dot\]|\(dot\)|\{dot\}) ?/gi; let x; while ((x = d.exec(m[0]))) l.push([m.index + x.index, m.index + x.index + x[0].length, '.']); });
+ }
+ all(R12EWRAP, m => { const a = m.index + m[0].length, tok = s.slice(a).split(/[\s"'<>&]/)[0]; l.push([m.index, a, '']);
+  if (/%[0-9a-f]{2}/i.test(tok)) { let u = tok; try { u = decodeURIComponent(tok); } catch (e) {} if (u !== tok) l.push([a, a + tok.length, u]); } });
+ all(/[‪-‮⁦-⁩]/g, m => { if (/[A-Za-z0-9._\/-]/.test(s[m.index - 1] || '')) l.push([m.index, m.index + 1, '']); });
+ l.sort((x, y) => x[0] - y[0]); const o = []; let at = -1; for (const e of l) if (e[0] >= at) { o.push(e); at = e[1]; }
+ return o;
+}
+// ---- end r12e ----
 const TR = {es:ES, vi:VI, zh:ZH, tl:TL, ko:KO, pt:PT, ru:RU, ar:AR, ht:HT, hi:HI, fr:FR, ...(R12D ? {de:DE, ja:JA} : {})};
 for (const lg of Object.keys(TR)) TR[lg].story = STORY_T[lg];
 for (const lg of Object.keys(TR)) Object.assign(TR[lg], SHOP_TR[lg]); // r9a
@@ -4272,6 +4568,7 @@ for (const lg of Object.keys(TR)) TR[lg].kintrouble = KIN_TR[lg]; // r10a
 if (R11A) for (const lg of Object.keys(TR)) Object.assign(TR[lg], R11_TR[lg]); // r11a
 if (R12A) for (const lg of Object.keys(TR)) Object.assign(TR[lg], R12_TR[lg]); // r12a
 if (R12C) for (const lg of Object.keys(TR)) Object.assign(TR[lg], R12C_TR[lg]); // r12c
+if (R12E) for (const lg of Object.keys(TR)) Object.assign(TR[lg], R12E_TR[lg]); // r12e
 function check(text,lang){
  // Phones type curly quotes (’ “ ”) and no-break spaces; match them like plain ones. Same length, so highlights still line up.
  const NQ=t=>t.replace(/[\u2018\u2019\u201B\u02BC\u2032]/g,"'").replace(/[\u201C\u201D\u201E\u2033]/g,'"').replace(/[\u00A0\u202F]/g,' ');
@@ -4369,6 +4666,7 @@ function check(text,lang){
  // r12c: signs made of several parts (codes read back, refunds with remote access, recovery services, changed bank accounts,
  // shared-file lures, bills to pay through a risky link, trading pitches, hidden email links)
  if(R12C)r12cSigns({text,ft,L,fired,add,anchors:anch,x:xon,on:['en','es'].concat(xon.pt?['pt']:[],xon.fr?['fr']:[]),src:lg=>lg==='en'?text:ft});
+ if(R12E)r12eSigns({text,ft,L,fired,add,brands:brandsInText.map(b=>b[0])}); // r12e: the new signs and signs made of several parts
  // weights that depend on context
  // r12a: an everyday job phrase on its own counts 1; "payment only in" crypto or gift cards counts 3
  if(R12A){const j=fired.find(f=>f.id==='job');if(j&&j.w===3&&r12plainJob(j,text,ft,L,fired))j.w=1;
@@ -4403,6 +4701,7 @@ function check(text,lang){
  if(R12A){const p=fired.find(f=>f.id==='p2p');if(p&&p.w===2&&!fired.some(g=>g!==p&&g.w>=2)){const src=lg=>lg==='en'?text:lg==='vi'?vf.s:lg==='zh'?zt:lg==='ko'?kf.s:ft;
   if(['en','es'].concat(Object.keys(xon)).some(lg=>R12PAID[lg]&&R12PAID[lg](src(lg))))p.w=1;}}
  if(R12C)r12cWeights({text,ft,fired}); // r12c
+ if(R12E)r12eWeights({text,ft,fired}); // r12e: the card's own number, "if I win", payment-app-only tickets
  const sig=fired.filter(f=>f.w>0||f.note).sort((a,b)=>b.w-a.w);
  const score=sig.reduce((a,f)=>a+f.w,0);
  const max=sig.length?sig[0].w:0;

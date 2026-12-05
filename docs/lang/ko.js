@@ -1,5 +1,5 @@
 // Is this a scam? phone app: the page text in ko. Made by apps/build-apps.js from page.html; do not edit.
-SCLANG("ko","5e4eb30027",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,XL,ES_HTML,ARI){
+SCLANG("ko","340bf18f0c",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,XL,ES_HTML,ARI){
 XL.ko={
 EX:[
  ['통행료 문자',"Massachusetts EZDriveMA: 고객님 차량에 미납 통행료 $6.99가 있습니다. 연체료 $50를 피하려면 12시간 이내에 결제하세요: https://ezdrivema-tolls.top/pay"],
@@ -204,7 +204,7 @@ R12BT.ko={offer:'글자가 작거나 버튼이 너무 많나요? 간단 모드�
 ]};
 },
 // the engine's sign texts in this language
-function(AI,AN,AR,Cap,DE,DEN,ES,FR,FRN,HI,HIN,HN,HT,JA,JAN,KIN_TR,KN,KO,PN,PT,R11_TR,R12C_TR,R12D,R12_TR,RN,RU,SHOP_TR,ST,STORY_T,TL,TN,VI,VN,ZH,ZN,aN,deN,deP,nom,place){
+function(AI,AN,AR,Cap,DE,DEN,ES,FR,FRN,HI,HIN,HN,HT,JA,JAN,KIN_TR,KN,KO,PN,PT,R11_TR,R12C_TR,R12D,R12E_TR,R12_TR,RN,RU,SHOP_TR,ST,STORY_T,TL,TN,VI,VN,ZH,ZN,aN,deN,deP,nom,place){
 Object.assign(KO, {
  safeacct:{t:'돈을 “안전한 계좌”로 옮기라고 합니다',y:'진짜 은행, 정부 기관, 경찰은 돈을 보호해 준다며 옮기라고 하지 않습니다. 이것은 언제나 사기입니다.'},
  ticket:{t:'교통 위반 벌금이나 차량국(DMV) 과태료가 밀렸다고 합니다',y:'FTC는 밀린 벌금, DMV 과태료, 면허 정지에 관한 문자가 사기라고 경고합니다. 법원과 DMV는 문자 속 링크로 돈을 내라고 하지 않습니다. 이미 알고 있는 번호로 거주하는 주의 DMV나 법원에 직접 확인하세요.'},
@@ -321,4 +321,10 @@ ST.ko = {
   secret:{t:'가족에게 비밀로 하라고 함',y:'가족이나 은행이 사기를 알아챌 것 같으니 말하지 말라고 합니다.'}
  };
 STORY_T.ko = {t:'이 대화는 연애 사기나 투자 사기의 단계를 따라갑니다',y:'이런 사기는 몇 주에 걸쳐 진행됩니다. 찾은 단계는 “이 대화가 흘러가는 모습”에 나와 있습니다.'};
+R12E_TR.ko = {
+  gamescam: {t:'게임 계정을 훔치는 흔한 수법입니다', y:'무료 로벅스, V-Bucks, 니트로, 스킨, “실수로 네 계정을 신고했어, 이 관리자에게 메시지 보내”, 그리고 비밀번호나 문자로 받은 인증번호가 필요한 거래는 모두 게임 계정을 빼앗는 수법입니다. 게임은 외부 링크로 아이템을 나눠 주지 않고, 진짜 직원은 비밀번호를 묻거나 디스코드로 연락하지 않습니다. 로그인 정보나 인증번호를 알려 주지 말고, 부모님이나 믿을 수 있는 사람에게 먼저 물어보세요.'},
+  linkhide: {t:'링크나 파일 이름이 위장되어 있습니다', y:'링크를 “hxxp”로 쓰거나 [.], (dot)을 넣는 것, 다른 사이트의 링크 안에 숨기는 것, 보이지 않는 문자로 파일 이름을 뒤집어 .exe 프로그램을 .pdf처럼 보이게 하는 것은 필터를 피하고 진짜 목적지를 숨기는 수법입니다. 열지 마세요. 그 사이트가 필요하면 주소를 직접 입력하세요.'},
+  freehost: {t:'누구나 만들 수 있는 무료 웹페이지 링크입니다', y:'github.io, web.app, pages.dev, netlify.app 등으로 끝나는 주소는 누구나 몇 분 만에 만들 수 있는 무료 페이지입니다. 진짜 은행, 이메일 서비스, 회사는 그런 곳에서 로그인하거나 결제하라고 하지 않습니다. 회사의 공식 앱을 쓰거나 웹사이트 주소를 직접 입력하세요.'},
+  macro: {t:'파일에서 “편집 사용”이나 “콘텐츠 사용”을 누르라고 합니다', y:'Word나 Excel의 이 버튼을 누르면 파일 속 숨은 코드가 실행되어 악성 프로그램을 설치하거나 비밀번호를 훔칠 수 있습니다. 진짜 청구서나 문서는 누르지 않아도 읽을 수 있습니다. 누르지 말고, 다른 방법으로 보낸 사람에게 확인하세요.'}
+ };
 });
