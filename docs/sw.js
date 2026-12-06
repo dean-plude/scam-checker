@@ -1,5 +1,5 @@
 // Offline support. Caches only this app's own files; checked messages are never stored or sent.
-const CACHE='scamcheck-f6a258a9a6';
+const CACHE='scamcheck-f1ec43dc35';
 const FILES=['./','./index.html','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png','./icons/maskable-512.png','./icons/apple-touch-icon.png'];
 // r10c: the page text for each language but English is in lang/<code>.js. Each is kept here the first time it is used
 // (only a file made for this version: it names the version), and then comes from here, also without internet.
@@ -10,9 +10,9 @@ const FILES=['./','./index.html','./manifest.webmanifest','./icons/icon-192.png'
 // checked fully only once that language's file is in. So the service worker now keeps every language's file when it
 // installs (best effort: one it can't get now is fetched, and kept, the first time it's needed), and the app works
 // without internet in every language once installed.
-const LANGFILE=/\/lang\/([a-z]{2})\.js$/,TAG='"f6a258a9a6"',LANGS=["es","vi","zh","tl","ko","pt","ru","ar","ht","hi","fr","de","ja","id"];
+const LANGFILE=/\/lang\/([a-z]{2})\.js$/,TAG='"f1ec43dc35"',LANGS=["es","vi","zh","tl","ko","pt","ru","ar","ht","hi","fr","de","ja","id","it"];
 function keepLangs(c){
-  return Promise.all(LANGS.map(code=>{const u=new URL('./lang/'+code+'.js?v=f6a258a9a6',location.href).href;
+  return Promise.all(LANGS.map(code=>{const u=new URL('./lang/'+code+'.js?v=f1ec43dc35',location.href).href;
       return fetch(u).then(res=>res.ok?res.clone().text().then(t=>t.indexOf(TAG)>=0?c.put(u,res):0):0).catch(()=>{})}))
   .catch(()=>{});
 }

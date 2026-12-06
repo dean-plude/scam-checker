@@ -1,5 +1,5 @@
 // Is this a scam? phone app: the page text in ar. Made by apps/build-apps.js from page.html; do not edit.
-SCLANG("ar","f6a258a9a6",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,XL,ES_HTML,ARI){
+SCLANG("ar","f1ec43dc35",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,XL,ES_HTML,ARI){
 XL.ar={
 EX:[
  ["رسالة رسوم الطريق","EZDriveMA: لديك رسوم طريق غير مدفوعة بقيمة $6.99 على سيارتك. لتجنب غرامة تأخير قدرها $50، ادفع خلال 12 ساعة: https://ezdrivema-tolls.top/pay"],
@@ -235,7 +235,7 @@ R13GT.ar={h:'الاحتيال في الألعاب: دليل قصير للأطف�
  ['ماذا تفعل','توقف وأخبر أحد والديك أو شخصًا بالغًا تثق به. احظر اللاعب وأبلغ عنه داخل اللعبة. إذا شاركت كلمة المرور، غيّرها وفعّل تسجيل الدخول بخطوتين.']]};
 },
 // the engine's sign texts in this language
-function(AI,AN,AR,Cap,DE,DEN,ES,FR,FRN,HI,HIN,HN,HT,ID,IDN,JA,JAN,KIN_TR,KN,KO,PN,PT,R11_TR,R12C_TR,R12D,R12E_TR,R12_TR,R13B_TR,R14ON,RN,RU,SHOP_TR,ST,STORY_T,TL,TN,VI,VN,ZH,ZN,aN,deN,deP,nom,place){
+function(AI,AN,AR,Cap,DE,DEN,ES,FR,FRN,HI,HIN,HN,HT,ID,IDN,IT,ITN,JA,JAN,KIN_TR,KN,KO,PN,PT,R11_TR,R12C_TR,R12D,R12E_TR,R12_TR,R13B_TR,R14ON,R15ON,RN,RU,SHOP_TR,ST,STORY_T,TL,TN,VI,VN,ZH,ZN,aN,deN,deP,nom,place){
 Object.assign(AR, {
  safeacct:{t:'يطلب منك نقل أموالك إلى حساب «آمن»',y:'لا يوجد بنك حقيقي أو جهة حكومية أو شرطي يطلب منك نقل أموالك لحمايتها. هذا احتيال دائماً.'},
  ticket:{t:'يقول إن عليك مخالفة مرورية أو غرامة من DMV',y:'تحذّر هيئة التجارة الفيدرالية (FTC) من أن الرسائل عن مخالفات متأخرة أو غرامات DMV أو سحب رخصة القيادة احتيال. المحاكم وDMV لا تطلب الدفع عبر رابط في رسالة. تحقق من DMV أو محكمة ولايتك برقم تعرفه أنت.'},

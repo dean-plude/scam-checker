@@ -1,5 +1,5 @@
 // Is this a scam? phone app: the page text in ja. Made by apps/build-apps.js from page.html; do not edit.
-SCLANG("ja","f6a258a9a6",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,XL,ES_HTML,ARI){
+SCLANG("ja","f1ec43dc35",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,XL,ES_HTML,ARI){
 XL.ja={
 EX:[
  ["通行料金のSMS","EZDriveMA：お客様の車両に未払いの通行料金6.99ドルがあります。延滞料50ドルを避けるため、12時間以内にお支払いください：https://ezdrivema-tolls.top/pay"],
@@ -233,7 +233,7 @@ R13GT.ja={h:'ゲームの詐欺：子どもと保護者のための短いガイ�
  ['どうすればいい？','いったん止まって、保護者や信頼できる大人に話しましょう。ゲームの中でそのプレイヤーをブロックして通報しましょう。パスワードを教えてしまったら、すぐに変えて、2段階認証をオンにしましょう。']]};
 },
 // the engine's sign texts in this language
-function(AI,AN,AR,Cap,DE,DEN,ES,FR,FRN,HI,HIN,HN,HT,ID,IDN,JA,JAN,KIN_TR,KN,KO,PN,PT,R11_TR,R12C_TR,R12D,R12E_TR,R12_TR,R13B_TR,R14ON,RN,RU,SHOP_TR,ST,STORY_T,TL,TN,VI,VN,ZH,ZN,aN,deN,deP,nom,place){
+function(AI,AN,AR,Cap,DE,DEN,ES,FR,FRN,HI,HIN,HN,HT,ID,IDN,IT,ITN,JA,JAN,KIN_TR,KN,KO,PN,PT,R11_TR,R12C_TR,R12D,R12E_TR,R12_TR,R13B_TR,R14ON,R15ON,RN,RU,SHOP_TR,ST,STORY_T,TL,TN,VI,VN,ZH,ZN,aN,deN,deP,nom,place){
 Object.assign(JA, {
  safeacct:{t:'お金を「安全な」口座に移すように言っています',y:'本物の銀行、役所、警察が、お金を守るために移すことや取りに来ることはありません。これは必ず詐欺です。'},
  ticket:{t:'交通違反の反則金や罰金が未払いだと言っています',y:'FTCは、未払いの違反金や免許停止についてのSMSは詐欺だと注意しています。裁判所や役所はSMSのリンクで支払いを求めません。知っている番号で、自分で役所に確かめてください。'},

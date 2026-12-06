@@ -1,5 +1,5 @@
 // Is this a scam? phone app: the page text in ru. Made by apps/build-apps.js from page.html; do not edit.
-SCLANG("ru","f6a258a9a6",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,XL,ES_HTML,ARI){
+SCLANG("ru","f1ec43dc35",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,XL,ES_HTML,ARI){
 XL.ru={
 EX:[
  ["Сообщение о платной дороге","EZDriveMA: за вашим автомобилем числится неоплаченный проезд по платной дороге на $6.99. Чтобы избежать штрафа $50, оплатите в течение 12 часов: https://ezdrivema-tolls.top/pay"],
@@ -233,7 +233,7 @@ R13GT.ru={h:'Мошенничество в играх: короткая памя
  ['Что делать','Остановитесь и расскажите родителям или взрослому, которому доверяете. Заблокируйте игрока и пожалуйтесь на него в игре. Если вы сообщили пароль, смените его и включите двухэтапную проверку.']]};
 },
 // the engine's sign texts in this language
-function(AI,AN,AR,Cap,DE,DEN,ES,FR,FRN,HI,HIN,HN,HT,ID,IDN,JA,JAN,KIN_TR,KN,KO,PN,PT,R11_TR,R12C_TR,R12D,R12E_TR,R12_TR,R13B_TR,R14ON,RN,RU,SHOP_TR,ST,STORY_T,TL,TN,VI,VN,ZH,ZN,aN,deN,deP,nom,place){
+function(AI,AN,AR,Cap,DE,DEN,ES,FR,FRN,HI,HIN,HN,HT,ID,IDN,IT,ITN,JA,JAN,KIN_TR,KN,KO,PN,PT,R11_TR,R12C_TR,R12D,R12E_TR,R12_TR,R13B_TR,R14ON,R15ON,RN,RU,SHOP_TR,ST,STORY_T,TL,TN,VI,VN,ZH,ZN,aN,deN,deP,nom,place){
 Object.assign(RU, {
  safeacct:{t:'Просит перевести деньги на «безопасный» счёт',y:'Ни один настоящий банк, госорган или полицейский не просит переводить деньги, чтобы их защитить. Это всегда мошенничество.'},
  ticket:{t:'Говорит, что у вас неоплаченный штраф за нарушение ПДД или штраф DMV',y:'FTC предупреждает, что сообщения о просроченных штрафах, сборах DMV или приостановке водительских прав — это мошенничество. Суды и DMV не требуют оплаты по ссылке в сообщении. Уточните в DMV или суде своего штата по номеру, который вы уже знаете.'},

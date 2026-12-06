@@ -1,5 +1,5 @@
 // Is this a scam? phone app: the page text in fr. Made by apps/build-apps.js from page.html; do not edit.
-SCLANG("fr","f6a258a9a6",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,XL,ES_HTML,ARI){
+SCLANG("fr","f1ec43dc35",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,XL,ES_HTML,ARI){
 XL.fr={
 EX:[
  ["Message de péage","EZDriveMA : vous avez un péage impayé de 6,99 $ pour votre véhicule. Payez dans les 12 heures pour éviter des frais de retard de 50 $ : https://ezdrivema-tolls.top/pay"],
@@ -233,7 +233,7 @@ R13GT.fr={h:'Arnaques dans les jeux vidéo : petit guide pour les enfants et les
  ['Que faire','Arrête-toi et parles-en à un parent ou à un adulte de confiance. Bloque et signale le joueur dans le jeu. Si tu as donné ton mot de passe, change-le et active la connexion en deux étapes.']]};
 },
 // the engine's sign texts in this language
-function(AI,AN,AR,Cap,DE,DEN,ES,FR,FRN,HI,HIN,HN,HT,ID,IDN,JA,JAN,KIN_TR,KN,KO,PN,PT,R11_TR,R12C_TR,R12D,R12E_TR,R12_TR,R13B_TR,R14ON,RN,RU,SHOP_TR,ST,STORY_T,TL,TN,VI,VN,ZH,ZN,aN,deN,deP,nom,place){
+function(AI,AN,AR,Cap,DE,DEN,ES,FR,FRN,HI,HIN,HN,HT,ID,IDN,IT,ITN,JA,JAN,KIN_TR,KN,KO,PN,PT,R11_TR,R12C_TR,R12D,R12E_TR,R12_TR,R13B_TR,R14ON,R15ON,RN,RU,SHOP_TR,ST,STORY_T,TL,TN,VI,VN,ZH,ZN,aN,deN,deP,nom,place){
 Object.assign(FR, {
  safeacct:{t:'Il vous demande de déplacer votre argent vers un compte « sécurisé »',y:'Aucune vraie banque, aucun organisme ni aucun policier ne vous demande de déplacer votre argent pour le protéger. C’est toujours une arnaque.'},
  ticket:{t:'Il dit que vous devez une contravention ou une amende du DMV',y:'La FTC prévient que les textos au sujet de contraventions impayées, d’amendes du DMV ou de permis suspendu sont des arnaques. Les tribunaux et le DMV ne demandent pas de payer par un lien dans un texto. Vérifiez auprès du DMV ou du tribunal de votre État, à un numéro que vous connaissez déjà.'},

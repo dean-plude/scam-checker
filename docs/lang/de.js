@@ -1,5 +1,5 @@
 // Is this a scam? phone app: the page text in de. Made by apps/build-apps.js from page.html; do not edit.
-SCLANG("de","f6a258a9a6",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,XL,ES_HTML,ARI){
+SCLANG("de","f1ec43dc35",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,XL,ES_HTML,ARI){
 XL.de={
 EX:[
  ["Maut-SMS","EZDriveMA: Für Ihr Fahrzeug ist eine Mautgebühr von 6,99 $ offen. Zahlen Sie innerhalb von 12 Stunden, um eine Säumnisgebühr von 50 $ zu vermeiden: https://ezdrivema-tolls.top/pay"],
@@ -233,7 +233,7 @@ R13GT.de={h:'Betrug in Spielen: kurzer Leitfaden für Kinder und Eltern',note:'B
  ['Was du tun kannst','Hör auf und erzähl es deinen Eltern oder einem Erwachsenen, dem du vertraust. Blockiere und melde den Spieler im Spiel. Wenn du ein Passwort weitergegeben hast, ändere es und schalte die Zwei-Schritt-Anmeldung ein.']]};
 },
 // the engine's sign texts in this language
-function(AI,AN,AR,Cap,DE,DEN,ES,FR,FRN,HI,HIN,HN,HT,ID,IDN,JA,JAN,KIN_TR,KN,KO,PN,PT,R11_TR,R12C_TR,R12D,R12E_TR,R12_TR,R13B_TR,R14ON,RN,RU,SHOP_TR,ST,STORY_T,TL,TN,VI,VN,ZH,ZN,aN,deN,deP,nom,place){
+function(AI,AN,AR,Cap,DE,DEN,ES,FR,FRN,HI,HIN,HN,HT,ID,IDN,IT,ITN,JA,JAN,KIN_TR,KN,KO,PN,PT,R11_TR,R12C_TR,R12D,R12E_TR,R12_TR,R13B_TR,R14ON,R15ON,RN,RU,SHOP_TR,ST,STORY_T,TL,TN,VI,VN,ZH,ZN,aN,deN,deP,nom,place){
 Object.assign(DE, {
  safeacct:{t:'Sie sollen Ihr Geld auf ein „sicheres“ Konto bringen',y:'Keine echte Bank, keine Behörde und keine Polizei verlangt, dass Sie Ihr Geld zum Schutz verschieben oder abholen lassen. Das ist immer Betrug.'},
  ticket:{t:'Es heißt, Sie hätten einen Strafzettel oder ein Bußgeld offen',y:'Die FTC warnt: SMS über unbezahlte Strafzettel, Bußgelder oder einen gesperrten Führerschein sind Betrug. Gerichte und Behörden verlangen keine Zahlung über einen Link in einer SMS. Fragen Sie selbst bei der Behörde nach, unter einer Nummer, die Sie schon kennen.'},

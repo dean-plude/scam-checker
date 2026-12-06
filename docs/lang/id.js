@@ -1,5 +1,5 @@
 // Is this a scam? phone app: the page text in id. Made by apps/build-apps.js from page.html; do not edit.
-SCLANG("id","f6a258a9a6",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,XL,ES_HTML,ARI){
+SCLANG("id","f1ec43dc35",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,XL,ES_HTML,ARI){
 XL.id={
 EX:[
  ["SMS tol","EZDriveMA: Ada tagihan tol sebesar $6,99 yang belum dibayar untuk kendaraan Anda. Bayar dalam 12 jam untuk menghindari denda keterlambatan $50: https://ezdrivema-tolls.top/pay"],
@@ -233,7 +233,7 @@ R13GT.id={h:'Penipuan di game: panduan singkat untuk anak dan orang tua',note:'P
  ['Yang bisa kamu lakukan','Berhenti dan ceritakan kepada orang tuamu atau orang dewasa yang kamu percaya. Blokir dan laporkan pemain itu di dalam game. Jika kamu sudah memberikan kata sandi, ganti kata sandinya dan aktifkan masuk dua langkah.']]};
 },
 // the engine's sign texts in this language
-function(AI,AN,AR,Cap,DE,DEN,ES,FR,FRN,HI,HIN,HN,HT,ID,IDN,JA,JAN,KIN_TR,KN,KO,PN,PT,R11_TR,R12C_TR,R12D,R12E_TR,R12_TR,R13B_TR,R14ON,RN,RU,SHOP_TR,ST,STORY_T,TL,TN,VI,VN,ZH,ZN,aN,deN,deP,nom,place){
+function(AI,AN,AR,Cap,DE,DEN,ES,FR,FRN,HI,HIN,HN,HT,ID,IDN,IT,ITN,JA,JAN,KIN_TR,KN,KO,PN,PT,R11_TR,R12C_TR,R12D,R12E_TR,R12_TR,R13B_TR,R14ON,R15ON,RN,RU,SHOP_TR,ST,STORY_T,TL,TN,VI,VN,ZH,ZN,aN,deN,deP,nom,place){
 Object.assign(ID, {
  safeacct:{t:'Anda diminta memindahkan uang ke rekening yang “aman”',y:'Tidak ada bank, instansi pemerintah, atau polisi sungguhan yang meminta Anda memindahkan uang untuk melindunginya, atau menyerahkannya kepada orang yang datang mengambil. Ini selalu penipuan.'},
  ticket:{t:'Pesan ini menyebut Anda punya tilang atau denda yang belum dibayar',y:'SMS tentang tilang, denda, atau SIM yang diblokir adalah modus penipuan yang umum. Pengadilan dan instansi tidak meminta pembayaran lewat link di SMS, dan tidak mengirim surat tilang sebagai file aplikasi. Cek sendiri di situs atau aplikasi resmi, atau telepon nomor yang sudah Anda kenal.'},
