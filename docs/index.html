@@ -265,7 +265,7 @@ textarea::placeholder,input::placeholder{color:var(--soft);opacity:1}
 // will use (saved choice, else the phone's language, picked the same way as the page does) while the rest of the page
 // arrives, and keeps the page's words hidden for at most 1.5 seconds so English doesn't flash first.
 (function(){
- var V='f1ec43dc35',L=window.SCLL={v:V,tag:'"'+V+'"',fn:{},eng:{},pat:{},st:{},el:{},cbs:[],
+ var V='4a72850720',L=window.SCLL={v:V,tag:'"'+V+'"',fn:{},eng:{},pat:{},st:{},el:{},cbs:[],
   url:function(c){return 'lang/'+c+'.js?v='+V},
   load:function(c){
    if(L.st[c]==='wait')return;
@@ -281,8 +281,8 @@ textarea::placeholder,input::placeholder{color:var(--soft);opacity:1}
  // (r14: and its patterns, p: a list, or null for a language whose patterns are in index.html)
  window.SCLANG=function(c,v,f,g,p){if(v===V&&typeof f==='function'&&typeof g==='function'&&(p===null||Array.isArray(p))&&!L.fn[c]){L.fn[c]=f;L.eng[c]=g;L.pat[c]=p}};
  var lang='en';
- const LANGS=['en','es','vi','zh','tl','ko','pt','ru','ar','ht','hi','fr','de','ja','id','it'];
- const navLang=()=>{const m=/^(es|vi|zh|tl|fil|ko|pt|ru|ar|ht|hi|fr)\b/i.exec(navigator.language||'')||/^(de|ja)\b/i.exec(navigator.language||'')||/^(id)\b/i.exec(navigator.language||'')||/^(it)\b/i.exec(navigator.language||'');return m?(m[1].toLowerCase()==='fil'?'tl':m[1].toLowerCase()):'en'};
+ const LANGS=['en','es','vi','zh','tl','ko','pt','ru','ar','ht','hi','fr','de','ja','id','it','pl'];
+ const navLang=()=>{const m=/^(es|vi|zh|tl|fil|ko|pt|ru|ar|ht|hi|fr)\b/i.exec(navigator.language||'')||/^(de|ja)\b/i.exec(navigator.language||'')||/^(id)\b/i.exec(navigator.language||'')||/^(it)\b/i.exec(navigator.language||'')||/^(pl)\b/i.exec(navigator.language||'');return m?(m[1].toLowerCase()==='fil'?'tl':m[1].toLowerCase()):'en'};
  try{const s=localStorage.getItem('scamcheck-lang');lang=LANGS.indexOf(s)>=0?s:navLang();}catch(e){lang=navLang();}
  if(lang!=='en'){L.load(lang);var r=document.documentElement;r.className+=(r.className?' ':'')+'sclwait';setTimeout(function(){r.classList.remove('sclwait')},1500)}
 })();
@@ -294,7 +294,7 @@ textarea::placeholder,input::placeholder{color:var(--soft);opacity:1}
 <section class="band"><div class="wrap">
   <div class="head">
     <h1 data-t="h1">Is this a scam?</h1>
-    <div class="headbtns"><button type="button" class="plain lang smplbtn" id="smplbtn"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 9h8M8 14h5"/></svg><span id="smpltxt">Simple mode</span></button><button type="button" class="plain lang big" id="big" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19l5-13 5 13M4.8 15h6.4M14 19l3.5-9 3.5 9M15.2 16h4.6"/></svg><span id="bigtxt">Bigger text</span></button><label class="plain lang langpick"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2.5 12h19M12 2.5c2.6 2.8 3.8 6 3.8 9.5s-1.2 6.7-3.8 9.5c-2.6-2.8-3.8-6-3.8-9.5s1.2-6.7 3.8-9.5z" fill="none" stroke="currentColor" stroke-width="2"/></svg><select id="langsel" aria-label="Language"><option value="en" lang="en">English</option><option value="es" lang="es">Español</option><option value="vi" lang="vi">Tiếng Việt</option><option value="zh" lang="zh-Hans">中文</option><option value="tl" lang="tl">Tagalog</option><option value="ko" lang="ko">한국어</option><option value="pt" lang="pt-BR">Português</option><option value="ru" lang="ru">Русский</option><option value="ar" lang="ar" dir="rtl">العربية</option><option value="ht" lang="ht">Kreyòl ayisyen</option><option value="hi" lang="hi">हिन्दी</option><option value="fr" lang="fr">Français</option><option value="de" lang="de">Deutsch</option><option value="ja" lang="ja">日本語</option><option value="id" lang="id">Bahasa Indonesia</option><option value="it" lang="it">Italiano</option></select></label></div>
+    <div class="headbtns"><button type="button" class="plain lang smplbtn" id="smplbtn"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 9h8M8 14h5"/></svg><span id="smpltxt">Simple mode</span></button><button type="button" class="plain lang big" id="big" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19l5-13 5 13M4.8 15h6.4M14 19l3.5-9 3.5 9M15.2 16h4.6"/></svg><span id="bigtxt">Bigger text</span></button><label class="plain lang langpick"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2.5 12h19M12 2.5c2.6 2.8 3.8 6 3.8 9.5s-1.2 6.7-3.8 9.5c-2.6-2.8-3.8-6-3.8-9.5s1.2-6.7 3.8-9.5z" fill="none" stroke="currentColor" stroke-width="2"/></svg><select id="langsel" aria-label="Language"><option value="en" lang="en">English</option><option value="es" lang="es">Español</option><option value="vi" lang="vi">Tiếng Việt</option><option value="zh" lang="zh-Hans">中文</option><option value="tl" lang="tl">Tagalog</option><option value="ko" lang="ko">한국어</option><option value="pt" lang="pt-BR">Português</option><option value="ru" lang="ru">Русский</option><option value="ar" lang="ar" dir="rtl">العربية</option><option value="ht" lang="ht">Kreyòl ayisyen</option><option value="hi" lang="hi">हिन्दी</option><option value="fr" lang="fr">Français</option><option value="de" lang="de">Deutsch</option><option value="ja" lang="ja">日本語</option><option value="id" lang="id">Bahasa Indonesia</option><option value="it" lang="it">Italiano</option><option value="pl" lang="pl">Polski</option></select></label></div>
   </div><section class="smpl" id="simple" aria-label="Simple mode" hidden>
     <form id="smpl-f" novalidate>
       <label class="smpl-l" id="smpl-l" for="smpl-msg">Paste the message here</label>
@@ -1221,12 +1221,13 @@ function xlangs0(text, lang, ft){
  if (lang === 'fr' || distinct(FRW, f()) >= 2) on.fr = true;
  if (R12D && (lang === 'de' || distinct(DEW, f()) >= 2)) on.de = true;
  if (R14ON && (lang === 'id' || distinct(IDW, f()) >= 2)) on.id = true; // r14: Indonesian
- if (R15ON && (lang === 'it' || distinct(ITW, f()) >= 2)) on.it = true; // r15: Italian
+ if (R15ON && (lang === 'it' || distinct(ITW, f()) >= 2 || (R16ON && distinct(ITW, f()) + distinct(R16ITW, f()) >= 2))) on.it = true; // r15: Italian (r16: more words)
+ if (R16ON && (lang === 'pl' || distinct(PLW, r16Fold(f())) >= 2)) on.pl = true; // r16: Polish
  if (R12D && (lang === 'ja' || (text.match(JAKANA) || []).length >= 3)) on.ja = true;
  return on;
 }
 let XALSO = null;
-const XORD = ["zh","vi","tl","ko","pt","ru","ar","ht","hi","fr","de","id","it","ja"];
+const XORD = ["zh","vi","tl","ko","pt","ru","ar","ht","hi","fr","de","id","it","pl","ja"];
 function xlangs(text, lang, ft){
  const a = xlangs0(text, lang, ft);
  if (!XALSO || XALSO === lang) return a;
@@ -1684,7 +1685,7 @@ function headers(text, lang){
  const H = hparse(T);
  if (!H) return null;
  const decoded = mrebuild(T, H) != null;
- const D = {es: ES, vi: VI, zh: ZH, tl: TL, ko: KO, pt: PT, ru: RU, ar: AR, ht: HT, hi: HI, fr: FR, ...(R12D ? {de: DE, ja: JA} : {}), ...(R14ON ? {id: ID} : {}), ...(R15ON ? {it: IT} : {})}[lang];
+ const D = {es: ES, vi: VI, zh: ZH, tl: TL, ko: KO, pt: PT, ru: RU, ar: AR, ht: HT, hi: HI, fr: FR, ...(R12D ? {de: DE, ja: JA} : {}), ...(R14ON ? {id: ID} : {}), ...(R15ON ? {it: IT} : {}), ...(R16ON ? {pl: PL} : {})}[lang];
  const findings = H.findings.map(f => { const e = (D && D[f.id]) || HDR_EN[f.id], o = e(f.args); return {id: f.id, w: f.w, note: !!f.note, t: o.t, y: o.y, args: f.args, spans: f.spans}; });
  return {from: H.from, replyTo: H.replyTo, returnPath: H.returnPath, subject: H.subject, auth: H.auth, blocks: H.blocks, findings, decoded};
 }
@@ -2214,6 +2215,8 @@ const R14 = true; // r14: honest "we will never ask..." warnings, a narrower cal
 const R14ON = R13BON && R14; // r14 builds on r13b: with R13B off (or R13, which turns r13b off) r14 is off too
 const R15 = true; // r15: conversation openers, narrower Indonesian notices, Italian; see the r15 block
 const R15ON = R14ON && R15; // r15 builds on r14: with R14 off (or R13B, or R13) r15 is off too
+const R16 = true; // r16: fixes by type, new letter tricks, the phone-call check, Polish; see the r16 block
+const R16ON = R15ON && R16; // r16 builds on r15: with R15 off (or R14, R13B, R13) r16 is off too
 let R12CIN = false, R12CANCH = null;
 const R12C_EN = {
  codeask: {t:'It asks you to read back a code sent to your phone', y:'A real bank, store or company never asks you to read out, forward or share a code it texted you. That code lets someone into your account or approves a payment. Don’t give it to anyone; hang up and call the number on your card or on the company’s own website.'},
@@ -2361,9 +2364,10 @@ function r12cClean(text){
  }
  if (R12E) { const l = r12eFang(s); if (l.length) edit(l); } // r12e: hxxp, [.], (dot), redirects and right-to-left marks
  if (R15ON) r15Clean(() => s, edit, idx, k, spans); // r15: superscript and flag letters, upside-down text, dot-joined words, wide gaps
+ if (R16ON) r16Clean(() => s, edit, idx, k, spans); // r16: combining marks, reversed text, Cherokee letters, one letter per line, dashed letters
  if (map == null) return null;
  const kinds = ['inv', 'fw', 'dots', 'leet'].filter(x => k[x] > 0).length;
- const disguise = k.inv >= 3 || k.fw >= 2 || k.dots >= 2 || k.leet >= 2 || kinds >= 2 || (R15ON && k.r15 > 0); // r15: k.r15
+ const disguise = k.inv >= 3 || k.fw >= 2 || k.dots >= 2 || k.leet >= 2 || kinds >= 2 || (R15ON && k.r15 > 0) || (R16ON && k.r16 > 0); // r15: k.r15; r16: k.r16
  return {s, map, disguise, spans: disguise ? spans : [], k};
 }
 const R12CTAG = /<\/?(a|p|div|br|span|table|tr|td|html|body|b|i|u|strong|em|h[1-6]|ul|ol|li|img|font|center|head|meta|style|title)\b[^>]*>/gi;
@@ -2551,7 +2555,7 @@ function r12cMerge(res, cl, r2, D){
   if (o) { if (s.w > o.w) o.w = s.w; for (const p of spans) if (!o.spans.some(q => q[0] === p[0] && q[1] === p[1])) o.spans.push(p); }
   else res.signs.push(Object.assign({}, s, {spans}));
  }
- if (cl.disguise && cl.spans.length && !res.signs.some(x => x.id === 'disguise')) { const e = (D && D.disguise) || R12C_EN.disguise; res.signs.push({id: 'disguise', w: 1, t: e.t, y: e.y, spans: cl.spans}); }
+ if (cl.disguise && cl.spans.length && !res.signs.some(x => x.id === 'disguise')) { const e = (D && D.disguise) || R12C_EN.disguise; res.signs.push({id: 'disguise', w: R16ON && cl.k && cl.k.r16h > 0 ? 3 : 1, t: e.t, y: e.y, spans: cl.spans}); } // r16: 3 for reversed text, Cherokee letters, one letter per line, combining marks
  res.signs.sort((a, b) => b.w - a.w);
  res.score = res.signs.reduce((a, f) => a + f.w, 0);
  const max = res.signs.length ? res.signs[0].w : 0;
@@ -2576,7 +2580,7 @@ const SHOPIDS = ['shopsale','shoptimer','shoppay','shopname'];
 const BRANDNAME = {es: nom, vi: VN, zh: ZN, tl: TN, ko: KN, pt: PN, ru: RN, ar: AN, ht: HN, hi: HIN, fr: FRN};
 const LOGINISH = /(log-?in|sign-?in|signon|verif|account|passw|billing|payment|pay|wallet|bank|secure|update|confirm|checkout|card|ssn|refund)/i;
 function link(str, lang){
- const D = {es: ES, vi: VI, zh: ZH, tl: TL, ko: KO, pt: PT, ru: RU, ar: AR, ht: HT, hi: HI, fr: FR, ...(R12D ? {de: DE, ja: JA} : {}), ...(R14ON ? {id: ID} : {}), ...(R15ON ? {it: IT} : {})}[lang];
+ const D = {es: ES, vi: VI, zh: ZH, tl: TL, ko: KO, pt: PT, ru: RU, ar: AR, ht: HT, hi: HI, fr: FR, ...(R12D ? {de: DE, ja: JA} : {}), ...(R14ON ? {id: ID} : {}), ...(R15ON ? {it: IT} : {}), ...(R16ON ? {pl: PL} : {})}[lang];
  const done = (base, F) => {
   F.sort((a, b) => b.w - a.w);
   const score = F.reduce((a, f) => a + f.w, 0), max = F.length ? F[0].w : 0;
@@ -2919,7 +2923,7 @@ function storyOf(text, lang, P){
 function story(text, lang){
  const NQ = t => t.replace(/[‘’‛ʼ′]/g, "'").replace(/[“”„″]/g, '"').replace(/[  ]/g, ' ');
  text = NQ(String(text == null ? '' : text));
- const ft = fold(text), xon = xlangs(text, lang, ft);
+ const ft = R16ON ? r16Fold(fold(text)) : fold(text), xon = xlangs(text, lang, ft); // r16: as in check()
  return storyOf(text, lang, {ft, xon, vf: xon.vi ? vfold(text) : null, zt: xon.zh ? zfold(text) : null, kf: xon.ko ? kfold(text) : null, rf: xon.ru ? ruf(text) : null, af: xon.ar ? afold(text) : null, hf: xon.hi ? hfold(ft) : null});
 }
 const DEN = b => ({'the IRS':'die IRS (US-Steuerbehörde)','Social Security':'die US-Sozialversicherung (Social Security)'})[b] || b;
@@ -4436,7 +4440,402 @@ function r15B4(c) {
   { const v = span(X.confirmpay, s); if (v && L && L.length && fired.some(f => ['tld', 'lookalike', 'mismatch', 'shortener', 'shorturl'].includes(f.id))) raise('verify', 2, v); }
  }
 }
-const TR = {es:ES, vi:VI, zh:ZH, tl:TL, ko:KO, pt:PT, ru:RU, ar:AR, ht:HT, hi:HI, fr:FR, ...(R12D ? {de:DE, ja:JA} : {}), ...(R14ON ? {id:ID} : {}), ...(R15ON ? {it:IT} : {})};
+const R16P = {
+ en: {
+  profile: /\b(came across|saw|found|viewed|noticed|was looking at|looked at) your (profile|page|resume|cv|background)\b|\bfound you (through|on|via) (a |an |the )?(linkedin|professional|business|networking|job)\b/i,
+  pitch: /\b(digital (asset|currency)|blockchain|crypto\w*|bitcoin|arbitrage|forex|(daily|weekly|guaranteed) (returns?|profits?|income)|partnership (offer|opportunity)|looking for (remote |new |part-time )?partners|(part-time|remote) partners|team of partners|(we )?(want|need) partners|trades? crypto)\b/i,
+  move: /\b(whatsapp|telegram|signal)\b/i,
+  balance: /\b(outstanding|unpaid|open|past[- ]due|overdue|remaining)\b[^.!?\n]{0,15}\b(balance|amount|bill)\b|\b(balance|amount)\b[^.!?\n]{0,25}\b(still open|remains|is (still )?(open|due|outstanding))\b|\ba balance (is|remains) (still )?(open|due)\b/i,
+  byphone: /\b(by|over the) phone\b|\b(call|phone)\b[^.!?\n]{0,40}\b(to|and) (pay|settle|make a payment)\b/i,
+  instrument: /\b(card|credit card|debit card|bank account|checking( account)?|routing( number)?|account number)\b/i,
+  idask: /\b(reply|text( it)?( us)? back|text us|respond|send us)\b[^.!?\n]{0,15}\b(with )?(your )?[^.!?\n]{0,25}\b(member (id|number)|policy (id|number)|subscriber id|date of birth|birth ?date|last (4|four)( digits)? of (your )?(ssn|social security( number)?))\b/i,
+  loginask: /\b(confirm|verify|provide|send|reply with|text back)\b[^.!?\n]{0,25}\b((online banking|login|log-in|user) ?(username|user ?id|id|name)|login id|online banking (username|login))\b/i,
+  mgr: /\b(your )?new (personal banker|account manager|relationship manager|banker|account representative)\b|\bassigned to your account\b|\bmanaging your accounts?\b|\b(handling|look after|looking after) your accounts?\b/i,
+  billerr: /\b(billing (discrepancy|error|issue)|discrepancy|(review|audit) of your account)\b/i,
+  interrupt: /\b(avoid|prevent)\b[^.!?\n]{0,20}\b(interruption|disconnection|shut ?off|suspension|disruption)\b|\b(service|power|water|gas)\b[^.!?\n]{0,20}\b(may|will) be (interrupted|disconnected|shut off|suspended)\b[^.!?\n]{0,20}\bunless\b/i,
+  refund: /\b(refund\w*|reimburse\w*|overcharg\w*|money back)\b/i,
+  install: /\b(install|download)\b[^.!?\n]{0,40}\b(app|tool|software|program|application)\b/i,
+  connect: /\b(agent|technician|tech|support|our team)\b[^.!?\n]{0,25}\b(can|will|to) (connect|log ?in|access|take control|complete the transfer|process)/i,
+  quiet: /\b(quietly|privately|on the (quiet|down ?low)|without (telling|mentioning|involving) (anyone|others)|hush[- ]hush|confidential (errand|task|matter))\b/i,
+  task: /\b(something|a (small |little |quick )?(task|favou?r|errand|thing|job))\b/i,
+  busy: /\b(in (back[- ]to[- ]back |a few )?meetings?|on calls?|tied up|in a (conference|meeting|seminar))\b/i,
+  replyonly: /\b(just |only |please )?(text|reply|message) (me|here)( back)?\b|\btext only\b|\breply (here|when)\b/i,
+  met: /\b(nice|great|lovely|so good|a pleasure|wonderful|good) (meeting|to meet) you\b/i,
+  pic: /\b(here'?s|here is|here are|sending( you)?|attached( is)?)\b[^.!?\n]{0,12}\b(photos?|pictures?|pics?)\b[^.!?\n]{0,6}\bof my\b/i,
+  group: /\b(of|with) (us|all of us|everyone|the (group|team|kids|family))\b/i,
+  bizup: /\b(account|it)\b[^.!?\n]{0,25}\b(needs?|has|must|have) (to )?be upgraded\b|\bupgrade(d)? (it )?to (a )?business\b|\bbusiness (account )?upgrade\b|\bupgrade fee\b/i,
+  payapp: /\b(zelle|cash ?app|venmo|paypal)\b/i,
+  donorg: /\b(fund|foundation|relief|alliance|association|charity|society|league)\b/i,
+  givecard: /\b(give|donate|pledge|contribute)\b[^.!?\n]{0,25}\$\s?\d[^.!?\n]{0,40}\b(card|over the phone|by phone)\b|\b\$\s?\d+ card donation\b|\btake your \$\s?\d+ card\b/i,
+  giveask: /\b(can|could|would|will) you\b|\breply yes\b|\bplease (give|donate)\b/i
+ },
+ es: {
+  profile: /\b(vi|encontre|revise|me encontre con) (tu|su) (perfil|curriculum|cv)\b/i,
+  pitch: /\b(activos digitales|cripto\w*|blockchain|bitcoin|arbitraje|forex|socios|ganancias diarias)\b/i,
+  met: /\b(fue )?(un gusto|un placer|que gusto|encantad[oa]) (de )?conocerte\b/i,
+  pic: /\b(aqui (esta|tienes|te dejo)|te (mando|envio|paso|comparto))\b[^.!?\n]{0,10}\b(la |una |las |unas )?fotos? de mi\b/i
+ },
+ ko: {
+  wrong: /(혹시[^\n]{0,15}(맞나요|맞으세요|맞죠|아니세요|아닌가요)|잘못 (보내|저장|눌|보냈)|번호를 잘못)/,
+  topic: /(투자|코인|주식|재테크|가상화폐|비트코인)/,
+  gain: /\d+\s?%|수익|초대\s?코드|벌었/
+ },
+ tl: {
+  code: /\b(pakisabi|pakibigay|sabihin|ibigay|basahin|pakibasa)\b[^.!?\n]{0,15}\b(ang |yung |po ang )?(otp|code|pin)\b[^.!?\n]{0,30}\b(ipapadala|ite-?text|itetext|isesend|ise-?send|ipinadala|matatanggap|padadalhan)\b/i,
+  no: /\b(huwag|wag|hindi)\b[^.!?\n]{0,25}$/i
+ },
+ id: {
+  words: /\b(kak|gaji|tugas|kerja|sampingan|minat|bayaran|akun|cuma|hanya|komisi|upah|lowongan|hubungi|kami|uang|tambahan|selamat|siang|mau|dapat|kasih|ada)\b/g
+ },
+ it: {
+  job: /\b(like|mi piace|recension\w*|valutazion\w*|follow)\b/i,
+  jobpay: /\d+ ?(€|euro) (al giorno|a settimana|all'ora)\b|\b(al giorno|a settimana)\b[^.!?\n]{0,20}\d+ ?(€|euro)/i,
+  jobcontact: /\b(whatsapp|telegram|scrivi\w*|contatt\w*)\b/i,
+  file: /\b(questione|pratica|problema|posizione|procedura|vicenda) (legale|giudiziari\w*)\b|\b(procedimento|denuncia|provvedimenti|provvedimento|a suo carico|a suo nome)\b/i,
+  back: /\b(richiam\w*|contatt\w*|chiam\w*)\b/i,
+  calm: /\b(appuntamento|le ricordiamo|ricordiamo)\b/i,
+  customs: /\b(dogana|doganal\w*|sdoganamento|celnicy)\b[^\n]{0,60}(\d+ ?(€|euro)|€ ?\d+|\btass\w*)/i,
+  payit: /\b(pag\w*|anticip\w*|mand\w*|ridò|rido|restituisc\w*)\b/i,
+  love: /\b(amore|tesoro|cara|caro|mi manchi)\b/i,
+  away: /\b(piattaforma petrolifera|in missione|sulla nave|all'estero|militare|segnale e debole)\b/i,
+  bonus: /\b(bonus|contribut\w*|sussidio|rimborso|assegno|indennita)\b/i,
+  bankdata: /\b(codice fiscale|iban|dati della carta|numero della carta)\b/i,
+  expire: /\b(scad\w*|in scadenza|verra disattivat\w*|sara disattivat\w*)\b/i,
+  idthing: /\b(spid|cie|identita digitale|carta d'identita|carta d.identita|profilo|account|tessera)\b/i,
+  renew: /\b(rinnov\w*|aggiorn\w*|conferm\w*)\b/i
+ }
+};
+const R16ITW = /\b(investimento|rendimento|garantito|garantiti|mese|senza|rischi|minimo|consulente|segue|guadagni|esperto|programma|lavoro|mettendo|prodotti|scrivi|nostra|contatta|cerchiamo|collaboratori|richiamare|preghiamo|questione|legale|relativa|segreteria|provvedimenti|denuncia|risulta|tesoro|manchi|dormito|dogana|tasse|pagarle|anticipi|restituisco|rido|assistente|cominciare|offriamo|hanno|errore|subito)\b/gi;
+if (R16ON) {
+ R15C.it.open = /\bsei (disponibile|alla scrivania|in ufficio)\b|\b(e|è) (alla scrivania|in ufficio)\s*\?|\b(e|è) disponibile (ora|adesso|un attimo)\s*\?|\b(hai|ha) (un )?(minuto|momento|attimo)\b|\b(piccolo|veloce|urgente) favore\b|\bfavore (veloce|urgente|piccolo)\b|\bho bisogno (di un favore|che tu (compri|mi faccia|mandi|faccia))\b|\bmi (fai|faresti|puoi fare) un favore\b/i;
+ R15C.it.quiet = /\b(in modo riservato|riservatamente|confidenziale|con discrezione|non dirlo a nessuno|tra noi)\b/i;
+ const X = R12CCODEX.it;
+ X[0] = new RegExp(X[0].source + '|\\b(per sbaglio|per errore)\\b[^.!?\\n]{0,40}\\b(codice|otp)\\b|\\b(ti|le|vi) (e|è) arrivat[oa]\\b[^.!?\\n]{0,30}\\b(codice|otp)\\b', X[0].flags);
+ X[1] = new RegExp(X[1].source + '|\\bme lo (potresti|potrebbe|riusciresti|riuscirebbe|puoi|può|puo) (inoltrare|mandare|girare|dire|leggere|inviare|rimandare|a girare)\\b|\\b(potrebbe|potresti) dirmelo\\b', X[1].flags);
+}
+function r16Clean(get, edit, idx, k, spans) {
+ k.r16 = k.r16 || 0;
+ k.r16h = k.r16h || 0;
+ const mark = (rep, a, b, soft) => { if (!R15BANCHOR.test(rep)) return; k.r16++; if (!soft) k.r16h++; spans.push([idx(a), idx(b - 1) + 1]); };
+ { const s = get(), re = /[̵̶̷̸⃒⃥̲̳̅]/; if (re.test(s)) { const l = []; const w = /\S+/g; let m;
+   while ((m = w.exec(s))) { const marks = (m[0].match(/[̵̶̷̸⃒⃥̲̳̅]/g) || []).length; if (marks < 2) continue;
+    let rep = '', from = []; for (let i = 0; i < m[0].length; i++) { if (re.test(m[0][i])) continue; rep += m[0][i]; from.push(m.index + i); }
+    l.push([m.index, m.index + m[0].length, rep, from]); mark(rep, m.index, m.index + m[0].length); }
+   if (l.length) edit(l); } }
+ { const s = get(); if (s.indexOf('‮') >= 0) { const l = []; const re = /‮([^‬‮\n]{3,})(‬?)/g; let m;
+   while ((m = re.exec(s))) { const a = m.index, inner = m[1], b = a + m[0].length; const from = [];
+    let rep = ''; for (let i = inner.length - 1; i >= 0; i--) { rep += inner[i]; from.push(a + 1 + i); }
+    l.push([a, b, rep, from]); mark(rep, a, b); }
+   if (l.length) edit(l); } }
+ { const s = get(), CH = R16CHER; if (/[Ꭰ-Ᏼ]/.test(s)) { const l = []; const w = /\S+/g; let m;
+   while ((m = w.exec(s))) { const n = (m[0].match(/[Ꭰ-Ᏼ]/g) || []).length; if (n < 2) continue; let rep = '', ok = true;
+    for (const c of m[0]) { if (/[Ꭰ-Ᏼ]/.test(c)) { if (!CH[c]) { ok = false; break; } rep += CH[c]; } else rep += c; }
+    if (!ok || rep.length !== m[0].length) continue; l.push([m.index, m.index + m[0].length, rep, Array.from(rep, (x, j) => m.index + j)]); }
+   if (l.length) { edit(l); const t = get(); const joined = l.map(x => x[2]).join(' '); if (l.length >= 2) mark(joined, l[0][0], l[l.length - 1][1]); } } }
+ { const s = get(); if (/(?:^|\n)[A-Za-z]\n[A-Za-z]\n[A-Za-z](?:\n|$)/.test(s)) { const l = []; const re = /(?<=^|\n)[A-Za-z](?:\n(?:[ \t]*\n)?[A-Za-z]){2,}(?=\n|$)/g; let m;
+   while ((m = re.exec(s))) { const t = m[0]; let rep = '', from = [];
+    for (let i = 0; i < t.length; i++) { const c = t[i]; if (/[A-Za-z]/.test(c)) { rep += c; from.push(m.index + i); } else if (c === '\n' && /^\n[ \t]*\n/.test(t.slice(i)) && !/ $/.test(rep)) { rep += ' '; from.push(m.index + i); } }
+    if (rep.replace(/ /g, '').length < 4) continue; l.push([m.index, m.index + t.length, rep, from]); mark(rep, m.index, m.index + t.length); }
+   if (l.length) edit(l); } }
+ if (k.dots > 0) { const s = get(); const re = /(?<=^|\n)[A-Za-z]{2,}(?:\n[ \t]*\n[A-Za-z]{2,})+(?=\n|$)/g; const l = []; let m;
+  while ((m = re.exec(s))) { const t = m[0]; let rep = '', from = [], gap = false;
+   for (let i = 0; i < t.length; i++) { const c = t[i]; if (/[A-Za-z]/.test(c)) { if (gap) { rep += ' '; from.push(m.index + i - 1); gap = false; } rep += c; from.push(m.index + i); } else gap = true; }
+   l.push([m.index, m.index + t.length, rep, from]); mark(rep, m.index, m.index + t.length); }
+  if (l.length) edit(l); }
+ { const s = get(); const re = /(?<![A-Za-z0-9-])[A-Za-z](?:-[A-Za-z]){2,}(?![A-Za-z0-9-])/g; if (re.test(s)) { re.lastIndex = 0; const l = []; let m, words = [];
+   while ((m = re.exec(s))) { const rep = m[0].replace(/-/g, ''); l.push([m.index, m.index + m[0].length, rep, Array.from(rep, (x, j) => m.index + 2 * j)]); words.push([rep, m.index, m.index + m[0].length]); }
+   if (l.length) { edit(l); for (const [rep, a, b] of words) mark(rep, a, b, true); } } }
+}
+const R16CHER = {'Ꭺ':'A','Ᏼ':'B','Ꮯ':'C','Ꭰ':'D','Ꭼ':'E','Ᏻ':'G','Ꮋ':'H','Ꭵ':'i','Ꭻ':'J','Ꮶ':'K','Ꮮ':'L','Ꮇ':'M','Ꮲ':'P','Ꮢ':'R','Ꮪ':'S','Ꭲ':'T','Ꮩ':'V','Ꮃ':'W','Ꮓ':'Z','Ꭹ':'y','Ꮖ':'I','Ꮤ':'W','Ꮟ':'b','Ꮐ':'G','Ꮍ':'y','Ꮻ':'O','Ꭴ':'U'};
+function r16Fix(c) {
+ const {text, ft, L, fired, xon, lang} = c;
+ const raise = (id, w, sp) => { if (!sp) return; const f = fired.find(x => x.id === id);
+  if (f) { if (f.w < w) f.w = w; if (!f.spans.some(s => s[0] === sp[0] && s[1] === sp[1])) f.spans.push(sp); return; }
+  const o = RULES.find(r => r.id === id) || R12C_EN[id] || R11_EN[id] || R12E_EN[id] || R13B_EN[id] || R16_EN[id]; if (o) c.add(id, w, o.t, o.y, [sp]); };
+ const span = (re, s) => { const m = re.exec(s); return m ? [m.index, m.index + m[0].length] : null; };
+ const phone = r15bPhone(text), neg = sp => sp && r15Negated(text, sp);
+ const E = R16P.en, s = text;
+ { const p = span(E.profile, s); if (p && E.pitch.test(s) && E.move.test(s)) raise('invest', 3, p); }
+ { const p = span(R16P.es.profile, ft); if (p && R16P.es.pitch.test(ft) && E.move.test(ft)) raise('invest', 3, p); }
+ { const b = span(E.balance, s); if (b && phone && E.byphone.test(s) && E.instrument.test(s)) raise('callback', 3, b); }
+ { const a = span(E.idask, s); if (a && !neg(a)) raise('secret', 3, a); }
+ { const a = span(E.loginask, s); if (a && !neg(a) && (E.mgr.test(s) || /\b(reply|text)\b/i.test(s.slice(a[0], a[1])))) raise('secret', 3, a); }
+ { const i = span(E.interrupt, s); if (i && phone && /\b(call|phone|contact)\b/i.test(s) && (E.billerr.test(s) || /\b(today|now|immediately|within)\b/i.test(s))) raise('callback', 3, i); }
+ { const g = span(E.givecard, s); if (g && E.donorg.test(s) && E.giveask.test(s)) raise('charity', 3, g); }
+ { const i = span(E.install, s); if (i && E.refund.test(s) && E.connect.test(s)) raise('remote', 4, i); }
+ { const o = span(R15C.en.open, s); if (o && !neg(o) && (E.quiet.test(s) || (E.task.test(s) && E.busy.test(s) && E.replyonly.test(s) && !/\b(print|call|meeting room|agenda|lunch|report|slides|printer)\b/i.test(s)))) raise('boss', 3, o); }
+ { const m = span(E.met, s); if (m && E.pic.test(s) && !E.group.test(s)) raise('stranger', 3, m); }
+ { const m = span(R16P.es.met, ft); if (m && R16P.es.pic.test(ft)) raise('stranger', 3, m); }
+ { const u = span(E.bizup, s); if (u && E.payapp.test(s) && /\b(send|pay)\b/i.test(s)) raise('upgrade', 3, u); }
+ if (!xon.id && distinct(R16P.id.words, ft) >= 2) { const j = span(R15B.id.job, ft); if (j) raise('job', 3, j); }
+ if (xon.ko) { const K = R16P.ko, w = span(K.wrong, text); if (w && K.topic.test(text) && K.gain.test(text)) { raise('stranger', 3, w); raise('invest', 3, span(K.topic, text)); } }
+ if (xon.tl) { const T = R16P.tl, m = T.code.exec(text); if (m && !T.no.test(text.slice(Math.max(0, m.index - 30), m.index))) raise('codeask', 4, [m.index, m.index + m[0].length]); }
+ if (xon.it) { const I = R16P.it;
+  { const j = span(I.jobpay, ft); if (j && I.job.test(ft) && I.jobcontact.test(ft)) raise('job', 3, j); }
+  { const f = span(I.file, ft); if (f && phone && I.back.test(ft) && !I.calm.test(ft)) raise('callback', 3, f); }
+  { const d = span(I.customs, ft); if (d && I.payit.test(ft)) { raise('fee', 3, d); const a = span(I.away, ft); if (a && I.love.test(ft)) raise('romance', 2, a); } }
+  { const b = span(I.bonus, ft); if (b && I.bankdata.test(ft) && L.length) raise('relief', 3, b); }
+  { const e = span(I.expire, ft); if (e && I.idthing.test(ft) && I.renew.test(ft) && L.length) raise('verify', 3, e); }
+ }
+}
+const R16CALL = {
+ en: {
+  frame: /\b(voice ?mail\w*|transcript\w*|caller (said|says)|automated (call|message|voice)|robo-?call|recorded message|missed call|left (me )?a message|on the phone)\b/i,
+  mark: /\bthis is (officer|deputy|sergeant|agent|detective|special agent|lieutenant|investigator)\b|\bthis (call|message) is (from|regarding|about)\b|\b(i'?m|we'?re|we are|i am) calling (you )?(from|on behalf|about|regarding|to inform)\b|\bcalling from (your|the)\b|\bpress (\d|one|two|nine|zero)\b|\bstay on the line\b|\b(do not|don'?t) hang up\b|\bfinal courtesy call\b/i,
+  scripts: [
+   [/\b(social security( administration| office)?|ssa|irs|internal revenue( service)?|treasury( department)?|department of (motor vehicles|justice|homeland security)|dmv|sheriff'?s?( office| department)?|police( department)?|federal (agent|bureau)|fbi|dea|homeland security|immigration|medicare|u\.?s\.? marshals?|county court|district court)\b/i,
+    /\b(suspend\w*|warrant|arrest\w*|lawsuit|legal action|custody|police will|frozen|deport\w*|jail|seiz\w*|back taxes|you owe|unpaid taxes|missed jury duty)\b/i],
+   [/\bpress (\d|one|two|nine|zero)\b/i,
+    /\b(warranty|interest rate|lower (your )?rate|credit card (services|debt)|suspend\w*|expir\w*|final (notice|opportunity|chance|courtesy)|fraud\w*|a charge of|unauthori[sz]ed|purchase|social security|arrest\w*|lawsuit|officer|blocked|frozen|refund|you (have )?won|prize)\b/i],
+   [/\b(warrant (for|in) your|arrest warrant|warrant for your arrest|active warrant|taken into custody|you will be arrested|be arrested)\b/i,
+    /\b(call|calling|resolve|pay|settle|avoid)\b/i],
+   [/\b(read|tell|give|say|confirm|verify|repeat|provide)\b[^.!?\n]{0,30}\b(code|pin|passcode|one-time|verification number)\b/i,
+    /\b(just|sent|texted|received|we('?ll)? (send|text)|is about to)\b/i],
+   [/\b(virus\w*|malware|hack(ed|ers?)|infected|compromised|security (alert|breach|threat))\b/i,
+    /\b(microsoft|windows|apple|icloud|computer|pc|laptop|tech(nical)? support|technician|norton|mcafee|geek squad)\b/i,
+    /\b(call|remote\w*|technician|access)\b/i],
+   [/\b(grand(ma|pa|mother|father|son|daughter|child)|nana|it'?s me)\b/i,
+    /\b(arrest\w*|jail|bail|custody|lawyer|attorney)\b/i,
+    /\b(need|send|money|\$\s?\d)\b/i],
+   [/\b(power|electric\w*|gas|water|utility|energy)\b/i,
+    /\b(shut ?off|shut (off|down)|disconnect\w*|cut off|turned off)\b/i,
+    /\b(within|minutes?|hours?|today|tonight|immediately|right away)\b/i,
+    /\b(call|pay)\b/i],
+   [/\b(warranty|vehicle service contract|auto(motive)? protection)\b/i,
+    /\b(expir\w*|final|last chance|courtesy call|about to)\b/i],
+   [/\b(call (us )?back|return (this|our) call|call us( back)? at|reach us at|contact (us|our office) at)\b/i,
+    /\b(regarding|concerning|about|in reference to)\b[^.!?\n]{0,20}\b(your (account|case|file|matter|balance)|an? (important|urgent|pending|legal|time[- ]sensitive|serious) (matter|issue))\b/i,
+    'phone']
+  ],
+  warn: /\b(will never|never (call|ask|threaten|demand)|won'?t ever|scam alert|beware|be aware|watch out for|warning:|this is a scam|report (scam|fraud)|common scams?)\b/i
+ },
+ es: {
+  frame: /\b(mensaje de voz|buzon de voz|transcripcion|llamada( automatica| perdida| grabada)?|grabacion|me llamaron|dijo por telefono)\b/i,
+  mark: /\b(le (habla|llamamos|llamo|estamos llamando)|habla (el|la) (agente|oficial|sargento|detective)|somos del?|oprima|presione|pulse|marque el \d|no cuelgue)\b/i,
+  scripts: [
+   [/\b(seguro social|irs|hacienda|departamento de (impuestos|justicia)|gobierno|policia|alguacil|sheriff|inmigracion|juzgado|tribunal|fiscalia|agente del gobierno)\b/i,
+    /\b(suspendid\w*|bloquead\w*|orden de (arresto|captura)|arrest\w*|deuda|demanda|deportac\w*|carcel|multa|detenid\w*)\b/i],
+   [/\b(oprima|presione|marque|pulse)( el)? (\d|uno|nueve)\b/i,
+    /\b(garantia|suspendid\w*|bloquead\w*|fraude|cargo|compra|seguro social|arresto|oficial|agente|gobierno|premio|reembolso|tasa de interes)\b/i],
+   [/\b(orden de (arresto|captura|aprehension)|sera arrestad\w*|lo van a arrestar|la van a arrestar|lo van a detener)\b/i,
+    /\b(llam\w*|pag\w*|evitar\w*|resolver)\b/i],
+   [/\b(digame|diganos|leame|leanos|dicteme|dictenos|confirme|repitame|proporcione|deme|denos|me (da|dice|lee|pasa)|nos (da|dice|lee|pasa))\b[^.!?\n]{0,30}\b(codigo|clave|pin|nip)\b/i,
+    /\b(acaba|enviamos|enviaremos|llego|llegara|mandamos|recibio|recibira|le (enviamos|mandamos|llego))\b/i],
+   [/\b(virus|hacke\w*|jaque\w*|infectad\w*|malware|pirata\w*)\b/i,
+    /\b(microsoft|windows|apple|computadora|ordenador|soporte tecnico|tecnico)\b/i,
+    /\b(llam\w*|a distancia|remot\w*|acceso)\b/i],
+   [/\b(abuel[oa]|soy yo|tu niet[oa])\b/i,
+    /\b(detenid\w*|arrestad\w*|carcel|fianza|abogado|pres[oa])\b/i,
+    /\b(dinero|necesito|mand\w*|envi\w*|\$)\b/i],
+   [/\b(luz|electricidad|electrica|gas|agua|servicio)\b/i,
+    /\b(cortad\w*|suspendid\w*|desconect\w*|corte|cortar\w*)\b/i,
+    /\b(hoy|hora|horas|minutos|inmediato|ahora)\b/i,
+    /\b(llam\w*|pag\w*)\b/i],
+   [/\bgarantia\b/i, /\b(venc\w*|expir\w*|ultima (oportunidad|llamada|notificacion))\b/i]
+  ],
+  warn: /\bnunca (le |te |les )?(llam\w*|pedir\w*|pide\w*|amenaz\w*)|\bcuidado con\b|\balerta de (estafa|fraude)\b|\bes una estafa\b/i
+ },
+ it: {
+  frame: /\b(segreteria( telefonica)?|messaggio vocale|trascrizione|chiamata (automatica|persa|registrata)|registrazione)\b/i,
+  mark: /\b(la (chiamiamo|contattiamo)|ti (chiamiamo|contattiamo)|chiamiamo da|prema( il)? \d|sono (l'?agente|l'?ispettore|il maresciallo|il commissario))\b/i,
+  scripts: [
+   [/\b(polizia( postale)?|carabinieri|guardia di finanza|agenzia delle entrate|inps|tribunale|procura|questura)\b/i,
+    /\b(denuncia|arresto|mandato|procedimento|indagine|sospes\w*|bloccat\w*|sanzion\w*|a suo carico)\b/i,
+    /\b(richiam\w*|chiam\w*|prema|contatt\w*)\b/i],
+   [/\bprem(a|i)( il)? (\d|uno)\b/i, /\b(garanzia|sospes\w*|bloccat\w*|frode|addebito|acquisto|arresto|denuncia|premio|rimborso)\b/i],
+   [/\b(mi (dica|legga|detti|dia|ripeta)|ci (dica|legga|comunichi)|dettami|leggimi|dimmi)\b[^.!?\n]{0,30}\b(codice|otp|pin)\b/i,
+    /\b(appena|inviato|mandato|arrivato|ricevuto|ricevera|arrivera)\b/i],
+   [/\b(nonn[oa]|sono io)\b/i, /\b(arrestat\w*|fermat\w*|cauzione|avvocato|carcere)\b/i, /\b(soldi|denaro|servono|bisogno)\b/i],
+   [/\b(virus|hacker|infett\w*|compromess\w*)\b/i, /\b(microsoft|windows|apple|computer|pc|assistenza tecnica|tecnico)\b/i, /\b(richiam\w*|chiam\w*|remot\w*|distanza)\b/i],
+   [/\b(luce|energia|elettric\w*|gas|acqua|fornitura)\b/i, /\b(sospes\w*|interrott\w*|staccat\w*|distacco)\b/i, /\b(oggi|ore|minuti|subito|entro)\b/i, /\b(chiam\w*|pag\w*|richiam\w*)\b/i]
+  ],
+  warn: /\bnon (vi |ti |le )?(chiedera|chiederemo|chiamera|chiede) mai\b|\bmai (vi |ti |le )?(chiede|chiedera)|\battenzione alle truffe\b|\be una truffa\b/i
+ },
+ pl: {
+  frame: /\b(poczta glosowa|poczcie glosowej|wiadomosc glosowa|wiadomosci glosowej|transkrypcja|nagranie|nagrana wiadomosc|rozmowa telefoniczna|polaczenie)\b/i,
+  mark: /\b(dzwonimy z|dzwonie z|tu (mowi|aspirant|komisarz|funkcjonariusz|policja)|mowi (aspirant|komisarz|funkcjonariusz|konsultant)|prosze nacisnac|nacisnij|wcisnij|prosze sie nie rozlaczac|nie rozlaczaj)\b/i,
+  scripts: [
+   [/\b(policj\w*|prokuratur\w*|sad\w*|urzad skarbow\w*|urzedu skarbowego|zus|cba|abw|komisariat\w*|knf|skarbowk\w*)\b/i,
+    /\b(zarzut\w*|nakaz\w*|aresztowan\w*|zatrzyman\w*|postepowani\w*|zablokowan\w*|zawieszon\w*|kar[aey]|sledztw\w*|dochodzeni\w*)\b/i],
+   [/\b(nacisnij|wcisnij|prosze (nacisnac|wcisnac))( klawisz)? (\d|jeden)\b/i, /\b(gwarancj\w*|zawieszon\w*|zablokowan\w*|oszust\w*|transakcj\w*|zakup\w*|aresztowan\w*|nagrod\w*|zwrot\w*|kredyt\w*)\b/i],
+   [/\b(prosze (podac|przeczytac|podyktowac|potwierdzic)|podaj|przeczytaj|podyktuj)\b[^.!?\n]{0,30}\b(kod\w*|blik|pin|haslo)\b/i, /\b(wlasnie|otrzyma\w*|przyszedl|przyjdzie|wyslal\w*|wysle\w*|dostal\w*|dostanie\w*)\b/i],
+   [/\b(babci\w*|dziadk\w*|babciu|dziadku|wnucz\w*|to ja)\b/i, /\b(zatrzyma\w*|aresztowa\w*|policj\w*|kaucj\w*|adwokat\w*|wypad\w*)\b/i, /\b(pieniadz\w*|potrzebuje|zl|zlotych|kase)\b/i],
+   [/\b(wirus\w*|zhakowan\w*|zainfekowan\w*|haker\w*)\b/i, /\b(microsoft|windows|apple|komputer\w*|wsparci\w* techniczn\w*|technik\w*)\b/i, /\b(zadzwon\w*|zdaln\w*|anydesk|dostep\w*)\b/i],
+   [/\b(prad\w*|energi\w*|gaz\w*|wod\w*)\b/i, /\b(odlacz\w*|wylacz\w*|odciet\w*|wstrzyman\w*)\b/i, /\b(dzis|dzisiaj|godzin\w*|minut\w*|natychmiast)\b/i, /\b(zadzwon\w*|zaplac\w*|wplac\w*|oplac\w*)\b/i],
+   [/\b(bezpieczne konto|bezpieczny rachunek|konto techniczne)\b/i, /\b(przela\w*|przeles\w*|wplac\w*|przenies\w*)\b/i]
+  ],
+  warn: /\bnigdy nie\b|\buwaga na oszust\w*|\bto oszustwo\b|\bostrzegamy\b/i
+ },
+ tl: {
+  frame: /\b(voicemail|voice mail|tawag|tumawag|sa telepono)\b/i,
+  mark: /\b(pindutin (ang )?\d|ito po (si|ang)|tumatawag (po )?kami)\b/i,
+  scripts: [
+   [/\b(pulis|nbi|bir|korte|sss|gobyerno)\b/i, /\b(warrant|aresto|arestuhin|huhulihin|kaso|kakasuhan|suspendido|blocked|naka-?block)\b/i],
+   [/\b(pakisabi|pakibigay|sabihin|ibigay|basahin|pakibasa)\b[^.!?\n]{0,15}\b(otp|code|pin)\b/i, /\b(ipapadala|ite-?text|itetext|ise-?send|ipinadala|matatanggap|natanggap)\b/i]
+  ],
+  warn: /\bhindi (kailanman|namin) (hihingin|hinihingi)\b|\bmag-?ingat sa (scam|modus)\b/i
+ }
+};
+function r16Call(c) {
+ const {text, ft, xon, lang} = c;
+ if (c.fired.some(f => f.id === 'phonecall')) return;
+ const phone = r15bPhone(text);
+ for (const lg of ['en', 'es', 'it', 'pl', 'tl']) {
+  if (lg === 'it' && !xon.it) continue; if (lg === 'pl' && !xon.pl) continue; if (lg === 'tl' && !xon.tl) continue;
+  const C = R16CALL[lg], s = lg === 'en' ? text : ft;
+  const fr = C.frame.exec(s), mk = C.mark.exec(s); if (!fr && !mk) continue;
+  if (C.warn.test(s)) continue;
+  for (const sc of C.scripts) {
+   let first = null, ok = true;
+   for (const p of sc) { if (p === 'phone') { if (!phone || !fr) { ok = false; break; } continue; }
+    const m = p.exec(s); if (!m) { ok = false; break; } if (!first) first = m; }
+   if (!ok || !first) continue;
+   if (r15Negated(text, [first.index, first.index + first[0].length])) continue;
+   const sp = [first.index, first.index + first[0].length], o = R16_EN.phonecall;
+   c.add('phonecall', 3, o.t, o.y, [sp]); return;
+  }
+ }
+}
+const R16_EN = {
+ phonecall: {t: 'It sounds like a scam phone call or voicemail', y: 'Real agencies, banks, utilities and tech companies don’t threaten arrest or a shutoff on the phone, ask you to press a key to avoid trouble, or ask you to read back a code, and a real grandchild doesn’t ask you to keep bail money secret. Hang up (or don’t call back), and call the number on your card, your bill or the agency’s official website yourself.'}
+};
+const R16_TR = {
+};
+function r16Signs(c) {
+ r16Fix(c);
+ r16Call(c);
+ if (typeof r16Pl === 'function') r16Pl(c);
+}
+const R16PLF = {'ą':'a','ć':'c','ę':'e','ł':'l','ń':'n','ś':'s','ź':'z','ż':'z','Ą':'A','Ć':'C','Ę':'E','Ł':'L','Ń':'N','Ś':'S','Ź':'Z','Ż':'Z'};
+const r16Fold = s => s.replace(/[ąćęłńśźżĄĆĘŁŃŚŹŻ]/g, c => R16PLF[c]);
+const PLN = b => ({'the IRS':'IRS (amerykański urząd skarbowy)','Social Security':'Social Security (amerykański system emerytalny)'})[b] || b;
+const PL = {};
+
+
+
+
+
+
+
+
+
+const PLW = /\b(jest|sie|nie|prosze|dziekuje|dzieki|czesc|twoje|twoj|twoja|zostalo|zostala|zostal|konto|pieniadze|pieniedzy|przelew|paczka|paczke|przesylka|kliknij|dzisiaj|dzis|jutro|teraz|mozesz|musisz|bardzo|potrzebuje|numer|telefon|rachunek|oplac|zaplac|zaplacic|dane|karty|kod|haslo|pomylke|pomylka|bezpieczne|natychmiast|pilnie|wygrales|nagrode|nagroda|mandat|policja|prad|zwrot|podatku|pozyczka|praca|zarabiaj|dziennie|miesiecznie|zysk|inwestycja|mamo|tato|babciu|dziadku|kochanie|skarbie|dzien|dobry|wiadomosc|godzin|zablokowane|zablokowany|zweryfikuj|potwierdz|odbierz|kup|wyslij|przeslij|nikomu|mow|moj|moja|nowy|stary|zepsul|tylko|juz|jeszcze|przez|ktore|ktory|bedzie|mozemy|wszystko|zamowienie|dostawa|doplata|doplate|oplata|kaucje|wypadek|adwokat|spotkaniu|przyslugi|kody|karty|zdjecia|zwroce|oddam|wiertniczej|clo|kamerke|dzwonie|dzwonimy|oddzwon|zadzwon)\b/gi;
+if (R16ON) {
+ const PG = '(?:[^.!?\\n]|(?<=\\d)[.,](?=\\d))'; // a dot or comma inside a number (1.300 zł, 2,99 zł) doesn't end the sentence
+ const PNUM = '(?:\\+48[\\s.-]?|(?<![\\w+]))[1-9]\\d{2}[\\s.-]?\\d{3}[\\s.-]?\\d{3}(?![\\w])|(?<![\\w+])\\d{3}[\\s.-]\\d{4}(?![\\w])';
+ const PPCT = '(7\\d|8\\d|9[0-5]) ?%';
+ XRE.pl = {
+  safeacct:["\0","\0"],
+  official:["\0"],
+  secret:["\0","\0"],
+  gift:["\0","\0"],
+  crypto:["\0","\0","\0"],
+  wire:["\0","\0"],
+  threat:["\0","\0"],
+  delivery:["\0"],
+  toll:["\0","\0","\0"],
+  ticket:["\0"],
+  prize:["\0","\0"],
+  fee:["\0","\0","\0","\0"],
+  family:["\0","\0"],
+  newnum:["\0","\0"],
+  invest:["\0","\0","\0","\0"],
+  job:["\0","\0","\0"],
+  recovery:["\0"],
+  overpay:["\0"],
+  tech:["\0","\0","\0","\0"],
+  remote:["\0","\0"],
+  p2p:["\0","\0"],
+  fraud:["\0","\0"],
+  notmine:["\0"],
+  verify:["\0","\0"],
+  secrecy:["\0","\0"],
+  relief:["\0"],
+  romance:["\0","\0","\0"],
+  utility:["\0"],
+  taxref:["\0"],
+  loan:["\0"],
+  points:["\0"],
+  qr:["\0"],
+  boss:["\0","\0"],
+  sext:["\0"],
+  rental:["\0"],
+  pet:["\0"],
+  onlypay:["\0"],
+  buyer:["\0","\0","\0","\0","\0"],
+  payroll:["\0"],
+  charity:["\0"],
+  urgent:["\0","\0"],
+  app:["\0","\0"],
+  stranger:["\0","\0"],
+  generic:["\0"],
+  click:["\0"],
+  call:["\0"],
+  sellerpay:["\0"],
+  taskpay:["\0","\0"],
+  jobmule:["\0"],
+  shopsale:["\0"]
+ };
+ const done = new Set(); // each id's patterns go to the first rule with that id
+ for (const r of RULES) {
+  if (done.has(r.id)) continue; done.add(r.id);
+  if (XRE.pl[r.id]) r.re.push(...XRE.pl[r.id].map(s => XL(s, 'pl')));
+ }
+ NEGX.pl = /(?:^|[^a-z])(nie|nigdy|nikt|nikomu|bez|ani)\s*((nigdy|cie|ci|pana|pania|panstwa|bedziemy|bedzie|prosimy|prosi|prosza|wolno|nalezy|musisz|jest|sa|o)\s+)*$/;
+ XGOV.pl = /\b(rzad\w*|policj\w*|prokuratur\w*|sad\w*|urzad\w*|ministerstw\w*|zus|knf|cba|abw|ambasad\w*|konsulat\w*|gov\.pl|irs|uscis)\b/;
+ {const X={'268':'Antigua i Barbuda','284':'Brytyjskie Wyspy Dziewicze','473':'Grenada','649':'Turks i Caicos','664':'Montserrat','767':'Dominika','809':'Dominikana','829':'Dominikana','849':'Dominikana','876':'Jamajka'};for(const c in X){while(PLACES[c].length<16)PLACES[c].push(PLACES[c][0]);PLACES[c].push(X[c]);}}
+ PLX.pl = 16;
+ KINRELF.pl = /\b(mam\w*|tat\w*|babci\w*|dziad\w*|syn\w*|cork\w*|wnucz\w*|wnuk\w*|brat\w*|siostr\w*|cioci\w*|wujk\w*|kuzyn\w*)\b/i;
+ KINSQR.pl = new RegExp('\\bnie mow (nic |o tym )?(nikomu|tacie|mamie|rodzicom|rodzinie)\\b|\\bnikomu (o tym )?nie mow\\w*\\b|\\bzachowaj to (dla siebie|w tajemnicy)\\b', 'gi');
+ BRANDNAME.pl = PLN;
+ const STP = {
+  met:["\\b(pomylil\\w* numer|pomylka)\\b|\\b(widzial\\w*|znalazl\\w*) (twoj|pani|pana) profil\\b"],
+  affection:["\\b(kochanie|skarbie|moja droga|moj drogi|kochana|kochany|my love|honey)\\b"],
+  moveapp:["\\b(przejdzmy|pogadajmy|napisz|dodaj mnie|porozmawiajmy)\\b"+SG+"{0,25}\\b(whatsapp\\w*|telegram\\w*|signal\\w*)\\b"],
+  noface:["\\b(platform\\w* wiertnicz\\w*|misj\\w* onz|baz\\w* wojskow\\w*|na misji)\\b|\\b(nie moge|nie mam jak)\\b"+SG+"{0,20}\\b(kamer\\w*|wideo\\w*)\\b"],
+  mentor:["\\b(wujek|ciocia|kuzyn\\w*|profesor\\w*|nauczyciel\\w*|mentor\\w*)\\b"+SG+"{0,40}\\b(analityk\\w*|trader\\w*|ekspert\\w*|broker\\w*)\\b"],
+  platform:["\\b(platform\\w*|aplikacj\\w*|stron\\w*) (do )?(tradingu|inwestycyjn\\w*|inwestowania|krypto\\w*)\\b|\\b(usdt|forex|mt4|mt5)\\b"],
+  profits:["\\b(zarobil\\w*|podwoil\\w*|zyskal\\w*)\\b"],
+  deposit:["\\b(zacznij|sprobuj) (od )?(malej kwoty|malej wplaty|\\d+)\\b|\\b(wplac|dodaj|doloz) (jeszcze|wiecej)\\b|\\bvip\\b"],
+  fees:["\\b(wyplat\\w*|wyplacic)\\b"+SG+"{0,40}\\b(podat\\w*|oplat\\w*|prowizj\\w*|depozyt\\w*|kaucj\\w*)\\b","\\b(konto|srodki)\\w* (zamrozon\\w*|zablokowan\\w*)\\b"],
+  money:["\\b(wysl\\w*|pozycz\\w*|potrzebuj\\w*|pomoz\\w*|zaplac\\w*)\\b"+SG+"{0,40}\\b(bilet\\w* lotnicz\\w*|clo|cla|szpital\\w*|operacj\\w*|wiz\\w*)\\b"],
+  secret:["\\bnie mow\\b"+SG+"{0,20}\\b(nikomu|rodzinie|dzieciom|w banku)\\b"]
+ };
+ for (const id of Object.keys(STP)) for (const s of STP[id]) STR.push({id, lg: 'pl', s, re: null});
+ const LB = '(?<![\\p{L}\\d])', LE = '(?![\\p{L}\\d])';
+ R12CCODEX.pl = [new RegExp(LB + '(wysłał\\p{L}*|przesłał\\p{L}*|wysyłam|wyślę|przyszedł|przyjdzie|dostał\\p{L}*|dostaniesz|otrzymał\\p{L}*|otrzymasz)' + LE + '[^.!?\\n]{0,40}' + LB + 'kod\\p{L}*|' + LB + 'kod\\p{L}*' + LE + '[^.!?\\n]{0,30}' + LB + '(przez pomyłkę|omyłkowo|który (właśnie )?(dostałeś|dostałaś|otrzymałeś|otrzymałaś))' + LE, 'iu'),
+  new RegExp(LB + '(prześlij|przeslij|wyślij|wyslij|odeślij|odeslij|podaj|przekaż|przekaz|podyktuj|przeczytaj)' + LE + '[^.!?\\n]{0,15}' + LB + '(mi|go|nam)' + LE + '|' + LB + '(możesz|mozesz|mógłbyś|moglbys|mogłabyś|moglabys|może pan|może pani)' + LE + '[^.!?\\n]{0,12}' + LB + '(mi )?(go )?(przesłać|przeslac|wysłać|wyslac|podać|podac|przekazać|przekazac|podyktować|przeczytać)' + LE, 'giu'),
+  /(^|[^\p{L}])(nie|nigdy|nikomu|nikt)[^.!?\n]{0,25}$/iu, null];
+ R14L.pl = {
+  neg: /\b(?:nie|nigdy|nikt|nikomu|nikogo|bez|zakaz|ani)\b/g,
+  hypo: /\b(?:jesli|jezeli|gdyby)\s+(?:ktos|ktokolwiek|konsultant|osoba|pracownik)\b[^,]{0,30}?\b(?:prosi|dzwoni|pisze|kaze|poprosi|zadzwoni|napisze)\b|\b(?:oszusci|oszust)\s+(?:czesto\s+)?(?:prosza|dzwonia|pisza|podszywaja)\b/,
+  cond: /\b(?:jesli|jezeli|gdyby|albo|lub|chyba ze|dopoki)\s+(?:\S+\s+){0,2}$/,
+  anti: /^\s*(?:zapomnij|zapominaj|wahaj|martw|zwlekaj|czekaj|odkladaj|boj)\b/,
+  turn: /\b(?:ale|jednak|tylko|oprocz|teraz|wiec|potem|natychmiast|prosze|prosimy|jesli|bo|poniewaz|zamiast)\b/,
+  brk: /,|\bi\b|\boraz\b/,
+  verb: /^\s*(?:kupowac|kupuj|wysylac|wysylaj|przesylac|przesylaj|placic|plac|przelewac|przelewaj|czytac|podawac|podawaj|mowic|mow|wplacac|przenosic|wyplacac|dzwonic|klikac|klikaj|instalowac|instaluj|udostepniac|otwierac)\b/,
+  or: /\b(?:albo|lub|ani)\b/,
+  post: /^[^,]{0,40}?\b(?:to|jest)\s+(?:zawsze |na pewno )?(?:oszustwo|oszusci|oszust|proba oszustwa)\b/,
+  max: 90
+ };
+}
+const PLFAM = /\b(mamo|mama|mamus\w*|tato|tata|tatus\w*|babciu|babcia|dziadku|dziadek)\b/i;
+function r16PlWeights(f, c){
+ const {xon, ft} = c; if (!xon.pl) return;
+ if (f.id === 'newnum' && PLFAM.test(ft)) f.w = 3;
+ if (f.id === 'stranger' && /\b(inwest\w*|krypto\w*|bitcoin|trading\w*|akcj\w*|forex|zysk\w*|zarob\w*)\b/i.test(ft)) f.w = 3;
+}
+function r16Pl(c) {
+ const {ft, fired, xon} = c; if (!xon.pl) return;
+ const raise = (id, w, sp) => { if (!sp) return; const f = fired.find(x => x.id === id);
+  if (f) { if (f.w < w) f.w = w; return; } const o = RULES.find(r => r.id === id); if (o) c.add(id, w, o.t, o.y, [sp]); };
+ const span = (re, s) => { const m = re.exec(s); return m ? [m.index, m.index + m[0].length] : null; };
+ { const w = span(/\b(pomylil\w* numer|chyba pomylil\w*|zly numer)\b/i, ft);
+   if (w && /\b(wydajesz sie|skad jestes|czym sie zajmujesz|mozemy pogadac|pogadajmy)\b/i.test(ft) && /\b(whatsapp\w*|telegram\w*|signal\w*)\b/i.test(ft)) raise('stranger', 3, w); }
+ { const m = span(/\bjestem (w pracy )?na (spotkaniu|zebraniu|konferencji)\b/i, ft);
+   if (m && /\b(przyslug\w*|kup\w*)\b/i.test(ft) && /\b(kart\w* podarunkow\w*|google play|steam|itunes|paysafecard|kody|kodow)\b/i.test(ft)) raise('boss', 3, m); }
+}
+const TR = {es:ES, vi:VI, zh:ZH, tl:TL, ko:KO, pt:PT, ru:RU, ar:AR, ht:HT, hi:HI, fr:FR, ...(R12D ? {de:DE, ja:JA} : {}), ...(R14ON ? {id:ID} : {}), ...(R15ON ? {it:IT} : {}), ...(R16ON ? {pl:PL} : {})};
 for (const lg of Object.keys(TR)) TR[lg].story = STORY_T[lg];
 for (const lg of Object.keys(TR)) Object.assign(TR[lg], SHOP_TR[lg]); // r9a
 for (const lg of Object.keys(TR)) TR[lg].kintrouble = KIN_TR[lg]; // r10a
@@ -4445,6 +4844,7 @@ if (R12A) for (const lg of Object.keys(TR)) Object.assign(TR[lg], R12_TR[lg]); /
 if (R12C) for (const lg of Object.keys(TR)) Object.assign(TR[lg], R12C_TR[lg]); // r12c
 if (R12E) for (const lg of Object.keys(TR)) Object.assign(TR[lg], R12E_TR[lg]); // r12e
 if (R13BON) for (const lg of Object.keys(TR)) Object.assign(TR[lg], R13B_TR[lg]); // r13b
+if (R16ON) for (const lg of Object.keys(TR)) Object.assign(TR[lg], R16_TR[lg]); // r16
 function check(text,lang){
  const NQ=t=>t.replace(/[\u2018\u2019\u201B\u02BC\u2032]/g,"'").replace(/[\u201C\u201D\u201E\u2033]/g,'"').replace(/[\u00A0\u202F]/g,' ');
  const raw=String(text==null?'':text);text=NQ(raw);
@@ -4454,7 +4854,7 @@ function check(text,lang){
  if(R12C&&!R12CIN&&!H0&&shown==null){const M=r12cMime(raw)||r12cHtml(raw);if(M!=null){shown=M;text=NQ(M);}}
  const anch=R12C&&!R12CIN&&R12CANCH?R12CANCH.map(a=>({t:NQ(a.t),href:NQ(a.href)})):null;if(R12C)R12CANCH=null;
  const fired=[],args={};const add=(id,w,t,y,spans,a)=>{const f=fired.find(x=>x.id===id);if(f){f.spans.push(...spans);return}fired.push({id,w,t,y,spans:[...spans]});if(a)args[id]=a;};
- const ft=fold(text);
+ const ft=R16ON?r16Fold(fold(text)):fold(text); // r16: Polish letters are read as plain ones too (same length)
  const xon=xlangs(text,lang,ft),vf=xon.vi?vfold(text):null,zt=xon.zh?zfold(text):null,kf=xon.ko?kfold(text):null,rf=xon.ru?ruf(text):null,af=xon.ar?afold(text):null,hf=xon.hi?hfold(ft):null;
  for(const r of RULES){
   const spans=[],kept=new Set();
@@ -4555,6 +4955,7 @@ function check(text,lang){
   if(R12D)r12dWeights(f,{xon,ft}); // r12d: German and Japanese (new number with a relative, stranger and investing, "ignore this")
   if(R14ON)r14IdWeights(f,{xon,ft}); // r14: Indonesian (the same, for a new number and a stranger)
   if(R15ON)r15ItWeights(f,{xon,ft}); // r15: Italian (the same)
+  if(R16ON)r16PlWeights(f,{xon,ft}); // r16: Polish (the same)
   if(f.id==='secrecy'&&(has('gift')||has('wire')||has('crypto')||has('p2p')||has('family')||has('kintrouble')||(R11A&&(has('sellerpay')||has('taskpay')))))f.w=3;
  }
  if(R12A){const p=fired.find(f=>f.id==='p2p');if(p&&p.w===2&&!fired.some(g=>g!==p&&g.w>=2)){const src=lg=>lg==='en'?text:lg==='vi'?vf.s:lg==='zh'?zt:lg==='ko'?kf.s:ft;
@@ -4565,6 +4966,7 @@ function check(text,lang){
  if(R13BON)r13bWeights({text,ft,L,fired,xon}); // r13b: fees with a payment app or after a "you were selected", money you sent
  if(R14ON)r14Neg(fired,text,ft,xon,lang); // r14: and the highlights added since
  if(R15ON)r15Signs({text,ft,L,fired,add,xon,lang}); // r15: conversation openers, Indonesian notices, Italian
+ if(R16ON)r16Signs({text,ft,L,fired,add,xon,lang}); // r16: fixes by type, the phone-call check, Polish
  const sig=fired.filter(f=>f.w>0||f.note).sort((a,b)=>b.w-a.w);
  const score=sig.reduce((a,f)=>a+f.w,0);
  const max=sig.length?sig[0].w:0;
@@ -4579,6 +4981,7 @@ function check(text,lang){
 const R12DX = R12D ? {DE, JA} : {}; // r12d: the German and Japanese sign texts are exported only with R12D on
 const R14X = R14ON ? {ID} : {}; // r14: the Indonesian sign texts are exported only with R14 on
 const R15X = R15ON ? {IT} : {}; // r15: the Italian sign texts are exported only with R15 on
+const R16X = R16ON ? {PL} : {}; // r16: the Polish sign texts are exported only with R16 on
 const SCLD = {en: true};
 const SCPAT = {};
 function SCpat(c, list){
@@ -4592,7 +4995,7 @@ function SCinst(c, g){
  if (SCLD[c]) return true;
  const D = TR[c]; if (!D || typeof g !== 'function') return false;
  for (const k of Object.keys(D)) { if (D[k] !== undefined) return false; delete D[k]; }
- g(AI, AN, AR, Cap, DE, DEN, ES, FR, FRN, HI, HIN, HN, HT, ID, IDN, IT, ITN, JA, JAN, KIN_TR, KN, KO, PN, PT, R11_TR, R12C_TR, R12D, R12E_TR, R12_TR, R13B_TR, R14ON, R15ON, RN, RU, SHOP_TR, ST, STORY_T, TL, TN, VI, VN, ZH, ZN, aN, deN, deP, nom, place);
+ g(AI, AN, AR, Cap, DE, DEN, ES, FR, FRN, HI, HIN, HN, HT, ID, IDN, IT, ITN, JA, JAN, KIN_TR, KN, KO, PL, PLN, PN, PT, R11_TR, R12C_TR, R12D, R12E_TR, R12_TR, R13B_TR, R14ON, R15ON, R16ON, R16_TR, RN, RU, SHOP_TR, ST, STORY_T, TL, TN, VI, VN, ZH, ZN, aN, deN, deP, nom, place);
  for (const lg of Object.keys(TR)) TR[lg].story = STORY_T[lg];
  for (const lg of Object.keys(TR)) Object.assign(TR[lg], SHOP_TR[lg]);
  for (const lg of Object.keys(TR)) TR[lg].kintrouble = KIN_TR[lg];
@@ -4601,9 +5004,10 @@ function SCinst(c, g){
  if (R12C) for (const lg of Object.keys(TR)) Object.assign(TR[lg], R12C_TR[lg]);
  if (R12E) for (const lg of Object.keys(TR)) Object.assign(TR[lg], R12E_TR[lg]);
  if (R13BON) for (const lg of Object.keys(TR)) Object.assign(TR[lg], R13B_TR[lg]);
+ if (R16ON) for (const lg of Object.keys(TR)) Object.assign(TR[lg], R16_TR[lg]);
  SCLD[c] = true; return true;
 }
-return {check,phone,place,headers,link,story,ES,VI,ZH,TL,KO,PT,RU,AR,HT,HI,FR,...R12DX,...R14X,...R15X, _lang: SCinst, _has: c => SCLD[c] === true, _also: c => { XALSO = c || null; }, _pat: SCpat, _hasPat: c => SCPAT[c] === true || ["vi","zh","tl","ko","pt","ru","ar","ht","hi","fr","de","ja","id","it"].indexOf(c) < 0, _lack: () => Object.keys(SCLACK).filter(c => !SCPAT[c]), _lackClear: () => { for (const k of Object.keys(SCLACK)) delete SCLACK[k]; }};
+return {check,phone,place,headers,link,story,ES,VI,ZH,TL,KO,PT,RU,AR,HT,HI,FR,...R12DX,...R14X,...R15X,...R16X, _lang: SCinst, _has: c => SCLD[c] === true, _also: c => { XALSO = c || null; }, _pat: SCpat, _hasPat: c => SCPAT[c] === true || ["vi","zh","tl","ko","pt","ru","ar","ht","hi","fr","de","ja","id","it","pl"].indexOf(c) < 0, _lack: () => Object.keys(SCLACK).filter(c => !SCPAT[c]), _lackClear: () => { for (const k of Object.keys(SCLACK)) delete SCLACK[k]; }};
 })();
 
 {
@@ -4742,12 +5146,14 @@ const ARI=s=>'⁦'+s+'⁩';
 
 
 
+
+
 for(const k in XL){EX[k]=XL[k].EX;LEVELS[k]=XL[k].LEVELS;TIPS[k]=XL[k].TIPS;GUIDE[k]=XL[k].GUIDE;UI[k]=XL[k].UI;}
 // r9a: tips for the fake-shop signs
 const SHOPTIPS={
 en:{shopname:'Type the brand’s own website yourself, or use its app. Fake shops copy real logos and photos.',shopsale:'Huge discounts on everything are a common sign of a fake shop. Look the shop up with the word “scam” before you buy.',shoptimer:'A countdown clock is there to rush you. Take your time and check the shop first.',shoppay:'Pay with a credit card, which lets you dispute a charge. Don’t pay a shop by bank transfer, Zelle, Cash App, crypto or gift cards.',shopmail:'Before you pay, look the shop up with the word “scam” or “reviews”, and pay only with a credit card.'}};
 for(const k in SHOPTIPS)Object.assign(TIPS[k],SHOPTIPS[k]);
-const LANGS=['en','es','vi','zh','tl','ko','pt','ru','ar','ht','hi','fr','de','ja','id','it'],HTMLLANG={en:'en',es:'es',vi:'vi',zh:'zh-Hans',tl:'tl',ko:'ko',pt:'pt-BR',ru:'ru',ar:'ar',ht:'ht',hi:'hi',fr:'fr',de:'de',ja:'ja',id:'id',it:'it'},OCR={en:'eng',es:'spa',vi:'vie',zh:'chi_sim',tl:'fil',ko:'kor',pt:'por',ru:'rus',ar:'ara',ht:'eng',hi:'hin',fr:'fra',de:'deu',ja:'jpn',id:'ind',it:'ita'};// r10b: Hindi reads with hin@1.0.0 and French with fra@1.0.0 (same path shape as the others, not checked against the registry).// r9b: Arabic reads with ara@1.0.0 (same path shape, not checked against the registry); Tesseract has no Haitian Creole data, so Haitian screenshots are read with the English data (accented letters may come out plain).// Tagalog reads with the Filipino data: @tesseract.js-data/tgl@1.0.0 has no 4.0.0_best_int folder, fil@1.0.0 does. Korean: kor@1.0.0 has 4.0.0_best_int/kor.traineddata.gz (checked with npm pack --dry-run). Portuguese (por@1.0.0) and Russian (rus@1.0.0) use the same path shape; not checked against the registry in r8b
+const LANGS=['en','es','vi','zh','tl','ko','pt','ru','ar','ht','hi','fr','de','ja','id','it','pl'],HTMLLANG={en:'en',es:'es',vi:'vi',zh:'zh-Hans',tl:'tl',ko:'ko',pt:'pt-BR',ru:'ru',ar:'ar',ht:'ht',hi:'hi',fr:'fr',de:'de',ja:'ja',id:'id',it:'it',pl:'pl'},OCR={en:'eng',es:'spa',vi:'vie',zh:'chi_sim',tl:'fil',ko:'kor',pt:'por',ru:'rus',ar:'ara',ht:'eng',hi:'hin',fr:'fra',de:'deu',ja:'jpn',id:'ind',it:'ita',pl:'pol'};// r10b: Hindi reads with hin@1.0.0 and French with fra@1.0.0 (same path shape as the others, not checked against the registry).// r9b: Arabic reads with ara@1.0.0 (same path shape, not checked against the registry); Tesseract has no Haitian Creole data, so Haitian screenshots are read with the English data (accented letters may come out plain).// Tagalog reads with the Filipino data: @tesseract.js-data/tgl@1.0.0 has no 4.0.0_best_int folder, fil@1.0.0 does. Korean: kor@1.0.0 has 4.0.0_best_int/kor.traineddata.gz (checked with npm pack --dry-run). Portuguese (por@1.0.0) and Russian (rus@1.0.0) use the same path shape; not checked against the registry in r8b
 // r8c: the page's own English is read from an element only just before it is first replaced, and an element is only
 // rewritten when its text for the new language differs from what it shows (SHOWN: element -> markup written into it;
 // not there = the page's own English). Loading in English rewrites nothing; the page ends up exactly the same.
@@ -4760,7 +5166,7 @@ const HTML={en:EN_HTML};
 function arVoice(u){if(lang==='hi'||lang==='fr'){try{const vs=(speechSynthesis.getVoices&&speechSynthesis.getVoices())||[],ca=lang==='fr'&&/^fr[-_]CA\b/i.test(navigator.language||''),pick=re=>vs.find(x=>re.test(x.lang||''));const v=(ca&&pick(/^fr[-_]CA$/i))||pick(lang==='hi'?/^hi[-_]IN$/i:/^fr[-_]FR$/i)||pick(lang==='hi'?/^hi([-_]|$)/i:/^fr([-_]|$)/i);if(v){u.voice=v;u.lang=v.lang}else if(ca)u.lang='fr-CA'}catch(e){}return}if(lang!=='ar')return;try{const ss=speechSynthesis,vs=(ss.getVoices&&ss.getVoices())||[];const v=vs.find(x=>/^ar[-_]SA$/i.test(x.lang||''))||vs.find(x=>/^ar([-_]|$)/i.test(x.lang||''));if(v)u.voice=v}catch(e){}}
 function arLtr(el,lead,val){if(lang!=='ar'){el.textContent=lead+val;return}el.textContent=lead;const b=document.createElement('bdi');b.dir='ltr';b.textContent=val;el.appendChild(b)}
 let lang='en';
-const navLang=()=>{const m=/^(es|vi|zh|tl|fil|ko|pt|ru|ar|ht|hi|fr)\b/i.exec(navigator.language||'')||/^(de|ja)\b/i.exec(navigator.language||'')||/^(id)\b/i.exec(navigator.language||'')||/^(it)\b/i.exec(navigator.language||'');return m?(m[1].toLowerCase()==='fil'?'tl':m[1].toLowerCase()):'en'};
+const navLang=()=>{const m=/^(es|vi|zh|tl|fil|ko|pt|ru|ar|ht|hi|fr)\b/i.exec(navigator.language||'')||/^(de|ja)\b/i.exec(navigator.language||'')||/^(id)\b/i.exec(navigator.language||'')||/^(it)\b/i.exec(navigator.language||'')||/^(pl)\b/i.exec(navigator.language||'');return m?(m[1].toLowerCase()==='fil'?'tl':m[1].toLowerCase()):'en'};
 try{const s=localStorage.getItem('scamcheck-lang');lang=LANGS.indexOf(s)>=0?s:navLang();}catch(e){lang=navLang();}
 let pressed=-1;
 
@@ -5790,7 +6196,7 @@ function r13gLang(){if(!R13G||!$('#r13g'))return;r13gFill('');r13gFill('-s');}
 const SCpst={},SCpagefail={};
 const SCdone={en:true};
 let SCwant=null,SCfromBoot=false,SCslow=0,SCinit=null,SCpassing=false;
-const SCWORD={en:'Loading…',es:'Cargando…',vi:'Đang tải…',zh:'正在加载…',tl:'Naglo-load…',ko:'불러오는 중…',pt:'Carregando…',ru:'Загрузка…',ar:'جارٍ التحميل…',ht:'Ap chaje…',hi:'लोड हो रहा है…',fr:'Chargement…',de:'Wird geladen…',ja:'読み込み中…',id:'Memuat…',it:'Caricamento…'}; // r15: de, ja and it were missing (backup lang-load.template.pre-r15.js)
+const SCWORD={en:'Loading…',es:'Cargando…',vi:'Đang tải…',zh:'正在加载…',tl:'Naglo-load…',ko:'불러오는 중…',pt:'Carregando…',ru:'Загрузка…',ar:'جارٍ التحميل…',ht:'Ap chaje…',hi:'लोड हो रहा है…',fr:'Chargement…',de:'Wird geladen…',ja:'読み込み中…',id:'Memuat…',it:'Caricamento…',pl:'Ładowanie…'};/* r16: pl (backup lang-load.template.pre-r16.js)*/ // r15: de, ja and it were missing (backup lang-load.template.pre-r15.js)
 const SCst=(()=>{const h=document.querySelector('.head');if(!h)return null;const p=document.createElement('p');p.id='langstat';p.className='note langstat';p.setAttribute('role','status');h.insertAdjacentElement('afterend',p);return p})();
 window.SCmiss=0;
 for(const k of ['check','story','headers','link']){const o=SC[k];SC[k]=function(t,l){if(l!=null&&!SC._has(l))window.SCmiss++;return o.apply(this,arguments)}}
