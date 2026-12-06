@@ -769,7 +769,7 @@ function xlangs(text, lang, ft){
  if (R12D && (lang === 'de' || distinct(DEW, f()) >= 2)) on.de = true;
  if (R14ON && (lang === 'id' || distinct(IDW, f()) >= 2)) on.id = true; // r14: Indonesian
  if (R15ON && (lang === 'it' || distinct(ITW, f()) >= 2 || (R16ON && distinct(ITW, f()) + distinct(R16ITW, f()) >= 2))) on.it = true; // r15: Italian (r16: more words)
- if (R16ON && (lang === 'pl' || distinct(PLW, r16Fold(f())) >= 2)) on.pl = true; // r16: Polish
+ if (R16ON && (lang === 'pl' || distinct(PLW, r16Fold(f())) >= 2 || (R17ON && distinct(PLW, r16Fold(f())) + distinct(R17PLW, r16Fold(f())) >= 2))) on.pl = true; // r16: Polish (r17: more words)
  if (R12D && (lang === 'ja' || (text.match(JAKANA) || []).length >= 3)) on.ja = true;
  return on;
 }
@@ -2901,6 +2901,8 @@ const R15 = true; // r15: conversation openers, narrower Indonesian notices, Ita
 const R15ON = R14ON && R15; // r15 builds on r14: with R14 off (or R13B, or R13) r15 is off too
 const R16 = true; // r16: fixes by type, new letter tricks, the phone-call check, Polish; see the r16 block
 const R16ON = R15ON && R16; // r16 builds on r15: with R15 off (or R14, R13B, R13) r16 is off too
+const R17 = true; // r17: more Polish, red-team batch 6 by type, the approve and sharebait signs; see the r17 block
+const R17ON = R16ON && R17; // r17 builds on r16: with R16 off (or R15, R14, R13B, R13) r17 is off too
 // r12e: fixes for the red team's second batch. Everything r12e adds to the engine is behind the line above (set to false,
 // the engine is exactly engine.pre-r12e.js: same-r12e.js shows it). With it on: four new signs, with their texts in all 14
 // languages (gamescam: free Robux, V-Bucks, Nitro or skins, "I reported your account by mistake", trades that need your
@@ -3166,9 +3168,10 @@ function r12cClean(text){
  if (R12E) { const l = r12eFang(s); if (l.length) edit(l); } // r12e: hxxp, [.], (dot), redirects and right-to-left marks
  if (R15ON) r15Clean(() => s, edit, idx, k, spans); // r15: superscript and flag letters, upside-down text, dot-joined words, wide gaps
  if (R16ON) r16Clean(() => s, edit, idx, k, spans); // r16: combining marks, reversed text, Cherokee letters, one letter per line, dashed letters
+ if (R17ON) r17Clean(() => s, edit, idx, k, spans); // r17: HTML character codes, padded words, words in reverse order
  if (map == null) return null;
  const kinds = ['inv', 'fw', 'dots', 'leet'].filter(x => k[x] > 0).length;
- const disguise = k.inv >= 3 || k.fw >= 2 || k.dots >= 2 || k.leet >= 2 || kinds >= 2 || (R15ON && k.r15 > 0) || (R16ON && k.r16 > 0); // r15: k.r15; r16: k.r16
+ const disguise = k.inv >= 3 || k.fw >= 2 || k.dots >= 2 || k.leet >= 2 || kinds >= 2 || (R15ON && k.r15 > 0) || (R16ON && k.r16 > 0) || (R17ON && k.r17 > 0); // r15: k.r15; r16: k.r16; r17: k.r17
  return {s, map, disguise, spans: disguise ? spans : [], k};
 }
 // pasted email HTML, and a pasted email whose body is coded although its header has no From line
@@ -3378,7 +3381,7 @@ function r12cMerge(res, cl, r2, D){
   if (o) { if (s.w > o.w) o.w = s.w; for (const p of spans) if (!o.spans.some(q => q[0] === p[0] && q[1] === p[1])) o.spans.push(p); }
   else res.signs.push(Object.assign({}, s, {spans}));
  }
- if (cl.disguise && cl.spans.length && !res.signs.some(x => x.id === 'disguise')) { const e = (D && D.disguise) || R12C_EN.disguise; res.signs.push({id: 'disguise', w: R16ON && cl.k && cl.k.r16h > 0 ? 3 : 1, t: e.t, y: e.y, spans: cl.spans}); } // r16: 3 for reversed text, Cherokee letters, one letter per line, combining marks
+ if (cl.disguise && cl.spans.length && !res.signs.some(x => x.id === 'disguise')) { const e = (D && D.disguise) || R12C_EN.disguise; res.signs.push({id: 'disguise', w: (R16ON && cl.k && cl.k.r16h > 0) || (R17ON && cl.k && cl.k.r17h > 0) ? 3 : 1, t: e.t, y: e.y, spans: cl.spans}); } // r16: 3 for reversed text, Cherokee letters, one letter per line, combining marks
  res.signs.sort((a, b) => b.w - a.w);
  res.score = res.signs.reduce((a, f) => a + f.w, 0);
  const max = res.signs.length ? res.signs[0].w : 0;
@@ -6835,6 +6838,279 @@ function r16Pl(c) {
    if (m && /\b(przyslug\w*|kup\w*)\b/i.test(ft) && /\b(kart\w* podarunkow\w*|google play|steam|itunes|paysafecard|kody|kodow)\b/i.test(ft)) raise('boss', 3, m); }
 }
 // ---- end r16 ----
+// ---- r17 ----
+// r17: more Polish (written from r17-parts/pl-tune.json and r16-parts/pl-tune.json only, never from a hold-out set), red-team
+// batch 6 by type (text coded as HTML character codes, padded words, words in reverse order, a brand name spelled out letter
+// by letter, "tap Approve" sign-in prompts, login codes from another service, fake invoice and order call-backs, fake
+// law-firm recovery, ticket resale paid first, loan forgiveness with a fee, mixed-language account notices, missing-person
+// posts with a cheap link), and two new signs: approve (asks you to approve sign-in prompts) and sharebait (a sad or urgent
+// story asks you to share or open a link). Everything here runs only with R17 on ("const R17ON = R16ON && R17;"); with it off
+// nothing here is used: R17_TR is not copied into the sign-text index, r17Clean and r17Signs are not called and xlangs reads
+// only PLW for Polish. The Polish texts and patterns are machine-written and NOT reviewed by a native speaker.
+const R17_EN = {
+ approve: {t: 'It asks you to approve sign-in requests', y: 'Only tap Approve or Yes on a sign-in prompt when you are signing in yourself, right then. Someone who asks you to approve prompts is trying to get into your account. Deny them and change your password.'},
+ sharebait: {t: 'A sad or urgent story asks you to share or open a link', y: 'Fake missing-child, lost-pet and disaster posts spread links to scam sites and get people to share them. Check with the local police or news before you share or click.'}
+};
+const R17_TR = {
+ es: {approve: {t: 'Le pide que apruebe solicitudes de inicio de sesión', y: 'Toque Aprobar o Sí en un aviso de inicio de sesión solo cuando usted mismo esté entrando en ese momento. Quien le pide que apruebe avisos quiere entrar en su cuenta. Rechácelos y cambie su contraseña.'},
+  sharebait: {t: 'Una historia triste o urgente le pide compartir o abrir un enlace', y: 'Las publicaciones falsas de niños desaparecidos, mascotas perdidas o desastres difunden enlaces a sitios de estafa. Consulte con la policía o las noticias locales antes de compartir o hacer clic.'}},
+ vi: {approve: {t: 'Tin nhắn bảo quý vị chấp nhận yêu cầu đăng nhập', y: 'Chỉ bấm Chấp nhận hoặc Có trên thông báo đăng nhập khi chính quý vị đang đăng nhập ngay lúc đó. Người bảo quý vị chấp nhận các thông báo này đang cố vào tài khoản của quý vị. Hãy từ chối và đổi mật khẩu.'},
+  sharebait: {t: 'Một câu chuyện buồn hoặc khẩn cấp bảo quý vị chia sẻ hoặc mở đường link', y: 'Các bài đăng giả về trẻ em mất tích, thú cưng thất lạc hay thiên tai phát tán đường link đến trang lừa đảo. Hãy hỏi công an hoặc xem tin tức địa phương trước khi chia sẻ hay bấm vào.'}},
+ zh: {approve: {t: '要您批准登录请求', y: '只有在您本人正在登录的时候，才点“批准”或“是”。让您批准登录提示的人是想进入您的账户。请拒绝，并更改密码。'},
+  sharebait: {t: '用悲伤或紧急的故事让您转发或打开链接', y: '假的儿童失踪、宠物走失和灾难帖子会传播诈骗网站的链接。转发或点击之前，先向当地警方或新闻核实。'}},
+ tl: {approve: {t: 'Pinapa-approve sa inyo ang mga sign-in request', y: 'Pindutin lang ang Approve o Yes sa sign-in prompt kapag kayo mismo ang nagsa-sign in nang oras na iyon. Ang nagpapa-approve sa inyo ng mga prompt ay gustong makapasok sa account ninyo. I-deny ang mga ito at palitan ang password.'},
+  sharebait: {t: 'Isang malungkot o madaliang kuwento ang nagpapa-share o nagpapabukas ng link', y: 'Ang pekeng post tungkol sa nawawalang bata, alagang hayop o sakuna ay nagkakalat ng link papunta sa scam site. Magtanong muna sa lokal na pulis o balita bago mag-share o mag-click.'}},
+ ko: {approve: {t: '로그인 요청을 승인하라고 합니다', y: '본인이 바로 그때 직접 로그인하고 있을 때만 로그인 알림에서 승인이나 예를 누르세요. 알림을 승인하라고 하는 사람은 계정에 들어가려는 것입니다. 거부하고 비밀번호를 바꾸세요.'},
+  sharebait: {t: '슬프거나 급한 사연으로 링크를 공유하거나 열라고 합니다', y: '가짜 실종 아동, 잃어버린 반려동물, 재난 게시물은 사기 사이트 링크를 퍼뜨립니다. 공유하거나 누르기 전에 지역 경찰이나 뉴스로 확인하세요.'}},
+ pt: {approve: {t: 'Pede que você aprove pedidos de login', y: 'Só toque em Aprovar ou Sim num aviso de login quando você mesmo estiver entrando naquele momento. Quem pede que você aprove avisos quer entrar na sua conta. Recuse e troque sua senha.'},
+  sharebait: {t: 'Uma história triste ou urgente pede que você compartilhe ou abra um link', y: 'Posts falsos de crianças desaparecidas, animais perdidos ou desastres espalham links para sites de golpe. Confira com a polícia ou o noticiário local antes de compartilhar ou clicar.'}},
+ ru: {approve: {t: 'Вас просят подтвердить запросы на вход', y: 'Нажимайте «Подтвердить» или «Да» в запросе на вход, только когда вы сами в этот момент входите в аккаунт. Тот, кто просит подтвердить запросы, пытается войти в ваш аккаунт. Отклоните их и смените пароль.'},
+  sharebait: {t: 'Грустная или срочная история просит поделиться ссылкой или открыть её', y: 'Фальшивые посты о пропавших детях, потерявшихся животных и бедствиях распространяют ссылки на мошеннические сайты. Прежде чем делиться или нажимать, проверьте у местной полиции или в новостях.'}},
+ ar: {approve: {t: 'تطلب منك الموافقة على طلبات تسجيل الدخول', y: 'لا تضغط «موافقة» أو «نعم» على طلب تسجيل دخول إلا إذا كنت أنت من يسجّل الدخول في تلك اللحظة. من يطلب منك الموافقة على هذه الطلبات يحاول الدخول إلى حسابك. ارفضها وغيّر كلمة المرور.'},
+  sharebait: {t: 'قصة حزينة أو عاجلة تطلب منك مشاركة رابط أو فتحه', y: 'منشورات الأطفال المفقودين والحيوانات الضائعة والكوارث المزيفة تنشر روابط لمواقع احتيال. تحقق من الشرطة أو الأخبار المحلية قبل المشاركة أو الضغط.'}},
+ ht: {approve: {t: 'Li mande w apwouve demann pou konekte', y: 'Peze Apwouve oswa Wi sou yon demann koneksyon sèlman lè se ou menm k ap konekte nan moman sa a. Moun ki mande w apwouve demann sa yo ap eseye antre nan kont ou. Refize yo epi chanje modpas ou.'},
+  sharebait: {t: 'Yon istwa tris oswa ijan mande w pataje oswa louvri yon lyen', y: 'Fo pòs sou timoun ki disparèt, bèt ki pèdi oswa dezas gaye lyen pou sit eskwokri. Tcheke ak lapolis oswa nouvèl lokal anvan ou pataje oswa klike.'}},
+ hi: {approve: {t: 'यह आपसे साइन-इन अनुरोधों को मंज़ूर करने को कहता है', y: 'साइन-इन सूचना पर Approve या हाँ तभी दबाएँ जब आप खुद उसी समय साइन इन कर रहे हों। जो आपसे इन सूचनाओं को मंज़ूर करने को कहता है, वह आपके खाते में घुसना चाहता है। इन्हें मना करें और पासवर्ड बदलें।'},
+  sharebait: {t: 'एक दुखद या जल्दी वाली कहानी आपसे लिंक शेयर करने या खोलने को कहती है', y: 'लापता बच्चों, खोए पालतू जानवरों और आपदाओं की नकली पोस्ट धोखाधड़ी वाली साइटों के लिंक फैलाती हैं। शेयर या क्लिक करने से पहले स्थानीय पुलिस या समाचार से पुष्टि करें।'}},
+ fr: {approve: {t: 'On vous demande d’approuver des demandes de connexion', y: 'N’appuyez sur Approuver ou Oui dans une demande de connexion que si vous êtes vous-même en train de vous connecter à ce moment-là. Celui qui vous demande d’approuver ces demandes veut entrer dans votre compte. Refusez-les et changez votre mot de passe.'},
+  sharebait: {t: 'Une histoire triste ou urgente vous demande de partager ou d’ouvrir un lien', y: 'Les fausses publications d’enfants disparus, d’animaux perdus ou de catastrophes diffusent des liens vers des sites frauduleux. Vérifiez auprès de la police ou des médias locaux avant de partager ou de cliquer.'}},
+ de: {approve: {t: 'Sie sollen Anmeldeanfragen bestätigen', y: 'Tippen Sie bei einer Anmeldeanfrage nur dann auf Genehmigen oder Ja, wenn Sie sich genau in dem Moment selbst anmelden. Wer Sie bittet, solche Anfragen zu bestätigen, will in Ihr Konto. Lehnen Sie sie ab und ändern Sie Ihr Passwort.'},
+  sharebait: {t: 'Eine traurige oder dringende Geschichte bittet Sie, einen Link zu teilen oder zu öffnen', y: 'Falsche Beiträge über vermisste Kinder, entlaufene Tiere oder Katastrophen verbreiten Links zu Betrugsseiten. Prüfen Sie bei der örtlichen Polizei oder in den Nachrichten nach, bevor Sie teilen oder klicken.'}},
+ ja: {approve: {t: 'ログインの承認を求めています', y: 'ログインの確認通知で「承認」や「はい」を押すのは、ご自身がその時にログインしている場合だけにしてください。承認するよう頼んでくる人は、あなたのアカウントに入ろうとしています。拒否して、パスワードを変更してください。'},
+  sharebait: {t: '悲しい話や急ぎの話で、リンクの共有や閲覧を求めています', y: '行方不明の子どもや迷子のペット、災害を装った偽の投稿は、詐欺サイトへのリンクを広めます。共有したり開いたりする前に、地元の警察やニュースで確かめてください。'}},
+ id: {approve: {t: 'Pesan ini meminta Anda menyetujui permintaan masuk akun', y: 'Tekan Setujui atau Ya pada permintaan masuk hanya jika Anda sendiri sedang masuk saat itu. Orang yang meminta Anda menyetujui permintaan itu sedang mencoba masuk ke akun Anda. Tolak dan ganti kata sandi Anda.'},
+  sharebait: {t: 'Cerita sedih atau mendesak meminta Anda membagikan atau membuka tautan', y: 'Unggahan palsu tentang anak hilang, hewan peliharaan hilang, atau bencana menyebarkan tautan ke situs penipuan. Pastikan dulu ke polisi atau berita setempat sebelum membagikan atau mengeklik.'}},
+ it: {approve: {t: 'Le chiede di approvare richieste di accesso', y: 'Tocchi Approva o Sì su una richiesta di accesso solo quando sta entrando lei, in quel momento. Chi le chiede di approvare queste richieste sta cercando di entrare nel suo account. Le rifiuti e cambi la password.'},
+  sharebait: {t: 'Una storia triste o urgente le chiede di condividere o aprire un link', y: 'I falsi post su bambini scomparsi, animali smarriti o disastri diffondono link a siti truffa. Verifichi con la polizia o le notizie locali prima di condividere o cliccare.'}},
+ pl: {approve: {t: 'Proszą Cię o zatwierdzenie prób logowania', y: 'Naciskaj „Zatwierdź” lub „Tak” przy logowaniu tylko wtedy, gdy sam w tej chwili się logujesz. Kto prosi o zatwierdzanie takich powiadomień, próbuje wejść na Twoje konto. Odrzuć je i zmień hasło.'},
+  sharebait: {t: 'Smutna lub pilna historia prosi o udostępnienie lub otwarcie linku', y: 'Fałszywe posty o zaginionych dzieciach, zwierzętach czy katastrofach rozsyłają linki do oszukańczych stron. Zanim udostępnisz lub klikniesz, sprawdź to na policji lub w lokalnych wiadomościach.'}}
+};
+// more words that turn Polish on (with R17 on, two different ones from PLW and these together); none is in PLW, and none a
+// common word of the other languages
+const R17PLW = /\b(jesli|jezeli|prosimy|panu|pana|panstwa|oraz|zeby|gdy|kiedy|wiec|takze|tego|tej|ktora|ktorego|zostanie|zostana|mozna|nalezy|uwaga|dostep|dostepu|logowanie|logowania|przesylke|przesylki|doreczenia|zamowienia|platnosc|platnosci|oplate|oplaty|srodki|srodkow|wplac|wplacic|wyplacic|wyplata|zarabiam|zarobisz|zarabiac|zysku|gotowke|gotowki|oszczednosci|przepraszam|jestem|masz|mamy|mnie|ciebie|twojej|twojego|swoje|wszystkie|wieczorem|kontaktujemy|pilny|pilna|sprawie|dotyczacej|numerem|witam|siema|wujku|ciociu|wnuczek|kolegi|potrzebujesz|wyslac|przelac|przelej|paczkomat|paczkomacie|odbioru|odebrac|otrzymac|dostac|gratulacje|gratulujemy|zostales|zostalas|wybrany|wybrana|kamerki|nagranie|zaloguj|zaktualizuj|uzupelnij|wymagana|wymaga|glosowa|policji|prokuratura|prokuratury|prokurator|oszustwa|oszustwo|przestepcy|przestepcow|sledztwo|funkcjonariusz|funkcjonariuszowi|tajna|zagrozone|konsultant|konsultantem|banku|bankowosci|rachunku|pozyczke|pozyczki|inwestuj|zainwestuj|inwestycyjne|kryptowaluty|kryptowalutami|kryptowalutach|platformie|zarobilismy|zarobilem|grupy|grupie|dolaczyc|tygodniu|godziny|dziekujemy|pozdrawiam|przelewu|przelewem|nieznajomy|skad|czym|zajmujesz|zgubilam|zgubilem|rozladowal|zatrzymala|szukamy|pracy|zdalnej|zdalna|dziennie|tygodniowo|miesiecznie|napisz|osob|osoby)\b/gi;
+// r17 patterns, by kind (these stay in the phone app's index.html: rules, read on the text as it is or on the folded copy)
+const R17X = {
+ // English (and mixed-language) readings, on the text as it is
+ approveAsk: /\b(?:tap|press|click|hit|select|choose|accept)\s+(?:on\s+)?["“'‘]?(?:approve|allow|accept|yes)["”'’]?(?:\s+(?:button|option))?\b[^.!?\n]{0,40}?\b(?:on\s+|for\s+|to\s+)?(?:each(?:\s+one)?|every(?:\s+one)?|all(?:\s+of\s+them)?|them(?:\s+all)?|(?:the|these|those|any)\s+(?:prompts|requests|notifications|pop-?ups))\b|\b(?:approve|allow|accept)\s+(?:each|every|all|any|these|those)\s+(?:of\s+the\s+)?(?:sign-?in|log-?in|login|mfa|2fa|push|security|authentication|verification)?\s*(?:prompts?|requests?|notifications?|pop-?ups?)\b/i,
+ approveCtx: /\b(?:sign-?in|log-?in|login|mfa|2fa|two-?factor|authenticator|duo|okta|push (?:notifications?|requests?)|(?:security|verification|authentication) (?:prompts|requests|notifications)|prompts on your phone)\b/i,
+ approveDeny: /\b(?:never|don'?t|do not)\s+(?:tap\s+|press\s+|click\s+)?(?:approve|accept|allow)\b|\b(?:did not|didn'?t) (?:start|request|try)\b|\btap deny\b/i,
+ approveNo: /\b(?:don'?t|do not|never|deny|denied|reject|unless you)\b[^.!?\n]{0,30}$/i,
+ codeOther: /\b(?:enter|send|give|type|share|forward|paste|tell|input)\b[^.!?\n]{0,50}?\b(?:login|log-?in|sign-?in|verification|confirmation|security|one-?time|activation)\s+code\b[^.!?\n]{0,25}?\b(?:telegram|whatsapp|signal|google|facebook|instagram|microsoft|apple|discord|snapchat|tiktok)\b[^.!?\n]{0,15}?\b(?:sends?|will send|texts?|gives?)\b/i,
+ codeCtx: /\b(?:bot|group|channel|join|verify (?:you are|you're|that you are) (?:a )?human)\b/i,
+ shareAsk: /\b(?:please|pls|plz|kindly|help me)\s+(?:share|repost|re-?share|retweet|forward|spread)\b|\bshare\s+(?:this|everywhere|far and wide|widely|now)\b|\bshare\b[^.!?\n]{0,5}(?:🙏|‼|!{2})/i,
+ shareMiss: /\b(?:missing|disappeared|kidnapp\w*|abduct\w*|last seen|amber alert|lost (?:dog|cat|child|son|daughter|boy|girl)|has been taken)\b/i,
+ recovered: /\b(?:recovered|retrieved|traced|located|reclaimed|seized|frozen)\b[^\n]{0,80}?\b(?:stolen|lost|scam\w*|fraud\w*|defrauded)\b|\b(?:stolen|lost|scam\w*|fraud\w*)\b[^\n]{0,40}?\b(?:has|have|was|were) been (?:recovered|retrieved|traced|located)\b/i,
+ recCtx: /\b(?:scam\w*|fraud\w*|victims?|investment|crypto\w*|bitcoin|trading|forex)\b/i,
+ recMoney: /\b(?:funds|money|bitcoin|btc|usdt|crypto|savings)\b|[$€£]\s?\d|\d[\d,.]*\s?(?:usd|dollars|euros?|btc)\b/i,
+ releaseFee: /\b(?:to|before we can|in order to)\s+(?:release|transfer|send|unlock|receive|claim|disburse)\b[^\n]{0,60}?\b(?:fees?|pay|payment|charges?|taxe?s?|deposit)\b|\b(?:fees?|pay|payment|charges?|taxe?s?|deposit)\b[^\n]{0,60}?\b(?:to|before (?:we|you) can)\s+(?:release|transfer|unlock|receive|claim|disburse)\b/i,
+ tickets: /\b(?:tickets?|seats?|passes)\b[^\n]{0,80}?\b(?:can'?t use|cannot use|can'?t go|face value|for sale|selling|below cost)\b|\b(?:can'?t use|cannot use|can'?t go|selling|face value)\b[^\n]{0,60}?\btickets?\b/i,
+ payFirst: /\b(?:after|once|as soon as) you(?:'ve| have)? (?:pay|paid|send|sent)\b|\b(?:pay|payment) (?:first|upfront|up front|in advance)\b|\bbefore i (?:send|transfer)\b/i,
+ hardPay: /\b(?:zelle|cash ?app|venmo|apple ?cash|paypal (?:friends|f&f|family)|gift ?cards?|bitcoin|crypto|western union)\b/i,
+ forgive: /\b(?:student loans?|loans?|debts?)\b[^\n]{0,60}?\b(?:forgiveness|forgiven|cancell?ation|cancell?ed|discharge[d]?|wiped)\b/i,
+ feeNeg: /\b(?:no|never|free|without|zero|not)\b[^.!?\n]{0,25}\bfees?\b/i,
+ forgiveFee: /\b(?:processing|one-?time|enrollment|application|upfront|up-front|service|filing|activation) fee\b|\bpay (?:a|the) (?:small )?fee\b/i,
+ invoiceKind: /\b(?:invoice|order confirmation|order (?:id|number|no\.?|#)|auto-?renew\w*|renew(?:ed|al)|subscription|plan was renewed|you(?:'ve| have) got an invoice)\b/i,
+ invoiceOut: /\b(?:(?:for|receive|get|request) a (?:full )?refund|did not (?:request|authori[sz]e|order|make|place)|didn'?t (?:request|authori[sz]e|order|make|place)|if this (?:wasn'?t|was not) you|not you\?|dispute)\b/i,
+ orderPlaced: /\b(?:order|purchase)\b[^\n]{0,60}?\b(?:was|has been|is) (?:placed|confirmed|processed|charged|approved)\b/i,
+ callTo: /\b(?:call|contact|dial|phone|reach)\b[^\n]{0,60}?\bto (?:cancel|dispute|stop|reverse|get a refund)\b|\bto (?:cancel|dispute|stop|reverse)\b[^\n]{0,40}?\b(?:call|contact|dial|phone)\b|\b(?:call|contact)\b[^\n]{0,40}?\b(?:support|billing|helpdesk|help desk|customer service)\b[^\n]{0,30}?\b(?:immediately|right away|now|at)\b/i,
+ phoneNum: /(?<![\w$.,])(?:\+?1[\s.-]?)?\(?\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}(?![\w])/,
+ amount: /[$€£]\s?(\d{1,3}(?:,\d{3})+|\d+)(?:\.\d\d)?/g,
+ giftCodes: /\bgift ?cards?\b[^\n]{0,80}?\b(?:text|send|give|read|snap|tell|message|dm)\s+(?:me|us)\s+(?:the\s+|those\s+|all\s+the\s+)?(?:codes?|numbers|pins?|card numbers|claim codes?|back of (?:the )?cards?)\b/i,
+ brandCtx: /\b(?:account|acct|verify|login|log-?in|sign-?in|password|payment|suspend\w*|locked|limited|restore|security|billing|refund|unlock)\b/i,
+ acctLock: /\b(?:account|acct|cuenta|conta)\b[^.!?\n]{0,60}?\b(?:locked|suspended|blocked|limited|restricted|disabled|on hold|na-?(?:suspend|lock|block|hold)\w*|bloquead\w*|suspendid\w*|limitad\w*)\b|\bna-?(?:suspend|lock|block|hold)\w*\b[^.!?\n]{0,40}?\b(?:account|cuenta)\b/i,
+ acctFix: /\b(?:verify|verifica\w*|i-?verify|confirm|re-?activate|restore|unlock|reactiva\w*|desbloque\w*|ma-?restore|ma-?verify)\b/i,
+ badge: /\b(?:blue (?:badge|check|tick|checkmark)|verified badge|verification badge|verified (?:status|account))\b[^\n]{0,120}?\b(?:form|apply|application|claim|get verified|submit|eligible)\b|\b(?:eligible|qualif\w*|selected)\b[^\n]{0,60}?\b(?:blue (?:badge|check|tick)|verified badge|verification badge)\b/i,
+ // Polish, on the folded copy (ą ć ę ł ń ś ź ż read as a c e l n s z z)
+ plPolice: /\b(?:policj\w*|prokurat\w*|komend\w*|cbs\w*|cba|abw|sad\w* (?:rejonow\w*|okregow\w*)|biur\w* sledcz\w*)\b/i,
+ plPoliceBad: /\b(?:pilnie|pilny|pilna|pilnego|natychmiast|niezwlocznie|w ciagu \d+ (?:godzin\w*|minut)|nakaz\w*|zarzut\w*|postepowani\w*|wezwani\w*|sledztw\w*|oszust\w*|przestepc\w*)\b/i,
+ plCallBack: /\b(?:oddzwon\w*|zadzwon\w*|telefon\w* zwrotn\w*|pilny kontakt|prosimy o (?:pilny )?(?:kontakt|telefon)|kontakt\w* (?:sie )?pod numer\w*|skontaktowa\w* sie)\b/i,
+ plNum: /(?:\+48[\s.-]?)?(?<![\w+])\d{3}[\s.-]?\d{3}[\s.-]?\d{3,4}(?![\w])|(?<![\w+])\d{3}[\s.-]\d{4}(?![\w])/,
+ plCase: /\bw sprawie (?:prawnej|sadowej|karnej|urzedowej|postepowania|dotyczacej (?:pana|pani|panstwa))\b|\bsprawie (?:prawnej|sadowej) dotyczacej\b/i,
+ plAccount: /\b(?:na (?:pana|pani|panstwa|twoim|twoje)\w* (?:kon\w*|rachun\w*)|(?:konto|konta|koncie|rachunek|rachunku|rachunkiem) (?:bankow\w* )?(?:zostal\w* )?(?:uzyt\w*|wykorzystan\w*|przejet\w*|zagrozon\w*)|wykryto (?:probe|proby) oszust\w*|prob\w* oszust\w*|uzyt\w* (?:przez|do) (?:przestepc\w*|oszust\w*|prani\w*))\b/i,
+ plCash: /\b(?:wyplac\w*|wyjm\w*|przygotuj\w*)\b[^\n]{0,60}?\b(?:gotowk\w*|oszczednosc\w*|pieniadz\w*|pieniedzy|srodk\w*)\b[^\n]{0,100}?\b(?:przekaz\w*|oddaj\w*|odda\w*|odbierze|przyjedzie|przyjdzie)\b[^\n]{0,40}?\b(?:funkcjonariusz\w*|policjant\w*|kurier\w*|pracownik\w*|naszemu|nasz|adwokat\w*)\b|\b(?:funkcjonariusz\w*|policjant\w*|kurier\w*|adwokat\w*)\b[^\n]{0,30}?\b(?:odbierze|przyjedzie po|przyjdzie po)\b[^\n]{0,30}?\b(?:gotowk\w*|pieniadz\w*|pieniedzy|oszczednosc\w*|nie)\b/i,
+ plSecret: /\b(?:sprawa|to|akcja|rozmowa) jest (?:scisle )?(?:tajn\w*|poufn\w*)|\bscisle tajn\w*|\bnikomu nie wolno\b/i,
+ plSafe: /\b(?:przel\w*|przenie\w*|przeniesieni\w*|przekaz\w*)\b[^\n]{0,60}?\b(?:oszczednosc\w*|srodk\w*|pieniadz\w*|pieniedzy|je|wszystko)\b[^\n]{0,40}?\bna (?:nowe |inne |specjaln\w* )?(?:zabezpieczon\w*|bezpieczn\w*|chronion\w*|nowe|nowy|specjaln\w*) (?:kont\w*|rachun\w*|subkont\w*)\b|\b(?:kont\w*|rachun\w*) zabezpieczon\w*\b/i,
+ plSafeCtx: /\b(?:zagrozon\w*|atak\w*|hak\w*|wlamani\w*|oszczednosc\w*|konsultant\w*|bezpieczenstw\w*)\b/i,
+ plBlik: /\b(?:podaj\w*|poda\w*|wysl\w*|prze?sl\w*|przesla\w*|podyktuj\w*|przeczytaj\w*|daj)\b[^.!?\n]{0,20}?\b(?:mi |nam )?(?:kod\w* )?blik\w*(?:-?[a-z]+)?\b/i,
+ plUrg: /\b(?:pozycz\w*|oddam|zwroce|pilnie|pilne|szybko|na szybko|zablokowa\w*|nie dziala|awari\w*|nie mam dostepu)\b/i,
+ plNeg: /\b(?:nie|nigdy|nikomu|nikt|zakaz)\b[^.!?\n]{0,30}$/i,
+ plBorrow: /\b(?:pozycz\w*|oddam|zwroce|potrzebuj\w*|na szybko)\b/i,
+ plParcelBad: /\b(?:nie (?:moglismy|udalo sie|mozemy) (?:dostarczyc|doreczyc)|nie (?:mogla|moglo|mogl) zostac (?:dostarczon|doreczon)\w*|nie zostal\w* (?:dostarczon|doreczon)\w*|(?:niepeln\w*|niepoprawn\w*|bledn\w*) (?:adres\w*|dan\w*)|brak (?:numeru|adresu)|uzupelnij (?:dane|adres)|ustal\w* nowy termin|potwierdz\w* adres\w*|zostal\w* wstrzyman\w*|zatrzyman\w* w sortowni|wymagana doplata|oczekuje na (?:doplate|oplate))\b/i,
+ plPayWord: /\b(?:doplat\w*|oplac\w*|oplat\w*|zaplac\w*|uiszcz\w*|uregul\w*)\b/i,
+ plParcel: /\b(?:paczk\w*|przesylk\w*|list\w* polecon\w*|dostaw\w*|doreczeni\w*)\b/i,
+ plGetMoney: /\b(?:aby|zeby|by|w celu) (?:otrzymac|odebrac|dostac|wyplacic|uzyskac|otrzymania|odebrania)\b[^.!?\n]{0,40}?\b(?:pieniadz\w*|pieniedzy|srodk\w*|wyplat\w*|przelew\w*|platnosc\w*|zaplat\w*|kwot\w*)\b|\b(?:potwierdz\w*) (?:odbior\w*|otrzymani\w*) (?:srodkow|pieniedzy|platnosci)\b/i,
+ plCardData: /\b(?:dane karty|numer\w* karty|kod\w* cvv|cvv|kart\w* (?:platnicz|bankow)\w*)\b/i,
+ plGetHow: /\b(?:potwierdz\w*|zweryfikuj\w*|wypelnij\w*|wypelnic|wpisz\w*|wpisac|podaj\w*|podac|kliknij|formularz\w*|dane karty|kart\w* bankow\w*|na (?:tej )?stronie)\b/i,
+ plSale: /\b(?:olx|allegro|vinted|kupujac\w*|kupuje|kupie|kupic|biore|zakup\w*|opłacil\w*|oplacil\w*|wplacil\w*|zaplacil\w*|przedmiot\w*|towar\w*)\b/i,
+ plCourierMine: /\b(?:moj\w*|nasz\w*) (?:kurier\w*|kierowc\w*|przewoznik\w*)\b[^.!?\n]{0,30}?\b(?:przyjedzie|odbierze|przyjdzie)\b|\bwysle kuriera\b/i,
+ plVerify: /\b(?:dostep\w*|kont\w*|kart\w*|haslo|profil\w*|subskrypcj\w*)\b[^.!?\n]{0,40}?\b(?:wygasnie|wygasa|wygasl\w*|ograniczon\w*|zawieszon\w*|zamknięt\w*|zamkniet\w*|zablokowan\w*)\b/i,
+ plVerifyDo: /\b(?:odnow\w*|zaloguj\w*|logujac\w*|potwierdz\w*|zweryfikuj\w*|zaktualizuj\w*|uaktualnij\w*|ureguluj\w*|zamow\w*|aktywuj\w*)\b/i,
+ plPayData: /\b(?:zaktualizuj\w*|uaktualnij\w*|odnow\w*|potwierdz\w*|zmien\w*) (?:swoj\w* )?(?:metod\w* platnosci|dane (?:karty|platnosci|platnicze)|kart\w*( platnicz\w*| bankow\w*)?)\b/i,
+ plPayFail: /\b(?:nie (?:moglismy|udalo sie) (?:pobrac|zrealizowac|przetworzyc)|platnosc\w* (?:zostal\w* )?(?:odrzucon\w*|nieudan\w*|nie powiodl\w*)|problem z (?:twoja |ostatnia )*platnosci\w*)\b/i,
+ plInvestPct: /\b(?:zarabiam\w*|zarobil\w*|zarabiamy|zarobimy|zyskal\w*|mam|daje|przynosi)\b[^.!?\n]{0,30}?\d+(?:[.,]\d+)? ?%[^.!?\n]{0,30}?\b(?:miesiecznie|dziennie|tygodniowo|na (?:dzien|tydzien|miesiac)|w miesiac|zysku|w (?:tym|zeszlym|ubieglym) (?:tygodniu|miesiacu))\b|\b(?:w (?:tym|zeszlym|ubieglym) (?:tygodniu|miesiacu))\b[^.!?\n]{0,30}?\b(?:zarobil\w*|zyskal\w*)\b[^.!?\n]{0,15}?\d+(?:[.,]\d+)? ?%/i,
+ plSignals: /\bsygnal\w* (?:inwestycyjn\w*|tradingow\w*|transakcyjn\w*|krypto\w*|na krypto\w*|gieldow\w*)\b/i,
+ plChatApp: /\b(?:telegram\w*|whatsapp\w*|signal\w*|grup\w*)\b/i,
+ plSafeInv: /\b(?:lokat\w*|obligacj\w*|fundusz\w*|konto oszczednosciow\w*|wyciag\w*)\b/i,
+ plCryptoish: /\b(?:krypto\w*|bitcoin\w*|platform\w*|trading\w*|forex|sygnal\w*|telegram\w*|whatsapp\w*|grup\w*|mentor\w*|inwestycj\w*)\b/i,
+ plInvestMul: /\b(?:wplac\w*|zainwestuj\w*|inwestuj\w*)\b[^\n]{0,40}?\d[\d\s.,]* ?zl\b[^\n]{0,60}?\b(?:zarabiaj\w*|otrzymuj\w*|zarobisz|zarobic|zyskaj\w*)\b[^\n]{0,30}?\d|\brzadow\w* program\w* (?:inwestycyjn\w*|dla polakow)\b/i,
+ plWithdrawFee: /\b(?:aby|zeby|by|w celu) (?:wyplacic|wyplaty|odebrac|odblokowac)\b[^\n]{0,60}?\b(?:wplac\w*|zaplac\w*|oplac\w*|uisc\w*)\b[^\n]{0,40}?\b(?:podat\w*|oplat\w*|prowizj\w*|depozyt\w*|\d)|\b(?:wplac\w*|zaplac\w*) (?:oplat\w* )?podatk\w*\b[^\n]{0,60}?\b(?:wyplat\w*|wyplacic|srodk\w*)\b/i,
+ plJob: /\d+(?: ?(?:-|do) ?\d+)? ?zl\b[^.!?\n]{0,10}?\b(?:dziennie|na dzien|za dzien|tygodniowo|za godzine)\b[^.!?\n]{0,60}?\b(?:polubie\w*|lajk\w*|ocen\w*|recenzj\w*|zadani\w*|film\w*|hotel\w*|produkt\w*|klikani\w*|opini\w*)\b|\b(?:polubie\w*|lajk\w*|ocen\w*|recenzj\w*|klikani\w*|opini\w*)\b[^.!?\n]{0,60}?\d+(?: ?(?:-|do) ?\d+)? ?zl\b[^.!?\n]{0,10}?\b(?:dziennie|na dzien|za dzien|tygodniowo)\b/i,
+ plJobFee: /\b(?:aby|zeby|by) (?:zaczac|rozpoczac|podjac) (?:zarabiac|prace|prac\w*)\b[^\n]{0,40}?\b(?:wplac\w*|oplac\w*|zaplac\w*)\b|\b(?:wplac\w*|oplac\w*|zaplac\w*|kup\w*)\b[^\n]{0,30}?\b(?:szkoleni\w*|pakiet\w* startow\w*|zestaw\w* startow\w*|kurs\w*|rejestracj\w*)\b[^\n]{0,80}?\b(?:prac\w*|zarab\w*|wyplat\w*|przyjet\w*)\b|\b(?:przyjet\w*|zatrudnion\w*)\b[^\n]{0,80}?\b(?:musisz|nalezy|trzeba) (?:oplacic|wplacic|zaplacic|kupic)\b/i,
+ plWrong: /\b(?:pomylk\w*|pomylil\w*|zly numer|bledny numer)\b/i,
+ plChatty: /\b(?:skad jestes|czym sie zajmujesz|jestem [A-Za-z]+\b|milo (?:mi|cie poznac)|wydajesz sie)\b/i,
+ plMoneyTalk: /\b(?:krypto\w*|kryptowalut\w*|bitcoin\w*|inwestuj\w*|inwestycj\w*|zarabiam\w*|platform\w*|trading\w*|forex)\b/i,
+ plUtility: /\b(?:licznik\w*|dostaw\w* (?:energii|pradu|gazu|wody))\b[^.!?\n]{0,50}?\b(?:odlaczon\w*|wylaczon\w*|odciet\w*|wstrzyman\w*|zablokowan\w*)\b/i,
+ plTaxRef: /\b(?:nadplat\w*|zwrot\w*)\b[^.!?\n]{0,30}?\b(?:skladek|skladki|podatku|nadplacon\w*)\b[^\n]{0,120}?\b(?:podaj\w*|potwierdz\w*|wypelnij\w*|kliknij|odbierz|dane karty|numer karty|numer\w* rachunku)\b|\b(?:masz do odebrania|przysluguje ci)\b[^.!?\n]{0,40}?\b(?:nadplat\w*|zwrot\w*)\b/i,
+ plPit: /\b(?:pit|deklaracj\w*|zeznani\w* podatkow\w*|e-?urzad\w*)\b[^.!?\n]{0,40}?\b(?:wymaga\w* (?:weryfikacji|potwierdzenia|korekty)|zostal\w* (?:odrzucon|wstrzyman)\w*)\b/i,
+ plToll: /\b(?:nieuiszczon\w*|nieoplacon\w*|zalegl\w*) (?:oplat\w*|przejazd\w*)\b[^.!?\n]{0,60}?\b(?:przejazd\w*|autostrad\w*|e-?toll|drogow\w*)?|\be-?toll\b[^.!?\n]{0,60}?\b(?:nieuiszczon\w*|nieoplacon\w*|zalegl\w*)\b/i,
+ plRomanceMoney: /\b(?:wyslij|przelej|zaplac\w*|potrzebuj\w*|pomoz\w*)\b[^\n]{0,60}?\b(?:\d[\d\s.,]* ?zl|bilet\w*|urlop\w*|clo|cla|lecz\w*|szpital\w*|wiz\w*|pieniadz\w*|pieniedzy)\b/i,
+ plPrize: /\b(?:wygral\w*|zostal\w* wybran\w*|wylosowan\w*|wybrany do otrzymania|wybrana do otrzymania)\b[^\n]{0,100}?\b(?:odbierz|odebrac|odbioru|odbior)\b/i,
+ plFeeCtx: /\b(?:pozycz\w*|kredyt\w*|bik|prac\w*|zarob\w*|nagrod\w*|wygra\w*|paczk\w*|przesylk\w*|konto|konta)\b/i,
+ plFee: /\b(?:oplat\w*|prowizj\w*) (?:weryfikacyjn\w*|rejestracyjn\w*|aktywacyjn\w*|ubezpieczeniow\w*|za weryfikacje|startow\w*)\b/i,
+ plCharity: /\bblik\w*(?:-?iem)? na (?:numer|telefon|nr)\b(?=[^\d\n]{0,12}\d[\d\s-]{7,}\d)/i,
+ plCharityCtx: /\b(?:zbiork\w*|zbiorce|fundacj\w*|leczeni\w*|operacj\w*|chor\w*|rehabilitacj\w*|pomoz\w*|pomoc\w*|darowizn\w*|kazda zlotowka|wsparci\w*|ofiar\w*)\b/i,
+ plFamAddr: /\b(?:mamo|tato|babciu|dziadku|wujku|ciociu|synu|corko|wnuczku|kochanie)\b/i,
+ plFamBad: /\b(?:mam klopoty|jestem w klopot\w*|spowodowal\w* wypadek|mial\w* wypadek|wypadek|stluczk\w*|komend\w*|aresztowa\w*|areszt\w*|zatrzymal\w* mnie|szpital\w*|kaucj\w*|adwokat\w*|nie mow nikomu|nikomu nie mow)\b/i,
+ plFamTrouble: /\b(?:mam klopoty|mam problem\w*|jestem w klopot\w*|potrzebuj\w* (?:pilnie )?(?:pieniedzy|pozyczki|\d)|pozycz\w*|przelej\w*|zaplac\w* (?:mi|za)|spowodowal\w* wypadek|mial\w* (?:wypadek|stluczk\w*))\b/i,
+ plNewPhone: /\b(?:pisze z (?:telefonu|konta|numeru|messengera) (?:kolegi|kolezanki|brata|siostry|znajom\w*|mamy|taty)|pisze z (?:nowego|innego) numeru|(?:moj\w* )?telefon\w* (?:mi )?(?:sie )?(?:rozladowal|padl|zepsul|zgubil\w*)|(?:zgubil\w*|ukradl\w*|ukradzion\w*) (?:mi )?telefon\w*|(?:zgubil\w*|ukradzion\w*) telefon)\b/i,
+ plMoneyAsk: /\b(?:zaplac\w*|przelej\w*|przelew\w*|pieniadz\w*|pieniedzy|pozycz\w*|blik\w*|\d+ ?zl|numer konta|dane do przelewu|rachunek|rachunku)\b/i,
+ plSextNag: /\b(?:nagrani\w*|wideo|film\w*)\b[^.!?\n]{0,30}?\b(?:z twojej kamer\w*|z kamer\w*|kompromitujac\w*)\b/i
+};
+// r17: the cleanup reading's new kinds (called from r12cClean after r16Clean): letters coded as HTML character codes, padded
+// words, a message written with its words in reverse order. Counted as k.r17 (a disguise) and k.r17h (a strong one).
+const R17BI = new Set(['your account', 'your bank', 'bank account', 'account has', 'account is', 'account was', 'has been', 'have been', 'been suspended', 'been locked', 'been blocked', 'been limited', 'is locked', 'is suspended', 'call now', 'call us', 'please call', 'click here', 'verify your', 'you have', 'you are', 'we have', 'to your', 'for your', 'of the', 'in the', 'to the', 'on the', 'at the', 'will be', 'i am', 'do not', 'can you', 'thank you', 'this is', 'it is', 'there is', 'going to', 'want to', 'need to', 'have to', 'your card', 'your order', 'your package', 'your payment', 'send me', 'text me', 'gift cards', 'right now']);
+const R17ENT = {amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' '};
+function r17Clean(get, edit, idx, k, spans) {
+ k.r17 = k.r17 || 0; k.r17h = k.r17h || 0;
+ // 1. HTML character codes (&#72; &#x48; and &amp; &lt; &gt; &quot; &apos; &nbsp;), read only when four or more of them stand
+ //    for letters or digits; strong when a word of three or more letters is all codes
+ { const s = get(), re = /&#(?:x([0-9a-f]{1,6})|(\d{1,7}));|&(amp|lt|gt|quot|apos|nbsp);/gi; let m, n = 0; const l = [];
+   while ((m = re.exec(s))) { let ch;
+    if (m[3]) ch = R17ENT[m[3].toLowerCase()]; else { const cp = m[1] ? parseInt(m[1], 16) : parseInt(m[2], 10); if (!(cp > 0 && cp <= 0x10FFFF) || (cp >= 0xD800 && cp <= 0xDFFF)) continue; ch = String.fromCodePoint(cp); }
+    if (!m[3] && /^[A-Za-z0-9]$/.test(ch)) n++;
+    l.push([m.index, m.index + m[0].length, ch, Array.from(ch, () => m.index)]); }
+   if (n >= 4) { let strong = false; const w = /(?:&#(?:x[0-9a-f]{1,6}|\d{1,7});){3,}/gi; let x;
+    while ((x = w.exec(s))) { const t = x[0].replace(/&#(?:x([0-9a-f]+)|(\d+));/gi, (z, h, d) => String.fromCodePoint(h ? parseInt(h, 16) : parseInt(d, 10))); if (/[A-Za-z]{3}/.test(t)) { strong = true; spans.push([idx(x.index), idx(x.index + x[0].length - 1) + 1]); } }
+    edit(l); if (strong) { k.r17++; k.r17h++; } } }
+ // 2. padded words (a vowel doubled or a letter written three times in several words): when three or more words have a letter three times, a doubled a, i, u or y, or
+ //    "cck", every tripled letter becomes two and every doubled vowel one, in every word (only this reading; no disguise sign)
+ { const s = get(), words = s.match(/[A-Za-z]{2,}/g) || [];
+   const odd = w => /([A-Za-z])\1\1/.test(w) || /aa|ii|uu|yy|AA|II|UU|YY/.test(w) || /cck/i.test(w);
+   if (words.filter(odd).length >= 3) { const l = []; const re = /[A-Za-z]{2,}/g; let m;
+    while ((m = re.exec(s))) { const w = m[0]; let rep = '', from = [];
+     for (let i = 0; i < w.length; i++) { const c = w[i], lc = c.toLowerCase(), pv = (w[i - 1] || '').toLowerCase();
+      if (lc === pv && (/[aeiouy]/.test(lc) || (w[i - 2] || '').toLowerCase() === lc)) continue;
+      if (lc === 'c' && pv === 'c' && (w[i + 1] || '').toLowerCase() === 'k') continue;
+      rep += c; from.push(m.index + i); }
+     if (rep !== w) l.push([m.index, m.index + w.length, rep, from]); }
+    if (l.length) edit(l); } }
+ // 3. words in reverse order (the last word written first): read backwards when the backward reading has three
+ //    or more common English word pairs and the text as written has none
+ { const s = get(); const ws = []; const re = /\S+/g; let m; while ((m = re.exec(s))) ws.push([m.index, m[0]]);
+   if (ws.length >= 6 && ws.length <= 60 && !/\n\s*\S[^\n]*\n/.test(s.trim())) {
+    const bare = w => w.toLowerCase().replace(/^[^a-z0-9]+|[^a-z0-9]+$/g, ''), pairs = a => { let c = 0; for (let i = 0; i + 1 < a.length; i++) if (R17BI.has(bare(a[i]) + ' ' + bare(a[i + 1]))) c++; return c; };
+    const fw = ws.map(x => x[1]), bw = fw.slice().reverse();
+    if (pairs(fw) === 0 && pairs(bw) >= 3) { let rep = '', from = [];
+     for (let i = ws.length - 1; i >= 0; i--) { const [a, w] = ws[i]; for (let j = 0; j < w.length; j++) { rep += w[j]; from.push(a + j); } if (i) { rep += ' '; from.push(a); } }
+     const a = ws[0][0], b = ws[ws.length - 1][0] + ws[ws.length - 1][1].length;
+     edit([[a, b, rep, from]]); if (R15BANCHOR.test(rep)) { k.r17++; k.r17h++; spans.push([idx(a), idx(b - 1) + 1]); } } } }
+}
+function r17Signs(c) {
+ const {text, ft, L, fired, xon} = c, X = R17X;
+ const raise = (id, w, sp) => { if (!sp) return; const f = fired.find(x => x.id === id);
+  if (f) { if (f.w < w) f.w = w; if (!f.spans.some(s => s[0] === sp[0] && s[1] === sp[1])) f.spans.push(sp); return; }
+  const o = RULES.find(r => r.id === id) || R12C_EN[id] || R11_EN[id] || R12E_EN[id] || R13B_EN[id] || R16_EN[id] || R17_EN[id]; if (o) c.add(id, w, o.t, o.y, [sp]); };
+ const span = (re, s) => { const m = re.exec(s); return m ? [m.index, m.index + m[0].length] : null; };
+ const has = id => fired.some(f => f.id === id);
+ // a link on a cheap ending (tld) or a short link; "tldOnly" leaves short links out (people share real posts by short link)
+ const tldOnly = L.some(l => TLDS.includes(l.tld)), cheap = tldOnly || L.some(l => SHORT.includes(l.r) || SHORT.includes(l.h));
+ // the biggest money amount written with $, € or £
+ const big = (() => { let m, n = 0; X.amount.lastIndex = 0; while ((m = X.amount.exec(text))) n = Math.max(n, +m[1].replace(/,/g, '')); return n; })();
+ const notNeg = (re, i) => !re.test(text.slice(Math.max(0, i - 40), i));
+ // 1. "approve every prompt you get": sign-in prompts someone else started (approve, a new sign); not when the message warns
+ //    against approving prompts you didn't start
+ { const m = X.approveAsk.exec(text); if (m && X.approveCtx.test(text) && !X.approveDeny.test(text) && notNeg(X.approveNo, m.index)) raise('approve', 4, [m.index, m.index + m[0].length]); }
+ // 2. a login code that another service sends, to be entered for a bot or a group (codeask)
+ { const m = X.codeOther.exec(text); if (m && X.codeCtx.test(text) && notNeg(X.approveNo, m.index)) raise('codeask', 4, [m.index, m.index + m[0].length]); }
+ // 3. "please share": a missing child or pet, with a link on a cheap ending (sharebait, a new sign)
+ { const a = span(X.shareAsk, text); if (a && X.shareMiss.test(text) && tldOnly) raise('sharebait', 2, a); }
+ // 4. someone who "recovered" money you lost to a scam and wants a fee to release it (recovery, fee)
+ { const r = span(X.recovered, text), f = span(X.releaseFee, text); if (r && f && X.recCtx.test(text) && X.recMoney.test(text)) { raise('recovery', 3, r); raise('fee', 3, f); } }
+ // 5. a seller who ships only once paid with a method that can't be reversed (sellerpay)
+ { const t = span(X.tickets, text), p = span(X.payFirst, text); if (t && p && X.hardPay.test(text)) raise('sellerpay', 3, p); }
+ // 6. loan forgiveness with a fee to pay (relief, fee); not "there is no fee"
+ { const r = span(X.forgive, text), f = span(X.forgiveFee, text); if (r && f && !X.feeNeg.test(text) && (X.phoneNum.test(text) || L.length)) { raise('relief', 3, r); raise('fee', 2, f); } }
+ // 7. a surprise invoice, renewal or order of $150 or more, "if you didn't ask for it" or "for a refund", with a number to
+ //    call (invoice); an order of $300 or more "placed", with a number to call to cancel it (invoice)
+ { const n = X.phoneNum.exec(text);
+   if (n && big >= 150) { const k1 = span(X.invoiceKind, text), o1 = X.invoiceOut.test(text), o2 = span(X.orderPlaced, text), ct = X.callTo.test(text);
+    if (k1 && o1 && ct) raise('invoice', 3, k1); else if (o2 && ct && big >= 300) raise('invoice', 3, o2); } }
+ // 8. gift cards bought, then their codes asked for (gift)
+ { const m = X.giftCodes.exec(text); if (m && notNeg(/\b(?:never|don'?t|do not)\b[^.!?\n]{0,30}$/i, m.index)) raise('gift', 4, [m.index, m.index + m[0].length]); }
+ // 9. an account locked or suspended, in English or mixed with Spanish or Tagalog, with a "verify" or "restore" and a link on
+ //    a cheap ending (verify); a "blue badge" offer with such a link (verify)
+ if (cheap) { const a = span(X.acctLock, text); if (a && X.acctFix.test(text)) raise('verify', 2, a);
+  const b = span(X.badge, text); if (b) raise('verify', 2, b); }
+ // 10. a brand name spelled out with a space after each letter, in a message about an account or with a cheap link (disguise, strong)
+ if (cheap || X.brandCtx.test(text)) { const re = /(?<![A-Za-z0-9])[A-Za-z](?: [A-Za-z]){3,}(?![A-Za-z0-9])/g; let m;
+   while ((m = re.exec(text))) { const w = m[0].replace(/ /g, '').toLowerCase(); if (BRANDS.some(b => b[2].includes(w))) { raise('disguise', 3, [m.index, m.index + m[0].length]); break; } } }
+ if (!xon.pl) return;
+ // Polish, on the folded copy. Each reading needs a part that everyday messages don't have (a cheap link, card details, an
+ // urgent or secret ask, a story of trouble), so real notices and family or friend chats that share the words stay quiet.
+ const s = ft;
+ // 11. the police or a prosecutor (or a court case) with a call-back number and an urgent or criminal-case story (official,
+ //     callback); the police and your account "used by criminals" (official)
+ { const p = span(X.plPolice, s), cb = span(X.plCallBack, s), num = X.plNum.test(s), bad = X.plPoliceBad.test(s) || X.plAccount.test(s);
+   if (p && cb && num && bad) { raise('official', 3, p); raise('callback', 3, cb); }
+   else if (p && span(X.plAccount, s)) raise('official', 3, p);
+   const k1 = span(X.plCase, s); if (k1 && cb && num && X.plPoliceBad.test(s)) raise('callback', 3, k1); }
+ // 12. cash to be taken out and handed to an "officer", a courier or a lawyer (wire); "the case is secret" (secrecy)
+ { const m = span(X.plCash, s); if (m) raise('wire', 4, m); const t = span(X.plSecret, s); if (t) raise('secrecy', 3, t); }
+ // 13. savings moved to a "protected" account (safeacct)
+ { const m = span(X.plSafe, s); if (m && X.plSafeCtx.test(s)) raise('safeacct', 4, m); }
+ // 14. a BLIK code asked for in a hurry or as a loan, or a quick BLIK "loan" to pay back later (p2p)
+ { const m = X.plBlik.exec(s); if (m && !X.plNeg.test(s.slice(Math.max(0, m.index - 30), m.index)) && (/\bkod\w*\b/i.test(m[0]) ? X.plUrg.test(s) : /\b(?:pozycz\w*|oddam|zwroce)\b/i.test(s) && /\b(?:pilnie|pilne|szybko|na szybko)\b/i.test(s))) raise('p2p', 3, [m.index, m.index + m[0].length]); }
+ // 15. a parcel that "could not be delivered", with a cheap link or a fee to pay by link (delivery)
+ { const m = span(X.plParcelBad, s); if (m && X.plParcel.test(s) && (cheap || (L.length && X.plPayWord.test(s)))) raise('delivery', 3, m); }
+ // 16. a "buyer" whose money waits behind a link or card details (buyer)
+ { const g = span(X.plGetMoney, s), sale = X.plSale.test(s), lk = L.length || X.plCardData.test(s);
+   if (g && X.plGetHow.test(s) && sale && lk) raise('buyer', 4, g);
+   const k1 = span(X.plCourierMine, s); if (k1 && sale) raise('buyer', 3, k1);
+   const d = /\b(?:wpisz\w*|wpisac|podaj\w*|podac)\b[^.!?\n]{0,15}?\bdane karty\b[^.!?\n]{0,40}?\b(?:zeby|aby|by) (?:dostac|otrzymac|odebrac)\b/i.exec(s); if (d) raise('buyer', 4, [d.index, d.index + d[0].length]); }
+ // 17. access, a card or a subscription that "expires" or is "limited", or payment details to update, with a cheap link (verify)
+ if (cheap) { const v = span(X.plVerify, s); if (v && X.plVerifyDo.test(s)) raise('verify', 2, v);
+   const p = span(X.plPayData, s); if (p) raise('verify', 2, p); }
+ // 18. investing: "I make 25% a month" (10% or more, or crypto, a platform or a chat group; not a deposit or a fund), trading
+ //     signals in a chat group, "pay 900 zł and earn 12 000 zł a month", a fee to withdraw your profit (invest, fee)
+ { const m = span(X.plInvestPct, s);
+   if (m && !X.plSafeInv.test(s)) { const pc = Math.max(...(s.slice(m[0], m[1]).match(/\d+(?:[.,]\d+)?(?= ?%)/g) || ['0']).map(x => +x.replace(',', '.')));
+    if (pc >= 10 || X.plCryptoish.test(s)) raise('invest', 3, m); }
+   const g = span(X.plSignals, s); if (g && X.plChatApp.test(s)) raise('invest', 3, g);
+   const u = span(X.plInvestMul, s); if (u) raise('invest', 3, u);
+   const f = span(X.plWithdrawFee, s); if (f) raise('fee', 3, f); }
+ // 19. a job paying so much a day for likes or ratings (job); a fee to start a job (fee)
+ { const j = span(X.plJob, s); if (j) raise('job', 3, j); const f = span(X.plJobFee, s); if (f) raise('fee', 3, f); }
+ // 20. a "wrong number" chat that turns to investing (stranger)
+ { const w = span(X.plWrong, s); if (w && X.plChatty.test(s) && X.plMoneyTalk.test(s)) raise('stranger', 3, w); }
+ // 21. a supply to be cut off unless you pay, a tax or contribution refund to claim with card details, a tax return that
+ //     "needs verifying", an unpaid toll, each with a cheap link or card details (utility, taxref, verify, toll)
+ { const lk = cheap || X.plCardData.test(s);
+   const u = span(X.plUtility, s); if (u && X.plPayWord.test(s) && lk) raise('utility', 2, u);
+   const t = span(X.plTaxRef, s); if (t && lk) raise('taxref', 3, t);
+   const p = span(X.plPit, s); if (p && cheap) raise('verify', 2, p);
+   const o = span(X.plToll, s); if (o && cheap) raise('toll', 3, o); }
+ // 22. a romance-scam story with a money ask (romance); a prize to collect by link (prize); a "verification fee" for a loan, a
+ //     job or a prize (fee); a donation by BLIK to a private phone number (charity)
+ { if (has('romance')) { const r = span(X.plRomanceMoney, s); if (r) raise('romance', 3, r); }
+   const p = span(X.plPrize, s); if (p && L.length && (cheap || /\b(?:nagrod\w*|podarunk\w*|bon\w*|voucher\w*|\d+ ?zl)\b/i.test(s))) raise('prize', 3, p);
+   const f = span(X.plFee, s); if (f && X.plFeeCtx.test(s)) raise('fee', 2, f);
+   const b = span(X.plCharity, s); if (b && X.plCharityCtx.test(s)) raise('charity', 3, b); }
+ // 23. a relative in real trouble (an accident, the police, a hospital, bail, "don't tell anyone") who needs money (family);
+ //     a "friend's phone" or a lost phone with a money ask (newnum)
+ { const a = span(X.plFamAddr, s), t = span(X.plFamBad, s); if (a && t && /\b(?:pieniadz\w*|pieniedzy|\d+ ?zl|\d{3,}|przelej\w*|przelew\w*|konto|kaucj\w*)\b/i.test(s)) raise('family', 3, t);
+   const n = span(X.plNewPhone, s); if (n && X.plMoneyAsk.test(s)) raise('newnum', a ? 3 : 2, n); }
+}
+// ---- end r17 ----
 const TR = {es:ES, vi:VI, zh:ZH, tl:TL, ko:KO, pt:PT, ru:RU, ar:AR, ht:HT, hi:HI, fr:FR, ...(R12D ? {de:DE, ja:JA} : {}), ...(R14ON ? {id:ID} : {}), ...(R15ON ? {it:IT} : {}), ...(R16ON ? {pl:PL} : {})};
 for (const lg of Object.keys(TR)) TR[lg].story = STORY_T[lg];
 for (const lg of Object.keys(TR)) Object.assign(TR[lg], SHOP_TR[lg]); // r9a
@@ -6845,6 +7121,7 @@ if (R12C) for (const lg of Object.keys(TR)) Object.assign(TR[lg], R12C_TR[lg]); 
 if (R12E) for (const lg of Object.keys(TR)) Object.assign(TR[lg], R12E_TR[lg]); // r12e
 if (R13BON) for (const lg of Object.keys(TR)) Object.assign(TR[lg], R13B_TR[lg]); // r13b
 if (R16ON) for (const lg of Object.keys(TR)) Object.assign(TR[lg], R16_TR[lg]); // r16
+if (R17ON) for (const lg of Object.keys(TR)) Object.assign(TR[lg], R17_TR[lg]); // r17
 function check(text,lang){
  // Phones type curly quotes (’ “ ”) and no-break spaces; match them like plain ones. Same length, so highlights still line up.
  const NQ=t=>t.replace(/[\u2018\u2019\u201B\u02BC\u2032]/g,"'").replace(/[\u201C\u201D\u201E\u2033]/g,'"').replace(/[\u00A0\u202F]/g,' ');
@@ -6989,6 +7266,7 @@ function check(text,lang){
  if(R14ON)r14Neg(fired,text,ft,xon,lang); // r14: and the highlights added since
  if(R15ON)r15Signs({text,ft,L,fired,add,xon,lang}); // r15: conversation openers, Indonesian notices, Italian
  if(R16ON)r16Signs({text,ft,L,fired,add,xon,lang}); // r16: fixes by type, the phone-call check, Polish
+ if(R17ON)r17Signs({text,ft,L,fired,add,xon,lang}); // r17: more Polish, red-team batch 6 by type
  const sig=fired.filter(f=>f.w>0||f.note).sort((a,b)=>b.w-a.w);
  const score=sig.reduce((a,f)=>a+f.w,0);
  const max=sig.length?sig[0].w:0;
