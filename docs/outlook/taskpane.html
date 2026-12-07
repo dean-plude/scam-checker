@@ -2905,6 +2905,8 @@ const R17 = true; // r17: more Polish, red-team batch 6 by type, the approve and
 const R17ON = R16ON && R17; // r17 builds on r16: with R16 off (or R15, R14, R13B, R13) r17 is off too
 const R18 = true; // r18: fewer everyday false alarms, red-team batch 7 by type; see the r18 block
 const R18ON = R17ON && R18; // r18 builds on r17: with R17 off (or R16, R15, R14, R13B, R13) r18 is off too
+const R19 = true; // r19: picture-text (OCR) messages, red-team batch 8 by type; see the r19 block
+const R19ON = R18ON && R19; // r19 builds on r18: with R18 off (or R17, R16, R15, R14, R13B, R13) r19 is off too
 // r12e: fixes for the red team's second batch. Everything r12e adds to the engine is behind the line above (set to false,
 // the engine is exactly engine.pre-r12e.js: same-r12e.js shows it). With it on: four new signs, with their texts in all 14
 // languages (gamescam: free Robux, V-Bucks, Nitro or skins, "I reported your account by mistake", trades that need your
@@ -3171,10 +3173,11 @@ function r12cClean(text){
  if (R15ON) r15Clean(() => s, edit, idx, k, spans); // r15: superscript and flag letters, upside-down text, dot-joined words, wide gaps
  if (R16ON) r16Clean(() => s, edit, idx, k, spans); // r16: combining marks, reversed text, Cherokee letters, one letter per line, dashed letters
  if (R17ON) r17Clean(() => s, edit, idx, k, spans); // r17: HTML character codes, padded words, words in reverse order
+ if (R19ON) r19Pre(() => s, edit, idx, k, spans); // r19: picture-text letters, status bars, broken lines, spread phone numbers, styled letters
  if (R18ON) r18Clean(() => s, edit); // r18: phone numbers in words or letters, text broken into short lines, words run together
  if (map == null) return null;
  const kinds = ['inv', 'fw', 'dots', 'leet'].filter(x => k[x] > 0).length;
- const disguise = k.inv >= 3 || k.fw >= 2 || k.dots >= 2 || k.leet >= 2 || kinds >= 2 || (R15ON && k.r15 > 0) || (R16ON && k.r16 > 0) || (R17ON && k.r17 > 0); // r15: k.r15; r16: k.r16; r17: k.r17
+ const disguise = k.inv >= 3 || k.fw >= 2 || k.dots >= 2 || k.leet >= 2 || kinds >= 2 || (R15ON && k.r15 > 0) || (R16ON && k.r16 > 0) || (R17ON && k.r17 > 0) || (R19ON && k.r19 > 0); // r15: k.r15; r16: k.r16; r17: k.r17; r19: k.r19
  return {s, map, disguise, spans: disguise ? spans : [], k};
 }
 // pasted email HTML, and a pasted email whose body is coded although its header has no From line
@@ -3384,7 +3387,7 @@ function r12cMerge(res, cl, r2, D){
   if (o) { if (s.w > o.w) o.w = s.w; for (const p of spans) if (!o.spans.some(q => q[0] === p[0] && q[1] === p[1])) o.spans.push(p); }
   else res.signs.push(Object.assign({}, s, {spans}));
  }
- if (cl.disguise && cl.spans.length && !res.signs.some(x => x.id === 'disguise')) { const e = (D && D.disguise) || R12C_EN.disguise; res.signs.push({id: 'disguise', w: (R16ON && cl.k && cl.k.r16h > 0) || (R17ON && cl.k && cl.k.r17h > 0) ? 3 : 1, t: e.t, y: e.y, spans: cl.spans}); } // r16: 3 for reversed text, Cherokee letters, one letter per line, combining marks
+ if (cl.disguise && cl.spans.length && !res.signs.some(x => x.id === 'disguise')) { const e = (D && D.disguise) || R12C_EN.disguise; res.signs.push({id: 'disguise', w: (R16ON && cl.k && cl.k.r16h > 0) || (R17ON && cl.k && cl.k.r17h > 0) || (R19ON && cl.k && cl.k.r19h > 0) ? 3 : 1, t: e.t, y: e.y, spans: cl.spans}); } // r16: 3 for reversed text, Cherokee letters, one letter per line, combining marks
  res.signs.sort((a, b) => b.w - a.w);
  res.score = res.signs.reduce((a, f) => a + f.w, 0);
  const max = res.signs.length ? res.signs[0].w : 0;
@@ -7317,6 +7320,290 @@ function r18Signs(c) {
  if (X.cyNew.test(lw) && X.cyMoney.test(lw)) raise('newnum', 3, first(/нови[йі] номер|новый номер|телефон|номер/i));
 }
 // ---- end r18 ----
+// ---- r19 ----
+// r19: text read from a picture or a screenshot (OCR) and the kinds red-team batch 8 and the b7h hold-out misses showed.
+// The second reading (r12cClean) also reads: the phone's status bar and chat screen read along with a message (the time,
+// battery, "Text Message", "Delivered") left out; letters a picture reader gets wrong (rn for m, cl for d, vv for w, I for l,
+// l or | for I) put right where the word then reads as a known word; a word cut at the end of a line ("ac-" / "count") joined;
+// a line broken in the middle of a sentence read as one line; words split by a stray space joined when they make a known
+// word; more words for r18's reading of words run together; a phone number with its digits spread out by dots, slashes or
+// spaces; and styled letters: invisible tag characters or Hangul fillers between letters, letters in enclosing circles or
+// squares, letters each under a dot or other mark, and letters split by bars. The signs: sign-in pages on big platforms' own
+// user pages (forms, shared drives, code pages) in a message about an account or password, "open it with your work login"
+// with a pay or tax file, refunds by "press 1, an agent will call", renewals cancelled only by calling, "see who searched
+// you" bait, "have your Medicare number ready", calm call-backs about a legal matter or from a bank's fraud team (German,
+// French, Italian, Portuguese, Spanish, Polish), codes read back in Ukrainian and Russian, Thai parcel fees and bank locks,
+// gifts held at customs in Arabic, Japanese, Korean, Chinese and Vietnamese chats, coin or investing chats with a percentage
+// a day, week or month in Chinese, Korean, Vietnamese and Arabic, fees to release loan relief or a grant, and a locked
+// account with a number to call. An "I'll AirDrop you the photos" text is no longer read as crypto. No new sign. Everything
+// here runs only with R19 on ("const R19ON = R18ON && R19;"); with it off r19Pre and r19Signs are not called and r18's word
+// list is not added to. The non-English patterns are machine-written and NOT reviewed by native speakers.
+const R19W = s => new Set(s.split(' '));
+// words a picture-reading fix may produce (only these; a fix that makes any other word is not made)
+const R19OK = R19W('from am me my mom home immediately immediate computer computers payment payments method claim claimed information inform informed confirm confirmed confirmation amazon number numbers message messages money made make mail email gmail name time team item items amount minutes members member membership premium family emergency government medicare medical maximum minimum immigration important problem form forms terms system welcome remove removed some come coming summary community commission demand damage image submit permanent temporary temporarily mobile microsoft metamask mastercard madam limited unlimited complaint impersonation remember mistake mortgage monthly month months merchant management manager market more most must login log limit link locked lock loan lottery license licence legal late last letter line live local lost low lucky lawsuit law delivery deliver delivered address details detail card cards debit credit deposit deposited suspended declined required detected dear due verified updated blocked cancelled canceled refund fraud pending held hold order ordered dollars fund funds identity id add added attempted attempt dispute department devices device download needed provided paid admin unlocked validate unclaimed claimed frozen dad grandma grandson granddaughter daughter mum mama madre padre hemos mismo momento mensaje numero llame llamar llamenos llamanos inmediatamente importe nombre comprobar comunicamos detectado bloqueado bloqueada deuda multa compte montant mot immediatement merci madame monsieur commande donnees dossier nummer termin melden umgehend dringend chiami chiamare chiamate immediatamente modulo conta bloqueado limite email update password account verify unusual activity incomplete suspicious payment transfer'); 
+// real words with "cl" that must stay as they are (never read as "d")
+const R19CL = R19W('clear clean close closed click clicked claim claims class clinic include included includes uncle cycle circle article club clock cloud cloth clothes client clients climb cleaner clearly declare decline declined exclusive');
+// more words for r18's reading of words run together (and for joining words split by a stray space)
+const R19DICT = 'won win winner our giveaway prize prizes congratulations selected holiday cash shipping processing small just via reply yes done start out gift receive received received click here claim expires before purchase approved authorize charge stop order item delivered delivery package parcel redelivery address hold unable return returned card cards credit debit locked frozen transfer suspicious charges active keep payment method failed update details information confirm identity enter amount tax refund pending owe owed balance arrest lawsuit filed against unpaid warrant avoid today tonight right away now immediately soon hours minutes link below support team help desk line agent specialist officer report verify reactivate restore access banking online mobile app download install virus infected computer device data personal private customer dear user member medicare benefits stopped social security number pin code password username login sign apple amazon paypal netflix walmart target costco venmo zelle cashapp chase wells fargo citi coinbase binance microsoft windows google usps fedex dhl ups irs ssa bank account accounts banco cuenta tarjeta bloqueada bloqueado seguridad llame llamar al para desbloquear desbloquearla hoy su tu de la el en por con datos ihr ihre konto wurde gesperrt bitte bestatigen sie daten sofort unter votre compte carte bloque rappelez send sent get give take them they he she his her who what when where how why there their here one so but if than then up off over into only also very less much many being had did does go going see look find know think want like use make come again still too every each other such own same first long little good great big high open close full buy store ship shipped ha sido es esta este su sus tu tus mi del las los sin ya no si que se le lo un una y o pero muy mas ahora aqui debe puede usted favor vos les du des une est au aux et pour par avec sur dans ne pas ete ist wurden und oder der die das den dem ein eine zu von auf fur'.split(' ');
+const R19X = {
+ // status-bar and chat-screen lines read from a screenshot (the whole line must be one of these)
+ junk: [
+  /^\d{1,2}[:.]\d{2}(?:\s*[AaPp]\.?[Mm]\.?)?(?:\s+(?:\.{0,3}[lI|]{1,4}|[▁▂▃▄▅▆▇█]+|LTE\+?|VoLTE|[345]G\+?|5GE|5G UW|E|H\+?|Wi-?Fi|\d{1,3}\s?%|[⚡🔋📶✈︎]+|\.{2,}))*$/,
+  /^(?:[<‹←〈]\s*)?(?:back|messages|messaging|mensajes|messaggi|nachrichten|wiadomo[sś]ci|mensagens|pesan|mga mensahe|tin nh[ắa]n|短信|信息|メッセージ|문자|chats?|inbox)\s*$/i,
+  /^(?:text message|imessage|sms|mms|sms\/mms|text|rcs(?: message)?|chat|mensaje de texto|mensaje|message texte|message|messaggio|nachricht|wiadomo[sś][cć]|mensagem|pesan|mensahe|tin nh[ắa]n|短信|ショートメッセージ|문자 메시지)\s*$/i,
+  /^(?:(?:today|yesterday|hoy|ayer|aujourd'hui|hier|heute|gestern|oggi|ieri|hoje|ontem|dzisiaj|wczoraj|hari ini|ngayon|h[ôo]m nay|今天|昨天|今日|昨日|오늘|어제)\s*,?\s*)?\d{1,2}[:.]\d{2}(?:\s*[AaPp]\.?[Mm]\.?)?$/i,
+  /^(?:delivered|read|sent|seen|entregado|le[ií]do|distribu[ée]|lu|zugestellt|gelesen|consegnato|letto|entregue|lida|dostarczono|terkirim|dibaca|naihatid|đã gửi|đã xem|已送达|已读|既読|읽음)(?:\s+\d{1,2}[:.]\d{2}(?:\s*[AaPp]\.?[Mm]\.?)?)?$/i,
+  /^(?:tap to load preview|report junk|mark as read|this sender is not in your contact list\.?|unknown sender|filtered|kein kontakt|remitente desconocido)$/i
+ ],
+ // styling marks over letters (one letter each); accents a language uses are left alone by the 60% rule
+ style: /[\u0307\u0308\u0323\u0324\u0325\u0326\u0330\u0331\u0334\u0347\u0348\u0349\u034D\u0353\u0359\u035A]/,
+ // the user pages of big platforms: forms, shared drives and files, code pages
+ uc: l => /^(?:forms\.gle|1drv\.ms|onedrive\.live\.com|gist\.github\.com|raw\.githubusercontent\.com|gist\.githubusercontent\.com|forms\.office\.com|forms\.microsoft\.com|dl\.dropboxusercontent\.com|(?:[\w-]+\.)?typeform\.com|form\.jotform\.com|(?:[\w-]+\.)?jotform\.com|(?:[\w-]+\.)?formstack\.com|(?:[\w-]+\.)?wufoo\.com)$/i.test(l.h) || (/^docs\.google\.com$/i.test(l.h) && /\/(?:forms|presentation|document|drawings)\//i.test(l.s)) || (/^(?:dropbox\.com|www\.dropbox\.com)$/i.test(l.h) && /\/(?:s|scl)\//i.test(l.s)) || (/^(?:[\w-]+\.)?sharepoint\.com$/i.test(l.h) && /\/:[a-z]:\//i.test(l.s)),
+ ucOwn: /^(?:google|gmail|microsoft|outlook|office|onedrive|github|dropbox|typeform|jotform|formstack|wufoo|sharepoint)$/i,
+ acct: /\b(?:password|passcode|log ?in|sign[- ]?in|credentials|mailbox|inbox|e-?mail (?:storage|quota|account)|storage|quota|verify|validate|restore|reactivat\w*|unlock|suspend\w*|locked|on hold|restricted|paused|expir\w*|billing|card details|bank|account)\b/gi,
+ viewLogin: /\b(?:view|open|access|see|download|read|review|sign)\b[^.!?\n]{0,30}?\bwith your (?:[\w-]+ ){0,2}?(?:login|log-in|sign-?in|credentials|password|e-?mail password)\b/i,
+ lure: /payroll|pay ?stub|payslip|salar|bonus|w-?2\b|1099|\btax|severance|compensation|direct deposit|invoice|remittance|wire|benefits? (?:statement|enrollment)|raise|hr department|human resources/i,
+ press1: /\b(?:press|reply|text|dial|respond with) (?:1|one|yes)\b/i,
+ agentCall: /\b(?:agent|specialist|representative|advisor|adviser|officer|associate|someone|our team|a member of our team)\b[^.!?\n]{0,25}?\bwill (?:call|contact|phone|ring|reach out to) you\b/i,
+ owed: /\b(?:refund|owed?|money back|reimburs\w*|credit back|overcharged|compensation)\b/i,
+ bait: /\b(?:someone|somebody|a person|people|\d+ people)\b[^.!?\n]{0,30}?\b(?:ran|run|did|requested|searched|looked|viewed|checked|is (?:searching|looking))\b[^.!?\n]{0,30}?\b(?:background check|your (?:name|profile|record|records|report|number|history)|you up|on you|for you)\b|\bsee who (?:searched|looked|viewed|checked|is (?:searching|looking)|has been (?:searching|looking))\b/i,
+ cancelCall: /\bto (?:cancel|stop|dispute|avoid|decline)\b[^.!?\n]{0,40}?\b(?:call|speak|talk|contact|dial|reach|ring)\b[^\n]{0,40}?\d{3}[-. )]+\d{3}[-. ]\d{4}/i,
+ renew: /\b(?:auto-?renew\w*|renew\w*|subscription|membership|annual plan|yearly plan)\b/i,
+ renewNow: /\b(?:today|tonight|within (?:24|48) hours|now|immediately)\b|(?<!\byour (?:insurance )?)\b(?:advisor|adviser|agent|representative|specialist|billing department|billing team)\b/i,
+ idReady: /\bhave your (?:[\w-]+ ){0,2}(?:number|id|card|member id|information|info|details)s? (?:ready|handy|on hand|nearby|with you)\b|\bwith your (?:[\w-]+ ){0,2}(?:number|id) ready\b/i,
+ idWhat: /\b(?:medicare|medicaid|social security|seguro social|ssn|member|policy|bank|banco|account|cuenta|card|tarjeta|benefit|beneficio)\b/i,
+ idEs: /\btenga (?:a mano |list[oa] )?(?:su|el|la) (?:numero|tarjeta|identificacion) de (?:medicare|medicaid|seguro social|cuenta|tarjeta|beneficiario)\b|\b(?:numero|tarjeta) de (?:medicare|medicaid|seguro social)\b[^.!?\n]{0,25}?\ba mano\b/i,
+ idTrouble: /\b(?:review\w*|suspen\w*|cancel\w*|stop\w*|lose|losing|avoid|keep your (?:coverage|benefits|plan)|terminat\w*|interrupt\w*|change[sd]?)\b|\b(?:revision|suspension|suspend\w*|evitar|cancel\w*|cambios)\b/i,
+ // calm call-backs: a legal matter or a bank's fraud team, call back urgently at a number (folded text)
+ cb: {
+  de: [/\b(?:rechtlich\w*|juristisch\w*|klage\w*|gericht\w*|anwalt\w*|staatsanwalt\w*|rechtsangelegenheit\w*|vollstreck\w*|sicherheitsabteilung|betrugsabteilung|betrugsprav\w*|sicherheitsteam)\b/i, /\brufen sie\b[^.!?\n]{0,60}?\bzuruck\b|\bruckruf\b|\bzuruckrufen\b|\bmelden sie sich\b/i, /\b(?:dringend\w*|sofort|umgehend|unverzuglich|heute noch)\b/i],
+  fr: [/\b(?:juridique|judiciaire|plainte|tribunal|avocat|huissier|contentieux|service (?:de )?(?:fraude|securite|anti-?fraude)|conseiller (?:bancaire|fraude))\b/i, /\b(?:rappeler|rappelez|nous rappeler|recontacter|contactez[- ]nous|nous contacter)\b/i, /\b(?:urgence|urgent\w*|immediatement|tout de suite|sans delai|des que possible|au plus vite)\b/i],
+  it: [/\b(?:legale|giudiziari\w*|tribunale|avvocat\w*|denuncia|ufficio antifrode|servizio (?:sicurezza|antifrode)|reparto sicurezza)\b/i, /\b(?:richiamare|richiami|richiamarci|ci contatti|contattarci|ricontattarci)\b/i, /\b(?:urgenza|urgente\w*|subito|immediatamente|al piu presto)\b/i],
+  pt: [/\b(?:juridic\w*|judicial|processo|tribunal|advogad\w*|central de seguranca|setor de (?:fraude|seguranca)|departamento de (?:fraude|seguranca))\b/i, /\b(?:retorne|ligue|ligar de volta|retornar|entre em contato|entrar em contato)\b/i, /\b(?:urgencia|urgente|imediatamente|o quanto antes|hoje mesmo)\b/i],
+  es: [/\b(?:asunto legal|juridic\w*|judicial|demanda|tribunal|abogad\w*|departamento de (?:fraude|seguridad)|area de (?:fraude|seguridad))\b/i, /\b(?:llame|llamenos|devuelva (?:la|nuestra) llamada|comuniquese|contactenos|regrese la llamada)\b/i, /\b(?:urgencia|urgente|inmediatamente|de inmediato|cuanto antes|hoy mismo)\b/i],
+  pl: [/\b(?:prawn\w*|sadow\w*|pozew|pozwu|komornik\w*|prokurat\w*|dzial\w* bezpieczenstwa|dzial\w* antyfraud\w*)\b/i, /\b(?:oddzwon\w*|prosimy o (?:pilny )?kontakt|zadzwon\w*|skontaktuj\w*)\b/i, /\b(?:pilnie|pilny|pilna|natychmiast|niezwlocznie|jak najszybciej|dzis)\b/i]
+ },
+ cbNum: /\d{3}[-. ]?\d{3}[-. ]?\d{2,4}/,
+ // Ukrainian and Russian: a bank's security service asking you to read back the code you were sent
+ cyBank: /(?:служб\S* безпеки|безпек\S* банк|служб\S* безопасности|безопасност\S* банк|банк)/,
+ cyCode: /(?:код|пароль|cvv|cvc)/,
+ cyAsk: /(?<!не )(?<!нікому )(?<!никому )(?:продиктуйте|продиктуй|назвіть|назовіть|назовите|назови|повідомте|сообщите|скажіть|скажите|надішліть|отправьте|пришліть|пришлите|введіть тут|перешліть|перешлите)/,
+ // Thai
+ th: /[฀-๿]/, thParcel: /พัสดุ|ไปรษณีย์|ขนส่ง/, thHeld: /ตกค้าง|ถูกระงับ|ระงับ|ไม่สามารถจัดส่ง|จัดส่งไม่สำเร็จ|ที่อยู่ไม่ครบ|ที่อยู่ไม่ถูกต้อง/, thPay: /ชำระ|ค่าธรรมเนียม|ค่าจัดส่ง|ค่าส่ง|จ่าย/,
+ thAcct: /บัญชี|บัตร/, thLock: /ถูกระงับ|ระงับ|ล็อก|ถูกล็อค|ถูกบล็อก/, thVerify: /ยืนยัน|ตรวจสอบ|อัปเดต|อัพเดท|เข้าสู่ระบบ/,
+ // gifts held at customs, the writer asking you to pay (per language: gift, customs, ask, amount)
+ gc: {
+  ar: [/هدي[ةه]|طرد|مجوهرات|صندوق|هدايا/, /جمارك|الجمارك|الجمرك/, /تدفع|تدفعي|الدفع|ادفع|دفع|ترسلي|ترسل|تحول|تحولي|تساعديني|تساعدني/, /[0-9٠-٩]{2,}|دولار|يورو/],
+  ja: [/プレゼント|贈り物|荷物|小包|ギフト|箱/, /税関/, /払って|払える|払え|支払って|立て替え|振り込んで|振込|送金|代わりに/, /\d|[万千百]|円|ドル/],
+  ko: [/선물|소포|택배|상자/, /세관/, /내줄|내 줄|대신|보내줄|송금|입금|결제해|내줘|내 줘|내주/, /\d|만원|원|달러/],
+  zh: [/礼物|包裹|礼品|快递|箱子/, /海关/, /帮我付|先付|垫付|转账|付一下|帮我交|帮忙付|先帮我|汇款/, /\d|[万千百]|元|块|美元/],
+  vi: [/\b(?:qua|hop qua|goi hang|kien hang|buu kien)\b/, /\bhai quan\b/, /\b(?:giup|nop|dong|chuyen|tra|gui tien)\b/, /\d|\b(?:trieu|nghin|ngan|usd|do)\b/]
+ },
+ // coin or investing chats with a percentage a day, week or month
+ ci: {
+  zh: [/加密货币|虚拟货币|数字货币|比特币|USDT|合约|币圈|投资|理财|炒币/i, /(?:每天|每日|每周|每月|每个月|日收益|月收益|周收益|一天|一个月)[^。\n]{0,10}?\d+(?:\.\d+)?\s*[%％]|\d+(?:\.\d+)?\s*[%％][^。\n]{0,8}?(?:收益|回报|利润)|收益\s*\d+(?:\.\d+)?\s*[%％]/],
+  ko: [/코인|가상화폐|비트코인|암호화폐|투자|주식|선물거래/, /(?:매일|하루|매주|매달|한달|한 달|월|주)\s*(?:에|마다)?\s*(?:수익(?:률)?)?\s*\d+(?:\.\d+)?\s*[%％]|수익(?:률)?\s*\d+(?:\.\d+)?\s*[%％]/],
+  vi: [/\b(?:tien ao|tien dien tu|tien so|bitcoin|usdt|dau tu|coin|crypto|chung khoan)\b/, /\b(?:moi ngay|moi tuan|moi thang|hang ngay|hang tuan|hang thang|mot ngay|mot thang|lai|loi nhuan)\b[^\n.]{0,15}?\d+(?:[.,]\d+)?\s?%/],
+  ar: [/العملات الرقمي[ةه]|عملات رقمي[ةه]|بيتكوين|بتكوين|استثمار|أستثمر|استثمر|تداول|كريبتو/, /[0-9٠-٩]+\s?[%٪]/, /شهر|يوم|أسبوع|اسبوع|شهريا|يوميا|اسبوعيا/]
+ },
+ // loan relief, a grant or a benefit to be released for a fee
+ relief: /\b(?:forgiv\w*|relief|grant|approved|eligible|qualif\w*|awarded|stimulus|compensation|settlement|refund|benefit)\b/i,
+ relFee: /\b(?:pay|send|cover|submit)\b[^.!?\n]{0,30}?\b(?:filing|processing|application|release|transfer|activation|clearance|one-time|handling|insurance|service|administrative|admin) fee\b|\b(?:filing|processing|application|release|transfer|activation|clearance|one-time|handling|administrative|admin) fee\b[^.!?\n]{0,40}?\b(?:needed|required|due|must be paid|to (?:finish|complete|release|process|receive|get))\b/i,
+ feeNo: /\b(?:no|never a|without any|there is no|free of) (?:fee|fees|charge|cost)\b|\bnever (?:charge|ask)\w*\b[^.!?\n]{0,20}\bfees?\b/i,
+ // a locked or frozen account with a number to call (not the number on your card)
+ lockCall: /\b(?:call|contact|phone|dial|ring)\b[^\n]{0,40}?\d{3}[-. )]+\d{3}[-. ]\d{4}/i,
+ backOfCard: /\b(?:number on the back of your card|back of (?:your|the) card|number on your (?:card|statement)|official (?:app|website)|our app)\b|\b(?:in|use|through|via|open) (?:the|our|your)(?: [\w-]+){0,2} app\b|\bif (?:this|it) was you\b|\bauto-?pay\b|\bcard on file\b/i,
+ // a card or account in trouble with a fix through a cheap link
+ lockFix: /\b(?:update|re-?enter|confirm|verify|restore|unlock|reactivate|pay|resolve)\b/i,
+ // a charge or order with an amount, "not you?" or "to cancel", a number to call
+ chargeAmt: /\b(?:suspicious|unusual|unauthori[sz]ed|fraudulent|large|international)\b[^.!?\n]{0,15}?\b(?:payment|charge|transaction|purchase|withdrawal|transfer)s?\b[^.!?\n]{0,20}?\b(?:detected|attempted|pending|made|placed|flagged|on your)\b|\b(?:order|purchase|charge|payment|transaction|subscription|withdrawal)\b[^.!?\n]{0,40}?\$\s?\d|\$\s?\d[\d,.]*\b[^.!?\n]{0,40}?\b(?:order|purchase|charge[ds]?|payment|transaction|withdrawal)\b/i,
+ notYou: /\bnot you\b|\bwas(?:n'?t| not) you\b|\bdid(?:n'?t| not) (?:make|authori[sz]e|place|request|order)\b|\bto (?:cancel|dispute|stop|reverse|decline)\b/i,
+ // a card or account locked, with a number to call (Spanish, French, German, Italian, Portuguese, Polish; folded text)
+ lockX: /\b(?:cuenta|tarjeta|acceso|compte|carte|acces|konto|karte|zugang|conto|carta|accesso|conta|cartao|acesso|kont[oa]|kart[aey])\b[^.!?\n]{0,40}?\b(?:bloquead[ao]|suspendid[ao]|congelad[ao]|restringid[ao]|desactivad[ao]|bloque(?:e|ee)?|suspendu(?:e)?|gesperrt|blockiert|eingeschrankt|bloccat[oa]|sospes[oa]|bloquead[ao]|suspens[ao]|zablokowan[aey]|zawieszon[aey])\b/i,
+ callX: /\b(?:llame|llamar|llamenos|comuniquese|appelez|rappelez|contactez|rufen sie|anrufen|chiami|chiamare|richiami|ligue|ligar|zadzwon\w*|oddzwon\w*)\b/i,
+ // unaccented Vietnamese: "mum/dad, this is my new number", money to send (folded text)
+ viFam: /\b(?:me|ma|ba|bo|ong|ba noi|ba ngoai|anh|chi|co|chu|di)\s+oi\b/, viNew: /\b(?:doi so|so moi|so nay|so dien thoai moi|mat dien thoai|dien thoai (?:cu )?(?:bi )?(?:hong|mat|vo|roi))\b/, viSend: /\b(?:chuyen|gui|nap|cho (?:con|em|chau) muon)\b[^.!?\n]{0,40}?\b(?:\d+|trieu|nghin|ngan|tien|k)\b/,
+ // gift cards asked for bail, a fine, a warrant, taxes or a release
+ giftFor: /\bgift ?cards?\b[^.!?\n]{0,40}?\b(?:bail|(?:a|the|your|pay|traffic|court|parking) fines?|warrant|court|arrest\w*|jail|lawyer|attorney|tax(?:es)?|irs|police|customs|release|penalt\w*)\b|\b(?:bail|(?:a|the|your|pay|traffic|court|parking) fines?|warrant|court|arrest\w*|jail|lawyer|attorney|tax(?:es)?|irs|police|customs|release|penalt\w*)\b[^.!?\n]{0,40}?\bgift ?cards?\b/i,
+ giftNo: /\b(?:cannot|can'?t|(?:do|does|will|are|is) not|don'?t|doesn'?t|won'?t|never|no legitimate)\b[^.!?\n,]{0,40}?\bgift ?cards?\b|\bgift ?cards?\b[^.!?\n,]{0,40}?\b(?:(?:are|is) not|cannot|can'?t|never|scam\w*)\b/i,
+ // Apple's AirDrop (sharing photos with a phone nearby), not a crypto airdrop
+ airdrop: /\bair ?drop(?:ped|ping|s)?\b/i,
+ airApple: /\bair ?drop(?:ped|ping)? (?:you|me|it|them|those|these|this|that|the|your|my|a|an|over|him|her|us)\b|\b(?:photos?|pics?|pictures?|videos?|files?|iphone|ipad|mac|next to me|nearby)\b/i,
+ airCoin: /\b(?:tokens?|coins?|wallet|claim|crypto\w*|nft|eth|btc|usdt|connect|eligible|allocation|whitelist|seed)\b/i
+};
+if (R19ON) { const seen = new Set(R18X.dict); for (const w of R19DICT.concat(BRANDS.flatMap(b => b[2]).filter(w => w.length >= 3))) if (!seen.has(w)) { seen.add(w); R18X.dict.push(w); } }
+let R19JOIN = null; // words that two pieces split by a stray space may make (built once)
+function r19Join() { if (!R19JOIN) { R19JOIN = new Set(); for (const w of R19OK) if (w.length >= 6) R19JOIN.add(w); for (const w of R18X.dict) if (w.length >= 6) R19JOIN.add(w); for (const w of BRANDS.flatMap(b => b[2])) if (w.length >= 5) R19JOIN.add(w); } return R19JOIN; }
+// one word read from a picture: the letter fixes, each kept only when the word then reads as a known word (or when the fix
+// can't be anything else: an "I" after a small letter, "vv" for "w"). Returns [replacement, from] or null.
+function r19Word(w) {
+ if (w.length < 2 || w.length > 30 || /^linkedin$/i.test(w)) return null;
+ let c = Array.from(w), from = c.map((x, j) => j);
+ const low = () => c.join('').toLowerCase();
+ // 1. "|" as a letter: a capital I before capitals or at the end, an "l" after a small letter or where "l..." is a known word
+ for (let i = 0; i < c.length; i++) if (c[i] === '|') {
+  const nx = c[i + 1] || '', pv = c[i - 1] || '';
+  if (/[a-z]/.test(pv)) c[i] = 'l'; else if (!nx || /[A-Z]/.test(nx)) c[i] = 'I';
+  else { const t = c.slice(); t[i] = 'l'; c[i] = R19OK.has(t.join('').toLowerCase()) ? 'l' : 'I'; } }
+ // 2. a capital I after a small letter is an "l" (unusuaI, CaII, hoId)
+ for (let i = 1; i < c.length; i++) if (c[i] === 'I' && /[a-z]/.test(c[i - 1])) c[i] = 'l';
+ // 3. "l" in front of capitals is a capital I (lRS, lD); "lf" and "lt" are "If" and "It"
+ if (c[0] === 'l' && c.length >= 2 && /^[A-Z]+$/.test(c.slice(1).join(''))) c[0] = 'I';
+ if (/^l[ft]$/.test(c.join(''))) c[0] = 'I';
+ // 4. a capital I at the start where "l..." is a known word (Iogin, Iimited)
+ if (c[0] === 'I' && c.length >= 3 && /^[a-z]+$/.test(c.slice(1).join(''))) { const t = 'l' + c.slice(1).join(''); if (R19OK.has(t)) c[0] = 'l'; }
+ // 5. "vv" is "w" (not in savvy, revved)
+ for (let i = 0; i + 1 < c.length; i++) if (/[vV]/.test(c[i]) && c[i + 1] === c[i] && !/^(?:sa|re|na|bo)$/i.test(c.slice(Math.max(0, i - 2), i).join(''))) { c.splice(i, 2, c[i] === 'V' ? 'W' : 'w'); from.splice(i + 1, 1); }
+ // 6. "rn" is "m" and "cl" is "d" where the word then reads as a known word; "rn" at the start or after a consonant always
+ const tryPair = (a, b, to, ok) => { const s = low(); let i = s.indexOf(a); if (i < 0) return;
+  const t = c.slice(), tf = from.slice(); let any = false;
+  for (let j = t.length - 2; j >= 0; j--) if ((t[j] + t[j + 1]).toLowerCase() === a) { t.splice(j, 2, /[A-Z]/.test(t[j]) ? to.toUpperCase() : to); tf.splice(j + 1, 1); any = true; }
+  if (any && ok(t.join('').toLowerCase(), s)) { c = t; from = tf; } };
+ tryPair('rn', 'm', 'm', (t, s) => R19OK.has(t) || (s.length >= 3 && (/^rn/.test(s) || /[bcdfghjklmnpqstvwxyz]rn/.test(s))));
+ tryPair('cl', 'd', 'd', (t, s) => R19OK.has(t) && !R19CL.has(s));
+ // 7. a "c" read for an "e" where the word then reads as a known word (frozcn)
+ if (/c/.test(low()) && !R19OK.has(low())) { const s = low(); for (let i = 0; i < s.length; i++) if (s[i] === 'c') { const t = s.slice(0, i) + 'e' + s.slice(i + 1); if (R19OK.has(t)) { c[i] = c[i] === 'C' ? 'E' : 'e'; break; } } }
+ const out = c.join('');
+ return out === w ? null : [out, from];
+}
+// the second reading's r19 kinds (called from r12cClean after r17Clean, before r18Clean): each edit maps every new
+// character back to the character it came from
+function r19Pre(get, edit, idx, k, spans) {
+ k.r19 = k.r19 || 0; k.r19h = k.r19h || 0;
+ const mark = (a, b, soft) => { k.r19++; if (!soft) k.r19h++; spans.push([idx(a), idx(b - 1) + 1]); };
+ // 1. invisible tag characters between letters (not the ones that end a flag)
+ { const s = get(); if (/[\u{E0000}-\u{E007F}]/u.test(s)) { const l = []; const re = /[\u{E0000}-\u{E007F}]+/gu; let m, n = 0, a0 = -1, b0 = -1;
+   while ((m = re.exec(s))) { if (s.codePointAt(m.index - 2) === 0x1F3F4 || /\u{1F3F4}$/u.test(s.slice(0, m.index))) continue;
+    l.push([m.index, m.index + m[0].length, '']); if (/[A-Za-z ]/.test(s[m.index - 1] || '') || /[A-Za-z ]/.test(s[m.index + m[0].length] || '')) { n++; if (a0 < 0) a0 = m.index; b0 = m.index + m[0].length; } }
+   if (l.length) { if (n >= 3) mark(a0, b0); edit(l); } } }
+ // 2. Hangul fillers (blank letters) next to Latin letters
+ { const s = get(); if (/[\u3164\uFFA0\u115F\u1160\u2800]/.test(s)) { const l = []; const re = /[\u3164\uFFA0\u115F\u1160\u2800]/g; let m, n = 0, a0 = -1, b0 = -1;
+   while ((m = re.exec(s))) { const p = s[m.index - 1] || '', q = s[m.index + 1] || ''; if (!/[A-Za-z]/.test(p) && !/[A-Za-z]/.test(q) && !(p === ' ' && /[\u3164\uFFA0\u115F\u1160\u2800]/.test(s[m.index - 2] || '')) && !(q === ' ' && /[\u3164\uFFA0\u115F\u1160\u2800]/.test(s[m.index + 2] || ''))) continue;
+    l.push([m.index, m.index + 1, '']); n++; if (a0 < 0) a0 = m.index; b0 = m.index + 1; }
+   if (l.length >= 3) { mark(a0, b0); edit(l); } } }
+ // 3. letters in enclosing circles, squares or diamonds (not the keycaps of digits)
+ { const s = get(); if (/[\u20DD-\u20E0\u20E2-\u20E4\u0488\u0489]/.test(s)) { const l = []; const re = /[\u20DD-\u20E0\u20E2-\u20E4\u0488\u0489]/g; let m, a0 = -1, b0 = -1;
+   while ((m = re.exec(s))) { if (!/[\p{L}]/u.test(s[m.index - 1] || '')) continue; l.push([m.index, m.index + 1, '']); if (a0 < 0) a0 = m.index; b0 = m.index + 1; }
+   if (l.length >= 3) { mark(a0, b0); edit(l); } } }
+ // 4. letters each under a dot or another styling mark (60% or more of the letters of two or more words): the marks go
+ { const s = get(); if (/[^\x00-\x7f]/.test(s)) { const cand = []; const re = /\S+/g; let m;
+   while ((m = re.exec(s))) { const w = m[0]; if (!/[^\x00-\x7f]/.test(w)) continue; let rep = '', from = [], letters = 0, marked = 0;
+    for (let i = 0; i < w.length; i++) { const d = w[i].normalize('NFD');
+     if (/[\u0300-\u036F]/.test(w[i])) { if (R19X.style.test(w[i]) && /[A-Za-z]/.test(rep.slice(-1))) marked++; continue; } // a mark on its own
+     const base = d.replace(/[\u0300-\u036F]/g, '');
+     if (/[A-Za-z]/.test(base)) { letters++; if (R19X.style.test(d)) marked++; }
+     rep += base.length === 1 ? base : w[i]; from.push(m.index + i); }
+    if (letters >= 3 && marked >= letters * 0.6 && rep !== w) cand.push([m.index, m.index + w.length, rep, from]); }
+   if (cand.length >= 2) { mark(cand[0][0], cand[cand.length - 1][1]); edit(cand); } } }
+ // 5. letters split by bars or dots (G|I|F|T): three or more single letters joined by the same mark are one word (it counts
+ //    as disguise when two or more such words have four letters or more)
+ { const s = get(); let bw = 0, b0 = 0; const re = /(?<![\p{L}\p{N}|¦·•∙‧⋅*~^+])[A-Za-z]([|¦·•∙‧⋅*~^+])[A-Za-z](?:\1[A-Za-z])+(?![\p{L}\p{N}]|[|¦·•∙‧⋅*~^+][A-Za-z])/gu; let m; const l = [];
+   while ((m = re.exec(s))) { const rep = m[0].replace(/[^A-Za-z]/g, ''); l.push([m.index, m.index + m[0].length, rep, Array.from(rep, (x, j) => m.index + 2 * j)]); if (rep.length >= 4) { bw++; if (bw === 1) b0 = m.index; if (bw === 2) mark(b0, m.index + m[0].length); } }
+   if (l.length) edit(l); }
+ // 6. a phone number with its digits spread out by dots, slashes or spaces (ten digits, or eleven starting with 1, six or
+ //    more gaps): read as 555-302-6611
+ { const s = get(); const re = /(?<![\d.\/])\d(?:[ \t]*[.\/·•|_-]?[ \t]*\d){9,16}(?![\d])/g; let m; const l = [];
+   while ((m = re.exec(s))) { const d = m[0].replace(/\D/g, ''); const gaps = (m[0].match(/\d(?=[^\d])/g) || []).length;
+    if (!((d.length === 10) || (d.length === 11 && d[0] === '1')) || gaps < 6) continue;
+    const t = d.length === 11 ? d.slice(1) : d, rep = (d.length === 11 ? '1-' : '') + t.slice(0, 3) + '-' + t.slice(3, 6) + '-' + t.slice(6);
+    const pos = []; for (let i = 0; i < m[0].length; i++) if (/\d/.test(m[0][i])) pos.push(m.index + i);
+    const from = []; let j = 0; for (const ch of rep) { from.push(pos[Math.min(j, pos.length - 1)]); if (/\d/.test(ch)) j++; }
+    l.push([m.index, m.index + m[0].length, rep, from]); }
+   if (l.length) edit(l); }
+ // 6b. a link glued to the words before it ("expires:https://..."): a space goes in front of it
+ { const s = get(); const re = /(?<=[A-Za-z0-9.:!?,;)])(?=https?:\/\/|www\.)/g; let m; const l = [];
+   while ((m = re.exec(s))) { l.push([m.index, m.index, ' ', [m.index]]); re.lastIndex++; }
+   if (l.length) edit(l); }
+ // 7. the phone's status bar and chat screen: lines that are only the time, signal, battery, "Text Message", "Delivered" ...
+ { const s = get(); if (s.indexOf('\n') >= 0) { const l = []; let at = 0;
+   for (const line of s.split('\n')) { const t = line.trim(); const end = at + line.length;
+    if (t && t.length <= 60 && R19X.junk.some(re => re.test(t))) l.push([at, Math.min(end + 1, s.length), '']);
+    at = end + 1; }
+   if (l.length && l.length < s.split('\n').filter(x => x.trim()).length) edit(l); } }
+ // 8. a word cut at the end of a line ("pay-" / "ment") is one word; a line broken in the middle of a sentence is one line
+ //    (not in a chat with "Name:" speakers)
+ { const s = get(); if (s.indexOf('\n') >= 0 && (s.match(/(?:^|\n)\s*[^\s:：]{1,20}(?: [^\s:：]{1,20})?\s?[:：]\s/g) || []).length < 2) { const l = []; const re = /\n/g; let m;
+   while ((m = re.exec(s))) { const i = m.index, p = s[i - 1] || '', pp = s[i - 2] || '', q = s[i + 1] || '';
+    if (p === '-' && /[a-zà-ÿ]/i.test(pp) && /[a-zà-ÿ]/.test(q)) l.push([i - 1, i + 1, '']);
+    else if (/\d/.test(q) && (p === '-' || p === ' ') && /\d/.test(pp)) l.push([i, i + 1, '']); // a number cut at a line's end
+    else if (/\d/.test(q) && /\d/.test(p) && /^\d{3,4}\b/.test(s.slice(i + 1)) && /\d{3}$/.test(s.slice(0, i))) l.push([i, i + 1, ' ', [i]]);
+    else if (/[a-zà-ÿ,;]/.test(p) && /[a-zà-ÿ0-9]/.test(q)) l.push([i, i + 1, ' ', [i]]); }
+   if (l.length) edit(l); } }
+ // 9. letters a picture reader gets wrong, word by word (never in links, addresses, handles or numbers); then two pieces split
+ //    by a stray space joined where they make a known word ("pay ment", "Netf lix", "l D")
+ { const s = get(); const l = []; const re = /\S+/g; let m;
+   while ((m = re.exec(s))) { const c = m[0]; if (/:\/\/|www\.|^[@#]|\/|@|[A-Za-z0-9]\.[A-Za-z0-9]/.test(c)) continue;
+    const tr = /[A-Za-z|]+/g; let t; while ((t = tr.exec(c))) { if (!/[|IrRcClvV]/.test(t[0])) continue; const f = r19Word(t[0]); if (!f) continue;
+     const a = m.index + t.index; l.push([a, a + t[0].length, f[0], f[1].map(j => a + j)]); } }
+   if (l.length) edit(l); }
+ { const s = get(); const J = r19Join(); const l = []; const re = /(?<![\w.\/@-])([A-Za-z]{1,9}) ([A-Za-z]{1,9})(?![\w@]|\.[A-Za-z])/g; let m;
+   while ((m = re.exec(s))) { const w = (m[1] + m[2]).toLowerCase(); let w2 = w;
+    if (/^l[a-z]/.test(m[1] + m[2]) && m[1] === 'l' && /^[A-Z]+$/.test(m[2])) w2 = 'i' + w.slice(1);
+    if (J.has(w) || (w2 !== w && (w2 === 'id'))) { const rep = (w2 !== w ? 'I' : m[1][0]) + (m[1] + m[2]).slice(1); l.push([m.index, m.index + m[0].length, rep, Array.from(rep, (x, j) => m.index + (j < m[1].length ? j : j + 1))]); re.lastIndex = m.index + m[0].length; }
+    else re.lastIndex = m.index + m[1].length + 1; }
+   if (l.length) edit(l); }
+}
+function r19Signs(c) {
+ const {text, ft, L, fired, xon} = c, X = R19X;
+ const raise = (id, w, sp) => { if (!sp) return; const f = fired.find(x => x.id === id);
+  if (f) { if (f.w < w) f.w = w; if (!f.spans.some(s => s[0] === sp[0] && s[1] === sp[1])) f.spans.push(sp); return; }
+  const o = RULES.find(r => r.id === id) || R12C_EN[id] || R11_EN[id] || R12E_EN[id] || R13B_EN[id] || R16_EN[id] || R17_EN[id]; if (o) c.add(id, w, o.t, o.y, [sp]); };
+ const span = (re, s) => { const m = re.exec(s); return m ? [m.index, m.index + m[0].length] : null; };
+ const get = id => fired.find(f => f.id === id);
+ const OFF = BRANDS.flatMap(b => b[3]), offi = l => OFF.includes(l.r);
+ const u = text.normalize('NFD').replace(/[\u0300-\u036F]/g, '').replace(/[đĐ]/g, 'd').replace(/[łŁ]/g, 'l').toLowerCase();
+ const lw = text.toLowerCase(), num = R18X.phone.test(text);
+ const first = re => { const m = re.exec(text); return m ? [m.index, m.index + m[0].length] : [0, Math.min(text.length, 40)]; };
+ const cheap = L.some(l => TLDS.includes(l.tld) || SHORT.includes(l.r) || SHORT.includes(l.h) || R12EFREEHOST.some(h => l.h === h || l.h.endsWith('.' + h)));
+ // 1. a sign-in or account page on a big platform's user pages (a form, a shared file, a code page) in a message about a
+ //    password, a mailbox or an account in trouble (freehost 3)
+ { const uc = L.filter(X.uc); if (uc.length) { const words = new Set((text.match(X.acct) || []).map(w => w.toLowerCase().replace(/\s+/g, ' ')));
+   const named = BRANDS.filter(b => b[1].test(text) && !X.ucOwn.test(b[2][0])).length > 0;
+   const pw = /\b(?:password|passcode|credentials|log ?in|sign[- ]?in|mailbox|inbox|storage|quota)\b/i.test(text);
+   if ((words.size >= 2 && (named || pw)) || words.size >= 3) raise('freehost', 3, [uc[0].i, uc[0].e]); } }
+ // 2. "open it with your work login" with a pay, tax or HR file and a link (verify 3)
+ { const m = span(X.viewLogin, text); if (m && L.length && X.lure.test(text)) raise('verify', 3, m); }
+ // 3. a refund or money owed: "press 1" for a call back from an agent (callback 3)
+ { const m = span(X.press1, text); if (m && X.agentCall.test(text) && X.owed.test(text)) raise('callback', 3, m); }
+ // 4. "see who searched you" with a link that isn't a known company's (click 2)
+ { const m = span(X.bait, text); if (m && L.some(l => !offi(l))) raise('click', 2, m); }
+ // 5. a renewal of $100 or more cancelled only by calling a number, today or with an "agent" (invoice 3)
+ { const m = span(X.cancelCall, text); if (m && X.renew.test(text) && R18X.big.test(text) && X.renewNow.test(text)) raise('invoice', 3, m); }
+ // 6. a Medicare, Social Security or bank number to have ready, a review or suspension, a number to call (secret 3)
+ { const m = span(X.idReady, text) || span(X.idEs, u); if (m && num && X.idWhat.test(u) && X.idTrouble.test(u)) raise('secret', 3, m); }
+ // 7. calm call-backs about a legal matter or from a bank's fraud team, urgently, at a number (callback 3)
+ for (const lg of Object.keys(X.cb)) { if (lg !== 'es' && !xon[lg]) continue; const [who, back, now] = X.cb[lg];
+  if (who.test(ft) && back.test(ft) && now.test(ft) && X.cbNum.test(text)) { raise('callback', 3, first(/\d{3}[-. ]?\d{3}[-. ]?\d{2,4}/)); break; } }
+ // 8. Ukrainian or Russian: a bank's security service asking for the code you were sent (codeask 4)
+ { const m = X.cyAsk.exec(lw); if (m && X.cyBank.test(lw) && X.cyCode.test(lw)) raise('codeask', 4, [m.index, m.index + m[0].length]); }
+ // 9. Thai: a parcel held for a fee (delivery 3); an account or card locked, verify at a link (verify 3)
+ if (X.th.test(text)) {
+  if (X.thParcel.test(text) && X.thHeld.test(text) && X.thPay.test(text)) raise('delivery', 3, first(X.thParcel));
+  if (X.thAcct.test(text) && X.thLock.test(text) && X.thVerify.test(text) && L.length) raise('verify', 3, first(X.thLock)); }
+ // 10. a gift held at customs, the writer asking you to pay (romance 3): Arabic, Japanese, Korean, Chinese, Vietnamese
+ for (const lg of Object.keys(X.gc)) { const [g, cu, ask, amt] = X.gc[lg], s = lg === 'vi' ? u : text;
+  if (g.test(s) && cu.test(s) && ask.test(s) && amt.test(s)) { raise('romance', 3, lg === 'vi' ? first(/hải quan|hai quan/i) : first(cu)); break; } }
+ // 11. coin or investing with a percentage a day, week or month (invest 3): Chinese, Korean, Vietnamese, Arabic
+ for (const lg of Object.keys(X.ci)) { const p = X.ci[lg], s = lg === 'vi' ? u : text;
+  if (p.every(re => re.test(s))) { raise('invest', 3, lg === 'vi' ? first(/%/) : first(p[1])); break; } }
+ // 12. loan relief, a grant or a benefit released for a fee (fee 3)
+ { const m = span(X.relFee, text); if (m && X.relief.test(text) && R18X.big.test(text) && !X.feeNo.test(text)) raise('fee', 3, m); }
+ // 13. a card or account locked, frozen or suspended, with a number in the message to call (callback 3)
+ { const m = span(R18X.lock, text); if (m && X.lockCall.test(text) && !X.backOfCard.test(text) && !/\b(?:after|due to|because of) (?:\d+|too many|several|multiple) (?:failed |wrong |incorrect )?(?:sign[- ]?in|log[- ]?in|password|attempts)/i.test(text)) raise('callback', 3, m); }
+ // 14. a card or account in trouble (on hold, locked) with a fix at a cheap link (verify 2)
+ { const m = span(R18X.lock, text); if (m && cheap && X.lockFix.test(text)) raise('verify', 2, m); }
+ // 15. a charge or order with an amount, "not you?" or "to cancel", and a number to call (invoice 3)
+ { const m = span(X.chargeAmt, text); if (m && X.notYou.test(text) && X.lockCall.test(text) && !X.backOfCard.test(text)) raise('invoice', 3, m); }
+ // 16. a card or account locked with a number to call, in Spanish, French, German, Italian, Portuguese or Polish (callback 3)
+ { const m = span(X.lockX, ft); if (m && X.callX.test(ft) && X.cbNum.test(text)) raise('callback', 3, m); }
+ // 17. unaccented Vietnamese: a relative with a new number asking for money (family 3)
+ { const m = span(X.viFam, u); if (m && X.viNew.test(u) && X.viSend.test(u)) raise('family', 3, m); }
+ // 18. gift cards for bail, a fine, a warrant, taxes or a release (gift 3)
+ { const m = span(X.giftFor, text); if (m && !X.giftNo.test(text)) { const s0 = Math.max(...['.', '!', '?', ';', '\n'].map(c => text.lastIndexOf(c, m[0] - 1))) + 1; if (!/\b(?:never|no|not|cannot|can'?t|don'?t|doesn'?t|won'?t|isn'?t|aren'?t)\b/i.test(text.slice(s0, m[1]))) raise('gift', 3, m); } } // not an honest warning: no "never" or "no" before it in its sentence
+ // ---- everyday: Apple's AirDrop is not a crypto airdrop (crypto 0)
+ { const f = get('crypto'); if (f && f.w && f.spans.every(([a, b]) => X.airdrop.test(text.slice(a, b))) && X.airApple.test(text) && !X.airCoin.test(text) && !L.length) f.w = 0; }
+}
+// ---- end r19 ----
 const TR = {es:ES, vi:VI, zh:ZH, tl:TL, ko:KO, pt:PT, ru:RU, ar:AR, ht:HT, hi:HI, fr:FR, ...(R12D ? {de:DE, ja:JA} : {}), ...(R14ON ? {id:ID} : {}), ...(R15ON ? {it:IT} : {}), ...(R16ON ? {pl:PL} : {})};
 for (const lg of Object.keys(TR)) TR[lg].story = STORY_T[lg];
 for (const lg of Object.keys(TR)) Object.assign(TR[lg], SHOP_TR[lg]); // r9a
@@ -7474,6 +7761,7 @@ function check(text,lang){
  if(R16ON)r16Signs({text,ft,L,fired,add,xon,lang}); // r16: fixes by type, the phone-call check, Polish
  if(R17ON)r17Signs({text,ft,L,fired,add,xon,lang}); // r17: more Polish, red-team batch 6 by type
  if(R18ON)r18Signs({text,ft,L,fired,add,xon,lang}); // r18: everyday false alarms made lighter, red-team batch 7 by type
+ if(R19ON)r19Signs({text,ft,L,fired,add,xon,lang}); // r19: picture-text messages and red-team batch 8 by type
  const sig=fired.filter(f=>f.w>0||f.note).sort((a,b)=>b.w-a.w);
  const score=sig.reduce((a,f)=>a+f.w,0);
  const max=sig.length?sig[0].w:0;
