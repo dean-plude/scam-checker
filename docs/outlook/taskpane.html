@@ -2907,6 +2907,8 @@ const R18 = true; // r18: fewer everyday false alarms, red-team batch 7 by type;
 const R18ON = R17ON && R18; // r18 builds on r17: with R17 off (or R16, R15, R14, R13B, R13) r18 is off too
 const R19 = true; // r19: picture-text (OCR) messages, red-team batch 8 by type; see the r19 block
 const R19ON = R18ON && R19; // r19 builds on r18: with R18 off (or R17, R16, R15, R14, R13B, R13) r19 is off too
+const R20 = true; // r20: fees by phone or payment app, calm call-backs in more languages, screenshot text; see the r20 block
+const R20ON = R19ON && R20; // r20 builds on r19: with R19 off (or R18, R17, R16, R15, R14, R13B, R13) r20 is off too
 // r12e: fixes for the red team's second batch. Everything r12e adds to the engine is behind the line above (set to false,
 // the engine is exactly engine.pre-r12e.js: same-r12e.js shows it). With it on: four new signs, with their texts in all 14
 // languages (gamescam: free Robux, V-Bucks, Nitro or skins, "I reported your account by mistake", trades that need your
@@ -3173,11 +3175,13 @@ function r12cClean(text){
  if (R15ON) r15Clean(() => s, edit, idx, k, spans); // r15: superscript and flag letters, upside-down text, dot-joined words, wide gaps
  if (R16ON) r16Clean(() => s, edit, idx, k, spans); // r16: combining marks, reversed text, Cherokee letters, one letter per line, dashed letters
  if (R17ON) r17Clean(() => s, edit, idx, k, spans); // r17: HTML character codes, padded words, words in reverse order
+ if (R20ON) r20Pre(() => s, edit, idx, k, spans); // r20: other scripts' digits, look-alike letters, links with spaces
  if (R19ON) r19Pre(() => s, edit, idx, k, spans); // r19: picture-text letters, status bars, broken lines, spread phone numbers, styled letters
+ if (R20ON) r20Fix(() => s, edit); // r20: words with dropped letters
  if (R18ON) r18Clean(() => s, edit); // r18: phone numbers in words or letters, text broken into short lines, words run together
  if (map == null) return null;
  const kinds = ['inv', 'fw', 'dots', 'leet'].filter(x => k[x] > 0).length;
- const disguise = k.inv >= 3 || k.fw >= 2 || k.dots >= 2 || k.leet >= 2 || kinds >= 2 || (R15ON && k.r15 > 0) || (R16ON && k.r16 > 0) || (R17ON && k.r17 > 0) || (R19ON && k.r19 > 0); // r15: k.r15; r16: k.r16; r17: k.r17; r19: k.r19
+ const disguise = k.inv >= 3 || k.fw >= 2 || k.dots >= 2 || k.leet >= 2 || kinds >= 2 || (R15ON && k.r15 > 0) || (R16ON && k.r16 > 0) || (R17ON && k.r17 > 0) || (R19ON && k.r19 > 0) || (R20ON && k.r20 > 0); // r15: k.r15; r16: k.r16; r17: k.r17; r19: k.r19; r20: k.r20
  return {s, map, disguise, spans: disguise ? spans : [], k};
 }
 // pasted email HTML, and a pasted email whose body is coded although its header has no From line
@@ -3387,7 +3391,7 @@ function r12cMerge(res, cl, r2, D){
   if (o) { if (s.w > o.w) o.w = s.w; for (const p of spans) if (!o.spans.some(q => q[0] === p[0] && q[1] === p[1])) o.spans.push(p); }
   else res.signs.push(Object.assign({}, s, {spans}));
  }
- if (cl.disguise && cl.spans.length && !res.signs.some(x => x.id === 'disguise')) { const e = (D && D.disguise) || R12C_EN.disguise; res.signs.push({id: 'disguise', w: (R16ON && cl.k && cl.k.r16h > 0) || (R17ON && cl.k && cl.k.r17h > 0) || (R19ON && cl.k && cl.k.r19h > 0) ? 3 : 1, t: e.t, y: e.y, spans: cl.spans}); } // r16: 3 for reversed text, Cherokee letters, one letter per line, combining marks
+ if (cl.disguise && cl.spans.length && !res.signs.some(x => x.id === 'disguise')) { const e = (D && D.disguise) || R12C_EN.disguise; res.signs.push({id: 'disguise', w: (R16ON && cl.k && cl.k.r16h > 0) || (R17ON && cl.k && cl.k.r17h > 0) || (R19ON && cl.k && cl.k.r19h > 0) || (R20ON && cl.k && cl.k.r20h > 0) ? 3 : 1, t: e.t, y: e.y, spans: cl.spans}); } // r16: 3 for reversed text, Cherokee letters, one letter per line, combining marks
  res.signs.sort((a, b) => b.w - a.w);
  res.score = res.signs.reduce((a, f) => a + f.w, 0);
  const max = res.signs.length ? res.signs[0].w : 0;
@@ -7604,6 +7608,171 @@ function r19Signs(c) {
  { const f = get('crypto'); if (f && f.w && f.spans.every(([a, b]) => X.airdrop.test(text.slice(a, b))) && X.airApple.test(text) && !X.airCoin.test(text) && !L.length) f.w = 0; }
 }
 // ---- end r19 ----
+// ---- r20 ----
+// r20: the kinds red-team batch 9 and the r20 tuning set showed. The second reading (r12cClean) also reads: digits of other
+// scripts (Devanagari, Arabic, circled) in a message written in Latin letters as plain digits; letter-like symbols and
+// Armenian look-alike letters inside Latin words as the Latin letters they imitate (a disguise when two words or more have
+// them); a link with spaces inside it ("name-word .top/ path") as one link; words with letters dropped by a picture reader
+// ("acount", "lockd") as the known word they are part of, when two such words or more are in the message. The signs (no
+// new sign): a fee, a fine or a debt with a cut-off or a legal threat, now, paid by phone or a payment app and no link (utility,
+// threat, p2p); a benefit stopped unless you call (threat); a calm "please call us about your account" or "a legal matter"
+// with a number, from a sender with no name (callback); money that is yours released for a fee up front, and a fee after a
+// scare (fee); a child held, no police (threat); a gift held at customs in more languages (romance); a paid task job with a
+// deposit to start (taskpay); a rental booked off the platform and paid by payment app (rental); a Social Security number
+// said to be suspended or frozen, with a number to call (threat). Everything here runs only
+// with R20 on ("const R20ON = R19ON && R20;"); with it off r20Pre, r20Fix and r20Signs are not called. The non-English
+// patterns are machine-written and NOT reviewed by native speakers.
+// r20: the words the r20 signs look for, by language (one string a language: "key words|words" lines). The phone app keeps
+// English and Spanish in index.html; every other language's string moves to its language file (apps/engine-split.js), and
+// r20Lex below joins the languages that are in. The non-English words are machine-written and NOT reviewed by native speakers.
+const r20j = o => Object.keys(o).map(k => k + ' ' + o[k]).join('\n');
+const R20W = {
+ en: [r20j({call: 'call|calling|phone|ring|dial|contact\\w*|reach us|get in touch', byPhone: 'by phone|over the phone|pay by calling', acct: 'accounts?|acct|bank|banking', legal: 'legal (?:matter|case|issue|action)|lawsuit|case (?:against|in|under) your name', trouble: 'problem\\w*|issue|urgent\\w*|important\\w*|irregular\\w*|unusual|suspicious|pending|verif\\w*|confirm\\w*|matter|security', now: 'today|tonight|tomorrow|now|immediately|right away|asap|as soon as possible|within \\d+ ?(?:hours?|hrs?|minutes?|mins?)|this (?:afternoon|evening|morning)|before (?:noon|\\d)|final (?:notice|warning)|en route|on the way', we: 'us|our|we', pay: 'pay\\w*|settle|balance|fee|fines?|deposit|owe|owed|debt|dues|bond|duty', cut: 'shut ?off|shut-off|cut off|disconnect\\w*|turned off|interrupt\\w*', util: 'power|electric\\w*|water|gas|lights?|meter|utilit\\w*', legalT: 'warrants?|arrest\\w*|liens?|garnish\\w*|seiz\\w*|tax sale|auction\\w*|foreclos\\w*|lawsuit|sued|court|legal action|collections?|repossess\\w*|jail|licen[cs]e (?:will be |may be |is )?suspend\\w*|suspend\\w* your (?:driver\'?s? )?licen[cs]e', have: 'we have your (?:son|daughter|child|kid|boy|girl|wife|husband|mother|father|mom|dad)|your (?:son|daughter|child|kid|wife|husband) is with us|kidnapp\\w*', noPol: '(?:do not|don\'?t|dont|no) (?:call|tell|contact) (?:the )?(?:police|cops)|no police|(?:do not|don\'?t) hang up', gift: 'gifts?|package|parcel|box', customs: 'customs', ask: 'can you (?:pay|cover|send)|could you (?:pay|cover|send)', dayPay: 'per day|a day|daily', task: 'like|likes|reviews?|reviewing|rate|rating', dep: 'initial deposit|deposit to (?:start|begin|activate)|top ?up|recharge', generic: 'your|the|my|dear|customer|client|service|services|bank|banking|notice|alert|alerts|security|fraud|team|department|dept|center|centre|support|info|information|important|urgent|final|warning|reminder|message|update', off: '(?:book|reserve|pay|deal)\\w* (?:directly|direct) with me|directly with me|off the (?:app|platform|site)|outside (?:the )?(?:app|platform|site|airbnb|vrbo)|skip the (?:service )?fees?|save (?:the )?fees|avoid the fees|without the fees'})],
+ es: [r20j({call: 'llame\\w*|llamar|comuniquese|marque', byPhone: 'por telefono', acct: 'cuenta|banco|bancari[ao]', legal: 'asunto legal|expediente|judicial', trouble: 'pendiente|asunto|seguridad|problema', now: 'hoy|ahora|inmediat\\w*|manana|de inmediato|cuanto antes|a la brevedad|ultimo aviso|aviso final', we: 'llamenos|contactenos|nosotros|nos', pay: 'pag\\w*|saldo|deuda|multa|cuota', cut: 'cort[aeo]\\w*|desconex\\w*', util: 'luz|agua|electricidad|energia', legalT: 'orden de (?:arresto|captura)|embarg\\w*|demanda\\w*|juzgado|tribunal|subasta|carcel|mandado', have: 'tenemos a (?:su|tu) (?:hij[oa]|espos[oa]|madre|padre)|secuestr\\w*', noPol: 'no llame a la policia|sin policia|no cuelgue', gift: 'regalos?|paquete|caja|presentes?', customs: 'aduana', ask: 'puedes pagar\\w*|pagarlo', dayPay: 'por dia|al dia', dep: 'deposito inicial', generic: 'aviso|alerta|banco|seguridad|servicio|cliente|clientes|estimado|notificacion', off: 'directamente conmigo|fuera de la (?:app|aplicacion|plataforma)'})],
+ pt: [r20j({call: 'ligue|ligar|retorne|entre em contato|contate|marque', byPhone: 'pelo telefone|por telefone', acct: 'conta', legal: 'juridic\\w*|judicial', trouble: 'pendencia|seguranca|problema', now: 'hoje|agora|imediatamente|amanha|o quanto antes|ultimo aviso', we: 'nos', pay: 'quit\\w*|debito|divida|regulariz\\w*|pag\\w*|multa|saldo', cut: 'deslig\\w*', util: 'eletric\\w*|luz|agua|energia', legalT: 'prisao|penhora|negativad\\w*|protesto|leilao|cnh|tribunal|embarg\\w*', have: 'estamos com (?:o |a )?(?:seu|sua) (?:filh[oa]|espos[oa]|mae|pai)|sequestr\\w*', noPol: 'nao (?:chame|ligue para) a policia|sem policia|nao desligue', gift: 'pacote|caixa|encomenda', customs: 'alfandega', ask: '(?:pode|consegue) (?:pagar|adiantar)|voce paga|adianta', dayPay: 'ao dia', task: 'avalia\\w*', dep: 'deposito inicial', generic: 'atencao', off: 'diretamente comigo'})],
+ fr: [r20j({call: 'appel\\w*|rappel\\w*|joindre', byPhone: 'par telephone', acct: 'compte|banque|bancaire', legal: 'juridique', trouble: 'anomalie|securite|dossier', now: 'aujourd\'hui|immediatement|demain|maintenant|sans delai|au plus vite|des que possible|dernier avis', we: 'nous', pay: 'regl\\w*|dette|amende|facture|regulariser', cut: 'coup(?:e|ee|ure)', util: 'electricite|eau|gaz|courant', legalT: 'saisie|huissier|mandat d\'arret|arrestation|poursuites|tribunal', have: 'nous avons (?:votre|ton|ta) (?:fils|fille|enfant|femme|mari)|enlev\\w*', noPol: 'n\'appelez pas la police|pas de police|ne raccrochez pas', gift: 'cadeaux?|colis|paquet', customs: 'douane', ask: 'tu peux (?:payer|avancer|regler)|peux-tu (?:payer|avancer|regler)', dayPay: 'par jour', task: 'not(?:ant|er) des produits', dep: 'depot initial', generic: 'banque|securite|avis', off: 'directement avec moi'})],
+ de: [r20j({call: 'rufen sie|anrufen|zuruckrufen|ruckruf|kontaktieren|melden sie sich|wenden sie sich', byPhone: 'telefonisch', acct: 'konto\\w*|bankkonto', legal: 'rechtlich\\w*|rechtsangelegenheit', trouble: 'dringend\\w*|wichtig\\w*|ruckfrage|sicherheit\\w*', now: 'heute|sofort|morgen|umgehend|unverzuglich|letzte mahnung', we: 'uns|wir', pay: 'zahl\\w*|bezahl\\w*|begleichen|betrag|forderung|schuld\\w*', cut: 'abgestellt|abschalt\\w*|sperrung', util: 'strom\\w*|wasser', legalT: 'pfandung|vollstreck\\w*|haftbefehl|verhaftung|inkasso\\w*|gericht\\w*|mahnbescheid', have: 'wir haben (?:ihren|ihre|deinen|deine) (?:sohn|tochter|kind|frau|mann)|entfuhr\\w*', noPol: 'keine polizei|nicht die polizei|nicht auflegen', gift: 'geschenk\\w*|paket', customs: 'zoll\\w*', ask: 'kannst du (?:das |die gebuhren )?(?:bezahlen|zahlen|ubernehmen|auslegen|vorstrecken)|ubernimmst du|zahlst du|legst du (?:das )?aus', dayPay: 'pro tag|am tag', task: 'bewert\\w*', dep: 'anzahlung', generic: 'kundenservice|hinweis|mitteilung|wichtig'})],
+ it: [r20j({call: 'chiam\\w*|richiam\\w*|contatt\\w*', byPhone: 'per telefono', acct: 'conto|banca', legal: 'legale', trouble: 'anomalia|sicurezza|pratica|problema', now: 'oggi|subito|domani|al piu presto|ultimo avviso', we: 'richiamarci|contattarci|ci contatti', pay: 'sald\\w*|bolletta|pag\\w*|multa', cut: 'sospes[ao]|sospensione|interrott\\w*', util: 'luce|acqua|fornitura|corrente|energia', legalT: 'pignoramento|arresto|tribunale|ufficiale giudiziario', have: 'abbiamo (?:tuo|tua|suo|sua) (?:figli[oa]|moglie|marito)|rapit\\w*|sequestr\\w*', noPol: 'non chiamare la polizia|niente polizia|non riattaccare', gift: 'pacco', customs: 'dogana', ask: 'puoi (?:pagare|anticipare)|pagare tu|(?:li|le) anticipi|anticipi tu', dayPay: 'al giorno|ogni giorno', task: 'recens\\w*|mi piace|valut\\w*', dep: 'deposito iniziale|ricarica', generic: 'banca|servizio|avviso|comunicazione'})],
+ pl: [r20j({call: 'zadzwon\\w*|oddzwon\\w*|kontakt\\w*|skontaktuj\\w*', byPhone: 'telefonicznie', acct: 'konta|kontem|rachun\\w*|konto\\w*', legal: 'prawn\\w*|sadow\\w*', trouble: 'pilny|pilna|pilnie|wazn\\w*|weryfik\\w*|potwierdz\\w*|sprawa|bezpieczenstw\\w*', now: 'dzis|dzisiaj|natychmiast|jutro|niezwlocznie|jak najszybciej', pay: 'zaplac\\w*|splac\\w*|oplat\\w*|dlug\\w*|zaleglos\\w*', cut: 'wstrzyman\\w*|odciet\\w*|odlacz\\w*', util: 'prad\\w*|wod\\w*', legalT: 'komornik\\w*|zajeci\\w*|nakaz\\w*|aresztowan\\w*|pozew|egzekuc\\w*', have: 'mamy (?:twojego|twoja|pana|pani) (?:syna|corke|dziecko|zone|meza)|porwal\\w*|porwan\\w*', noPol: 'nie dzwon na policje|bez policji|nie rozlaczaj', gift: 'prezent\\w*|paczk\\w*|paket', customs: 'celn\\w*', ask: 'mozesz zaplacic|zaplac', dayPay: 'dziennie', task: 'ocen\\w*', dep: 'wplat\\w* poczatkow\\w*|wplat\\w*', generic: 'powiadomienie|informacja|wazne'})],
+ vi: [r20j({call: 'goi|lien he|lien lac', byPhone: 'qua dien thoai', acct: 'tai khoan|ngan hang', legal: 'phap ly|vu kien', trouble: 'van de|bat thuong|khan|quan trong|xac minh|xac nhan|giao dich|bao mat', now: 'hom nay|ngay|ngay mai', we: 'chung toi', pay: 'thanh toan|nop tien|tra no|cuoc', cut: 'bi cat|cat dien|cat nuoc|ngung cap', util: 'dien|nuoc', legalT: 'lenh bat|bat giu|toa an|khoi to|cuong che', have: 'trong tay chung (?:toi|tao)|bat coc', noPol: 'khong (?:duoc )?bao (?:cong an|canh sat)|khong duoc cup may', generic: 'ngan hang|thong bao|khach hang'})],
+ tl: [r20j({call: 'tumawag|tawagan|pakitawagan|kontakin', byPhone: 'sa telepono', acct: 'bangko', legal: 'kaso', trouble: 'kumpirm\\w*|mahalaga|problema', now: 'ngayon|agad|bukas', we: 'namin', pay: 'magbayad|bayaran|bayad|utang|multa', cut: 'puputulin|puputol|putulin|mapuputol', util: 'kuryente|tubig', legalT: 'aarestuhin|aresto|korte|idedemanda|demanda|kulong', have: 'nasa amin ang (?:anak|asawa)|kinidnap|dinukot', noPol: 'huwag (?:kang )?(?:tumawag|magsumbong) sa pulis|walang pulis', gift: 'padala|kahon', customs: 'boc', ask: 'pwede\\b[^.?!\\n]{0,20}(?:bayaran|magbayad)', dayPay: 'bawat araw', task: 'mag-review', dep: 'bayad muna', generic: 'bangko|abiso|paalala'})],
+ ht: [r20j({call: 'rele|kontakte', byPhone: 'pa telefon', acct: 'kont|labank', legal: 'lajistis', trouble: 'pwoblem|ijan|enpotan|verifye|konfime', now: 'jodi a|kounye a|imedyatman|demen|pi vit', we: 'nou', pay: 'peye|dwe', cut: 'koupe', util: 'kouran|dlo', legalT: 'arete|tribinal|prizon', have: 'nou gen pitit ou|kidnape', noPol: 'pa rele lapolis', gift: 'pake', customs: 'ladwan', ask: 'ou ka peye', dayPay: 'pa jou', generic: 'avi|labank'})],
+ id: [r20j({call: 'hubungi|telepon|menghubungi', byPhone: 'melalui telepon|lewat telepon', acct: 'rekening|akun', legal: 'hukum|perkara|gugatan', trouble: 'masalah|bermasalah|mendesak|penting|konfirmasi|verifikasi', now: 'hari ini|segera|sekarang|besok', we: 'kami', pay: 'bayar|membayar|tunggakan|tagihan|denda', cut: 'diputus|pemutusan', util: 'listrik|pln', legalT: 'ditangkap|penangkapan|pengadilan|penyitaan|disita', have: 'di tangan kami|diculik|menculik', noPol: 'jangan (?:lapor|hubungi) polisi|jangan tutup telepon', gift: 'hadiah|paket|kiriman|kado', customs: 'bea cukai', ask: 'bisa (?:kamu )?(?:bayar|talangi\\w*)|bayar dulu|talangin|bayarin', dayPay: 'per hari|sehari', task: 'ulasan', dep: 'deposit awal|isi saldo', generic: 'pemberitahuan|nasabah'})],
+ zh: [r20j({call: '致电|拨打|来电|联系|回电|打电话', byPhone: '电话缴费', acct: '账户|帐户|账号|银行', legal: '法律|案件|涉嫌', trouble: '异常|问题|核实|验证|紧急|重要|情况', now: '今天|今日|立即|马上|立刻|明天|尽快', we: '我们', pay: '缴费|缴纳|付款|欠费|欠款|支付', cut: '停电|停水|停气|断电|断水', util: '电费|电力|停电|水费|燃气', legalT: '逮捕|拘留|法院|起诉|查封|通缉', have: '在我们手上|在我们手里|在我手上|在我手里|绑架|绑了', noPol: '不准报警|不要报警|别报警|不许报警|不准挂电话|不要挂电话', dayPay: '每天|每日', task: '点赞|评价', dep: '充值|先付', generic: '银行|通知|客服|温馨提示'})],
+ ko: [r20j({call: '전화|연락', acct: '계좌|계정|은행', legal: '법적|소송', trouble: '문제|이상|확인|긴급|중요', now: '오늘|즉시|당장|내일', we: '저희|당행', pay: '납부|결제|미납|요금|체납', cut: '차단|단전|단수', util: '전기|수도|가스', legalT: '압류|체포|법원|소송|구속', have: '데리고 있|납치', noPol: '경찰에 신고하지|경찰 부르지', dayPay: '하루', task: '리뷰|좋아요', dep: '입금', generic: '은행|안내|알림|고객센터'})],
+ ja: [r20j({call: '電話|連絡|問い合わせ', acct: '口座|銀行', legal: '法的|訴訟', trouble: '問題|確認|至急|重要|不正|異常', now: '本日|今日|至急|直ちに|明日', we: '弊社|当行', pay: '支払|未払|料金|納付', cut: '停電|停止', util: '電気|電力|水道|ガス', legalT: '差し押さえ|逮捕|裁判|法的措置', have: '預かって|誘拐', noPol: '警察に(?:言|連絡|通報)する?な', dep: '保証金', generic: '銀行|お知らせ|重要'})],
+ ru: [r20j({call: 'позвон|перезвон|свяж|связат|звонит', byPhone: 'по телефону', acct: 'сч[её]т|банк', legal: 'юридич|судеб', trouble: 'проблем|уточн|подтверд|срочн|важн|вопрос|безопасност|подозрит', now: 'сегодня|срочно|немедленно|завтра', we: 'нам|нами|наш', pay: 'оплат|долг|задолж|погас', cut: 'отключ', util: 'электрич|свет|газ|вод', legalT: 'арест|суд|взыскан|пристав', have: 'у нас|похитил|похищ', noPol: 'не звони\\S* в полицию|без полиции|не обращайтесь в полицию|не клади\\S* трубку', gift: 'подар|посылк', customs: 'таможн', ask: 'можешь (?:оплатить|заплатить)|оплати', dayPay: 'в день', task: 'оцен|отзыв', dep: 'предоплат|депозит', generic: 'банк|уведомление|служба'})],
+ ar: [r20j({call: 'اتصل|الاتصال|التواصل|تواصل', byPhone: 'بالهاتف', acct: 'حساب|بنك|البنك|المصرف', legal: 'قانوني|قضية|ملفك', trouble: 'مشكل|التحقق|تحقق|تأكيد|عاجل|هام|مهم|أمر', now: 'اليوم|فورا|حالا|غدا|أقرب وقت|اقرب وقت', we: 'لنا|بنا', pay: 'دفع|فاتورة|مستحق', cut: 'قطع', util: 'الكهرباء|كهرباء|المياه|بجلی', legalT: 'القبض|اعتقال|محكمة|المحكمة|حجز', have: 'معنا|لدينا|اختطاف|خطف', noPol: 'لا تتصل بالشرطة|لا تبلغ الشرطة|بدون شرطة', generic: 'البنك|تنبيه|إشعار'})],
+ hi: [r20j({call: 'कॉल|संपर्क|फोन|फ़ोन', byPhone: 'फोन पर', acct: 'खात|बैंक', legal: 'कानूनी|मामला दर्ज', trouble: 'समस्या|पुष्टि|सत्यापन|जरूरी|ज़रूरी|महत्वपूर्ण|मामला', now: 'आज|तुरंत|अभी|जल्द', we: 'हमें|हमसे', pay: 'भुगतान|बकाया|बिल', cut: 'काट दी|कट जाएगी', util: 'बिजली|पानी', legalT: 'गिरफ्तार|अदालत|कोर्ट|कुर्की', have: 'हमारे पास|हमारे कब्जे|अपहरण', noPol: 'पुलिस को (?:मत|न)', gift: 'उपहार|गिफ्ट|पार्सल', customs: 'सीमा शुल्क|कस्टम', ask: 'भुगतान कर', dayPay: 'प्रतिदिन', generic: 'बैंक|सूचना'})]
+};
+const R20X = {
+ // a payment app, and the channels a real bill offers
+ app: /\b(?:zelle\w*|cash ?app|venmo|apple cash|chime|gcash|pix|bizum)\b/i,
+ okChan: /\b(?:online|website|portal|in the app|our app|official app|auto-?pay|payment (?:plan|arrangement)s?|by mail|in person|back of (?:your|the) card|en linea|sitio web|en ligne|espace client|aplicativo|internet banking)\b|官网|官方|앱|アプリ/i,
+ // a benefit stopped unless you call
+ ben: /\b(?:social security|medicare|medicaid|benefits?|pension|snap|ebt|ssi|disability|seguro social|beneficios?)\b/i,
+ benBad: /\b(?:suspend\w*|stop\w*|terminat\w*|cancel\w*|lose|losing|lost|cut|discontinu\w*|keep|restor\w*|reactivat\w*|suspension|perder|mantener)\b/i,
+ benTo: /\b(?:to (?:keep|avoid|continue|prevent|restore|reactivate|stop)|para (?:mantener|evitar|no perder))\b/i,
+ // money that is yours, released for a fee first; a fee after a scare
+ got: /\b(?:unclaimed|held in your name|in your name|eligible for|qualif(?:y|ied) for|approved for|entitled to|owed to you|you are owed|you have \$|additional \$|extra \$)/i,
+ feeUp: /\b(?:fee|charge|cost)s? (?:applies|apply|is required|(?:is )?paid (?:up ?front|in advance|first)|up ?front|in advance|(?:must|needs to|has to) be paid (?:first|before|up ?front))\b|\b\d{1,2} ?% (?:fee|commission|cut)\b|\b(?:one-time|processing|filing|release|transfer|activation|handling) fee\b/i,
+ feeNo: /\b(?:no|never a|without any|there is no|free of) (?:fee|fees|charge|cost)\b|\bnever (?:charge|ask)\w*\b[^.!?\n]{0,20}\bfees?\b|\bfree\b/i,
+ alarm: /\b(?:stolen|tampered|compromised|hacked|at risk|identity theft|fraudulent(?:ly)?|hijack\w*)\b/i,
+ feeReq: /\b(?:fee|deposit|payment|charge)\b[^.!?\n]{0,25}\b(?:is required|required|is due|must be paid|applies)\b|\$\s?\d[\d,.]*\s(?:enrollment|protection|activation|processing|setup|service) fee\b/i,
+ // a rental booked off the platform, paid by a payment app
+ plat: /\b(?:airbnb|vrbo|booking(?:\.com)?|expedia|homeaway)\b/i,
+ wire: /\b(?:zelle\w*|cash ?app|venmo|wire|bank transfer|transferencia|transferencia bancaria|pix|bizum|virement)\b/i,
+ // whose name opens a message ("Bank of X:", "[X]"), and generic words that are no name
+ tag: /^\s*(?:\[([^\]\n]{1,30})\]|【([^】\n]{1,30})】|([^\n:：.!?,]{2,32})[:：](?!\/\/))/,
+ callName: /\b(?:call|contact|ring)\s+(?:the\s+)?(?!us\b|me\b|our\b|the\b|now\b|today\b|back\b)([A-Z][\w&'-]+)/
+};
+// the Latin-script languages' words are whole words (\b on both sides); the others' are not
+const r20Lat = 'en es pt fr de it pl vi tl ht id';
+// a language whose words are not in yet (phone app only) is noted when the check looks for that language
+const r20Lack = l => {};
+let R20XK = null;
+// R20X with the moved keys joined from the languages that are in (built again only when that set changes)
+function r20Lex(xon) {
+ let key = '';
+ for (const l of Object.keys(R20W)) { if (R20W[l][0].indexOf('\0') < 0) key += l; else if (xon[l]) r20Lack(l); }
+ if (key === R20XK) return R20X;
+ const a = {}, b = {};
+ for (const l of Object.keys(R20W)) { const s = R20W[l][0]; if (s.indexOf('\0') >= 0) continue; const o = r20Lat.includes(l) ? a : b;
+  for (const e of s.split('\n')) { const i = e.indexOf(' '), k = e.slice(0, i); (o[k] = o[k] || []).push(e.slice(i + 1)); } }
+ for (const k of new Set(Object.keys(a).concat(Object.keys(b)))) { const p = [];
+  if (a[k]) p.push((k === 'dayPay' ? '\\d[^.!?\\n]{0,12}' : '') + '\\b(?:' + a[k].join('|') + ')\\b');
+  if (b[k]) p.push(b[k].join('|'));
+  R20X[k] = new RegExp(p.join('|'), k === 'generic' ? 'gi' : 'i'); }
+ R20XK = key; return R20X;
+}
+// digits of other scripts (Arabic, Persian, Devanagari, Bengali) and circled digits, and their values ('' for any other character)
+const r20Dig = ch => { const c = ch.charCodeAt(0);
+ for (const a of [0x660, 0x6F0, 0x966, 0x9E6]) if (c >= a && c < a + 10) return '' + (c - a);
+ for (const a of [0x2460, 0x2474, 0x24F5, 0x2776, 0x2780, 0x278A]) if (c >= a && c < a + 9) return '' + (c - a + 1);
+ return c === 0x24EA || c === 0x24FF ? '0' : ''; };
+// Armenian and other look-alike letters, and letter-like symbols (by their compatibility form)
+const r20Look = {'օ': 'o', 'ո': 'n', 'ս': 'u', 'հ': 'h', 'ց': 'g', 'զ': 'q', 'ռ': 'n', 'ք': 'p', 'ա': 'w', 'Օ': 'O', 'Ս': 'U', 'ƙ': 'k', 'ɡ': 'g', 'ȷ': 'j', 'ɑ': 'a', 'ɩ': 'i', 'ʋ': 'v'};
+const r20Like = /[\u2100-\u214F\u0531-\u058F\u0199\u0261\u0237\u0251\u0269\u028B]/;
+const r20Tld = TLDS.concat('com net org info co us io me app link pro ws world bid loan page tech website services center best space lat de fr es it pl br in id ph vn uk ca'.split(' ')).join('|');
+const r20SpLink = new RegExp('(?<![\\w@./-])(https?:\\/\\/ ?|www ?\\. ?)?[a-zA-Z0-9][a-zA-Z0-9-]*(?: ?- ?[a-zA-Z0-9][a-zA-Z0-9-]*)*(?: ?\\. ?[a-zA-Z0-9][a-zA-Z0-9-]*)*?( ?)\\. ?(?:' + r20Tld + ')(?![\\w-])(?: ?\\/ ?[\\w-]+(?:\\.[\\w-]+)?)*', 'g');
+// the words a dropped-letter fix may produce (the r18 word list plus a few), and three short words read with a letter missing
+const r20T = R18X.dict.concat('credit delivery package address details banking frozen gift wells fargo chase amazon paypal apple netflix citi capital america arrest unpaid balance center'.split(' '));
+const r20Short = {cal: 'call', crd: 'card', yur: 'your', yor: 'your'};
+let r20Known = null;
+const r20Sub = (w, t) => { if (w[0] !== t[0] || t.length <= w.length || t.length - w.length > (w.length >= 5 ? 2 : 1)) return false; let i = 0; for (const ch of t) if (ch === w[i]) i++; return i === w.length; };
+// before r19Pre: other scripts' digits, look-alike letters, links with spaces
+function r20Pre(get, edit, idx, k, spans) {
+ k.r20 = k.r20 || 0; k.r20h = k.r20h || 0;
+ { const s = get(); if (/[\u0660-\u09EF\u2460-\u2792]/.test(s)) { const lat = (s.match(/[A-Za-z]/g) || []).length, oth = (s.match(/[\u0600-\u065F\u066A-\u06EF\u06FA-\u06FF\u0900-\u0965\u0970-\u09E5\u09F0-\u09FF]/g) || []).length;
+   if (lat > 3 * oth) { const l = []; for (let i = 0; i < s.length; i++) { const d = r20Dig(s[i]); if (d) l.push([i, i + 1, d]); }
+    if (l.length >= 3) { k.r20++; spans.push([idx(l[0][0]), idx(l[l.length - 1][0]) + 1]); } if (l.length) edit(l); } } }
+ { const s = get(); if (r20Like.test(s)) { const l = []; const re = /\S+/g; let m;
+   while ((m = re.exec(s))) { const w = m[0]; if (!r20Like.test(w) || !/[A-Za-z]/.test(w)) continue; let rep = '';
+    for (const ch of w) { const n = r20Look[ch] || (/[\u2100-\u214F]/.test(ch) ? ch.normalize('NFKC') : ch); rep += /^[A-Za-z]$/.test(n) ? n : ch; }
+    if (rep !== w && rep.length === w.length) l.push([m.index, m.index + w.length, rep]); }
+   if (l.length >= 2) { k.r20++; k.r20h++; spans.push([idx(l[0][0]), idx(l[l.length - 1][1] - 1) + 1]); } if (l.length) edit(l); } }
+ { const s = get(); if (/ ?[.\/] ?/.test(s)) { const l = []; r20SpLink.lastIndex = 0; let m;
+   while ((m = r20SpLink.exec(s))) { const t = m[0]; if (!/ /.test(t) || !(m[1] || /\//.test(t) || (m[2] && /-/.test(t)))) continue;
+    const from = []; let rep = ''; for (let i = 0; i < t.length; i++) if (t[i] !== ' ') { rep += t[i]; from.push(m.index + i); }
+    l.push([m.index, m.index + t.length, rep, from]); }
+   if (l.length) edit(l); } }
+}
+// after r19Pre: words with dropped letters (when two or more are in the message)
+function r20Fix(get, edit) {
+ { const s = get(); if (s.length <= 3000 && /[A-Za-z]/.test(s)) {
+   if (!r20Known) r20Known = new Set([...r20T, ...R19OK]);
+   const l = []; const re = /(?<![\w@.\/'-])[A-Za-z]{3,12}(?![\w@'-]|\.[A-Za-z])/g; let m;
+   while ((m = re.exec(s))) { const w = m[0], lw = w.toLowerCase(); if (r20Known.has(lw)) continue; let t = r20Short[lw];
+    if (!t && w.length >= 4) { const c = r20T.filter(x => r20Sub(lw, x)), n = Math.min(...c.map(x => x.length)), b = c.filter(x => x.length === n); if (b.length === 1) t = b[0]; }
+    if (!t) continue; const rep = /^[A-Z]/.test(w) ? t[0].toUpperCase() + t.slice(1) : t;
+    const from = []; let j = 0; for (const ch of t) { from.push(m.index + Math.min(j, w.length - 1)); if (ch === lw[j]) j++; }
+    l.push([m.index, m.index + w.length, rep, from]); }
+   if (l.length >= 2) edit(l); } }
+}
+function r20Signs(c) {
+ const {text, L, fired} = c, X = r20Lex(c.xon);
+ const raise = (id, w, sp) => { const f = fired.find(x => x.id === id);
+  if (f) { if (f.w < w) f.w = w; if (!f.spans.some(s => s[0] === sp[0] && s[1] === sp[1])) f.spans.push(sp); return; }
+  const o = RULES.find(r => r.id === id) || R13B_EN[id]; if (o) c.add(id, w, o.t, o.y, [sp]); }; // the signs raised here are rules or r13b signs (callback)
+ const u = text.normalize('NFD').replace(/[\u0300-\u036F]/g, '').replace(/[đĐ]/g, 'd').replace(/[łŁ]/g, 'l').replace(/ß/g, 'ss').toLowerCase();
+ const z = u + '\n' + text.toLowerCase(), has = k => X[k].test(z);
+ const d0 = [0, Math.min(text.length, 40)], at = re => { const m = re.exec(text); return m && [m.index, m.index + m[0].length]; }, first = re => at(re) || d0;
+ // a notice that says what the sender will never do ("we will never call and demand payment") is a warning, not a demand
+ const warn = /\b(?:never|will not|won.t|nunca|jamais|niemals|nigdy|khong bao gio|tidak pernah|hindi kailanman|pa janm|никогда)\b[^.!?\n]{0,40}?(?:\b(?:call|ask|demand|request|threaten|text|email|llam|ped|solicit|exig|appel|demand|anruf|ford|chied|chiam|goi|yeu cau|telepon|minta|tawag|hingi|rele|mande|zadzwon|prosi|zada)|звон|прос|треб)/.test(u);
+ // phone-like numbers (7 to 13 digits), not money, dates, order numbers or times
+ const nums = []; { const re = /(?<![\w#$€£₱₹₽¥.,])\+?\(?\d[\d \-().\/]{5,18}\d(?![\d])/g; let m;
+  while ((m = re.exec(text))) { const d = m[0].replace(/\D/g, ''), post = text.slice(m.index + m[0].length, m.index + m[0].length + 8);
+   if (d.length < 7 || d.length > 13 || /R\$\s?$|Rp\s?$/.test(text.slice(Math.max(0, m.index - 3), m.index)) || /^\s?(?:[円元원₫€$£₱₹₽₩%]|(?:đ|vnd|zł|zl|руб|р|ريال|درهم|rs|eur|usd|dollars?|d[oó]lares|euros?|reais|pesos|rupees?|रुपये|lei|tl|kr)(?![a-zа-яà-ỹ]))/i.test(post) || /^\d{1,2}[./]\d{1,2}[./]\d{2,4}$/.test(m[0])) continue;
+   nums.push([m.index, m.index + m[0].length]); } }
+ const num = nums.length > 0, sp0 = num ? nums[0] : d0, go = num && (has('call') || has('byPhone')) && !warn && !L.length;
+ const brand = BRANDS.some(b => b[1].test(text));
+ const tg = X.tag.exec(text), tagName = tg && (tg[1] || tg[2] || tg[3]).normalize('NFD').replace(/[\u0300-\u036F]/g, '').replace(X.generic, ' ');
+ const named = brand || (tg && /[\p{L}]{2,}/u.test(tagName || '')) || X.callName.test(text);
+ // 1. a fee, a fine or a debt with a cut-off or a legal threat, now, to pay by phone, and no link (utility or threat 3)
+ if (go && has('pay') && has('now') && !X.okChan.test(u)) {
+  // a cut-off that already happened ("your service was disconnected") is a real notice; the scam threatens one
+  if (has('cut') && has('util') && !/\b(?:was|were|has been|have been|is now|fue|foi|a ete|wurde)\s+(?:\w+\s+)?(?:shut ?off|cut off|disconnect\w*|turned off|interrupt\w*|cortad\w*|desconectad\w*|desligad\w*|coupee?|abgestellt|abgeschaltet)/.test(u)) raise('utility', 3, sp0); else if (has('legalT')) raise('threat', 3, sp0); }
+ // 2. a payment app for a fine, a debt, dues or a customs duty, with a legal threat, a cut-off or a changed account (p2p 3)
+ { const p = at(X.app); if (p && !warn && has('pay') && (has('legalT') || (has('cut') && has('util')) || has('customs') || /\b(?:new (?:bank )?account|account (?:has )?changed|bank (?:has )?changed|nueva cuenta|cambio de cuenta|destroy\w*|destruid\w*)\b/.test(u))) raise('p2p', 3, p); }
+ // 3. a benefit stopped or lost unless you call the number in the message (threat 3)
+ if (go && X.ben.test(u) && X.benBad.test(u) && (has('now') || X.benTo.test(u))) raise('threat', 3, sp0);
+ // 4. a calm "please call us about your account" or "a legal matter about you", short, from a sender with no name (callback 3)
+ if (go && text.length <= 320 && !named && (has('acct') || has('legal')) && (has('trouble') || has('now') || has('we')) && !X.okChan.test(u)) raise('callback', 3, sp0);
+ // 5. money held for you, released for a fee up front; a fee after a scare, with a number to call (fee 3)
+ { const p = at(X.feeUp); if (p && X.got.test(text) && /[$€£]\s?\d|\d\s?(?:€|dollars)/i.test(text) && !X.feeNo.test(text)) raise('fee', 3, p); }
+ { const p = at(X.feeReq); if (p && num && X.alarm.test(text) && has('call')) raise('fee', 3, p); }
+ // 10. a Social Security number "suspended", "frozen" or "flagged", with a number to call (threat 3)
+ if (go && /\b(?:ssn|social security (?:number|no))\b[^.!?\n]{0,25}\b(?:suspend|frozen|freez|block|lock|flagged|deactivat|compromised)/.test(u)) raise('threat', 3, sp0);
+ // 6. a child held, no police (threat 4)
+ if (has('have') && has('noPol')) raise('threat', 4, first(/\S+/));
+ // 7. a gift held at customs, the writer asking you to pay (romance 3)
+ if (has('gift') && has('customs') && has('ask') && /\d/.test(text)) raise('romance', 3, first(X.customs));
+ // 8. a paid task job (likes, reviews, ratings by the day) with a deposit to start (taskpay 3)
+ if (has('dayPay') && has('task') && has('dep')) raise('taskpay', 3, first(/\d+/));
+ // 9. a rental booked off the platform and paid by a payment app or a wire (rental 3)
+ { const p = at(X.plat); if (p && has('off') && X.wire.test(text)) raise('rental', 3, p); }
+}
+// ---- end r20 ----
 const TR = {es:ES, vi:VI, zh:ZH, tl:TL, ko:KO, pt:PT, ru:RU, ar:AR, ht:HT, hi:HI, fr:FR, ...(R12D ? {de:DE, ja:JA} : {}), ...(R14ON ? {id:ID} : {}), ...(R15ON ? {it:IT} : {}), ...(R16ON ? {pl:PL} : {})};
 for (const lg of Object.keys(TR)) TR[lg].story = STORY_T[lg];
 for (const lg of Object.keys(TR)) Object.assign(TR[lg], SHOP_TR[lg]); // r9a
@@ -7762,6 +7931,7 @@ function check(text,lang){
  if(R17ON)r17Signs({text,ft,L,fired,add,xon,lang}); // r17: more Polish, red-team batch 6 by type
  if(R18ON)r18Signs({text,ft,L,fired,add,xon,lang}); // r18: everyday false alarms made lighter, red-team batch 7 by type
  if(R19ON)r19Signs({text,ft,L,fired,add,xon,lang}); // r19: picture-text messages and red-team batch 8 by type
+ if(R20ON)r20Signs({text,ft,L,fired,add,xon,lang}); // r20: fees by phone or payment app, calm call-backs, red-team batch 9 by type
  const sig=fired.filter(f=>f.w>0||f.note).sort((a,b)=>b.w-a.w);
  const score=sig.reduce((a,f)=>a+f.w,0);
  const max=sig.length?sig[0].w:0;
