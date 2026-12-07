@@ -1,5 +1,5 @@
 // Is this a scam? phone app: the page text in ru. Made by apps/build-apps.js from page.html; do not edit.
-SCLANG("ru","d7cac83e80",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,XL,ES_HTML,ARI){
+SCLANG("ru","a3effc4504",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,XL,ES_HTML,ARI){
 XL.ru={
 EX:[
  ["Сообщение о платной дороге","EZDriveMA: за вашим автомобилем числится неоплаченный проезд по платной дороге на $6.99. Чтобы избежать штрафа $50, оплатите в течение 12 часов: https://ezdrivema-tolls.top/pay"],

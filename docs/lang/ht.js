@@ -1,5 +1,5 @@
 // Is this a scam? phone app: the page text in ht. Made by apps/build-apps.js from page.html; do not edit.
-SCLANG("ht","d7cac83e80",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,XL,ES_HTML,ARI){
+SCLANG("ht","a3effc4504",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,XL,ES_HTML,ARI){
 XL.ht={
 EX:[
  ["Mesaj peyaj","EZDriveMA: Ou gen yon peyaj ki pa peye sou machin ou ($6.99). Pou evite yon amann reta $50, peye nan 12 èdtan: https://ezdrivema-tolls.top/pay"],

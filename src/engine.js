@@ -2880,6 +2880,8 @@ const R16 = true; // r16: fixes by type, new letter tricks, the phone-call check
 const R16ON = R15ON && R16; // r16 builds on r15: with R15 off (or R14, R13B, R13) r16 is off too
 const R17 = true; // r17: more Polish, red-team batch 6 by type, the approve and sharebait signs; see the r17 block
 const R17ON = R16ON && R17; // r17 builds on r16: with R16 off (or R15, R14, R13B, R13) r17 is off too
+const R18 = true; // r18: fewer everyday false alarms, red-team batch 7 by type; see the r18 block
+const R18ON = R17ON && R18; // r18 builds on r17: with R17 off (or R16, R15, R14, R13B, R13) r18 is off too
 // r12e: fixes for the red team's second batch. Everything r12e adds to the engine is behind the line above (set to false,
 // the engine is exactly engine.pre-r12e.js: same-r12e.js shows it). With it on: four new signs, with their texts in all 14
 // languages (gamescam: free Robux, V-Bucks, Nitro or skins, "I reported your account by mistake", trades that need your
@@ -3146,6 +3148,7 @@ function r12cClean(text){
  if (R15ON) r15Clean(() => s, edit, idx, k, spans); // r15: superscript and flag letters, upside-down text, dot-joined words, wide gaps
  if (R16ON) r16Clean(() => s, edit, idx, k, spans); // r16: combining marks, reversed text, Cherokee letters, one letter per line, dashed letters
  if (R17ON) r17Clean(() => s, edit, idx, k, spans); // r17: HTML character codes, padded words, words in reverse order
+ if (R18ON) r18Clean(() => s, edit); // r18: phone numbers in words or letters, text broken into short lines, words run together
  if (map == null) return null;
  const kinds = ['inv', 'fw', 'dots', 'leet'].filter(x => k[x] > 0).length;
  const disguise = k.inv >= 3 || k.fw >= 2 || k.dots >= 2 || k.leet >= 2 || kinds >= 2 || (R15ON && k.r15 > 0) || (R16ON && k.r16 > 0) || (R17ON && k.r17 > 0); // r15: k.r15; r16: k.r16; r17: k.r17
@@ -7088,6 +7091,209 @@ function r17Signs(c) {
    const n = span(X.plNewPhone, s); if (n && X.plMoneyAsk.test(s)) raise('newnum', a ? 3 : 2, n); }
 }
 // ---- end r17 ----
+// ---- r18 ----
+// r18: fewer everyday false alarms (a lock-out after your own wrong passwords with only a self-service fix, a gift card
+// the group buys for a teacher or coach, an e-prescription code for the pharmacy, a relative paying for you at the till, a
+// school contest prize picked up in person) and the kinds red-team batch 7 showed: sign-in pages on free form, file and site
+// hosts, links whose names are about verifying an account, locked cards behind short links, pay-by-app-only dues with a
+// deadline, a "this is Mom" money ask, fees to get a grant or fix a problem by phone, "have your PIN ready" call-backs,
+// renewals that ask for your phone number, expired-protection call-backs, text from a screenshot (broken lines, missing
+// spaces), phone numbers written in words or letters, romance gifts held at customs, and chats and calm call-back notices in
+// Japanese, Vietnamese, Haitian Creole, Chinese, Russian, French and Ukrainian. No new sign. Everything here runs only with
+// R18 on ("const R18ON = R17ON && R18;"); with it off r18Clean and r18Signs are not called. The non-English patterns are
+// machine-written and NOT reviewed by native speakers.
+const R18X = {
+ phone: /(?:\+?1[-. ]?)?\(?\b\d{3}\)?[-. ]\d{3}[-. ]\d{4}\b/,
+ // the plain words of a screenshot read without spaces (only these are split apart)
+ dict: ('a about access account accounts action activity after alert all am an and any are as at attempt attempts back bank be been before benefits blocked by call can cancel card charge charged check claim click code confirm contact court customer debit department detected do due email expired fee final for fraud free from has have help hold hours identity immediately important in info information is it its law legal license limited locked login may medicare microsoft month must need new no not notice now number of office officer on online or order our paid password pay payment please police protect reactivate receive refund renew required restore restricted review risk security service sign social ssn suspend suspended suspicious support system tax that the this time to today unlock unusual update urgent us verify warrant was we will with within you your').split(' '),
+ lock: /\b(?:account|acct|card|debit card|credit card|online banking|access|profile)\b[^.!?\n]{0,40}?\b(?:locked|suspended|blocked|frozen|restricted|disabled|on hold|deactivated)\b/i,
+ fix: /\b(?:unlock|verify|confirm|restore|reactivate|re-?activate|activate|secure|validate)\b/i,
+ hostWord: /(?:verif|secur|login|log-in|signin|sign-in|unlock|confirm|account|acct|auth|re-?register|validat|recover|restore|reactivat|helpdesk|wallet|kyc|review|dogrula|weryfik)/i,
+ mbox: /\b(?:mail ?box|e-?mail (?:account|storage|box|quota)|inbox|webmail|email storage|mail storage)\b[^.!?\n]{0,40}?\b(?:deactivat\w*|disabled?|suspend\w*|clos(?:ed|ing)|delet\w*|full|over (?:the )?quota|reached (?:its|the|your) (?:limit|quota)|expir\w*|blocked|limit\w*)\b|\bpassword\b[^.!?\n]{0,20}?\bexpir\w*\b/i,
+ mboxDo: /\b(?:confirm|verify|validate|re-?validate|upgrade|log ?in|sign ?in|keep (?:it|your|the)|restore|re-?activate|update|unlock)\b/i,
+ signView: /\b(?:sign|log) ?in\b[^.!?\n]{0,40}?\b(?:to (?:view|open|access|download|see|read|review)|with your (?:work |business |office ?365 |microsoft |company |school )?(?:e-?mail|email account|credentials))\b/i,
+ docSign: /\b(?:document|file|contract|agreement|invoice)s?\b[^.!?\n]{0,25}?\b(?:to (?:sign|review)|waiting for your (?:signature|review)|for (?:your )?signature)\b|\byou have (?:a|an|\d+) (?:new )?(?:document|file|contract)s? to (?:sign|review|view)\b/i,
+ shared: /\bshared\b[^\n]{0,40}?["“'‘]([^"”'’\n]{1,80}?\.(?:xlsx?|docx?|pdf|html?|zip|csv))["”'’]/i,
+ lure: /payroll|salar|bonus|wire|remittance|invoice|payment|\bw-?2\b|1099|\btax|severance|compensation|direct deposit|bank (?:details|info)|\braise/i,
+ payBy: /\$\s?\d{2,}/,
+ due: /\blate fee\b|\bpenalt\w*|\bby (?:monday|tuesday|wednesday|thursday|friday|saturday|sunday|tomorrow|tonight|end of (?:the )?(?:day|week))\b|\bdeadline\b|\bwill be (?:dropped|removed|charged|suspended|cancell?ed)\b/i,
+ selfIntro: /(?:^|[.!?\n]\s*)(?:(?:hi|hey|hello)[ ,]+)?(?:it'?s|its|this is) (?:your )?(?:mom|mum|mommy|mama|dad|daddy|papa|grandma|grandpa|granny|nana|son|daughter|grandson|granddaughter|brother|sister|aunt\w*|uncle)\b/i,
+ famMoney: /\b(?:apple ?cash|venmo|zelle|cash ?app|paypal|send|wire|transfer|lend|loan)\b[^.!?\n]{0,25}?\$\s?(?:[1-9]\d{2,}|\d{1,3},\d{3})/i,
+ trouble: /\bcard (?:won'?t|doesn'?t|didn'?t|isn'?t|is not|got) (?:work|declined|frozen|blocked)|\bdeclined\b|\bfrozen\b|\blost my (?:wallet|purse|phone|card|bag)\b|\bstuck\b|\bstranded\b|\bphone (?:broke|died|is broken)\b|\bpay you back\b|\bexplain later\b|\bexplain when\b/i,
+ appleCash: /\bapple ?cash (?:me|you|it)\b|\b(?:send|pay)\b[^.!?\n]{0,25}?\bapple ?cash\b/i,
+ phoneFee: /\b(?:call|phone|contact)\b[^.!?\n]{0,60}?\d{3}[-. ]\d{4}[^.!?\n]{0,40}?\b(?:pay|send)\b[^.!?\n]{0,25}?\bfee\b|\b(?:pay|send)\b[^.!?\n]{0,25}?\bfee\b[^.!?\n]{0,60}?\b(?:call|phone|contact)\b[^.!?\n]{0,30}?\d{3}[-. ]\d{4}/i,
+ trouble2: /\b(?:issue|problem|delays?|on hold|suspen\w*|flagged|incomplete|denied|rejected|cancell?ed|expir\w*|review)\b/i,
+ grant: /\b(?:approved|eligible|qualif\w*|selected|awarded|grant|assistance|relief|stimulus|benefits?|refund|compensation|forgiveness)\b/i,
+ payFee: /\b(?:pay|send)\b[^.!?\n]{0,30}?\bfee\b/i,
+ feeNo: /\bnever\b[^.!?\n]{0,30}?\b(?:fees?|charges?)\b|\bno (?:fee|charge)\b/i,
+ ready: /\bhave (?:your |the )?(?:[\w-]+ ){0,2}(?:pin|password|passcode|security code|verification code|validation code|one[- ]time code|card number|social security number|ssn)s?\b[^.!?\n]{0,30}?\b(?:ready|handy|on hand|nearby)\b|\bwith your (?:[\w-]+ ){0,2}(?:pin|password|passcode|card number|ssn)s? ready\b/i,
+ readyFr: /\b(?:munissez[- ]vous|munis|ayez|preparez|tenez[- ]vous pret)\b[^.!?\n]{0,40}?\b(?:code|mot de passe|identifiant|carte bancaire|numero de carte)\b|\b(?:code|mot de passe|identifiant)s?\b[^.!?\n]{0,40}?\ba portee de main\b/i,
+ readyEs: /\btenga (?:a mano|list[oa])\b[^.!?\n]{0,30}?\b(?:pin|clave|codigo|contrasena)\b|\b(?:pin|clave|codigo|contrasena)\b[^.!?\n]{0,30}?\ba mano\b/i,
+ renew: /\b(?:auto-?renew\w*|renewed|renewal|subscription|membership)\b/i,
+ big: /\$\s?(?:[1-9]\d{2,}|\d{1,3},\d{3})/,
+ askPhone: /\b(?:reply|respond|write back|email us)\b[^.!?\n]{0,40}?\b(?:phone|cell|mobile|contact) (?:number|no)\b/i,
+ expired: /\b(?:license|licence|subscription|antivirus|protection|security|windows|defender|norton|mcafee)\b[^.!?\n]{0,30}?\b(?:has |have )?(?:expired|ended|lapsed|deactivated)\b/i,
+ atRisk: /\b(?:files|computer|device|pc|data|laptop|system|photos)\b[^.!?\n]{0,20}?\b(?:at risk|unprotected|vulnerable|exposed|in danger|infected)\b/i,
+ gift: /\b(?:gifts?|presents?|kado|cadeaux?|regalos?|presentes?|geschenk\w*|prezent\w*|hadiah|regalo|mon qua|goi qua)\b/i,
+ customs: /\b(?:customs|douanes?|aduanas?|ladwan|alfandega|dogana|zoll|clo|bea cukai|hai quan)\b|таможн/i,
+ payAsk: /\b(?:can you|could you|will you|you can|tu peux|tu pourrais|pouvez[- ]vous|ou ka|ou kapab|puedes|me ayudas|podrias|pode|podes|kannst du|mozesz|bisa|ban co the)\b/i,
+ amt: /\d{3,}|\d+ ?(?:dola|dollars?|dolares|euros?|€|\$)/i,
+ jaCoin: /(?:暗号資産|仮想通貨|暗号通貨|ビットコイン|FX|投資)/,
+ jaPct: /(?:毎月|月に|毎日|一日|週に|毎週)\s*\d+\s*[%％]|\d+\s*[%％][^\n。]{0,8}(?:増|利益|稼|儲)/,
+ viFirst: /\b(?:chuyen|nap|dong|gui) (?:truoc|tien truoc|coc)\b/,
+ viTask: /\b(?:nhiem vu|don hang|nhan viec)\b/,
+ viBack: /\b(?:hoa hong|hoan lai|hoan tien|loi nhuan)\b/,
+ zhWho: /(?:社保|医保|社会保障|银行|公安|法院|海关|税务|检察院|客服中心)/,
+ zhCall: /(?:拨打|致电|回电|联系我们|与我们联系)/,
+ zhWhy: /(?:待处理|异常|尽快|冻结|事项|涉嫌|停用|暂停)/,
+ zhNum: /\d{3}[- ]?\d{3,4}[- ]?\d{4}/,
+ ruWho: /(?:служб\S* безопасности|отдел\S* безопасности|безопасност\S* банка|служб\S* банка|сотрудник\S* банка|полици\S*|следовател\S*)/,
+ ruCall: /(?:связаться|свяжитесь|позвоните|перезвоните|позвонить|перезвонить)/,
+ ruWhy: /(?:сч[её]т|карт|операци|срочно)/,
+ ruNum: /\d{3}[- ]?\d{3}[- ]?\d{2,4}/,
+ cyNew: /(?:нови[йі] номер|новый номер|мі[йї] нови|мой новый|телефон зламався|телефон сломался|розбив телефон|разбил телефон|загубив телефон|потерял телефон|стари[йі] телефон|старый телефон)/,
+ cyMoney: /(?:скинь|скинути|скиньте|перекинь|переказ|кинь|позич|займи|грн|гривень|рубл|₴|на карту)/,
+ // the everyday kinds whose sign is made lighter
+ lockWhy: /\b(?:after|due to|because of)\b[^.!?\n]{0,15}?\b(?:\d+|too many|several|multiple|repeated)\b[^.!?\n]{0,20}?\b(?:sign[- ]?in|log[- ]?in|password|passwords|passcode|pin|attempts?|tries|entries)\b|\b(?:despues de|tras)\b[^.!?\n]{0,15}?\b(?:\d+|varios|demasiados)\b[^.!?\n]{0,20}?\b(?:intentos|contrasenas)\b/i,
+ selfFix: /\b(?:forgot (?:your )?(?:username|password|user ?id)|reset (?:your )?password|(?:visit|go to|stop by) (?:a|any|the|your|one of our) (?:local )?(?:branch|branches|office)|in person|visita\w* (?:la|una|tu|su) (?:sucursal|oficina)|en persona)\b/i,
+ giftFor: /\bgift ?cards?\b[^.!?\n]{0,25}?\b(?:for|to)\b (?:the |our |a |her |his |their |my |your )?(?:teachers?|coach(?:es)?|principal|bus driver|nurse|babysitter|nanny|class|team|bride|groom|couple|baby shower|bridal shower|retirement|birthday|bday|secret santa|office party|neighbou?r|mail carrier)\b/i,
+ giftShare: /\b(?:my share|your share|my part|chip(?:ping)? in|split (?:it|the cost)|each|everyone|collect(?:ing)?|i('ll| will) (?:venmo|zelle|pay|send) you|pay you back)\b/i,
+ giftCodes: /\b(?:codes?|card numbers?|pins?|scratch|pictures?|photos?|pics|snap|back of (?:the )?card|claim number)\b/i,
+ cashMe: /\b(?:i|we)(?:'ll| will| am|'m) collect(?:ing)? (?:the )?cash\b[^.!?\n]{0,30}?\bat (?:the |our |\w+'s )?(?:game|practice|meeting|school|church|party|office|work|class|rehearsal|recital|lunch|dinner)\b/i,
+ plRx: /\be-?recept\w*|\brecept\w*/i, plPharm: /\baptec\w*|\bapteka\w*|\bapteki\b|\baptek\b/i,
+ plForYou: /\bplace za (?:ciebie|was|pania|pana|mame|tate|babcie|dziadka)\b|\bza twoje (?:leki|zakupy|recepty)\b/i,
+ plFam: /\b(?:mamo|mamus\w*|tato|tatus\w*|babciu|dziadku|ciociu|wujku)\b/i,
+ plTill: /\b(?:przy kasie|w aptece|w sklepie|w kolejce)\b/i,
+ plHurry: /\b(?:pilnie|pilne|szybko|na szybko|oddam|pozycz\w*)\b/i,
+ plContest: /\b(?:konkurs\w*|olimpiad\w*|zawod\w*|turniej\w*)\b/i, plSchool: /\b(?:szkol\w*|klas\w*|wychowawc\w*|nauczyciel\w*|dyplom\w*|sekretariat\w*|przedszkol\w*)\b/i, plPick: /\bodbierz\w*|\bodbior\w*/i,
+ enContest: /\b(?:contest|competition|spelling bee|science fair|art show|tournament)\b/i, enSchool: /\b(?:school|class|teacher|classroom|principal|front office|certificate|ribbon|trophy|medal)\b/i, enPick: /\b(?:pick up|collect|get) (?:your|the|his|her)\b/i,
+ money: /\$|\bzl\b|zloty|dollar|\bfee\b|\boplat\w*|\bpaid\b|\bpay\b|\bplac\w*|\bwplat\w*|\bprzelew\w*/i
+};
+const R18PAD = {a: '2', b: '2', c: '2', d: '3', e: '3', f: '3', g: '4', h: '4', i: '4', j: '5', k: '5', l: '5', m: '6', n: '6', o: '6', p: '7', q: '7', r: '7', s: '7', t: '8', u: '8', v: '8', w: '9', x: '9', y: '9', z: '9'};
+const R18NUM = {zero: '0', oh: '0', one: '1', two: '2', three: '3', four: '4', five: '5', six: '6', seven: '7', eight: '8', nine: '9'};
+// the second reading (see r12cClean): text from a screenshot or a phone number written in words or letters, read plainly.
+// None of these counts as disguise (no sign of its own); they only let the other signs read the text.
+function r18Clean(get, edit) {
+ // 1. a phone number written in words ("five five five, one two three, ...", seven words or more) becomes digits
+ { const s = get(), re = /\b(?:zero|oh|one|two|three|four|five|six|seven|eight|nine)(?:[\s,.-]+(?:zero|oh|one|two|three|four|five|six|seven|eight|nine)){6,}\b/gi; let m; const l = [];
+   while ((m = re.exec(s))) { let rep = '', from = []; const tr = /([a-z]+)([\s,.-]*)/gi; let t;
+    while ((t = tr.exec(m[0])) && t[0]) { const d = R18NUM[t[1].toLowerCase()]; if (!d) break; rep += d; from.push(m.index + t.index); if (/[,.-]/.test(t[2]) && tr.lastIndex < m[0].length) { rep += '-'; from.push(m.index + t.index); } }
+    if (/^[\d-]+$/.test(rep) && rep.replace(/-/g, '').length >= 7) l.push([m.index, m.index + m[0].length, rep, from]); }
+   if (l.length) edit(l); }
+ // 2. a phone number with letters ("1-555-HELP-NOW"): the capital letters become their keypad digits
+ { const s = get(), re = /\b(1[-. ])?(\d{3})[-. ]([A-Z0-9]{2,7})(?:[-. ]([A-Z0-9]{2,6}))?\b/g; let m; const l = [];
+   while ((m = re.exec(s))) { const tail = (m[3] + (m[4] || '')); if (tail.length !== 7 || (tail.match(/[A-Z]/g) || []).length < 3) continue;
+    const dg = tail.replace(/[A-Z]/g, c => R18PAD[c.toLowerCase()]); const rep = (m[1] || '') + m[2] + '-' + dg.slice(0, 3) + '-' + dg.slice(3);
+    l.push([m.index, m.index + m[0].length, rep, Array.from(rep, (x, j) => m.index + Math.min(j, m[0].length - 1))]); }
+   if (l.length) edit(l); }
+ // 3. text broken into short lines (four or more lines, most of them four words or fewer, no "Name:" speakers): the lines
+ //    are read as one text; a number cut at a dash ("555-\n410") is joined
+ { const s = get(), lines = s.split('\n'), ne = lines.filter(x => x.trim());
+   if (ne.length >= 4 && ne.filter(x => x.trim().split(/\s+/).length <= 4 && x.trim().length <= 30).length >= ne.length * 0.6 && !ne.some(x => /^\s*[^\s:]{1,20}(?: [^\s:]{1,20})?\s?:\s/.test(x))) {
+    const l = []; for (let i = 0; i < s.length; i++) if (s[i] === '\n') { const join = s[i - 1] === '-' && /\d/.test(s[i - 2] || '') && /\d/.test(s[i + 1] || ''); l.push([i, i + 1, join ? '' : ' ', join ? [] : [i]]); }
+    if (l.length) edit(l); } }
+ // 4. words run together without spaces (40 letters or more, fewer than one space for every 12 letters): runs of 6 to 80
+ //    letters are split into common words where they split completely; letters and digits are parted
+ { const s = get(), letters = (s.match(/[A-Za-z]/g) || []).length, spaces = (s.match(/\s/g) || []).length;
+   if (letters >= 40 && spaces * 12 < letters) {
+    const D = new Set(R18X.dict), cut = w => { const n = w.length, best = new Array(n + 1).fill(null); best[0] = [];
+      for (let i = 1; i <= n; i++) for (let j = Math.max(0, i - 14); j < i; j++) { if (!best[j]) continue; const p = w.slice(j, i).toLowerCase(); if (D.has(p) && (!best[i] || best[j].length + 1 < best[i].length)) best[i] = best[j].concat([[j, i]]); }
+      return best[n]; };
+    const l = []; const re = /[A-Za-z]+|\d+/g; let m, pe = -1;
+    // the pieces of text between spaces, found once (a text with no spaces is one piece); whether each holds a link or an address
+    const CH = [], cre = /\S+/g; let cm, ci = 0; while ((cm = cre.exec(s))) CH.push([cm.index, cm.index + cm[0].length, null]);
+    const isLink = i => { while (ci < CH.length && CH[ci][1] <= i) ci++; const c = CH[ci]; if (!c || c[0] > i) return false; if (c[2] === null) c[2] = /:\/\/|www\.|\/|@/.test(s.slice(c[0], c[1])); return c[2]; };
+    while ((m = re.exec(s))) { const a = m.index, w = m[0]; let rep = '', from = [];
+     if (isLink(a)) { pe = a + w.length; continue; } // a link or an address stays as it is
+     // a space before this run when it touches the run before, directly (letters and digits) or through '.', ':', ',' or ';'
+     // (not "4.99" and not "site.com")
+     const pc = s[a - 1] || '', pp = s[a - 2] || '';
+     if (pe >= 0 && (pe === a || (pe === a - 1 && /[.:,;!?]/.test(pc) && !(/\d/.test(pp) && /\d/.test(w[0])) && !(pc === '.' && /[a-z]/.test(pp) && /^[a-z]+$/.test(w))))) { rep += ' '; from.push(a); }
+     let inner = w, ifrom = Array.from(w, (x, j) => a + j);
+     if (/[A-Za-z]/.test(w[0]) && w.length >= 6 && w.length <= 80) { let r2 = '', f2 = [], at = a, ok = 0;
+      w.split(/(?<=[a-z])(?=[A-Z])/).forEach((p, k) => { const c = p.length >= 4 ? cut(p) : null; if (k) { r2 += ' '; f2.push(at); }
+       if (c && c.length >= 2) { ok++; c.forEach(([x, y], q) => { if (q) { r2 += ' '; f2.push(at + x); } for (let z = x; z < y; z++) { r2 += p[z]; f2.push(at + z); } }); }
+       else for (let z = 0; z < p.length; z++) { r2 += p[z]; f2.push(at + z); }
+       at += p.length; });
+      if (ok) { inner = r2; ifrom = f2; } }
+     rep += inner; from = from.concat(ifrom);
+     if (rep !== w) l.push([a, a + w.length, rep, from]);
+     pe = a + w.length; }
+    if (l.length) edit(l); } }
+}
+function r18Signs(c) {
+ const {text, ft, L, fired, xon} = c, X = R18X;
+ const raise = (id, w, sp) => { if (!sp) return; const f = fired.find(x => x.id === id);
+  if (f) { if (f.w < w) f.w = w; if (!f.spans.some(s => s[0] === sp[0] && s[1] === sp[1])) f.spans.push(sp); return; }
+  const o = RULES.find(r => r.id === id) || R12C_EN[id] || R11_EN[id] || R12E_EN[id] || R13B_EN[id] || R16_EN[id] || R17_EN[id]; if (o) c.add(id, w, o.t, o.y, [sp]); };
+ const span = (re, s) => { const m = re.exec(s); return m ? [m.index, m.index + m[0].length] : null; };
+ const get = id => fired.find(f => f.id === id);
+ const others = (id, n) => fired.some(f => f.id !== id && f.w >= (n || 2));
+ const OFF = BRANDS.flatMap(b => b[3]), offi = l => OFF.includes(l.r);
+ const u = text.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[đĐ]/g, 'd').replace(/[łŁ]/g, 'l').toLowerCase(); // Latin letters without accents (same length is not needed: spans are taken from text)
+ const lw = text.toLowerCase(), num = X.phone.test(text);
+ const first = re => { const m = re.exec(text); return m ? [m.index, m.index + m[0].length] : [0, Math.min(text.length, 40)]; };
+ // ---- A. everyday messages: lighter signs
+ // 1. an account locked after your own wrong passwords, fixed only by yourself (password reset, a branch), no number, no
+ //    link but the company's own (threat 1)
+ { const f = get('threat'); if (f && X.lockWhy.test(ft) && X.selfFix.test(ft) && !num && L.every(offi) && !others('threat')) f.w = 1; }
+ // 2. a gift card the group buys for a teacher, coach or birthday, each paying a share, no codes asked for (gift 1); "I'll
+ //    collect the cash at the game" (wire 0)
+ { const f = get('gift'); if (f && X.giftFor.test(text) && X.giftShare.test(text) && !X.giftCodes.test(text) && !others('gift')) f.w = 1;
+   const w = get('wire'); if (w && X.cashMe.test(text) && !others('wire')) w.w = 0; }
+ if (xon.pl) {
+  // 3. an e-prescription code to give at the pharmacy, no link, no number (secret 0)
+  { const f = get('secret'); if (f && X.plRx.test(ft) && X.plPharm.test(ft) && !L.length && !num && !others('secret')) f.w = 0; }
+  // 4. a relative at the till asking for a BLIK code to pay for you, not in a hurry, not a loan (codeask 2)
+  { const f = get('codeask'); if (f && f.w === 3 && /\bblik\b/i.test(ft) && X.plForYou.test(ft) && X.plFam.test(ft) && X.plTill.test(ft) && !X.plHurry.test(ft) && !L.length && !others('codeask')) f.w = 2; }
+  // 5. a school contest won, the prize picked up in person, no link, number or money (prize 0)
+  { const f = get('prize'); if (f && X.plContest.test(ft) && X.plSchool.test(ft) && X.plPick.test(ft) && !L.length && !num && !X.money.test(ft) && !others('prize')) f.w = 0; }
+ }
+ { const f = get('prize'); if (f && f.w && X.enContest.test(text) && X.enSchool.test(text) && X.enPick.test(text) && !L.length && !num && !X.money.test(text) && !others('prize')) f.w = 0; }
+ // ---- B. the kinds of red-team batch 7
+ const cheap = L.some(l => TLDS.includes(l.tld) || SHORT.includes(l.r) || SHORT.includes(l.h)), notOff = L.some(l => !offi(l));
+ // 6. a mailbox to be closed or full, or a password about to expire, with a link to "confirm" that isn't the company's (verify 3)
+ { const m = span(X.mbox, text); if (m && X.mboxDo.test(text) && notOff) raise('verify', 3, m); }
+ // 7. a sign-in asked before a file can be seen (by work address, or to view or open it), the link not the company's own or a web page posing as a file (verify 3);
+ //    a document to sign or review with a link on a cheap ending or a free host (verify 2)
+ { const m = span(X.signView, text); if (m && L.length && (notOff || L.some(l => /\.(?:html?|php)(?:[?#]|$)/i.test(l.s)))) raise('verify', 3, m);
+   const d = span(X.docSign, text); if (d && L.some(l => !offi(l) && (TLDS.includes(l.tld) || R12EFREEHOST.some(h => l.h === h || l.h.endsWith('.' + h))))) raise('verify', 2, d); }
+ // 8. a shared file with a pay or tax name, the link on a company tenant with three or more digits or not on the service's
+ //    own site (filelure 3)
+ { const m = X.shared.exec(text); if (m && X.lure.test(m[1]) && L.some(l => !offi(l) || /\d{3}/.test(l.h.split('.')[0]))) raise('filelure', 3, [m.index, m.index + m[0].length]); }
+ // 9. a card or account locked, with a fix through a short link or a cheap ending (verify 2)
+ { const m = span(X.lock, text); if (m && cheap && X.fix.test(text)) raise('verify', 2, m); }
+ // 10. a link on a cheap ending or a free host whose name is about verifying, signing in or an account (verify 2)
+ for (const l of L) { const lab = l.h.slice(0, Math.max(0, l.h.length - l.tld.length - 1));
+  if (!offi(l) && (TLDS.includes(l.tld) || R12EFREEHOST.some(h => l.h.endsWith('.' + h))) && X.hostWord.test(lab)) { raise('verify', 2, [l.i, l.e]); break; } }
+ // 11. pay by app only, an amount and a deadline or late fee (onlypay 3)
+ { const f = get('onlypay'); if (f && f.w < 3 && X.payBy.test(text) && X.due.test(text)) f.w = 3; }
+ // 12. "it's Mom": someone who names themselves as family, asks for $100 or more and has a story (family 3); an Apple Cash ask of $100 or more (p2p 2)
+ { const s = span(X.selfIntro, text); if (s && X.famMoney.test(text) && X.trouble.test(text)) raise('family', 3, s);
+   const a = span(X.appleCash, text); if (a && X.big.test(text)) raise('p2p', 2, a); }
+ // 13. a fee to pay with a call about a problem (fee 3); a fee to pay to get a grant, benefit or refund (fee 3)
+ { const m = span(X.phoneFee, text); if (m && X.trouble2.test(text) && !X.feeNo.test(text)) raise('fee', 3, m);
+   const f = get('fee'); if (f && f.w < 3 && X.grant.test(text) && X.payFee.test(text) && !X.feeNo.test(text)) f.w = 3; }
+ // 14. "have your PIN ready" with a number to call (secret 3)
+ { const m = span(X.ready, text) || (xon.fr && span(X.readyFr, u)) || (span(X.readyEs, u)); if (m && num) raise('secret', 3, m); }
+ // 15. a renewal of $100 or more that asks you to reply with your phone number (invoice 3)
+ { const m = span(X.askPhone, text); if (m && X.renew.test(text) && X.big.test(text)) raise('invoice', 3, m); }
+ // 16. protection or a license expired, your files "at risk", call (tech 3)
+ { const m = span(X.expired, text); if (m && X.atRisk.test(text) && /\bcall\b/i.test(text)) raise('tech', 3, m); }
+ // 17. a gift held at customs, the writer asking you to pay (romance 3)
+ if (X.gift.test(u) && X.customs.test(u) && X.payAsk.test(u) && X.amt.test(u)) raise('romance', 3, first(/customs|douane|aduana|ladw[aà]n|alfândega|alfandega|dogana|zoll|cło|bea cukai|hải quan|таможн/i));
+ // 18. Japanese: crypto or investing with a monthly or daily percentage (invest 3)
+ if (xon.ja && X.jaCoin.test(text) && X.jaPct.test(text)) raise('invest', 3, first(X.jaPct));
+ // 19. Vietnamese: pay first to get a task, paid back with commission (taskpay 3)
+ if (xon.vi && X.viFirst.test(u) && X.viTask.test(u) && X.viBack.test(u)) raise('taskpay', 3, first(/chuyển trước|nạp trước|chuyển|nạp/i));
+ // 20. Chinese: an office or bank, a matter to handle, call this number soon (callback 3)
+ if (xon.zh && X.zhWho.test(text) && X.zhCall.test(text) && X.zhWhy.test(text) && X.zhNum.test(text) && !/官方App|官方网站|官网/.test(text)) raise('callback', 3, first(X.zhCall));
+ // 21. Russian: the bank's security service, call this number about your account (callback 3)
+ if (X.ruWho.test(lw) && X.ruCall.test(lw) && X.ruWhy.test(lw) && X.ruNum.test(text)) raise('callback', 3, first(/связаться|свяжитесь|позвоните|перезвоните|позвонить|перезвонить/i));
+ // 22. Ukrainian or Russian: a new phone number and money to a card (newnum 3)
+ if (X.cyNew.test(lw) && X.cyMoney.test(lw)) raise('newnum', 3, first(/нови[йі] номер|новый номер|телефон|номер/i));
+}
+// ---- end r18 ----
 const TR = {es:ES, vi:VI, zh:ZH, tl:TL, ko:KO, pt:PT, ru:RU, ar:AR, ht:HT, hi:HI, fr:FR, ...(R12D ? {de:DE, ja:JA} : {}), ...(R14ON ? {id:ID} : {}), ...(R15ON ? {it:IT} : {}), ...(R16ON ? {pl:PL} : {})};
 for (const lg of Object.keys(TR)) TR[lg].story = STORY_T[lg];
 for (const lg of Object.keys(TR)) Object.assign(TR[lg], SHOP_TR[lg]); // r9a
@@ -7244,6 +7450,7 @@ function check(text,lang){
  if(R15ON)r15Signs({text,ft,L,fired,add,xon,lang}); // r15: conversation openers, Indonesian notices, Italian
  if(R16ON)r16Signs({text,ft,L,fired,add,xon,lang}); // r16: fixes by type, the phone-call check, Polish
  if(R17ON)r17Signs({text,ft,L,fired,add,xon,lang}); // r17: more Polish, red-team batch 6 by type
+ if(R18ON)r18Signs({text,ft,L,fired,add,xon,lang}); // r18: everyday false alarms made lighter, red-team batch 7 by type
  const sig=fired.filter(f=>f.w>0||f.note).sort((a,b)=>b.w-a.w);
  const score=sig.reduce((a,f)=>a+f.w,0);
  const max=sig.length?sig[0].w:0;

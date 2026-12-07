@@ -1,5 +1,5 @@
 // Is this a scam? phone app: the page text in zh. Made by apps/build-apps.js from page.html; do not edit.
-SCLANG("zh","d7cac83e80",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,XL,ES_HTML,ARI){
+SCLANG("zh","a3effc4504",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,XL,ES_HTML,ARI){
 XL.zh={
 EX:[
  ['过路费短信',"Massachusetts EZDriveMA：您的车辆有$6.99的过路费未付。为避免$50滞纳金，请在12小时内付款：https://ezdrivema-tolls.top/pay"],
