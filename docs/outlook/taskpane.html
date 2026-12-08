@@ -821,7 +821,7 @@ const LINK = /\b((?:https?:\/\/|www\.)[^\s<>"'\])]+|(?:[a-z0-9-]+\.)+(?:com|net|
 const ASKS = ['official','invoice','payroll','charity','onlypay','fee','safeacct','ticket','upgrade','taxref','points','loan','utility','notmine','qr','secret','gift','crypto','wire','p2p','delivery','toll','fraud','verify','click','call','prize','threat','urgent','tech','relief'];
 const norm = s => s.replace(/0/g,'o').replace(/1/g,'l').replace(/3/g,'e').replace(/5/g,'s').replace(/4/g,'a').replace(/rn/g,'m').replace(/vv/g,'w');
 function reg(host){const p=host.split('.');if(p.length>2&&/^(co|com|org|net|gov|ac)$/.test(p[p.length-2])&&p[p.length-1].length===2)return p.slice(-3).join('.');return p.slice(-2).join('.');}
-// A web address that is only a number: 192.168.4.20, or the same written as one big number or in hex (3232236564, 0xc0a80414).
+// A web address that is only a number: 192.168.4.20, or the same written as one big decimal or hex number.
 const IPV4 = /^\d{1,3}(?:\.\d{1,3}){3}$/;
 const NUMHOST = /^(?:\d{8,10}|0x[0-9a-f]{1,8})$/i;
 // a bare number address with a path, typed without http:// (like 192.168.4.20/login); not a version number like 1.2.3.4/5
@@ -868,9 +868,9 @@ function idnKind(h){
  });
  return k;
 }
-// The company a site name imitates: a misspelling (paypa1, rnicrosoft) or the name used on a site that isn't the company's.
+// The company a site name imitates: a misspelling (a digit or look-alike letters in place of a letter) or the name used on a site that isn't the company's.
 // A part of a site name counts as a company's name only when it is that name, or the name joined to words scammers add
-// (appleid, paypalsecure, amazon2024, securechase). pineapple, snapple, applebees and chaseoutdoors are other names.
+// (an account, security or year word). A longer ordinary word that only contains a company's name is another name.
 const LURE = 'login|logon|signin|secure|security|verify|verification|support|account|accounts|id|billing|update|updates|help|alert|alerts|service|services';
 const LURES = new RegExp('^(?:' + LURE + '|\\d)*$');
 function kmatch(t,k){
@@ -1729,14 +1729,14 @@ function unpuny(label){
 const CONF = {'а':'a','е':'e','о':'o','р':'p','с':'c','у':'y','х':'x','і':'i','ј':'j','ѕ':'s','ԁ':'d','ӏ':'l','һ':'h','к':'k','м':'m','н':'h','т':'t','в':'b','ԛ':'q','ԝ':'w','ɡ':'g','ο':'o','α':'a','ν':'v','ρ':'p','τ':'t','ι':'i','κ':'k','υ':'u','ε':'e','ı':'i','ɑ':'a','ł':'l','ø':'o','đ':'d'};
 const skeleton = h => h.split('.').map(x => { if (x.startsWith('xn--')) { try { const y = unpuny(x); if (y != null) x = y; } catch (e) {} } return x; }).join('.')
  .replace(/[^\x00-\x7f]/g, c => CONF[c] || c).normalize('NFD').replace(/[̀-ͯ]/g, '');
-// Disguised letters that spell a company's name (аpple.com with a Cyrillic а): {id:'fakename', b} or {id:'lookalike', b}.
+// Disguised letters that spell a company's name (one letter from another alphabet): {id:'fakename', b} or {id:'lookalike', b}.
 function skelLook(h){
  const sk = skeleton(h);
  if (sk === h || !/^[a-z0-9.-]+$/.test(sk)) return null;
  const ss = siteOf(sk), real = BRANDS.find(b => b[3].includes(ss) || b[3].includes(sk));
  return real ? {id: 'fakename', b: real} : brandLook(sk, ss);
 }
-// A company's name in front of the @ sign, which the browser ignores (https://www.amazon.com@evil.top/).
+// A company's name in front of the @ sign, which the browser ignores (the real site is after the @).
 function atLook(addr, r){
  const auth = addr.replace(/^[a-z][a-z0-9+.\-]*:[\/\\]*/i, '').split(/[\/\\?#]/)[0], k = auth.lastIndexOf('@');
  if (k < 0) return null;
@@ -2219,7 +2219,7 @@ const FR = {
 };
 // r9a: fake online shops. Signs, not verdicts: a huge "closing" sale, a countdown clock, a discount for paying in a way that
 // can't be undone (or "card payments unavailable"), a free email as the only contact, and a link that puts a well-known
-// brand's name together with shop words (nike-outlet.shop, uggclearance.top) on a site that isn't the brand's. These rules
+// brand's name together with shop words on a site that isn't the brand's. These rules
 // only look for shop words, so ordinary messages give the same result as before. Every gap is bounded.
 const SHOPB = [
  ['Nike',['nike'],['nike.com']],['Adidas',['adidas'],['adidas.com']],['Coach',['coach'],['coach.com','coachoutlet.com']],
@@ -2238,11 +2238,11 @@ const SHOPW = 'outlet|outlets|sale|sales|store|stores|shop|shops|shopping|offici
 const SHOPIN = new RegExp(SHOPW), SHOPLURES = new RegExp('^(?:' + SHOPW + '|' + LURE + '|us|usa|online|\\d)*$');
 const shopTok = u => !!u && SHOPLURES.test(u) && SHOPIN.test(u);
 // A brand's name with shop words (or on a cheap ending) on a site that isn't the brand's. Reuses the link checks' idea of a
-// name part (kmatch above): the name alone, or joined only to shop or sign-in words, so "archerytargetsupply" doesn't count.
+// name part (kmatch above): the name alone, or joined only to shop or sign-in words, so a longer ordinary word that contains a name doesn't count.
 function shopLook(h, r, tld){
  if (BRANDS.some(b => b[3].includes(r))) return null;
  const toks = h.split('.').slice(0, -1).join('.').split(/[.-]/), cheap = TLDS.includes(tld);
- const LU = R11A ? SHOPLURES11 : SHOPLURES; // r11a: product words too (hokaoutletshoes)
+ const LU = R11A ? SHOPLURES11 : SHOPLURES; // r11a: product words too
  for (const b of SHOPB.concat(BRANDS.map(x => [x[0], x[2], x[3]]), R11A ? SHOPB11 : [])) {
   if (b[2].includes(r) || b[2].includes(h)) continue;
   for (let i = 0; i < toks.length; i++) {
@@ -2510,7 +2510,7 @@ const SHOPB11 = [
  ['Hydro Flask',['hydroflask'],['hydroflask.com']],['Vitamix',['vitamix'],['vitamix.com']],['Traeger',['traeger'],['traeger.com']],
  ['Solo Stove',['solostove'],['solostove.com']],['ASICS',['asics'],['asics.com']],['Salomon',['salomon'],['salomon.com']]
 ];
-// product words a fake shop's name may join to a brand (hokaoutletshoes, pandorajewelryclearance); a name still needs a shop
+// product words a fake shop's name may join to a brand; a name still needs a shop
 // word or a cheap ending to count, as before
 const SHOPPROD = 'shoes|shoe|sneakers|sneaker|boots|boot|bags|bag|handbags|handbag|purses|purse|jewelry|jewellery|jewels|watches|watch|apparel|clothing|clothes|wear|kicks|jackets|jacket|coats|coat|sunglasses|glasses|eyewear|cookware|kitchen|bottles|tumblers|toys|charms|zapatos|tenis|bolsos|bolsas|ropa|joyas|relojes';
 const SHOPLURES11 = new RegExp('^(?:' + SHOPW + '|' + SHOPPROD + '|' + LURE + '|us|usa|online|\\d)*$');
@@ -2872,7 +2872,7 @@ function r12shopSite(l, text, ft){
 // shows the engine is then exactly engine.pre-r12c.js).
 //  - text cleanup: a second reading of the message with invisible characters (soft hyphens, zero-width) taken out, fullwidth
 //    and other look-alike letter forms made plain (NFKC, only in words that use them), letters spread out with single dots
-//    or spaces joined ("U.S.P.S", "p a y"), digits and @ used as letters turned back into letters inside words that are
+//    or spaces joined (a short name or a word with its letters spread out), digits and @ used as letters turned back into letters inside words that are
 //    mostly letters (never in numbers, prices, phone numbers, dates, codes, links or addresses), and a link broken across
 //    a line put back together. Signs found only in that reading count too (highlights map back to the message as pasted),
 //    and many such tricks are themselves a small sign (disguise).
@@ -2912,12 +2912,14 @@ const R20 = true; // r20: fees by phone or payment app, calm call-backs in more 
 const R20ON = R19ON && R20; // r20 builds on r19: with R19 off (or R18, R17, R16, R15, R14, R13B, R13) r20 is off too
 const R21 = true; // r21: the message's own language, payment words written another way, links written backwards or spoken; see the r21 block
 const R21ON = R20ON && R21; // r21 builds on r20: with R20 off (or R19, R18, R17, R16, R15, R14, R13B, R13) r21 is off too
+const R22 = true; // r22: store-card numbers asked for, free items with only the shipping to pay, Dutch and Ukrainian, fewer false alarms about scams; see the r22 block
+const R22ON = R21ON && R22; // r22 builds on r21: with R21 off (or R20, R19, R18, R17, R16, R15, R14, R13B, R13) r22 is off too
 // r12e: fixes for the red team's second batch. Everything r12e adds to the engine is behind the line above (set to false,
 // the engine is exactly engine.pre-r12e.js: same-r12e.js shows it). With it on: four new signs, with their texts in all 14
 // languages (gamescam: free Robux, V-Bucks, Nitro or skins, "I reported your account by mistake", trades that need your
-// login or texted code; linkhide: hxxp, [.] and (dot) links, links wrapped in a redirect, file names turned around with a
+// login or texted code; linkhide: links written so they are not clickable, links wrapped in a redirect, file names turned around with a
 // right-to-left mark; freehost: sign-in or payment pages on free hosting such as github.io; macro: "enable editing" to see
-// a file); more ways of saying signs that were already there (gift cards without the words, a new phone, "cashapp me 60",
+// a file); more ways of saying signs that were already there (gift cards without the words, a new phone, a payment app used as a verb with an amount,
 // money frozen until a tax is paid, Vietnamese top-ups, a French landlord abroad, Pix only in advance, a Haitian Creole home
 // job with a fee, a "you in a video?" lure, copyright-appeal threats, a work-account sign-in through a link, a pending payment
 // to cancel by calling the number in the message, paying a host "directly" to skip fees, dues that "must be paid by Zelle",
@@ -3174,11 +3176,11 @@ function r12cClean(text){
   }
   edit(l);
  }
- if (R12E) { const l = r12eFang(s); if (l.length) edit(l); } // r12e: hxxp, [.], (dot), redirects and right-to-left marks
+ if (R12E) { const l = r12eFang(s); if (l.length) edit(l); } // r12e: links written so they are not clickable, redirects and right-to-left marks
  if (R15ON) r15Clean(() => s, edit, idx, k, spans); // r15: superscript and flag letters, upside-down text, dot-joined words, wide gaps
  if (R16ON) r16Clean(() => s, edit, idx, k, spans); // r16: combining marks, reversed text, Cherokee letters, one letter per line, dashed letters
  if (R17ON) r17Clean(() => s, edit, idx, k, spans); // r17: HTML character codes, padded words, words in reverse order
- if (R21ON) r21Pre(() => s, edit, idx, k, spans); // r21: links written backwards or spoken, gift cards spelled by sound
+ if (R21ON) r21Pre(() => s, edit, idx, k, spans); // r21: links written backwards or spoken, payment words spelled by sound
  if (R20ON) r20Pre(() => s, edit, idx, k, spans); // r20: other scripts' digits, look-alike letters, links with spaces
  if (R19ON) r19Pre(() => s, edit, idx, k, spans); // r19: picture-text letters, status bars, broken lines, spread phone numbers, styled letters
  if (R20ON) r20Fix(() => s, edit); // r20: words with dropped letters
@@ -4513,7 +4515,7 @@ function r12eSigns(c){
  // a pattern on the text, or on the folded copy when the folded copy lines up
  const find = re => { let o = all(re, text); if (!o.length && same) o = all(re, ft); return o; };
  const ok = (l, list) => list.includes(l.r) || list.includes(l.h) || list.some(d => l.h.endsWith('.' + d));
- // ---- a new phone, and a payment app used as a verb with an amount ("cashapp me 60"): the payment-app sign (on its own,
+ // ---- a new phone, and a payment app used as a verb with an amount: the payment-app sign (on its own,
  // an ordinary request to be paid back by a payment app stays as it was)
  if (has('newnum') && !has('p2p')) { const v = all(R12EP2PVERB, text); if (v.length) add('p2p', 2, RULES.find(r => r.id === 'p2p').t, RULES.find(r => r.id === 'p2p').y, v.map(sp)); }
  // ---- gamescam: free game money or items, "I reported your account by mistake", a trade that needs your login or code
@@ -4534,7 +4536,7 @@ function r12eSigns(c){
   const cred = find(R12ECRED).filter(m => !negd(text, m.index) && !/\b(reset|change|update|forgot|create|choose|pick|set)\b/i.test(text.slice(Math.max(0, m.index - 20), m.index)));
   if (cred.length && (R12ECODEX.test(text) || /\b(trade|swap|transfer|check (your|ur) (account|inventory)|for you)\b/i.test(text))) raise('secret', 3, cred.map(sp));
  }
- // ---- linkhide: a link written so filters don't see it (hxxp, [.], (dot)), wrapped in another site's link, or a file
+ // ---- linkhide: a link written so filters don't see it (its scheme or dots changed), wrapped in another site's link, or a file
  // name turned around with a hidden right-to-left mark. Not in a security warning that lists bad links on purpose.
  const warn = R12EWARN.test(text);
  if (!warn) {
@@ -4603,9 +4605,9 @@ function r12eWeights(c){
  const o = f('onlypay');
  if (o && o.w < 3 && R12EP2PAPP.test(text) && (R12ETICKET.test(text) || R12EFIRST.test(text))) o.w = 3;
 }
-// the second reading (r12c's cleaned copy) reads a disguised link as the link it stands for: hxxp as http, [.] and (dot)
-// as dots, a link wrapped in another site's redirect as the link inside (its %-coded characters decoded), and right-to-left
-// marks inside a word left out. Not hxxp and [.] in a security warning that lists bad links on purpose.
+// the second reading (r12c's cleaned copy) reads a disguised link as the link it stands for: a changed scheme or
+// changed dots put right, a link wrapped in another site's redirect as the link inside (its %-coded characters decoded), and right-to-left
+// marks inside a word left out. Not in a security warning that lists bad links on purpose.
 function r12eFang(s){
  const l = [];
  const all = (re, f) => { const r = new RegExp(re.source, re.flags.includes('g') ? re.flags : re.flags + 'g'); let m; while ((m = r.exec(s))) { if (!m[0].length) { r.lastIndex++; continue; } f(m); } };
@@ -4853,7 +4855,7 @@ function r13Weights(c){
 //  - the second reading (r12c's cleaned copy) also reads: circled, squared and small-capital letters; Greek or Cyrillic
 //    look-alike letters inside Latin words; letters spread out with underscores, or accented and Cyrillic letters spread out
 //    with spaces, and the wide gaps between such spread-out words; digits spread out with spaces (a phone number written
-//    "5 5 5 ..."); a message written one word per line (read as one line; this alone is not counted as a disguise); a
+//    that way); a message written one word per line (read as one line; this alone is not counted as a disguise); a
 //    lower-case l in place of a capital I in a word in capitals, or a capital I in place of an l inside a lower-case word
 //    (read as the plain word when it happens twice, or in capitals); an amount of money with its digits spread out.
 //  - one new sign, callback: a calm notice that sets up a phone call or a reply about a problem you can't check (a "matter
@@ -4960,7 +4962,7 @@ function r13bClean4(get, edit, idx, k, spans, runs){
   edit(l);
  }
 }
-// a money word right after a number ("6 4 0 0 relief card", "9 0 0 dollars")
+// a money word right after a number whose digits are spread out
 const R13BMONEYW = /^\s?(?:[A-Za-z-]+[\s-]?){0,2}?(dollars?|bucks|usd|cash|bonus|grant|card|cards|credit|relief|benefits?|allowance|payment|reward|prize|pesos|reais|euros?|tarjeta|cart[aã]o|bono|aux[ií]lio|ayuda)\b|^\s?[A-Za-z-]*(card|grant)\b/i;
 // the new sign's texts
 const R13B_EN = {
@@ -6398,7 +6400,7 @@ function r16Clean(get, edit, idx, k, spans) {
    for (let i = 0; i < t.length; i++) { const c = t[i]; if (/[A-Za-z]/.test(c)) { if (gap) { rep += ' '; from.push(m.index + i - 1); gap = false; } rep += c; from.push(m.index + i); } else gap = true; }
    l.push([m.index, m.index + t.length, rep, from]); mark(rep, m.index, m.index + t.length); }
   if (l.length) edit(l); }
- // 5. letters split by dashes (G-I-F-T): three or more single letters joined by single hyphens are one word
+ // 5. letters split by dashes: three or more single letters joined by single hyphens are one word
  { const s = get(); const re = /(?<![A-Za-z0-9-])[A-Za-z](?:-[A-Za-z]){2,}(?![A-Za-z0-9-])/g; if (re.test(s)) { re.lastIndex = 0; const l = []; let m, words = [];
    while ((m = re.exec(s))) { const rep = m[0].replace(/-/g, ''); l.push([m.index, m.index + m[0].length, rep, Array.from(rep, (x, j) => m.index + 2 * j)]); words.push([rep, m.index, m.index + m[0].length]); }
    if (l.length) { edit(l); for (const [rep, a, b] of words) mark(rep, a, b, true); } } }
@@ -7007,7 +7009,7 @@ function r17Clean(get, edit, idx, k, spans) {
     while ((x = w.exec(s))) { const t = x[0].replace(/&#(?:x([0-9a-f]+)|(\d+));/gi, (z, h, d) => String.fromCodePoint(h ? parseInt(h, 16) : parseInt(d, 10))); if (/[A-Za-z]{3}/.test(t)) { strong = true; spans.push([idx(x.index), idx(x.index + x[0].length - 1) + 1]); } }
     edit(l); if (strong) { k.r17++; k.r17h++; } } }
  // 2. padded words (a vowel doubled or a letter written three times in several words): when three or more words have a letter three times, a doubled a, i, u or y, or
- //    "cck", every tripled letter becomes two and every doubled vowel one, in every word (only this reading; no disguise sign)
+ //    a c doubled before a k, every tripled letter becomes two and every doubled vowel one, in every word (only this reading; no disguise sign)
  { const s = get(), words = s.match(/[A-Za-z]{2,}/g) || [];
    const odd = w => /([A-Za-z])\1\1/.test(w) || /aa|ii|uu|yy|AA|II|UU|YY/.test(w) || /cck/i.test(w);
    if (words.filter(odd).length >= 3) { const l = []; const re = /[A-Za-z]{2,}/g; let m;
@@ -7208,13 +7210,13 @@ const R18NUM = {zero: '0', oh: '0', one: '1', two: '2', three: '3', four: '4', f
 // the second reading (see r12cClean): text from a screenshot or a phone number written in words or letters, read plainly.
 // None of these counts as disguise (no sign of its own); they only let the other signs read the text.
 function r18Clean(get, edit) {
- // 1. a phone number written in words ("five five five, one two three, ...", seven words or more) becomes digits
+ // 1. a phone number written in words (one word a digit, seven words or more) becomes digits
  { const s = get(), re = /\b(?:zero|oh|one|two|three|four|five|six|seven|eight|nine)(?:[\s,.-]+(?:zero|oh|one|two|three|four|five|six|seven|eight|nine)){6,}\b/gi; let m; const l = [];
    while ((m = re.exec(s))) { let rep = '', from = []; const tr = /([a-z]+)([\s,.-]*)/gi; let t;
     while ((t = tr.exec(m[0])) && t[0]) { const d = R18NUM[t[1].toLowerCase()]; if (!d) break; rep += d; from.push(m.index + t.index); if (/[,.-]/.test(t[2]) && tr.lastIndex < m[0].length) { rep += '-'; from.push(m.index + t.index); } }
     if (/^[\d-]+$/.test(rep) && rep.replace(/-/g, '').length >= 7) l.push([m.index, m.index + m[0].length, rep, from]); }
    if (l.length) edit(l); }
- // 2. a phone number with letters ("1-555-HELP-NOW"): the capital letters become their keypad digits
+ // 2. a phone number with letters in it: the capital letters become their keypad digits
  { const s = get(), re = /\b(1[-. ])?(\d{3})[-. ]([A-Z0-9]{2,7})(?:[-. ]([A-Z0-9]{2,6}))?\b/g; let m; const l = [];
    while ((m = re.exec(s))) { const tail = (m[3] + (m[4] || '')); if (tail.length !== 7 || (tail.match(/[A-Z]/g) || []).length < 3) continue;
     const dg = tail.replace(/[A-Z]/g, c => R18PAD[c.toLowerCase()]); const rep = (m[1] || '') + m[2] + '-' + dg.slice(0, 3) + '-' + dg.slice(3);
@@ -7331,8 +7333,8 @@ function r18Signs(c) {
 // ---- r19 ----
 // r19: text read from a picture or a screenshot (OCR) and the kinds red-team batch 8 and the b7h hold-out misses showed.
 // The second reading (r12cClean) also reads: the phone's status bar and chat screen read along with a message (the time,
-// battery, "Text Message", "Delivered") left out; letters a picture reader gets wrong (rn for m, cl for d, vv for w, I for l,
-// l or | for I) put right where the word then reads as a known word; a word cut at the end of a line ("ac-" / "count") joined;
+// battery, "Text Message", "Delivered") left out; letters a picture reader gets wrong (pairs of letters that look alike
+// in a picture) put right where the word then reads as a known word; a word cut at the end of a line joined;
 // a line broken in the middle of a sentence read as one line; words split by a stray space joined when they make a known
 // word; more words for r18's reading of words run together; a phone number with its digits spread out by dots, slashes or
 // spaces; and styled letters: invisible tag characters or Hangul fillers between letters, letters in enclosing circles or
@@ -7443,7 +7445,7 @@ if (R19ON) { const seen = new Set(R18X.dict); for (const w of R19DICT.concat(BRA
 let R19JOIN = null; // words that two pieces split by a stray space may make (built once)
 function r19Join() { if (!R19JOIN) { R19JOIN = new Set(); for (const w of R19OK) if (w.length >= 6) R19JOIN.add(w); for (const w of R18X.dict) if (w.length >= 6) R19JOIN.add(w); for (const w of BRANDS.flatMap(b => b[2])) if (w.length >= 5) R19JOIN.add(w); } return R19JOIN; }
 // one word read from a picture: the letter fixes, each kept only when the word then reads as a known word (or when the fix
-// can't be anything else: an "I" after a small letter, "vv" for "w"). Returns [replacement, from] or null.
+// can't be anything else). Returns [replacement, from] or null.
 function r19Word(w) {
  if (w.length < 2 || w.length > 30 || /^linkedin$/i.test(w)) return null;
  let c = Array.from(w), from = c.map((x, j) => j);
@@ -7453,14 +7455,14 @@ function r19Word(w) {
   const nx = c[i + 1] || '', pv = c[i - 1] || '';
   if (/[a-z]/.test(pv)) c[i] = 'l'; else if (!nx || /[A-Z]/.test(nx)) c[i] = 'I';
   else { const t = c.slice(); t[i] = 'l'; c[i] = R19OK.has(t.join('').toLowerCase()) ? 'l' : 'I'; } }
- // 2. a capital I after a small letter is an "l" (unusuaI, CaII, hoId)
+ // 2. a capital I after a small letter is a small L
  for (let i = 1; i < c.length; i++) if (c[i] === 'I' && /[a-z]/.test(c[i - 1])) c[i] = 'l';
- // 3. "l" in front of capitals is a capital I (lRS, lD); "lf" and "lt" are "If" and "It"
+ // 3. a small L in front of capitals is a capital I, and in two short words at the start of a sentence
  if (c[0] === 'l' && c.length >= 2 && /^[A-Z]+$/.test(c.slice(1).join(''))) c[0] = 'I';
  if (/^l[ft]$/.test(c.join(''))) c[0] = 'I';
- // 4. a capital I at the start where "l..." is a known word (Iogin, Iimited)
+ // 4. a capital I at the start where the word with a small L is a known word
  if (c[0] === 'I' && c.length >= 3 && /^[a-z]+$/.test(c.slice(1).join(''))) { const t = 'l' + c.slice(1).join(''); if (R19OK.has(t)) c[0] = 'l'; }
- // 5. "vv" is "w" (not in savvy, revved)
+ // 5. two v's read as a w (not in the few words that have two v's)
  for (let i = 0; i + 1 < c.length; i++) if (/[vV]/.test(c[i]) && c[i + 1] === c[i] && !/^(?:sa|re|na|bo)$/i.test(c.slice(Math.max(0, i - 2), i).join(''))) { c.splice(i, 2, c[i] === 'V' ? 'W' : 'w'); from.splice(i + 1, 1); }
  // 6. "rn" is "m" and "cl" is "d" where the word then reads as a known word; "rn" at the start or after a consonant always
  const tryPair = (a, b, to, ok) => { const s = low(); let i = s.indexOf(a); if (i < 0) return;
@@ -7469,7 +7471,7 @@ function r19Word(w) {
   if (any && ok(t.join('').toLowerCase(), s)) { c = t; from = tf; } };
  tryPair('rn', 'm', 'm', (t, s) => R19OK.has(t) || (s.length >= 3 && (/^rn/.test(s) || /[bcdfghjklmnpqstvwxyz]rn/.test(s))));
  tryPair('cl', 'd', 'd', (t, s) => R19OK.has(t) && !R19CL.has(s));
- // 7. a "c" read for an "e" where the word then reads as a known word (frozcn)
+ // 7. a "c" read for an "e" where the word then reads as a known word
  if (/c/.test(low()) && !R19OK.has(low())) { const s = low(); for (let i = 0; i < s.length; i++) if (s[i] === 'c') { const t = s.slice(0, i) + 'e' + s.slice(i + 1); if (R19OK.has(t)) { c[i] = c[i] === 'C' ? 'E' : 'e'; break; } } }
  const out = c.join('');
  return out === w ? null : [out, from];
@@ -7503,7 +7505,7 @@ function r19Pre(get, edit, idx, k, spans) {
      rep += base.length === 1 ? base : w[i]; from.push(m.index + i); }
     if (letters >= 3 && marked >= letters * 0.6 && rep !== w) cand.push([m.index, m.index + w.length, rep, from]); }
    if (cand.length >= 2) { mark(cand[0][0], cand[cand.length - 1][1]); edit(cand); } } }
- // 5. letters split by bars or dots (G|I|F|T): three or more single letters joined by the same mark are one word (it counts
+ // 5. letters split by bars or dots: three or more single letters joined by the same mark are one word (it counts
  //    as disguise when two or more such words have four letters or more)
  { const s = get(); let bw = 0, b0 = 0; const re = /(?<![\p{L}\p{N}|¦·•∙‧⋅*~^+])[A-Za-z]([|¦·•∙‧⋅*~^+])[A-Za-z](?:\1[A-Za-z])+(?![\p{L}\p{N}]|[|¦·•∙‧⋅*~^+][A-Za-z])/gu; let m; const l = [];
    while ((m = re.exec(s))) { const rep = m[0].replace(/[^A-Za-z]/g, ''); l.push([m.index, m.index + m[0].length, rep, Array.from(rep, (x, j) => m.index + 2 * j)]); if (rep.length >= 4) { bw++; if (bw === 1) b0 = m.index; if (bw === 2) mark(b0, m.index + m[0].length); } }
@@ -7528,7 +7530,7 @@ function r19Pre(get, edit, idx, k, spans) {
     if (t && t.length <= 60 && R19X.junk.some(re => re.test(t))) l.push([at, Math.min(end + 1, s.length), '']);
     at = end + 1; }
    if (l.length && l.length < s.split('\n').filter(x => x.trim()).length) edit(l); } }
- // 8. a word cut at the end of a line ("pay-" / "ment") is one word; a line broken in the middle of a sentence is one line
+ // 8. a word cut at the end of a line is one word; a line broken in the middle of a sentence is one line
  //    (not in a chat with "Name:" speakers)
  { const s = get(); if (s.indexOf('\n') >= 0 && (s.match(/(?:^|\n)\s*[^\s:：]{1,20}(?: [^\s:：]{1,20})?\s?[:：]\s/g) || []).length < 2) { const l = []; const re = /\n/g; let m;
    while ((m = re.exec(s))) { const i = m.index, p = s[i - 1] || '', pp = s[i - 2] || '', q = s[i + 1] || '';
@@ -7538,7 +7540,7 @@ function r19Pre(get, edit, idx, k, spans) {
     else if (/[a-zà-ÿ,;]/.test(p) && /[a-zà-ÿ0-9]/.test(q)) l.push([i, i + 1, ' ', [i]]); }
    if (l.length) edit(l); } }
  // 9. letters a picture reader gets wrong, word by word (never in links, addresses, handles or numbers); then two pieces split
- //    by a stray space joined where they make a known word ("pay ment", "Netf lix", "l D")
+ //    by a stray space joined where they make a known word
  { const s = get(); const l = []; const re = /\S+/g; let m;
    while ((m = re.exec(s))) { const c = m[0]; if (/:\/\/|www\.|^[@#]|\/|@|[A-Za-z0-9]\.[A-Za-z0-9]/.test(c)) continue;
     const tr = /[A-Za-z|]+/g; let t; while ((t = tr.exec(c))) { if (!/[|IrRcClvV]/.test(t[0])) continue; const f = r19Word(t[0]); if (!f) continue;
@@ -7616,8 +7618,8 @@ function r19Signs(c) {
 // r20: the kinds red-team batch 9 and the r20 tuning set showed. The second reading (r12cClean) also reads: digits of other
 // scripts (Devanagari, Arabic, circled) in a message written in Latin letters as plain digits; letter-like symbols and
 // Armenian look-alike letters inside Latin words as the Latin letters they imitate (a disguise when two words or more have
-// them); a link with spaces inside it ("name-word .top/ path") as one link; words with letters dropped by a picture reader
-// ("acount", "lockd") as the known word they are part of, when two such words or more are in the message. The signs (no
+// them); a link with spaces inside it as one link; words with letters dropped by a picture reader
+// as the known word they are part of, when two such words or more are in the message. The signs (no
 // new sign): a fee, a fine or a debt with a cut-off or a legal threat, now, paid by phone or a payment app and no link (utility,
 // threat, p2p); a benefit stopped unless you call (threat); a calm "please call us about your account" or "a legal matter"
 // with a number, from a sender with no name (callback); money that is yours released for a fee up front, and a fee after a
@@ -7783,8 +7785,8 @@ function r20Signs(c) {
 //  - the message's own language, whatever the page's: more common words for Portuguese, Italian, French, German, Tagalog,
 //    Indonesian, Haitian Creole and Polish, so a message in one of them is read in its language with the page in English
 //    too (the same as with the page in that language);
-//  - the second reading: a link written backwards ("pot.emos-eman") or spoken out ("name dot top slash path") is read as
-//    the link it is (a disguise); "gift cards", "iTunes", "numbers" and "codes" spelled by sound are read plainly;
+//  - the second reading: a link written backwards or spoken out is read as the link it is (a disguise); payment words
+//    spelled by sound are read plainly;
 //  - store credit and game money named another way (app balance, game wallet codes, prepaid vouchers, e-vouchers, redeem
 //    codes) asked for as payment or sent as codes (gift);
 //  - a cheque or a transfer "sent by mistake" or for too much, to deposit and send back (overpay), in more languages;
@@ -7821,10 +7823,10 @@ function r21Langs(f, on) {
   let best = Math.max(...R21LO.map(re => distinct(re, s))); for (const o of Object.keys(R21LW)) if (o !== l) best = Math.max(best, old[o] + n[o]);
   if (mine >= best + 2) on[l] = true; }
 }
-// the second reading, before r20Pre: (1) a link written backwards: a word like "pot.emos-eman" whose letters turned
+// the second reading, before r20Pre: (1) a link written backwards: a word whose letters turned
 // around give a name with a cheap web ending (top, xyz ...), when the name has a hyphen or a digit or the message says to
 // read it backwards (a strong disguise); (2) a link spoken out: one to three words, "dot", a cheap ending, "slash" and a
-// word (a disguise). (3) "gift cards", "iTunes", "numbers" and "codes" spelled by sound (gyft kardz, itunz, numbrz).
+// word (a disguise). (3) payment words and the words for their numbers and codes spelled by sound.
 const R21TLD = new RegExp('^(?:' + TLDS.join('|') + ')$');
 const R21BACK = /\b(?:backwards?|in reverse|reversed?|right to left|from the end)\b/i;
 const R21SPOKE = new RegExp('\\b((?:[a-z][a-z0-9-]*[ ]){0,2}[a-z][a-z0-9-]*) dot (' + TLDS.join('|') + ') slash ([a-z0-9-]+)', 'gi');
@@ -7949,6 +7951,59 @@ function r21Signs(c) {
    && /\b(?:each|apiece|per person|your (?:share|part|half|portion)|split\w*|chacun\w*|par personne|(?:ta|votre) (?:part|moitie)|partag\w*|divis\w*|cada (?:uno|una|quien)|(?:tu|su) parte)\b/.test(u)) p.w = 0; }
 }
 // ---- end r21 ----
+// ---- r22: red-team batch 11 by type (behind R22) ----
+// r22: no new sign and no new page text. Everything here runs only with R22 on ("const R22ON = R21ON && R22;"); with it
+// off r22Signs is not called. What it adds:
+//  - store cards someone asks to have scratched or turned over and their numbers read out, texted or sent to them, even
+//    when the words "gift card" are not used (gift; English, with one Spanish word);
+//  - a free item someone was "chosen" for or "won" where only the shipping, postage or delivery is to be paid, through a
+//    link or with an amount (prize; English, Spanish and Portuguese words for "only" and "shipping");
+//  - Dutch and Ukrainian, which the page does not have: a new phone number and money to send (newnum), and in Dutch a
+//    bank card or account blocked or to be confirmed, with a link (verify). No page language is added;
+//  - fewer false alarms: someone telling of another person who keeps urging them to buy crypto (crypto); a store card
+//    handled or given as a present with nobody asked to buy, send or read it (gift); a message that reports or warns about
+//    scams with no link, amount or phone number and nothing to do but protect yourself (every sign then counts 1 at
+//    most). These read English words, with a few Spanish ones.
+// The rules are kept short because the phone app has a size limit. The non-English words are machine-written and NOT
+// reviewed by native speakers. These patterns stay in the phone app's index.html (none of them is keyed by a page language).
+// R22X.k: the kinds, each [sign, what else it needs (0 nothing, 1 a link, 2 a link or an amount), a pattern that rules it
+// out (or 0), then the patterns that must all be found]; the text is read in lower case, without accents. The Dutch and
+// Ukrainian kinds use words only those languages have (the Ukrainian ones also fit Russian, where they mean the same).
+const R22X = {
+ k: [
+  // store cards scratched or turned over, their numbers to be read out or sent to the writer (for whatever reason given)
+  ['gift', 0, /lott|ticket|insuranc|medic|bingo/, /scratch|peel|rub\w* off|coating|silver|\bback|rasp/, /\bcard|tarjeta/,
+   /\b(?:read|tell|text|send|give) (?:\w+ )?(?:me|us|our \w+)\b.{0,40}(?:number|digit|code|pin)|mandame\b/],
+  // a free item (R13FREE's words, or won or picked), only the shipping to pay, through a link or with an amount
+  ['prize', 2, /your order|order (?:#|no)|subtotal|cart\b|checkout|shipped|tracking|free (?:ship|deliv)/,
+   /\b(?:just|only|simply|solo|apenas)\b.{0,30}(?:ship|postage|deliver|handling|envio|frete)|left.{0,25}shipping|(?:handling|fee|charge|cost)s? (?:only|applies)/,
+   new RegExp(R13FREE.source + '|congrat|select|chosen|picked|winner|\\bwon\\b|prize|lucky|no cost')],
+  // Dutch: a new number and money to send; a bank card or account blocked or to be confirmed, with a link
+  ['newnum', 0, 0, /nieuwe? \w*nummer|ander nummer/, /overmak|maak \w+ over|betaal|betalen|geld|tikkie/],
+  ['verify', 1, 0, /geblokkeerd|blokkering|verlo|vervalt|opgeschort|verdachte|bevestig|verifieer|controleer/, /pas\b|rekening|gegevens/],
+  // Ukrainian: a new number and money to send
+  ['newnum', 0, 0, /(?:нов|інш)\S* номер|телефон \S*(?:бив|пав)/, /скин|перек|переведи|кинь|грн|гривн|гроші/]],
+ // fewer false alarms: crypto someone else urges, or a card handled or given, and a message about scams (with a warning
+ // word), each with nobody asked to do, send or pay anything (act; its "not", "no" and "never" parts left out first)
+ cry: /\b(?:keeps?|kept|always) (?:telling|asking|bugging|nagging|pushing|on at) (?:me|us|him|her|them)|asked (?:me )?(?:if|whether)/,
+ gift: /careful|gently|hard to read|smudg|wiped|faded|last time|birthday|christmas|present\b|from (?:aunt|uncle|grand|mom|dad|my)/,
+ scam: /scam|fraud|fake|bogus|phishing|impost|spoof|estafa|fals/,
+ warn: /warn|alert|advis|caution|remind|heads up|beware|watch out|aware|\bnews|fyi|psa|advier|avisa/,
+ act: /\b(?:you (?:should|can|could|need|must|have to)|send|text (?:me|us|the|them|those|it)|e-?mail|(?:tell|give|get|read|call) (?:me|us)|call now|reply|dm|message|contact|whatsapp|telegram|click|tap|press|log ?in|sign in|verify|confirm|update|enter|purchase|pick up|grab|pay|owe|fine|fee|bail|tax|irs|warrant|need|asap|urgent|activat|regist|your \w+ (?:is|was|has|will))|[$€£]\s?\d|\d\s?%/
+};
+// the signs (no new sign): the kinds above raised to 3, then the three false-alarm kinds made lighter
+function r22Signs(c) {
+ const {text, fired, L} = c, X = R22X, link = L.length > 0 || fired.some(f => f.id === 'tld'), money = R21X.money.test(text);
+ const u = text.normalize('NFD').replace(/[̀-ͯ]/g, '').normalize('NFC').toLowerCase(), v = u.replace(/\b(?:not|no|never|nor|don'?t|won'?t)\b[^.!?\n]{0,25}/g, '');
+ for (const [id, k, no, ...rs] of X.k) if ((k > 1 ? link || money : !k || link) && !(no && no.test(u)) && rs.every(r => r.test(u))) {
+  const m = rs[0].exec(u), sp = [m.index, m.index + m[0].length], f = fired.find(x => x.id === id);
+  if (f) { if (f.w < 3) f.w = 3; f.spans.push(sp); } else { const o = RULES.find(r => r.id === id); c.add(id, 3, o.t, o.y, [sp]); } }
+ if (L.length || money || X.act.test(v)) return;
+ for (const [id, re] of [['crypto', X.cry], ['gift', X.gift]]) { const f = fired.find(x => x.id === id && x.w > 0);
+  if (f && !fired.some(g => g !== f && g.w >= 2) && re.test(u)) f.w = 0; }
+ if (!/\d{3}\D{0,2}\d{3}\D?\d{3,4}/.test(text) && X.scam.test(v) && X.warn.test(u)) for (const g of fired) if (g.w > 1) g.w = 1;
+}
+// ---- end r22 ----
 const TR = {es:ES, vi:VI, zh:ZH, tl:TL, ko:KO, pt:PT, ru:RU, ar:AR, ht:HT, hi:HI, fr:FR, ...(R12D ? {de:DE, ja:JA} : {}), ...(R14ON ? {id:ID} : {}), ...(R15ON ? {it:IT} : {}), ...(R16ON ? {pl:PL} : {})};
 for (const lg of Object.keys(TR)) TR[lg].story = STORY_T[lg];
 for (const lg of Object.keys(TR)) Object.assign(TR[lg], SHOP_TR[lg]); // r9a
@@ -8013,7 +8068,7 @@ function check(text,lang){
   if(TLDS.includes(l.tld))add('tld',2,'The web address has an unusual ending','Endings like .'+l.tld+' are cheap and popular with scammers. Big companies and agencies use addresses you’d recognise, like .com or .gov.',sp,{tld:l.tld});
   if(bl){const b=bl.b;if(bl.id==='fakename')add('fakename',4,'The link misspells a company name','The address imitates '+b[0]+' with swapped letters or numbers. That’s a fake site made to look real.',sp,{b:b[0]});
    else add('lookalike',4,'The link pretends to be '+b[0]+'’s website','It uses the name '+b[0]+' but the website is really '+l.r+'. '+b[0]+'’s real site is '+b[3][0]+'.',sp,{b:b[0],r:l.r,real:b[3][0]});}
-  // r9a: a famous brand's name with shop words (nike-outlet.shop) on a site that isn't the brand's
+  // r9a: a famous brand's name with shop words on a site that isn't the brand's
   if(!bl&&!IPV4.test(l.h)&&!NUMHOST.test(l.h)){const sh=shopLook(l.h,l.r,l.tld);if(sh){const a={b:sh[0],r:l.r},o=SHOP_EN.shopname(a);add('shopname',3,o.t,o.y,sp,a);}}
   // r12a: a shop-like site on a cheap ending, in a message about a sale (not a known brand: that is shopname)
   if(R12A&&!bl&&TLDS.includes(l.tld)&&!IPV4.test(l.h)&&!NUMHOST.test(l.h)&&!shopLook(l.h,l.r,l.tld)&&r12shopSite(l,text,ft))add('shopsite',2,R12_EN.shopsite.t,R12_EN.shopsite.y,sp);
@@ -8109,6 +8164,7 @@ function check(text,lang){
  if(R19ON)r19Signs({text,ft,L,fired,add,xon,lang}); // r19: picture-text messages and red-team batch 8 by type
  if(R20ON)r20Signs({text,ft,L,fired,add,xon,lang}); // r20: fees by phone or payment app, calm call-backs, red-team batch 9 by type
  if(R21ON)r21Signs({text,ft,L,fired,add,xon,lang}); // r21: payment words written another way, red-team batch 10 by type
+ if(R22ON)r22Signs({text,L,fired,add}); // r22: store-card numbers, free items with only the shipping, Dutch and Ukrainian, red-team batch 11 by type
  const sig=fired.filter(f=>f.w>0||f.note).sort((a,b)=>b.w-a.w);
  const score=sig.reduce((a,f)=>a+f.w,0);
  const max=sig.length?sig[0].w:0;
