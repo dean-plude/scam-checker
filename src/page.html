@@ -22,33 +22,32 @@ h3{font-size:20px;line-height:1.25;margin:0 0 4px}
 p{margin:0 0 12px}
 .head{display:flex;flex-wrap:wrap-reverse;align-items:center;justify-content:space-between;gap:10px 20px}
 .head h1{margin-bottom:0}
-.lang{display:inline-flex;align-items:center;gap:8px;margin-inline-start:auto;font-weight:700;font-size:18px;padding:8px 16px;border-color:var(--ink)}
+.lang{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:16px;padding:4px 14px}
 .lang svg{flex:none}
-.lede{margin-top:10px;font-size:20px;color:var(--soft);max-width:44em;margin-bottom:6px}
-.private{display:flex;gap:10px;align-items:center;font-size:17px;margin-top:10px}
-.private svg{flex:none}
-.top{display:grid;gap:28px;margin-top:24px}
+.lede{margin-top:14px;font-size:19px;color:var(--soft);max-width:44em;margin-bottom:6px}
+.private{display:flex;gap:10px;align-items:flex-start;font-size:16px;margin-top:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;max-width:46em}
+.private svg{flex:none;margin-top:2px}
+.top{display:grid;gap:28px;margin-top:30px}
 @media(min-width:880px){.top{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:start}.result{position:sticky;top:16px}}
 label.big{display:block;font-weight:700;font-size:20px;margin-bottom:8px}
 textarea{width:100%;min-height:210px;font:inherit;font-size:18px;line-height:1.5;color:var(--ink);background:var(--paper);border:2px solid var(--ink);border-radius:10px;padding:14px;resize:vertical}
-textarea:focus-visible,button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+textarea:focus-visible,button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible,.langpick:focus-within{outline:3px solid var(--ink);outline-offset:2px}
 .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center}
 button{font:inherit;cursor:pointer;border-radius:10px;min-height:48px}
-.go{background:var(--btn);color:var(--btnink);border:2px solid var(--btn);font-weight:700;font-size:20px;padding:10px 24px}
+.go{background:var(--btn);color:var(--btnink);border:2px solid var(--btn);font-weight:700;font-size:20px;padding:10px 28px;min-height:56px}
 .go:hover{opacity:.88}
 .plain{background:transparent;color:var(--ink);border:2px solid var(--ctl);padding:8px 18px}
-.plain:hover{border-color:var(--ink)}
-.ex{margin-top:22px}
-.ex p{font-weight:700;margin-bottom:8px}
+.plain:hover,.chip:hover,.callbtn:hover{border-color:var(--ink)}
+.ex{margin-top:26px}
+#tryex{font-weight:700;margin-bottom:8px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{background:var(--panel);color:var(--ink);border:1px solid var(--ctl);padding:6px 14px;min-height:44px;font-size:16px}
-.chip:hover{border-color:var(--ink)}
+.chip{background:var(--bg);color:var(--ink);border:1px solid var(--ctl);padding:6px 14px;min-height:44px;font-size:16px}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .result{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,2.4vw,26px)}
-.verdict{display:flex;gap:14px;align-items:flex-start}
+.verdict{display:flex;gap:14px;align-items:flex-start;background:color-mix(in srgb,var(--c) 10%,var(--bg));border:2px solid var(--c);border-inline-start-width:10px;border-radius:12px;padding:14px 16px}
 .verdict svg{flex:none;width:52px;height:52px}
-.verdict h2{margin:2px 0 4px;font-size:clamp(26px,3vw,34px)}
-.verdict p{margin:0;color:var(--soft)}
+.verdict h2{color:var(--c);margin:2px 0 4px;font-size:clamp(26px,3vw,34px)}
+.verdict p{margin:0}
 .scale{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:18px 0 4px}
 .scale i{height:14px;border-radius:4px;background:var(--line);display:block}
 .scale.l1 i:nth-child(-n+2),.scale.l2 i:nth-child(-n+3),.scale.l3 i{background:var(--c)}
@@ -59,17 +58,18 @@ button{font:inherit;cursor:pointer;border-radius:10px;min-height:48px}
 .slip sup,.signs .n{font-weight:700;color:#fff;background:var(--red);border-radius:999px;display:inline-grid;place-items:center;font-size:13px;line-height:1;min-width:22px;height:22px;padding:0 5px;vertical-align:super;margin-inline-start:2px}
 :root .slip sup,:root .signs .n{color:light-dark(#fff,#141414)}
 .slipcap{font-size:15px;color:var(--soft);margin-top:8px}
-.signs{list-style:none;padding:0;margin:20px 0 0;display:grid;gap:14px}
-.signs li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start}
+.signs{list-style:none;padding:0;margin:20px 0 0;display:grid;gap:10px}
+.signs li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
 .signs .n{vertical-align:baseline;margin:2px 0 0;min-width:28px;height:28px;font-size:15px}
 .signs p{margin:0;color:var(--soft)}
-.copy{margin-top:18px}
+.copy{margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}.copy .plain{flex:1 1 13em}.is-empty{background:none;border:2px dashed var(--ctl)}#clear{border-color:transparent;text-decoration:underline}
+.more{margin-top:20px}.jump{list-style:none;margin:14px 0 0;padding:6px 0 0;border-top:1px solid var(--line)}.jump a{display:block;padding:10px 0}
 .note{font-size:15px;color:var(--soft);margin-top:10px}
 .empty{color:var(--soft);font-size:18px}
 .todo{background:var(--panel);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .cols{display:grid;gap:28px}
 @media(min-width:760px){.cols{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.steps{margin:0;padding-inline-start:1.3em;display:grid;gap:10px}
+.steps,.chres ol,.pres ul.lsigns{margin:0;padding-inline-start:1.3em;display:grid;gap:10px}
 .steps li::marker{font-weight:700}
 .extra{border-inline-start:4px solid var(--hi);padding-block:4px;padding-inline:14px 0;margin:0 0 14px}
 .report{display:grid;gap:12px;margin:0;padding:0;list-style:none}
@@ -94,18 +94,17 @@ a{color:var(--ink);text-underline-offset:3px}
 .fcard .phones{display:grid;gap:4px;grid-template-columns:minmax(0,1fr);margin-top:10px}
 .fcard .blank{display:inline-block;min-width:12em;border-bottom:2px solid var(--ink);height:1.1em}
 @media print{body{background:#fff;color:#000;font-size:15pt}body>*:not(main),main>*:not(.printme){display:none!important}main>.printme{display:block;padding:0;background:#fff;border:0}.printme .wrap>*:not(.fcard):not(.pguide){display:none!important}.fcard{border-color:#000;max-width:none;background:#fff}.fcard .blank{border-color:#000}}
-.big svg{flex:none}.headbtns{display:flex;flex-wrap:wrap;gap:10px;margin-inline-start:auto}.headbtns .lang{margin-inline-start:0}
-.langpick{position:relative;border-radius:10px;padding-block:0;padding-inline:14px 0;cursor:pointer}.langpick:focus-within{outline:3px solid var(--ink);outline-offset:2px}#langsel{font:inherit;font-weight:700;color:var(--ink);background:transparent;border:0;min-height:48px;padding-block:0;padding-inline:2px 14px;cursor:pointer}#langsel:focus{outline:none}#langsel option{color:CanvasText;background:Canvas}
+.big svg{flex:none}.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.headbtns{display:flex;flex-wrap:wrap;gap:8px;margin-inline-start:auto}
+.langpick{position:relative;border-radius:10px;padding-block:0;padding-inline:14px 0;cursor:pointer}#langsel{font:inherit;font-weight:700;color:var(--ink);background:transparent;border:0;min-height:48px;padding-block:0;padding-inline:2px 14px;cursor:pointer}#langsel:focus{outline:none}#langsel option{color:CanvasText;background:Canvas}
 :root[data-big] main,:root[data-big] footer{zoom:1.22}
 .paid .card a,.todo a{color:inherit}
 .quiz .slip{margin-top:10px}.quiz .row .go,.quiz .row .plain{min-height:48px}.qres{margin-top:12px;padding:12px 16px;border-radius:10px;border:2px solid var(--line)}.qres.right{border-color:var(--green)}.qres.wrong{border-color:var(--red)}.qres b{display:block;font-size:20px}.qprog{color:var(--soft);font-size:16px}
 .rsteps{margin-top:14px}.rsteps ol{display:grid;gap:8px;padding-inline-start:1.2em}.chips[role=group] .chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .qrhost{font-weight:700;overflow-wrap:anywhere}
-.shot{margin-top:14px}.shot button{display:inline-flex;gap:8px;align-items:center}.shot .note{margin-top:6px}
-#callcheck .pform{max-width:34em;margin-top:14px}#callcheck input[type=tel]{width:100%;max-width:16em;font:inherit;font-size:22px;letter-spacing:.02em;color:var(--ink);background:var(--paper);border:2px solid var(--ink);border-radius:10px;padding:10px 14px;min-height:52px}#callcheck input[type=tel]:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
-#callcheck .row{margin-top:0}.pres:empty{display:none}.pres{margin-top:18px;max-width:46em;background:var(--panel);border:1px solid var(--line);border-inline-start:6px solid var(--line);border-radius:12px;padding:clamp(14px,2.2vw,22px)}.pres.k-caribbean,.pres.k-intl222{border-inline-start-color:var(--red)}.pres.k-intl{border-inline-start-color:var(--amber)}.pres h3{font-size:22px;margin:0 0 6px}.pres h4{font-size:18px;margin:16px 0 6px}.pres ol{margin:0;padding-inline-start:1.3em;display:grid;gap:8px}.pres .pnum{font-weight:700;overflow-wrap:anywhere;margin:0 0 8px}
+.shot{margin-top:14px}.shot button{display:flex;width:100%;gap:8px;align-items:center;margin-top:10px;text-align:start}.shot .note{margin-top:6px}
+#callcheck .pform,#helper .pform{max-width:34em;margin-top:14px}.pform input{width:100%;font:inherit;color:var(--ink);background:var(--paper);border:2px solid var(--ink);border-radius:10px;padding:10px 14px}#callcheck input[type=tel]{max-width:16em;font-size:22px;letter-spacing:.02em;min-height:52px}
+#callcheck .row{margin-top:0}.pres:empty,.pguide,.callhelp[hidden],#hl-msg:empty{display:none}.pres{margin-top:18px;max-width:46em;background:var(--panel);border:1px solid var(--line);border-inline-start:6px solid var(--line);border-radius:12px;padding:clamp(14px,2.2vw,22px)}.pres.k-caribbean,.pres.k-intl222,.pres.k-l3,.chres.bad{border-inline-start-color:var(--red)}.pres.k-intl,.pres.k-l1{border-inline-start-color:var(--amber)}.pres h3{font-size:22px;margin:0 0 6px}.pres h4{font-size:18px;margin:16px 0 6px}.pres .pnum{font-weight:700;overflow-wrap:anywhere;margin:0 0 8px}
 /* r8a: scan a QR code with the camera; how a long conversation is going */
-.shot #cambtn{margin-inline-start:6px;margin-top:8px}
 .campanel:not([hidden]){display:grid;gap:8px;margin-top:12px;padding:14px;border:2px solid var(--ink);border-radius:12px;background:var(--panel);max-width:30em}
 .campanel .camh{font-weight:700;font-size:19px;margin:0}.campanel .note{margin:0}.campanel .row{margin-top:4px}
 .camview{position:relative;border-radius:8px;overflow:hidden;background:#000;aspect-ratio:4/3}.camview video{width:100%;height:100%;object-fit:cover;display:block}
@@ -117,10 +116,10 @@ a{color:var(--ink);text-underline-offset:3px}
 .story li b{display:block;font-size:18px;line-height:1.3}.story li p{margin:2px 0 6px;color:var(--soft);font-size:16px}
 .story blockquote{margin:0;background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:8px 12px;font-size:16px;overflow-wrap:anywhere}
 /* r7a: check a link */
-#linkcheck{border-top:1px solid var(--line)}#linkcheck .pform{max-width:40em;margin-top:14px}#linkcheck input[type=url]{width:100%;max-width:28em;font:inherit;font-size:20px;color:var(--ink);background:var(--paper);border:2px solid var(--ink);border-radius:10px;padding:10px 14px;min-height:52px}#linkcheck input[type=url]:focus-visible{outline:3px solid var(--ink);outline-offset:2px}#linkcheck .row{margin-top:0}.pres.k-l3{border-inline-start-color:var(--red)}.pres.k-l2{border-inline-start-color:var(--orange)}.pres.k-l1{border-inline-start-color:var(--amber)}.pres.k-l0{border-inline-start-color:var(--green)}.pres .lsite{font-size:20px;margin:12px 0 6px}.pres .lsite b{overflow-wrap:anywhere}.pres ul.lsigns{margin:0;padding-inline-start:1.3em;display:grid;gap:10px}.pres ul.lsigns b{display:block}.pres .note{margin-top:4px}
+#linkcheck,#helper,#voiceclone{border-top:1px solid var(--line)}#linkcheck .pform{max-width:40em;margin-top:14px}#linkcheck input[type=url]{max-width:28em;font-size:20px;min-height:52px}#linkcheck .row{margin-top:0}.pres.k-l2{border-inline-start-color:var(--orange)}.pres.k-l0{border-inline-start-color:var(--green)}.pres .lsite{font-size:20px;margin:12px 0 6px}.pres .lsite b{overflow-wrap:anywhere}.pres ul.lsigns b{display:block}.pres .note{margin-top:4px}
 footer.band{font-size:16px;color:var(--soft);border-top:1px solid var(--line)}
 footer p{max-width:56em}
-@media(max-width:600px){body{font-size:17px}.lede{font-size:18px}.verdict svg{width:44px;height:44px}.go{width:100%}}
+@media(max-width:600px){body{font-size:17px}.lede{font-size:18px}.verdict svg{width:44px;height:44px}.go{width:100%}.headbtns{margin-inline-start:0}.verdict{padding:12px}.signs li{padding:10px 12px}}
 @media(prefers-reduced-motion:no-preference){.result.flash{animation:f .5s ease}@keyframes f{from{transform:translateY(4px);opacity:.6}to{transform:none;opacity:1}}}
 /* r6b: screen-reader-only text, skip link, hidden-details help, mild signs, one-page family guide, reduced motion */
 .sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}
@@ -137,22 +136,19 @@ textarea::placeholder,input::placeholder{color:var(--soft);opacity:1}
 .fhelp .hbody{padding:0 16px 16px}.fhelp h3{font-size:19px;margin:16px 0 6px}.fhelp p{font-size:17px;margin:6px 0}
 .fhelp ol{margin:0 0 8px;padding-inline-start:1.4em;display:grid;gap:6px;font-size:17px}.f7726{margin-top:16px;max-width:46em}
 .signs li.mild .n{background:var(--soft)}
-.pguide{display:none}
 @media print{:root[data-big] main,:root[data-big] footer{zoom:1}:root.pg .printme .fcard{display:none!important}:root.pg .printme .pguide{display:block!important}
  .pguide{font-size:12pt;line-height:1.35;color:#000;background:#fff}.pguide *{color:#000!important}.pguide h3{font-size:21pt;line-height:1.15;margin:0 0 4pt}.pguide h4{font-size:14pt;margin:10pt 0 3pt}.pguide .sub{margin:0 0 6pt}.pguide ul{margin:0;padding-inline-start:1.2em}.pguide li{margin:0 0 2pt}.pguide p{margin:0 0 4pt}
  .pguide .trust{border:2pt solid #000;border-radius:8pt;padding:6pt 12pt;margin-top:10pt;break-inside:avoid}.pguide .trust p{margin:8pt 0}.pguide .blank{display:inline-block;width:72%;border-bottom:1.5pt solid #000;height:1.1em;vertical-align:bottom}.pguide .site{margin-top:10pt;font-size:13pt}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 /* r9a: "On a suspicious call right now?" helper: big type, one screen, yes/no taps; shop tips in the link check */
 .callrow{margin-top:16px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px}
-.callbtn{display:inline-flex;align-items:center;gap:12px;background:var(--paper);color:var(--ink);border:3px solid var(--ink);font-weight:700;font-size:21px;padding:10px 22px;min-height:60px;text-align:start}
-.callbtn:hover{background:var(--panel)}
-.callbtn svg{flex:none}
-.callrow .note{margin:0;font-size:17px}
+.callbtn{display:inline-flex;align-items:center;gap:12px;background:none;color:var(--ink);border:2px solid var(--ctl);font-weight:700;font-size:18px;padding:8px 18px;min-height:52px;text-align:start}
+.callbtn svg{flex:none;color:var(--red)}
+.callrow .note{margin:0;font-size:16px}
 :root.calllock body{overflow:hidden}
 .callhelp{position:fixed;inset:0;z-index:20;overflow:auto;background:var(--bg);color:var(--ink);font-size:22px;line-height:1.45;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 24px max(16px,env(safe-area-inset-left,0px))}
-.callhelp[hidden]{display:none}
 .chwrap{max-width:40em;margin:0 auto;padding-top:8px}
-.chtop{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.chtop,.sctop{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 .chtop h2{font-size:clamp(28px,4vw,36px);margin:4px 0 6px}
 .chclose{flex:none;font-size:19px;min-height:52px;padding:8px 18px}
 .chsub{color:var(--soft);font-size:20px;margin:0 0 18px}
@@ -166,10 +162,8 @@ textarea::placeholder,input::placeholder{color:var(--soft);opacity:1}
 .chhelp .row{margin-top:20px}
 .chhelp .row button{min-height:56px;font-size:20px}
 .chres{border-inline-start:8px solid var(--green);padding-block:4px;padding-inline:18px 0}
-.chres.bad{border-inline-start-color:var(--red)}
 .chres h3{font-size:clamp(28px,4vw,38px);line-height:1.2;margin:0 0 10px}
 .chres h4{font-size:22px;margin:18px 0 6px}
-.chres ol{margin:0;padding-inline-start:1.3em;display:grid;gap:10px}
 .chres .note{font-size:19px}
 .chsay{margin-top:22px;background:var(--paper);border:3px solid var(--hi);border-radius:14px;padding:14px 18px}
 .chsay p{margin:0}
@@ -182,7 +176,6 @@ textarea::placeholder,input::placeholder{color:var(--soft);opacity:1}
 .selflink{background:none;border:0;border-radius:6px;padding:8px 2px;min-height:44px;color:var(--ink);font-size:17px;text-decoration:underline;text-underline-offset:3px}
 .selflink:hover{text-decoration-thickness:2px}
 .selfcheck{margin-top:10px;max-width:46em;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:16px 18px;font-size:18px}
-.sctop{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 .sctop h2{font-size:clamp(22px,2.6vw,26px);margin:6px 0 8px}
 .sctop .plain{flex:none;min-height:48px}
 .scintro{color:var(--soft);font-size:17px;margin:0 0 4px}
@@ -197,21 +190,21 @@ textarea::placeholder,input::placeholder{color:var(--soft);opacity:1}
 #sc-copy{min-height:48px}
 /* end r9c */
 /* r10a: "My helper" and "Fake calls that sound like someone you love" (safe-word ideas) */
-#helper{border-top:1px solid var(--line)}.hlkick{font-weight:700;font-size:15px;letter-spacing:.04em;text-transform:uppercase;color:var(--soft);margin:0 0 4px}
-#helper h2{margin-top:0}#helper .pform{max-width:34em;margin-top:14px}#helper .pform label.big{margin-top:12px}
-#helper input{width:100%;max-width:18em;font:inherit;font-size:22px;color:var(--ink);background:var(--paper);border:2px solid var(--ink);border-radius:10px;padding:10px 14px;min-height:52px}
+.hlkick{font-weight:700;font-size:15px;letter-spacing:.04em;text-transform:uppercase;color:var(--soft);margin:0 0 4px}
+#helper h2{margin-top:0}#helper .pform label.big{margin-top:12px}
+#helper input{max-width:18em;font-size:22px;min-height:52px}
 #helper input[aria-invalid=true]{border-color:var(--red);border-width:3px}#helper .row{margin-top:0}
 .hlsaved{margin-top:14px;max-width:40em;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 18px}.hlsaved p{margin:0;font-size:20px}
-#hl-msg{font-size:17px;color:var(--ink)}#hl-msg:empty{display:none}
+#hl-msg{font-size:17px;color:var(--ink)}
 .hlpbar{margin-top:18px;background:var(--paper);border:2px solid var(--ctl);border-radius:14px;padding:12px 16px}.hlpbar p{margin:0}
 .hlplead{font-weight:700;font-size:18px}.hlpbtns{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px!important}
 .hlpbtns a{display:inline-flex;align-items:center;min-height:48px;padding:8px 20px;border-radius:10px;font-weight:700;font-size:19px;text-decoration:none;border:2px solid var(--btn)}
 .hlpbtns .hlpcall{background:var(--btn);color:var(--btnink)}.hlpbtns .hlptext{background:transparent;color:var(--ink);border-color:var(--ctl)}
 .chres .hlpbar{margin-top:18px}.chres .hlpbtns a{min-height:56px;font-size:22px}
 .paid .hlpbar{max-width:46em}
-#voiceclone{border-top:1px solid var(--line)}.vccols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20em),1fr));gap:12px 28px;margin-top:14px}
+.vccols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20em),1fr));gap:12px 28px;margin-top:14px}
 .vccols h3,#vc-sw{font-size:20px;margin:0 0 8px}#vc-sw{margin-top:22px}
-.vclist,.vcsteps{margin:0;padding-inline-start:1.3em;display:grid;gap:8px}.vcsteps li::marker{font-weight:700}
+.pres ol,.vclist,.vcsteps{margin:0;padding-inline-start:1.3em;display:grid;gap:8px}.vcsteps li::marker{font-weight:700}
 .swlist{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:10px}
 .swlist li{background:var(--paper);border:2px dashed var(--ctl);border-radius:12px;padding:10px 18px;font-size:22px;font-weight:700}
 @media print{.hlpbar{display:none!important}}
@@ -250,7 +243,7 @@ textarea::placeholder,input::placeholder{color:var(--soft);opacity:1}
 <section class="band"><div class="wrap">
   <div class="head">
     <h1 data-t="h1">Is this a scam?</h1>
-    <div class="headbtns"><button type="button" class="plain lang smplbtn" id="smplbtn"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 9h8M8 14h5"/></svg><span id="smpltxt">Simple mode</span></button><button type="button" class="plain lang big" id="big" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19l5-13 5 13M4.8 15h6.4M14 19l3.5-9 3.5 9M15.2 16h4.6"/></svg><span id="bigtxt">Bigger text</span></button><label class="plain lang langpick"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2.5 12h19M12 2.5c2.6 2.8 3.8 6 3.8 9.5s-1.2 6.7-3.8 9.5c-2.6-2.8-3.8-6-3.8-9.5s1.2-6.7 3.8-9.5z" fill="none" stroke="currentColor" stroke-width="2"/></svg><select id="langsel" aria-label="Language"><option value="en" lang="en">English</option><option value="es" lang="es">Español</option><option value="vi" lang="vi">Tiếng Việt</option><option value="zh" lang="zh-Hans">中文</option><option value="tl" lang="tl">Tagalog</option><option value="ko" lang="ko">한국어</option><option value="pt" lang="pt-BR">Português</option><option value="ru" lang="ru">Русский</option><option value="ar" lang="ar" dir="rtl">العربية</option><option value="ht" lang="ht">Kreyòl ayisyen</option><option value="hi" lang="hi">हिन्दी</option><option value="fr" lang="fr">Français</option><!--r12d{--><option value="de" lang="de">Deutsch</option><option value="ja" lang="ja">日本語</option><!--}r12d--><!--r14{--><option value="id" lang="id">Bahasa Indonesia</option><!--}r14--><!--r15{--><option value="it" lang="it">Italiano</option><!--}r15--><!--r16{--><option value="pl" lang="pl">Polski</option><!--}r16--></select></label></div>
+    <div class="headbtns"><button type="button" class="plain lang smplbtn" id="smplbtn"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" class="i"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 9h8M8 14h5"/></svg><span id="smpltxt">Simple mode</span></button><button type="button" class="plain lang big" id="big" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" class="i"><path d="M3 19l5-13 5 13M4.8 15h6.4M14 19l3.5-9 3.5 9M15.2 16h4.6"/></svg><span id="bigtxt">Bigger text</span></button><label class="plain lang langpick"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" class="i"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c2.6 2.8 3.8 6 3.8 9.5s-1.2 6.7-3.8 9.5c-2.6-2.8-3.8-6-3.8-9.5s1.2-6.7 3.8-9.5z"/></svg><select id="langsel" aria-label="Language"><option value="en" lang="en">English</option><option value="es" lang="es">Español</option><option value="vi" lang="vi">Tiếng Việt</option><option value="zh" lang="zh-Hans">中文</option><option value="tl" lang="tl">Tagalog</option><option value="ko" lang="ko">한국어</option><option value="pt" lang="pt-BR">Português</option><option value="ru" lang="ru">Русский</option><option value="ar" lang="ar" dir="rtl">العربية</option><option value="ht" lang="ht">Kreyòl ayisyen</option><option value="hi" lang="hi">हिन्दी</option><option value="fr" lang="fr">Français</option><!--r12d{--><option value="de" lang="de">Deutsch</option><option value="ja" lang="ja">日本語</option><!--}r12d--><!--r14{--><option value="id" lang="id">Bahasa Indonesia</option><!--}r14--><!--r15{--><option value="it" lang="it">Italiano</option><!--}r15--><!--r16{--><option value="pl" lang="pl">Polski</option><!--}r16--></select></label></div>
   </div><section class="smpl" id="simple" aria-label="Simple mode" hidden>
     <form id="smpl-f" novalidate>
       <label class="smpl-l" id="smpl-l" for="smpl-msg">Paste the message here</label>
@@ -262,8 +255,8 @@ textarea::placeholder,input::placeholder{color:var(--soft);opacity:1}
     <p class="smpl-more"><button type="button" id="smpl-all">Show everything</button></p>
   </section>
   <p class="lede" data-t="lede">Paste a text message, email or social media message you aren’t sure about. This page points out common warning signs in plain words and tells you what to do next.</p>
-  <p class="private"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg><span data-t="private"><b>Private.</b> Your message is checked right here on your device. Nothing you paste is sent or saved anywhere.</span></p>
-  <div class="callrow" id="callrow"><button type="button" class="callbtn" id="callbtn" aria-haspopup="dialog" aria-controls="callhelp" aria-expanded="false"><svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2"/></svg><span id="callbtntxt">On a suspicious call right now?</span></button><p class="note" id="callnote">Answer five quick yes-or-no questions while you’re on the phone.</p></div>
+  <p class="private"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" class="i"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><span data-t="private"><b>Private.</b> Your message is checked right here on your device. Nothing you paste is sent or saved anywhere.</span></p>
+  <div class="callrow" id="callrow"><button type="button" class="callbtn" id="callbtn" aria-haspopup="dialog" aria-controls="callhelp" aria-expanded="false"><svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" class="i"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2"/></svg><span id="callbtntxt">On a suspicious call right now?</span></button><p class="note" id="callnote">Answer five quick yes-or-no questions while you’re on the phone.</p></div>
 
   <div class="top">
     <div>
@@ -276,10 +269,10 @@ textarea::placeholder,input::placeholder{color:var(--soft);opacity:1}
           <button class="plain" type="button" id="clear" data-t="clear">Clear</button>
         </div>
       </form>
-      <details class="hhelp" data-t="hdrhelp"><summary>How do I get the hidden details?</summary><div class="hbody"><p>An email has hidden details that show where it really came from. On a computer, copy them and paste them in the box above. The checker then also looks at whether the email passed the sender checks, whether replies would go somewhere else, and whether the sender’s name matches the address.</p><ul><li><b>Gmail:</b> open the email, click the three dots (More) next to Reply, and choose <b>Show original</b>. Then click <b>Copy to clipboard</b>.</li><li><b>Outlook:</b> open the email, click the three dots (More actions), then <b>View</b>, then <b>View message details</b>. Some versions call it <b>View message source</b>.</li><li><b>Apple Mail:</b> open the email, then in the menu bar choose <b>View</b> › <b>Message</b> › <b>All Headers</b>. Select all of the email and copy it.</li></ul><p class="note">The details stay on your device, like everything else you paste here.</p></div></details>
+      <details class="fhelp more" id="more"><summary id="more-s">More tools and help</summary><div class="hbody">
       <div class="shot">
-        <button class="plain" type="button" id="shotbtn"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3.2"/><path d="M8 5l1.5-2h5L16 5"/></svg> <span data-t="shotbtn">Check a screenshot or QR code</span></button>
-        <button class="plain" type="button" id="cambtn" aria-controls="campanel" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M8 8h3v3H8zM13 13h3v3h-3zM13 8h3M8 13v3"/></svg> <span data-t="cambtn">Scan a QR code with the camera</span></button>
+        <button class="plain" type="button" id="shotbtn"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" class="i"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3.2"/><path d="M8 5l1.5-2h5L16 5"/></svg> <span data-t="shotbtn">Check a screenshot or QR code</span></button>
+        <button class="plain" type="button" id="cambtn" aria-controls="campanel" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" class="i"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M8 8h3v3H8zM13 13h3v3h-3zM13 8h3M8 13v3"/></svg> <span data-t="cambtn">Scan a QR code with the camera</span></button>
         <input type="file" id="shotin" accept="image/*" hidden>
         <p class="note" data-t="shotnote">Pick a screenshot, or a photo of a QR code. The picture is read on your device and never uploaded. The first time, it downloads a free reader (about 5 MB).</p>
         <div class="campanel" id="campanel" role="dialog" aria-labelledby="camh" hidden>
@@ -291,6 +284,9 @@ textarea::placeholder,input::placeholder{color:var(--soft);opacity:1}
         </div>
         <p class="note" id="shotstat" aria-live="polite"></p>
       </div>
+      <details class="hhelp" data-t="hdrhelp"><summary>How do I get the hidden details?</summary><div class="hbody"><p>An email has hidden details that show where it really came from. On a computer, copy them and paste them in the box above. The checker then also looks at whether the email passed the sender checks, whether replies would go somewhere else, and whether the sender’s name matches the address.</p><ul><li><b>Gmail:</b> open the email, click the three dots (More) next to Reply, and choose <b>Show original</b>. Then click <b>Copy to clipboard</b>.</li><li><b>Outlook:</b> open the email, click the three dots (More actions), then <b>View</b>, then <b>View message details</b>. Some versions call it <b>View message source</b>.</li><li><b>Apple Mail:</b> open the email, then in the menu bar choose <b>View</b> › <b>Message</b> › <b>All Headers</b>. Select all of the email and copy it.</li></ul><p class="note">The details stay on your device, like everything else you paste here.</p></div></details>
+      <ul class="jump" id="jump"></ul>
+      </div></details>
       <div class="ex">
         <p data-t="tryex" id="tryex">Or try an example</p>
         <div class="chips" id="chips" role="group" aria-labelledby="tryex"></div>
@@ -301,27 +297,6 @@ textarea::placeholder,input::placeholder{color:var(--soft);opacity:1}
     <section class="result" id="result"></section>
     <p class="sr" id="resultsr" role="status"></p>
   </div>
-</div></section>
-
-<section class="band" id="callcheck" aria-labelledby="ph-h"><div class="wrap">
-  <h2 id="ph-h">Got a call or missed call from a number you don’t know?</h2>
-  <p class="fact" id="ph-fact">Type the number to see if its area code is one the FTC and FCC warn about. The number is checked on your device and isn’t sent anywhere.</p>
-  <form id="ph-f" class="pform" novalidate>
-    <label class="big" for="ph-num" id="ph-label">Phone number</label>
-    <div class="row"><input id="ph-num" name="ph-num" dir="ltr" type="tel" inputmode="tel" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40"><button class="go" type="submit" id="ph-go">Check this number</button></div>
-  </form>
-  <div class="pres" id="ph-res" aria-live="polite"></div>
-</div></section>
-
-<section class="band" id="linkcheck" aria-labelledby="lk-h"><div class="wrap">
-  <h2 id="lk-h">Got a link you’re not sure about?</h2>
-  <p class="fact" id="lk-fact">Paste the link here to see where it really goes. It’s checked on your device. This page doesn’t open the link or send it anywhere.</p>
-  <p class="note" id="lk-shop">Buying from a shop you saw in an ad? Paste the shop’s link here too.</p>
-  <form id="lk-f" class="pform" novalidate>
-    <label class="big" for="lk-url" id="lk-label">Web link</label>
-    <div class="row"><input id="lk-url" name="lk-url" dir="ltr" type="url" inputmode="url" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="4000"><button class="go" type="submit" id="lk-go">Check this link</button></div>
-  </form>
-  <div class="pres" id="lk-res" aria-live="polite"></div>
 </div></section>
 
 <section class="band todo"><div class="wrap cols">
@@ -348,6 +323,27 @@ textarea::placeholder,input::placeholder{color:var(--soft);opacity:1}
     </ul>
     <p class="fact" data-t="paidlink"><b>Already paid, tapped the link or shared something?</b> <a href="#paid">Here’s what to do right away.</a></p>
   </div>
+</div></section>
+
+<section class="band" id="callcheck" aria-labelledby="ph-h"><div class="wrap">
+  <h2 id="ph-h">Got a call or missed call from a number you don’t know?</h2>
+  <p class="fact" id="ph-fact">Type the number to see if its area code is one the FTC and FCC warn about. The number is checked on your device and isn’t sent anywhere.</p>
+  <form id="ph-f" class="pform" novalidate>
+    <label class="big" for="ph-num" id="ph-label">Phone number</label>
+    <div class="row"><input id="ph-num" name="ph-num" dir="ltr" type="tel" inputmode="tel" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40"><button class="go" type="submit" id="ph-go">Check this number</button></div>
+  </form>
+  <div class="pres" id="ph-res" aria-live="polite"></div>
+</div></section>
+
+<section class="band" id="linkcheck" aria-labelledby="lk-h"><div class="wrap">
+  <h2 id="lk-h">Got a link you’re not sure about?</h2>
+  <p class="fact" id="lk-fact">Paste the link here to see where it really goes. It’s checked on your device. This page doesn’t open the link or send it anywhere.</p>
+  <p class="note" id="lk-shop">Buying from a shop you saw in an ad? Paste the shop’s link here too.</p>
+  <form id="lk-f" class="pform" novalidate>
+    <label class="big" for="lk-url" id="lk-label">Web link</label>
+    <div class="row"><input id="lk-url" name="lk-url" dir="ltr" type="url" inputmode="url" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="4000"><button class="go" type="submit" id="lk-go">Check this link</button></div>
+  </form>
+  <div class="pres" id="lk-res" aria-live="polite"></div>
 </div></section>
 
 <section class="band" id="helper" aria-labelledby="hl-h"><div class="wrap">
@@ -2824,9 +2820,10 @@ function render(){
  const box=$('#result');
  const r=SC.check(text,lang);
  const sr=$('#resultsr');
+ box.classList.toggle('is-empty',r.level<0);
  if(r.level<0){HS.lvl=-1;box.innerHTML='<h2>'+U.emptyH+'</h2><p class="empty">'+U.emptyP+'</p>';$('#extra').innerHTML='';if(sr)sr.textContent='';return;}
  const L=LEVELS[lang][r.level];
- let h='<div class="verdict">'+ICON[r.level]+'<div><h2>'+L.h+'</h2><p>'+L.p+'</p></div></div>';
+ let h='<div class="verdict" style="--c:'+L.c+'">'+ICON[r.level]+'<div><h2>'+L.h+'</h2><p>'+L.p+'</p></div></div>';
  h+='<div class="scale l'+r.level+'" style="--c:'+L.c+'" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="scalelab" aria-hidden="true">'+U.scale.map(x=>'<span>'+x+'</span>').join('')+'</div>';
  if(r.decoded)h+='<p class="note">'+esc(MIMEN[lang]||MIMEN.en)+'</p>';
  h+='<div class="slip" dir="auto">'+marked(r.text!=null?r.text:text,r.signs)+'</div>';
@@ -3575,7 +3572,7 @@ function applyLang(){
  linkRender();
  callRender();
  hlpLang();vcRender(); // r10a
- selfRender();smplLang();/*r11b*/r12bLang();/*r12b*//*r13{*/r13gLang();/*}r13*/
+ selfRender();smplLang();/*r11b*/v26Lang();r12bLang();/*r12b*//*r13{*/r13gLang();/*}r13*/
  // a spoken quiz update from the old language would now be read with the wrong voice
  const ql=$('#qlive');if(ql)ql.textContent='';
  try{quizRender();reportRender()}catch(e){}
@@ -3690,7 +3687,7 @@ $('#msg').addEventListener('input',()=>{clearTimeout(t);t=setTimeout(render,350)
    if(window.isSecureContext===false){st.textContent=U.camInsecure(picLabel());return}
    const m=navigator.mediaDevices;if(!(m&&typeof m.getUserMedia==='function')){st.textContent=U.camNoGum(picLabel());return}
    stopCam();const my=run;live=true;
-   st.textContent='';cp.hidden=false;cb.setAttribute('aria-expanded','true');cs.textContent=U.camStart;
+   st.textContent='';cp.hidden=false;{const md=cp.closest('details');if(md)md.open=true}cb.setAttribute('aria-expanded','true');cs.textContent=U.camStart;
    document.addEventListener('keydown',onKey,true);try{cc.focus()}catch(e){}
    det=null;J=null;
    try{if('BarcodeDetector' in window){const fm=await BarcodeDetector.getSupportedFormats();if(fm&&fm.indexOf('qr_code')>=0)det=new BarcodeDetector({formats:['qr_code']})}}catch(e){det=null}
@@ -4262,7 +4259,7 @@ function selfSpeak(){
 }
 // opens the camera scanner near the top of the page; it reports back through camHook and focus comes back here when it closes
 function selfCam(btn){
- const cb=$('#cambtn');if(!cb||cb.hidden)return;SCS.camFrom=btn;
+ const cb=$('#cambtn');if(!cb||cb.hidden)return;SCS.camFrom=btn;{const md=cb.closest('details');if(md)md.open=true}
  camHook=ev=>{
   if(ev==='closed'){camHook=null;const f=SCS.camFrom;SCS.camFrom=null;if(SCS.open&&f&&!f.hidden&&document.contains(f))try{f.focus()}catch(e){}return}
   SCS.camRes=ev==='on'?{st:'ok',txt:()=>selfT().camOn}:{st:'no',txt:()=>{const m=UI[lang][ev];return typeof m==='function'?m(selfPic()):selfT().no}};
@@ -5149,6 +5146,10 @@ function r13gLang(){if(!R13G||!$('#r13g'))return;r13gFill('');r13gFill('-s');}
  }
 }
 /*}r13*/// end r12b
+/*v26{*/// v26: "More tools and help" near the top: its title, and links to the tools further down, named by their own headings
+const V26={en:'More tools and help',es:'Más herramientas y ayuda',vi:'Thêm công cụ và trợ giúp',zh:'更多工具和帮助',tl:'Iba pang gamit at tulong',ko:'더 많은 도구와 도움말',pt:'Mais ferramentas e ajuda',ru:'Другие проверки и помощь',ar:'أدوات ومساعدة أخرى',ht:'Plis zouti ak èd',hi:'और टूल और मदद',fr:'Autres outils et aide',de:'Weitere Werkzeuge und Hilfe',ja:'その他のツールとヘルプ',id:'Alat dan bantuan lainnya',it:'Altri strumenti e aiuto',pl:'Więcej narzędzi i pomocy'};
+function v26Lang(){$('#more-s').textContent=V26[lang];$('#jump').innerHTML=['callcheck #ph-h','linkcheck #lk-h','paid h2','voiceclone h2','practice h2','report h2','helper #hl-k','filters h2'].map(x=>{const [i,q]=x.split(' ');return '<li><a href="#'+i+'">'+esc($('#'+i+' '+q).textContent)+'</a></li>'}).join('')}
+/*}v26*/
 applyLang();
 $('#msg').value=EX[lang][0][1];pressed=0;document.querySelector('#chips .chip').setAttribute('aria-pressed','true');
 render();announce=true;

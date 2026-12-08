@@ -771,6 +771,7 @@ function xlangs(text, lang, ft){
  if (R15ON && (lang === 'it' || distinct(ITW, f()) >= 2 || (R16ON && distinct(ITW, f()) + distinct(R16ITW, f()) >= 2))) on.it = true; // r15: Italian (r16: more words)
  if (R16ON && (lang === 'pl' || distinct(PLW, r16Fold(f())) >= 2 || (R17ON && distinct(PLW, r16Fold(f())) + distinct(R17PLW, r16Fold(f())) >= 2))) on.pl = true; // r16: Polish (r17: more words)
  if (R12D && (lang === 'ja' || (text.match(JAKANA) || []).length >= 3)) on.ja = true;
+ if (R21ON) r21Langs(f, on); // r21: more words for the message's own language
  return on;
 }
 const XFAM = {vi:/\b(me|bo|ong|ba noi|ba ngoai|chau|con day|con ne)\b/i, zh:/(爸|妈|爷爷|奶奶|外婆|外公|姥姥|姥爷)/, tl:/\b(ma|mama|pa|papa|lola|lolo|nanay|tatay|inay|itay|tita|tito)\b/i, ko:/(엄마|아빠|어머니|아버지|할머니|할아버지|이모|고모|삼촌|손주|손자|손녀)/, pt:/\b(mae|mamae|pai|papai|vo|vovo|vozinha|avo|tia|tio)\b/i, ru:/(?<![а-я])(мама|мам|мамочка|папа|пап|бабушка|бабуля|бабуль|дедушка|деда|тетя|дядя)(?![а-я])/i, ar:/(ماما|يما|يمه|امي|بابا|يابا|ابي|جدتي|جدي|تيتا|ستي|خالتي|عمتي)(?![ء-ي])/, ht:/\b(manmi|manman|papi|papa|grann|granpapa|tonton|matant)\b/i};
@@ -2909,6 +2910,8 @@ const R19 = true; // r19: picture-text (OCR) messages, red-team batch 8 by type;
 const R19ON = R18ON && R19; // r19 builds on r18: with R18 off (or R17, R16, R15, R14, R13B, R13) r19 is off too
 const R20 = true; // r20: fees by phone or payment app, calm call-backs in more languages, screenshot text; see the r20 block
 const R20ON = R19ON && R20; // r20 builds on r19: with R19 off (or R18, R17, R16, R15, R14, R13B, R13) r20 is off too
+const R21 = true; // r21: the message's own language, payment words written another way, links written backwards or spoken; see the r21 block
+const R21ON = R20ON && R21; // r21 builds on r20: with R20 off (or R19, R18, R17, R16, R15, R14, R13B, R13) r21 is off too
 // r12e: fixes for the red team's second batch. Everything r12e adds to the engine is behind the line above (set to false,
 // the engine is exactly engine.pre-r12e.js: same-r12e.js shows it). With it on: four new signs, with their texts in all 14
 // languages (gamescam: free Robux, V-Bucks, Nitro or skins, "I reported your account by mistake", trades that need your
@@ -3175,13 +3178,14 @@ function r12cClean(text){
  if (R15ON) r15Clean(() => s, edit, idx, k, spans); // r15: superscript and flag letters, upside-down text, dot-joined words, wide gaps
  if (R16ON) r16Clean(() => s, edit, idx, k, spans); // r16: combining marks, reversed text, Cherokee letters, one letter per line, dashed letters
  if (R17ON) r17Clean(() => s, edit, idx, k, spans); // r17: HTML character codes, padded words, words in reverse order
+ if (R21ON) r21Pre(() => s, edit, idx, k, spans); // r21: links written backwards or spoken, gift cards spelled by sound
  if (R20ON) r20Pre(() => s, edit, idx, k, spans); // r20: other scripts' digits, look-alike letters, links with spaces
  if (R19ON) r19Pre(() => s, edit, idx, k, spans); // r19: picture-text letters, status bars, broken lines, spread phone numbers, styled letters
  if (R20ON) r20Fix(() => s, edit); // r20: words with dropped letters
  if (R18ON) r18Clean(() => s, edit); // r18: phone numbers in words or letters, text broken into short lines, words run together
  if (map == null) return null;
  const kinds = ['inv', 'fw', 'dots', 'leet'].filter(x => k[x] > 0).length;
- const disguise = k.inv >= 3 || k.fw >= 2 || k.dots >= 2 || k.leet >= 2 || kinds >= 2 || (R15ON && k.r15 > 0) || (R16ON && k.r16 > 0) || (R17ON && k.r17 > 0) || (R19ON && k.r19 > 0) || (R20ON && k.r20 > 0); // r15: k.r15; r16: k.r16; r17: k.r17; r19: k.r19; r20: k.r20
+ const disguise = k.inv >= 3 || k.fw >= 2 || k.dots >= 2 || k.leet >= 2 || kinds >= 2 || (R15ON && k.r15 > 0) || (R16ON && k.r16 > 0) || (R17ON && k.r17 > 0) || (R19ON && k.r19 > 0) || (R20ON && k.r20 > 0) || (R21ON && k.r21 > 0); // r15: k.r15; r16: k.r16; r17: k.r17; r19: k.r19; r20: k.r20; r21: k.r21
  return {s, map, disguise, spans: disguise ? spans : [], k};
 }
 // pasted email HTML, and a pasted email whose body is coded although its header has no From line
@@ -3391,7 +3395,7 @@ function r12cMerge(res, cl, r2, D){
   if (o) { if (s.w > o.w) o.w = s.w; for (const p of spans) if (!o.spans.some(q => q[0] === p[0] && q[1] === p[1])) o.spans.push(p); }
   else res.signs.push(Object.assign({}, s, {spans}));
  }
- if (cl.disguise && cl.spans.length && !res.signs.some(x => x.id === 'disguise')) { const e = (D && D.disguise) || R12C_EN.disguise; res.signs.push({id: 'disguise', w: (R16ON && cl.k && cl.k.r16h > 0) || (R17ON && cl.k && cl.k.r17h > 0) || (R19ON && cl.k && cl.k.r19h > 0) || (R20ON && cl.k && cl.k.r20h > 0) ? 3 : 1, t: e.t, y: e.y, spans: cl.spans}); } // r16: 3 for reversed text, Cherokee letters, one letter per line, combining marks
+ if (cl.disguise && cl.spans.length && !res.signs.some(x => x.id === 'disguise')) { const e = (D && D.disguise) || R12C_EN.disguise; res.signs.push({id: 'disguise', w: (R16ON && cl.k && cl.k.r16h > 0) || (R17ON && cl.k && cl.k.r17h > 0) || (R19ON && cl.k && cl.k.r19h > 0) || (R20ON && cl.k && cl.k.r20h > 0) || (R21ON && cl.k && cl.k.r21h > 0) ? 3 : 1, t: e.t, y: e.y, spans: cl.spans}); } // r16: 3 for reversed text, Cherokee letters, one letter per line, combining marks
  res.signs.sort((a, b) => b.w - a.w);
  res.score = res.signs.reduce((a, f) => a + f.w, 0);
  const max = res.signs.length ? res.signs[0].w : 0;
@@ -7773,6 +7777,178 @@ function r20Signs(c) {
  { const p = at(X.plat); if (p && has('off') && X.wire.test(text)) raise('rental', 3, p); }
 }
 // ---- end r20 ----
+// ---- r21: red-team batch 10 by type (behind R21) ----
+// r21: no new sign. Everything here runs only with R21 on ("const R21ON = R20ON && R21;"); with it off r21Langs, r21Pre
+// and r21Signs are not called. What it adds:
+//  - the message's own language, whatever the page's: more common words for Portuguese, Italian, French, German, Tagalog,
+//    Indonesian, Haitian Creole and Polish, so a message in one of them is read in its language with the page in English
+//    too (the same as with the page in that language);
+//  - the second reading: a link written backwards ("pot.emos-eman") or spoken out ("name dot top slash path") is read as
+//    the link it is (a disguise); "gift cards", "iTunes", "numbers" and "codes" spelled by sound are read plainly;
+//  - store credit and game money named another way (app balance, game wallet codes, prepaid vouchers, e-vouchers, redeem
+//    codes) asked for as payment or sent as codes (gift);
+//  - a cheque or a transfer "sent by mistake" or for too much, to deposit and send back (overpay), in more languages;
+//  - a loan "approved" that is released only after a fee is paid (fee), in more languages;
+//  - a "fan card" or fan membership asked for by someone who says they are a star writing privately (romance);
+//  - a code or "verification digits" sent to your phone, asked back politely or "sent by mistake" (codeask);
+//  - an account or billing notice whose details and phone number are only in an attached picture (callback);
+//  - "forward this to N people and someone will send you money" (prize);
+//  - "someone tagged you / posted a video of you" or "new voicemail, scan the QR code", with a cheap link or only a QR
+//    code (filelure); card details or a company login asked for through a cheap web address (secret).
+// The non-English words are machine-written and NOT reviewed by native speakers.
+// r21: words that show a message is in a language (in addition to each language's older list; two different ones are
+// needed, as before). They stay in index.html (the language must be known before its file is fetched).
+const R21LW = {
+ pt: /\b(?:uma|faca|faz|fazer|ganhe|ganha|receba|vaga|cadastro|tarefas?|liberar|trabalho|preciso|depois|muito|sao|vou|entao|aqui|avaliando|produtos|voces?|tem|ate|ja|nos|mim|ele|ela|mas|tbm|vc|pfv|fala|nosso|nossa|comece|apenas|rende|ao|sem|primeiro|desbloquear|loja|vai|desconto|pague|compre|cartoes|investimento|criptomoedas)\b/g,
+ it: /\b(?:io|che|ho|hai|gli|della|nel|alla|niente|nonno|nonna|mamma|subito|avuto|serve|servono|dirlo|dire|caserma|cauzione|avvocato|passera|sei|mio|mia|tua|mi|ti|ci|non|per|una|uno|lo|il|un)\b/g,
+ fr: /\b(?:est|une|des|pour|pas|ton|mon|mes|tes|aux|au|cette|qui|tres|faut|besoin|argent|papi|mamie|avocat|caution|ca|oui|il|elle|on|ai|as|tu|te|ne|le|la|et|de)\b/g,
+ de: /\b(?:der|die|das|du|bin|mir|mein|meine|dein|deine|geld|hilfe|brauche|schnell|bitte|sag|nichts|niemand|euro|unsere|unser|uber|ohne|ab|fur|von|ein|einem|einer|zu|nur|mehr|garantiert\w*)\b/g,
+ tl: /\b(?:na|sa|si|ni|ka|ko|mo|ba|muna|nga|daw|raw|din|rin|ito|iyan|yan|dito|sila|siya|kami|tayo|pero|lahat|wala|walang|meron|may|pera|bayad|padala|magbayad|bago|ipadala|kung)\b/g,
+ id: /\b(?:saya|kak|ke|di|ya|nya|banget|gak|nggak|deh|dong|sih|aja|udah|mau|lagi|kalian|mohon|kembalikan|salah)\b/g,
+ ht: /\b(?:m|w|li|yo|se|nan|pa|gen|te|ap|map|kote|tout|bagay|grann|granpapa)\b/g
+};
+// common Spanish and English words: only weighed against the languages above (Spanish is always looked for)
+const R21LO = [/\b(?:el|los|las|que|de|en|por|para|con|una|un|es|del|al|lo|le|se|su|mi|yo|no|si|muy|pero|como|esta|hoy|usted|mas)\b/g,
+ /\b(?:the|and|you|your|to|of|is|are|for|it|this|that|with|on|in|my|me|we|be|have|not|please|can|will|do|at|from|now|just)\b/g];
+// a language counts when two different words of its own (old list and this one together) are in the text, and, for a
+// language whose new words are short and shared with others, when its own words outnumber the others' by two
+function r21Langs(f, on) {
+ const s = f(), n = {};
+ for (const l of Object.keys(R21LW)) n[l] = distinct(R21LW[l], s);
+ const old = {pt: distinct(PTW, s) + distinct(R12EPTW, s), it: distinct(ITW, s) + distinct(R16ITW, s), fr: distinct(FRW, s), de: distinct(DEW, s), tl: distinct(TLW, s), id: distinct(IDW, s), ht: distinct(HTW, s)};
+ for (const l of Object.keys(R21LW)) { if (on[l]) continue; const mine = old[l] + n[l];
+  if (mine < 3 || (old[l] < 1 && n[l] < 3)) continue;
+  let best = Math.max(...R21LO.map(re => distinct(re, s))); for (const o of Object.keys(R21LW)) if (o !== l) best = Math.max(best, old[o] + n[o]);
+  if (mine >= best + 2) on[l] = true; }
+}
+// the second reading, before r20Pre: (1) a link written backwards: a word like "pot.emos-eman" whose letters turned
+// around give a name with a cheap web ending (top, xyz ...), when the name has a hyphen or a digit or the message says to
+// read it backwards (a strong disguise); (2) a link spoken out: one to three words, "dot", a cheap ending, "slash" and a
+// word (a disguise). (3) "gift cards", "iTunes", "numbers" and "codes" spelled by sound (gyft kardz, itunz, numbrz).
+const R21TLD = new RegExp('^(?:' + TLDS.join('|') + ')$');
+const R21BACK = /\b(?:backwards?|in reverse|reversed?|right to left|from the end)\b/i;
+const R21SPOKE = new RegExp('\\b((?:[a-z][a-z0-9-]*[ ]){0,2}[a-z][a-z0-9-]*) dot (' + TLDS.join('|') + ') slash ([a-z0-9-]+)', 'gi');
+const R21SND = [[/\b(?:g[iy]f+t?s?|gft|jift)[ -]?(?:k[ae]?rd[sz]?|c[ae]?rd[sz]|cardz|kardz?|crds?)\b/gi, 'gift cards'], [/\b(?:itunz|itunez|i-?toons|aitunes)\b/gi, 'itunes'],
+ [/\b(?:k[ae]?rd[sz]|cardz)\b/gi, 'cards'], [/\b(?:numbrz|numberz|numbaz|numbas|nums)\b/gi, 'numbers'], [/\b(?:kodez|codez|kodes)\b/gi, 'codes']];
+function r21Pre(get, edit, idx, k, spans) {
+ k.r21 = k.r21 || 0; k.r21h = k.r21h || 0;
+ { const s = get(); if (/\.[a-z]/i.test(s)) { const l = [], back = R21BACK.test(s); const re = /(?<![\w@\/.-])([a-z]{2,8})\.([a-z0-9][a-z0-9-]{2,40}[a-z0-9])(?![\w@\/-]|\.[a-z])/gi; let m;
+   while ((m = re.exec(s))) { const t = m[1].toLowerCase().split('').reverse().join(''), n = m[2].toLowerCase().split('').reverse().join('');
+    if (!R21TLD.test(t) || R21TLD.test(m[2].toLowerCase()) || !(back || /[-\d]/.test(n))) continue;
+    l.push([m.index, m.index + m[0].length, n + '.' + t]); spans.push([idx(m.index), idx(m.index + m[0].length - 1) + 1]); }
+   if (l.length) { k.r21 += l.length; k.r21h++; edit(l); } } }
+ { const s = get(); if (/ dot /i.test(s)) { const l = []; R21SPOKE.lastIndex = 0; let m;
+   while ((m = R21SPOKE.exec(s))) { const w = m[1].split(' ').filter(x => !/^(?:go|to|at|on|visit|open|type|enter|the|our|site|website|page|link|is|it|its|via|now)$/i.test(x) || x === m[1].split(' ').slice(-1)[0]);
+    const host = w.join('').toLowerCase(), a = m.index + m[0].indexOf(w[0]);
+    l.push([a, m.index + m[0].length, host + '.' + m[2].toLowerCase() + '/' + m[3]]); spans.push([idx(a), idx(m.index + m[0].length - 1) + 1]); }
+   if (l.length) { k.r21 += l.length; edit(l); } } }
+ { const s = get(); const l = [];
+   for (const [re, w] of R21SND) { re.lastIndex = 0; let m; while ((m = re.exec(s))) if (m[0].toLowerCase() !== w && !l.some(x => x[0] < m.index + m[0].length && m.index < x[1])) l.push([m.index, m.index + m[0].length, w]); }
+   if (l.length) { l.sort((x, y) => x[0] - y[0]); edit(l); } }
+}
+// r21: the words the r21 signs look for, by language (one string a language: "key words|words" lines, as R20W). The phone
+// app keeps English and Spanish in index.html; every other language's string moves to its language file, and r21Lex joins
+// the languages that are in. The non-English words are machine-written and NOT reviewed by native speakers.
+// Keys: ctx (store credit used to pay a fine, a fee, an unlock, or sent as codes), ok (a present: birthday, holidays),
+// chk (a cheque), back (send money back), mist (sent by mistake), here (to this number or account), loan, ok2 (approved),
+// fee, rel (released), first (before, up front), fan (a fan card), priv (a private account), buy (asks you to buy).
+const R21W = {
+ en: [r20j({ctx: 'send (?:me |us |them |him |her )?(?:the |all )?(?:\\w+ )?(?:codes?|pins?)|scratch\\w*|(?:release|unlock\\w*|processing) fee|fines?|penalt\\w*|appeal|unban\\w*|banned|unlock\\w*|verify (?:ownership|your account)|onboarding|customs|locked|suspend\\w*|frozen|flagged|(?:pictures?|photos?) of the backs?|backs? of the cards?|turned off|shut off|cut off|disconnect\\w*|settle', ok: 'birthday|christmas|xmas|allowance|thank\\w*|teacher|secret santa|white elephant|stocking|graduation|for (?:my|his|her|your|the) (?:kid|son|daughter|nephew|niece|grandson|granddaughter)s?', chk: 'checks?|cheques?', back: 'send (?:me )?(?:back|the rest|the difference|the remaining|the extra)|(?:venmo|zelle|cash ?app|pay|wire|transfer) (?:me |it )?back|return (?:the )?(?:rest|difference|excess|extra|remaining)|refund (?:me )?the (?:rest|difference)', mist: 'by mistake|by accident|accidentally|wrongly sent|sent (?:it )?to the wrong', here: 'this number|this account|another number|a different number', loan: 'loans?', ok2: 'approved', fee: '(?:processing|release|disbursement|insurance|activation) fee|fee', rel: 'released?|disburs\\w*|unlock\\w*', first: 'before|first|up ?front|in advance|to (?:release|unlock|receive|get) (?:it|the (?:funds|money|loan))', fan: 'fan (?:card|membership|pass|club card)', priv: 'private (?:account|page|profile|number)|personal (?:account|page|number)|my (?:real|other) account', buy: 'buy|purchase|get me|send me'})],
+ es: [r20j({ctx: 'envi\\w* (?:los |el )?codigos?|multas?|desbloque\\w*|aduana|cortar\\w*|corte', ok: 'cumpleanos|navidad|regalo para', chk: 'cheques?', back: 'devuelv\\w*|devolv\\w*|reembols\\w* la diferencia|regrese\\w*|regres\\w* el resto', mist: 'por error|por equivocacion|sin querer', here: 'este numero|esta cuenta|otro numero', loan: 'prestamos?|credito', ok2: 'aprobad[oa]', fee: 'tarifa|comision|cuota|cargo', rel: 'liberar\\w*|desembols\\w*|liberad[oa]', first: 'antes|primero|para (?:liberar|recibir|desembolsar)', fan: 'tarjeta de fan|membresia de fan|tarjeta de fanatic[oa]', priv: 'cuenta privada|cuenta personal|perfil privado', buy: 'compr\\w*|necesito que'})],
+ pt: [r20j({ctx: 'envi\\w* os codigos|multa|desbloque\\w*|alfandega', ok: 'aniversario|natal', chk: 'cheques?', back: 'devolv\\w*|devolva|reembols\\w* a diferenca', mist: 'por engano|por erro', here: 'este numero|esta conta', loan: 'emprestimo|credito', ok2: 'aprovad[oa]', fee: 'taxa|tarifa', rel: 'liberar\\w*|liberad[oa]', first: 'antes|primeiro|para liberar|para receber', fan: 'cartao de fa|carteirinha de fa', priv: 'conta privada|conta pessoal', buy: 'compr\\w*'})],
+ fr: [r20j({ctx: 'envoy\\w* les codes|amende|debloqu\\w*|douane', ok: 'anniversaire|noel', chk: 'cheques?', back: 'renvoy\\w*|rembours\\w* la difference|rend\\w* la difference', mist: 'par erreur', here: 'ce numero|ce compte', loan: 'pret|credit', ok2: 'approuve|accorde', fee: 'frais', rel: 'debloqu\\w*|verse', first: 'avant|d.abord|pour debloquer|pour recevoir', fan: 'carte de fan|carte fan', priv: 'compte prive|compte personnel', buy: 'achet\\w*'})],
+ de: [r20j({ctx: 'codes? (?:senden|schicken)|strafe|bussgeld|entsperr\\w*|zoll', ok: 'geburtstag|weihnachten', chk: 'schecks?', back: 'zuruck(?:senden|schicken|uberweisen|zahlen)|die differenz', mist: 'versehentlich|aus versehen|irrtumlich', here: 'diese nummer|dieses konto', loan: 'kredit|darlehen', ok2: 'genehmigt|bewilligt', fee: 'gebuhr', rel: 'ausgezahlt|freigegeben|auszahlung|freigabe', first: 'vorher|zuerst|vorab|im voraus', fan: 'fankarte|fan-karte|fanmitgliedschaft', priv: 'privates konto|privaten konto|privatkonto', buy: 'kauf\\w*'})],
+ it: [r20j({ctx: 'invia\\w* i codici|multa|sblocc\\w*|dogana', ok: 'compleanno|natale', chk: 'assegn[oi]', back: 'restitui\\w*|rimanda\\w*|la differenza', mist: 'per errore|per sbaglio', here: 'questo numero|questo conto', loan: 'prestito|finanziamento', ok2: 'approvato', fee: 'commissione|spese', rel: 'erogat\\w*|sbloccat\\w*', first: 'prima|in anticipo|per sbloccare|per ricevere', fan: 'tessera fan|carta fan', priv: 'account privato|profilo privato', buy: 'compr\\w*'})],
+ vi: [r20j({ctx: 'gui ma|phat|mo khoa', ok: 'sinh nhat|giang sinh', chk: 'sec|ngan phieu', back: 'gui lai|hoan lai|tra lai|chuyen lai', mist: 'nham|nhầm|chuyen nham', here: 'so nay|tai khoan nay', loan: 'khoan vay|vay', ok2: 'duoc duyet|da duyet|phe duyet', fee: 'phi', rel: 'giai ngan', first: 'truoc|de giai ngan|de nhan', fan: 'the fan|the hoi vien fan', priv: 'tai khoan rieng|tai khoan ca nhan', buy: 'mua'})],
+ tl: [r20j({ctx: 'ipadala ang code|multa', ok: 'kaarawan|pasko', chk: 'tseke|cheke', back: 'ibalik|pakibalik|isauli|ibabalik', mist: 'nagkamali|maling', here: 'numerong ito|account na ito|dito sa numero', loan: 'loan|utang', ok2: 'approved|na-approve|naaprubahan', fee: 'processing fee|fee|bayad', rel: 'ma-release|release|marelease|makuha', first: 'bago|muna|para ma-release|para makuha|para marelease', fan: 'fan card', priv: 'pribadong account|personal account', buy: 'bumili|bilhin'})],
+ id: [r20j({ctx: 'kirim kode|denda|buka blokir', ok: 'ulang tahun|natal|lebaran', chk: 'cek', back: 'kembalikan|dikembalikan|balikin|kirim balik|transfer balik|kembalikan sisanya', mist: 'salah transfer|salah kirim|tidak sengaja', here: 'nomor ini|rekening ini', loan: 'pinjaman', ok2: 'disetujui', fee: 'biaya', rel: 'pencairan|dicairkan|cair', first: 'dulu|terlebih dahulu|sebelum|untuk pencairan|agar dana cair', fan: 'kartu penggemar|kartu fan', priv: 'akun pribadi', buy: 'beli\\w*|membeli'})],
+ pl: [r20j({ctx: 'wyslij kody|mandat|kara|odblok\\w*|clo', ok: 'urodzin\\w*|swieta', chk: 'czek\\w*', back: 'odeslij|zwroc\\w*|oddaj\\w*', mist: 'przez pomylke|omylkowo|przypadkiem', here: 'ten numer|to konto', loan: 'pozyczk\\w*|kredyt', ok2: 'zatwierdzon\\w*|przyznan\\w*', fee: 'oplat\\w*|prowizj\\w*', rel: 'wyplac\\w*|uruchom\\w*', first: 'najpierw|przed wyplata|z gory', fan: 'karta fana|karte fana', priv: 'prywatne konto|prywatnym koncie', buy: 'kup\\w*'})],
+ ht: [r20j({ctx: 'voye kod|amann', ok: 'fet|nwel', chk: 'chek', back: 'voye l tounen|remet|renmet', mist: 'pa erè|pa ere|san fe espre', here: 'nimewo sa a|kont sa a', loan: 'prè|pre', ok2: 'apwouve', fee: 'fre', rel: 'debloke|lage', first: 'anvan|avan', fan: 'kat fan', priv: 'kont prive', buy: 'achte'})],
+ ru: [r20j({ctx: 'пришлите коды|отправьте коды|штраф|разблокир|таможн', ok: 'день рождения|новый год', chk: 'чек', back: 'верните|вернуть|отправьте обратно|разницу', mist: 'по ошибке|случайно', here: 'этот номер|этот счет|этот счёт', loan: 'кредит|заём|заем|займ', ok2: 'одобрен', fee: 'комисси|сбор|оплат', rel: 'выдач|зачисл|перевед', first: 'сначала|заранее|предоплат|перед выдачей', fan: 'фан-карт|фанатск карт|карту фаната', priv: 'личн аккаунт|частн аккаунт|личном аккаунте', buy: 'купи|купить|приобре'})],
+ zh: [r20j({ctx: '发送卡密|发卡密|罚款|解封|海关', ok: '生日|圣诞|过年', chk: '支票', back: '退回|返还|转回|退还差额|退给', mist: '转错|打错|误转|不小心', here: '这个号码|这个账户', loan: '贷款|借款', ok2: '已批准|审批通过|已通过|获批', fee: '手续费|保证金|费用', rel: '放款|到账|解冻', first: '先|提前|预先', fan: '粉丝卡|会员卡', priv: '私人账号|私人帐号|小号', buy: '购买|买'})],
+ ko: [r20j({ctx: '코드를 보내|벌금|잠금 해제|세관', ok: '생일|크리스마스', chk: '수표', back: '돌려|반환|송금해 주|차액', mist: '잘못 보내|잘못 송금|실수로', here: '이 번호|이 계좌', loan: '대출', ok2: '승인', fee: '수수료|보증금', rel: '지급|입금|출금', first: '먼저|사전에|선입금', fan: '팬 카드|팬카드', priv: '개인 계정|비공개 계정', buy: '구매|사'})],
+ ja: [r20j({ctx: 'コードを送|罰金|ロック解除|税関', ok: '誕生日|クリスマス', chk: '小切手', back: '返金|送り返|返して|差額', mist: '間違って|誤って|間違えて', here: 'この番号|この口座', loan: 'ローン|融資|借入', ok2: '承認|審査通過|可決', fee: '手数料|保証金', rel: '振込|融資実行|出金', first: '先に|事前に|前払い', fan: 'ファンカード|ファンクラブ', priv: '個人アカウント|プライベートアカウント|裏アカ', buy: '購入|買って'})],
+ ar: [r20j({ctx: 'أرسل الأكواد|أرسل الرموز|غرامة|فك الحظر|الجمارك', ok: 'عيد ميلاد|العيد', chk: 'شيك', back: 'أعد|إرجاع|ارجاع|رد الفرق', mist: 'بالخطأ|عن طريق الخطأ', here: 'هذا الرقم|هذا الحساب', loan: 'قرض|تمويل', ok2: 'تمت الموافقة|موافقة', fee: 'رسوم|عمولة', rel: 'صرف|تحويل', first: 'أولا|مسبقا|قبل', fan: 'بطاقة معجب|بطاقة المعجبين', priv: 'حسابي الخاص|حساب خاص', buy: 'شراء|اشتر'})],
+ hi: [r20j({ctx: 'कोड भेज|जुर्माना|अनलॉक|कस्टम', ok: 'जन्मदिन|दिवाली|त्योहार', chk: 'चेक', back: 'वापस भेज|लौटा|वापस कर', mist: 'गलती से|गलत खाते', here: 'इस नंबर|इस खाते', loan: 'लोन|ऋण', ok2: 'मंजूर|स्वीकृत|अप्रूव', fee: 'शुल्क|फीस|चार्ज', rel: 'रिलीज|जारी|डिस्बर्स', first: 'पहले|अग्रिम', fan: 'फैन कार्ड', priv: 'निजी अकाउंट|पर्सनल अकाउंट', buy: 'खरीद'})]
+};
+// names of store credit and game money that are not "gift cards" (any language), and the r21 English-only patterns
+const R21X = {
+ vou: /\b(?:(?:apple|itunes|app store|google play|amazon|steam|xbox|psn|playstation|nintendo|roblox|game) (?:balance|wallet|redeem|redemption|e-?vouchers?|vouchers?|pins?|codes?|credits?)(?: (?:codes?|cards?|pins?|method))?|razer gold|paysafe ?card|neosurf|pcs (?:coupons?|recharges?|vouchers?)|transcash|e-?vouchers?|prepaid vouchers?|redeem (?:codes?|method)|redeemable (?:codes?|cards?))\b/i,
+ tag: /\b(?:tagged you|posted (?:a |an )?(?:video|photo|picture|pic|clip)s? (?:of|with) you|is (?:this|that) you in|you(?:'re| are) in (?:this|the|a) (?:video|photo|clip))\b/i,
+ vm: /\b(?:voice ?mail|voice message|audio message)\b[^]{0,200}\bscan\b|\bscan\b[^]{0,120}\b(?:voice ?mail|voice message)\b/i,
+ vmHear: /\b(?:listen|hear|play|playback)\b/i,
+ qrv: /\b(?:qr|qr code|scan)\b/i,
+ cred: /\b(?:enter(?:ing)?|confirm(?:ing)?|verify(?:ing)?|provide|update|submit|activate with|sign in with|log in with|using|with) (?:your |the )?(?:(?:credit |debit |bank )?card (?:details|number|info\w*)|(?:[\w&+-]+ )?(?:login|log-in|sign-in|credentials|password)s?)\b/i,
+ img: /\b(?:see|check|open|view) (?:the )?(?:attached|enclosed) (?:image|picture|photo|screenshot|file)\b|\b(?:attached|enclosed) (?:image|picture|photo|screenshot)\b/i,
+ imgCall: /\b(?:number to call|phone number|call us|call the number|contact number)\b/i,
+ imgAcct: /\b(?:account|billing|bill|invoice|payment|order|subscription|refund|charge)\b/i,
+ chain: /\b(?:forward|share|send|repost) (?:this|it|the message)(?: post| message| msg| text)? (?:to|with) (?:\d+|ten|five|seven|twenty) (?:people|friends|contacts|others|groups)\b/i,
+ chainPay: /\b(?:will (?:send|pay|give|wire|donate) you|you(?:'ll| will) (?:get|receive)|receive|get paid)\b[^.!?\n]{0,30}[$€£]\s?\d|\b(?:will (?:send|pay|give) you|you(?:'ll| will) (?:get|receive))\b[^.!?\n]{0,15}\b\d[\d,.]*\s?(?:dollars|euros)\b/i,
+ code: /\b(?:code|number|digits|pin|otp)s?\b/i,
+ codeTo: /\b(?:by mistake|by accident|accidentally|to the wrong|(?:just |was |were |that was |that were )?sent to your (?:phone|device|mobile|number)|you just (?:got|received)|you(?:'ll| will) (?:get|receive))\b/i,
+ codeAsk: /\b(?:read|send|text|say|tell|give|share|confirm|repeat|forward|reply with|provide)\b(?: it| them| that| this)?(?: back)?(?: (?:to )?me| us)?(?: the)?(?: (?:verification|security|login))?(?: (?:code|digits|number|pin))?/i,
+ codeBack: /\b(?:read|send|text|say|tell|give) (?:it|them|that|this|the (?:code|number|digits)) back\b|\b(?:pass|send|forward) (?:it|them|that|the code) (?:along|on) to me\b|\b(?:confirm|share|provide|reply with|forward) (?:the |that |this )?(?:verification |security |login |one-time )?(?:code|digits|pin|otp)\b/i,
+ codeWhere: /\b(?:on|in|at|into) (?:the|our|this) (?:website|site|app|page|screen|form|portal|box)\b|\benter\b/i,
+ codeNo: /\b(?:do not|don'?t|never|nunca|no lo) (?:share|give|tell|send|compart\w*)\b/i,
+ money: /[$€£₱₹¥₫]\s?\d|\d\s?[$€£₱₹¥₫]|\b\d[\d,.]*\s?(?:usd|eur|dollars?|euros?|pesos|reais|vnd|dong|rp|rupiah|php)\b|\brp\s?\d|\bR\$\s?\d|\b\d[\d,.]*\s?(?:k|tr|trieu|juta|libo)\b/i,
+ app: /\b(?:zelle\w*|cash ?app|venmo|gcash|paymaya|maya|pix|bizum|ovo|dana|gopay|momo|wire|western union|moneygram)\b/i
+};
+const r21Lat = 'en es pt fr de it pl vi tl ht id';
+const r21Lack = l => {};
+let R21XK = null, R21L = {};
+// the R21W keys joined from the languages that are in (built again only when that set changes)
+function r21Lex(xon) {
+ let key = '';
+ for (const l of Object.keys(R21W)) { if (R21W[l][0].indexOf('\0') < 0) key += l; else if (xon[l]) r21Lack(l); }
+ if (key === R21XK) return R21L;
+ const a = {}, b = {}, o2 = {};
+ for (const l of Object.keys(R21W)) { const s = R21W[l][0]; if (s.indexOf('\0') >= 0) continue; const o = r21Lat.includes(l) ? a : b;
+  for (const e of s.split('\n')) { const i = e.indexOf(' '), k = e.slice(0, i); (o[k] = o[k] || []).push(e.slice(i + 1)); } }
+ for (const k of new Set(Object.keys(a).concat(Object.keys(b)))) { const p = [];
+  if (a[k]) p.push('\\b(?:' + a[k].join('|') + ')\\b'); if (b[k]) p.push(b[k].join('|')); o2[k] = new RegExp(p.join('|'), 'i'); }
+ R21XK = key; R21L = o2; return o2;
+}
+// the signs (no new sign): store credit as payment (gift); a cheque or a transfer to send back (overpay); a loan released
+// after a fee (fee); a fan card from a "star" (romance); a code asked back (codeask); details only in a picture (callback);
+// a chain letter that pays (prize); a tag or a voicemail lure (filelure); card details or a login through a cheap link (secret)
+function r21Signs(c) {
+ const {text, fired} = c, W = r21Lex(c.xon), X = R21X;
+ const raise = (id, w, sp) => { const f = fired.find(x => x.id === id);
+  if (f) { if (f.w < w) f.w = w; if (!f.spans.some(s => s[0] === sp[0] && s[1] === sp[1])) f.spans.push(sp); return; }
+  const o = RULES.find(r => r.id === id) || R12C_EN[id] || R13B_EN[id]; if (o) c.add(id, w, o.t, o.y, [sp]); };
+ const u = text.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[đĐ]/g, 'd').replace(/[łŁ]/g, 'l').replace(/ß/g, 'ss').toLowerCase();
+ const z = u + '\n' + text.toLowerCase(), has = k => W[k] && W[k].test(z);
+ const d0 = [0, Math.min(text.length, 40)], at = re => { const m = re.exec(text); return m && [m.index, m.index + m[0].length]; };
+ const tld = fired.some(f => f.id === 'tld'), money = X.money.test(text);
+ // 1. store credit or game money to pay a fine, a fee or an unlock, or sent as codes, and not a present
+ { const p = at(X.vou); if (p && has('ctx') && !has('ok')) raise('gift', 3, p); }
+ // 2. a cheque for too much, or money sent by mistake, to send back
+ if (money && has('back') && ((has('chk') && (has('mist') || X.app.test(text) || /\b(?:more than|too much|extra|overpa\w*|mas de lo|de mas)\b/.test(u))) || (has('mist') && has('here')))) raise('overpay', 3, at(W.back) || d0);
+ // 3. a loan approved and released only after a fee paid first (or by a payment app)
+ if (money && has('loan') && has('ok2') && has('fee') && ((has('rel') && has('first')) || X.app.test(text))) raise('fee', 3, at(W.fee) || d0);
+ // 4. a fan card asked for by someone writing from a private account, or for money
+ { const p = W.fan && (at(W.fan) || (W.fan.test(z) && d0)); if (p && (has('priv') || (money && has('buy')))) raise('romance', 3, p); }
+ // 5. a code sent to your phone, asked back
+ if (X.code.test(text) && X.codeTo.test(text) && X.codeBack.test(text) && !X.codeNo.test(text) && !X.codeWhere.test(text)) raise('codeask', 3, at(X.codeBack));
+ // 6. an account or billing notice whose details and number are only in a picture
+ { const p = at(X.img); if (p && X.imgCall.test(text) && X.imgAcct.test(text) && !c.L.length && !/\d{3}[\s.-]?\d{4}/.test(text)) raise('callback', 3, p); }
+ // 7. a chain letter that promises money
+ { const p = at(X.chain); if (p && X.chainPay.test(text)) raise('prize', 3, p); }
+ // 8. a tag or video "of you" behind a cheap link; a voicemail to hear by scanning a QR code
+ { const p = at(X.tag); if (p && tld) raise('filelure', 3, p); }
+ { const p = at(X.vm); if (p && X.vmHear.test(text) && !c.L.length) raise('filelure', 3, p); }
+ // 9. card details or a company login asked through a cheap web address
+ { const p = at(X.cred); if (p && tld) raise('secret', 3, p); }
+ // 10. an Interac e-Transfer is how people in Canada pay each other every day, and the English reading never counts it as
+ // a payment-app sign: no reading does now, when it is the only sign and the only app named, the message splits a shared
+ // cost (each one's share), and there is no link and nothing to accept, deposit or claim (now that a message is read in its
+ // own language whatever the page's)
+ { const p = fired.find(f => f.id === 'p2p'); if (p && p.w > 0 && p.w <= 2 && !fired.some(g => g !== p && g.w > 0) && !c.L.length && /\b(?:interac|e-?transfer)\b/.test(u)
+   && !/\b(?:zelle|cash ?app|venmo|paypal|gcash|pix|bizum|apple cash|chime|wise|revolut|western union|moneygram|bitcoin|crypto\w*|gift|carte\w* cadeau\w*)\b/.test(u)
+   && !/\b(?:accept\w*|deposit\w*|deposer|deposez|claim\w*|click\w*|reclam\w*|recev\w*|recoi\w*|cliqu\w*|appuy\w*|touch\w*)\b/.test(u)
+   && /\b(?:each|apiece|per person|your (?:share|part|half|portion)|split\w*|chacun\w*|par personne|(?:ta|votre) (?:part|moitie)|partag\w*|divis\w*|cada (?:uno|una|quien)|(?:tu|su) parte)\b/.test(u)) p.w = 0; }
+}
+// ---- end r21 ----
 const TR = {es:ES, vi:VI, zh:ZH, tl:TL, ko:KO, pt:PT, ru:RU, ar:AR, ht:HT, hi:HI, fr:FR, ...(R12D ? {de:DE, ja:JA} : {}), ...(R14ON ? {id:ID} : {}), ...(R15ON ? {it:IT} : {}), ...(R16ON ? {pl:PL} : {})};
 for (const lg of Object.keys(TR)) TR[lg].story = STORY_T[lg];
 for (const lg of Object.keys(TR)) Object.assign(TR[lg], SHOP_TR[lg]); // r9a
@@ -7932,6 +8108,7 @@ function check(text,lang){
  if(R18ON)r18Signs({text,ft,L,fired,add,xon,lang}); // r18: everyday false alarms made lighter, red-team batch 7 by type
  if(R19ON)r19Signs({text,ft,L,fired,add,xon,lang}); // r19: picture-text messages and red-team batch 8 by type
  if(R20ON)r20Signs({text,ft,L,fired,add,xon,lang}); // r20: fees by phone or payment app, calm call-backs, red-team batch 9 by type
+ if(R21ON)r21Signs({text,ft,L,fired,add,xon,lang}); // r21: payment words written another way, red-team batch 10 by type
  const sig=fired.filter(f=>f.w>0||f.note).sort((a,b)=>b.w-a.w);
  const score=sig.reduce((a,f)=>a+f.w,0);
  const max=sig.length?sig[0].w:0;
