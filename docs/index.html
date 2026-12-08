@@ -21,7 +21,7 @@
 <style>html.sclwait body{visibility:hidden}html.sclwait .langpick,html.sclwait #langstat{visibility:visible}.langstat{margin:6px 0 0}.langstat:empty{margin:0}</style>
 <script>
 (function(){
-var V='34c8d950a5',L=window.SCLL={v:V,tag:'"'+V+'"',fn:{},eng:{},pat:{},st:{},el:{},cbs:[],
+var V='40b6a55780',L=window.SCLL={v:V,tag:'"'+V+'"',fn:{},eng:{},pat:{},st:{},el:{},cbs:[],
 url:function(c){return 'lang/'+c+'.js?v='+V},
 load:function(c){
 if(L.st[c]==='wait')return;
@@ -2058,7 +2058,8 @@ try{const pb=document.getElementById('printcard');if(pb)pb.onclick=()=>{try{wind
 
 <script>
 (function(){
-try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js')}catch(e){}
+try{if('serviceWorker' in navigator&&location.protocol==='https:'){var swc=navigator.serviceWorker,hadSW=!!swc.controller,swDone=false;swc.register('sw.js');
+swc.addEventListener('controllerchange',function(){var ta=document.getElementById('msg');if(!hadSW||swDone||(ta&&ta.value.trim()))return;swDone=true;location.reload()})}}catch(e){}
 try{
 var q=new URLSearchParams(location.search);
 var parts=['title','text','url'].map(function(k){return q.get(k)||''}).filter(Boolean);
