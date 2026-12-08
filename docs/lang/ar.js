@@ -1,5 +1,5 @@
 // Is this a scam? phone app: the page text in ar. Made by apps/build-apps.js from page.html; do not edit.
-SCLANG("ar","56e23b7bc2",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,V26,XL,ES_HTML,ARI){
+SCLANG("ar","1618232c85",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,V26,XL,ES_HTML,ARI){
 XL.ar={
 EX:[
  ["رسالة رسوم الطريق","EZDriveMA: لديك رسوم طريق غير مدفوعة بقيمة $6.99 على سيارتك. لتجنب غرامة تأخير قدرها $50، ادفع خلال 12 ساعة: https://ezdrivema-tolls.top/pay"],

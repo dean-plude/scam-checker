@@ -2891,6 +2891,8 @@ const R21 = true; // r21: the message's own language, payment words written anot
 const R21ON = R20ON && R21; // r21 builds on r20: with R20 off (or R19, R18, R17, R16, R15, R14, R13B, R13) r21 is off too
 const R22 = true; // r22: store-card numbers asked for, free items with only the shipping to pay, Dutch and Ukrainian, fewer false alarms about scams; see the r22 block
 const R22ON = R21ON && R22; // r22 builds on r21: with R21 off (or R20, R19, R18, R17, R16, R15, R14, R13B, R13) r22 is off too
+const R23 = true; // r23: languages typed in Latin letters, Swahili, Bengali, Urdu, Farsi, Romanian, payment-app fees, call-to-cancel notices; see the r23 block
+const R23ON = R22ON && R23; // r23 builds on r22: with R22 off (or R21, R20, R19, R18, R17, R16, R15, R14, R13B, R13) r23 is off too
 // r12e: fixes for the red team's second batch. Everything r12e adds to the engine is behind the line above (set to false,
 // the engine is exactly engine.pre-r12e.js: same-r12e.js shows it). With it on: four new signs, with their texts in all 14
 // languages (gamescam: free Robux, V-Bucks, Nitro or skins, "I reported your account by mistake", trades that need your
@@ -3160,11 +3162,12 @@ function r12cClean(text){
  if (R21ON) r21Pre(() => s, edit, idx, k, spans); // r21: links written backwards or spoken, payment words spelled by sound
  if (R20ON) r20Pre(() => s, edit, idx, k, spans); // r20: other scripts' digits, look-alike letters, links with spaces
  if (R19ON) r19Pre(() => s, edit, idx, k, spans); // r19: picture-text letters, status bars, broken lines, spread phone numbers, styled letters
+ if (R23ON) r23Clean(() => s, edit, idx, k, spans); // r23: a slash, bar or backslash between every letter (after the older passes, which keep their own weights)
  if (R20ON) r20Fix(() => s, edit); // r20: words with dropped letters
  if (R18ON) r18Clean(() => s, edit); // r18: phone numbers in words or letters, text broken into short lines, words run together
  if (map == null) return null;
  const kinds = ['inv', 'fw', 'dots', 'leet'].filter(x => k[x] > 0).length;
- const disguise = k.inv >= 3 || k.fw >= 2 || k.dots >= 2 || k.leet >= 2 || kinds >= 2 || (R15ON && k.r15 > 0) || (R16ON && k.r16 > 0) || (R17ON && k.r17 > 0) || (R19ON && k.r19 > 0) || (R20ON && k.r20 > 0) || (R21ON && k.r21 > 0); // r15: k.r15; r16: k.r16; r17: k.r17; r19: k.r19; r20: k.r20; r21: k.r21
+ const disguise = k.inv >= 3 || k.fw >= 2 || k.dots >= 2 || k.leet >= 2 || kinds >= 2 || (R15ON && k.r15 > 0) || (R16ON && k.r16 > 0) || (R17ON && k.r17 > 0) || (R19ON && k.r19 > 0) || (R20ON && k.r20 > 0) || (R21ON && k.r21 > 0) || (R23ON && k.r23 > 0); // r15: k.r15; r16: k.r16; r17: k.r17; r19: k.r19; r20: k.r20; r21: k.r21
  return {s, map, disguise, spans: disguise ? spans : [], k};
 }
 // pasted email HTML, and a pasted email whose body is coded although its header has no From line
@@ -7981,6 +7984,88 @@ function r22Signs(c) {
  if (!/\d{3}\D{0,2}\d{3}\D?\d{3,4}/.test(text) && X.scam.test(v) && X.warn.test(u)) for (const g of fired) if (g.w > 1) g.w = 1;
 }
 // ---- end r22 ----
+// ---- r23: red-team batch 12 by type (behind R23) ----
+// r23: no new sign and no new page text. Everything here runs only with R23 on ("const R23ON = R22ON && R23;"); with it
+// off r23Signs and r23Clean are not called. What it adds:
+//  - languages typed in Latin letters instead of their own script (Hindi, Arabic with digits for some letters, Chinese
+//    and Japanese written by sound): a code to be read back or sent, a "safe account" to move money to, a relative in
+//    trouble who needs cash, a prize with a fee;
+//  - Swahili, Bengali, Urdu, Farsi and Romanian, which the page does not have (no page language is added): money "sent by
+//    mistake" to send back, a prize or benefit with a fee, a code to be sent, a bank card or account blocked or a parcel
+//    fee with a cheap web address;
+//  - a payment app that says an account must be upgraded or verified and a fee or more money paid first, with two amounts
+//    (the money held and the fee) (upgrade);
+//  - an antivirus plan, a subscription or membership, or a shop order said to be charged already, with no link and a phone
+//    number to call (or a key to press) to cancel it (callback);
+//  - a mailbox said to be full, with a cheap web address (threat); a card or payment said to be declined, to be updated
+//    through a cheap web address (verify), wherever it sits in the message, a signature block included;
+//  - words written with a slash, bar or backslash between every letter are read joined up (a second reading, as r12c does);
+//  - fewer false alarms: a raffle or drawing won and picked up in person, with no link, amount, phone number or other sign
+//    (prize counts 0).
+// The rules are kept short because the phone app has a size limit; none is keyed by a page language, so they stay in the
+// phone app's index.html. The non-English words are machine-written and NOT reviewed by native speakers.
+// R23X.k: the kinds, each [sign, what else it needs (0 nothing, 1 a link, 2 a link or an amount, 3 an amount, no link and a
+// phone number or a key to press, 4 a cheap web address, 5 two amounts), a pattern that rules it out (or 0), then the
+// patterns that must all be found]; the text is read in lower case, without accents.
+const R23X = {
+ k: [
+  // a code to be told, sent or read back: Hindi and Arabic in Latin letters (Arabic with digits for some letters), Chinese
+  // and Japanese by sound, Bengali, Urdu and Farsi (ruled out by a "don't" or "never" in those languages)
+  ['codeask', 0, /\bmat\b|nahi|kabhi|\bma(?:t?| )[ei]?b3at|\b(?:bu ?yao|bie)\b.{0,9}(?:gaosu|fa)|কখনো|না |نہیں|مت |ن[کد]نید/,
+   /\b(?:otp|code|kod|pin|ramz|mima)\b|yan ?zheng ?ma|ninsh?ou ?koodo|pasuwaado|anshou ?bangou|পিন|ওটিপি|কোড|کوڈ|کد|رمز/,
+   /galt?i se|\b(?:bata|bhej) d[eo]\b|forward kar|b3at|gaosu|fa ?gei|tigong|oshiete|okutte|জানান|পাঠান|বলুন|بتائیں|بھیجیں|بفرستید|ارسال کنید/],
+  // a prize with a fee to send: Arabic in Latin letters; Swahili, Bengali, Urdu and Farsi (a prize, benefit or lottery)
+  ['fee', 0, 0, /mabrou?k|ksebt|rbe7t|jayz|ja2iz/, /b3at|7aw+el|dfa3/, /rasm|rsoom|flo+s|dollar|\$/],
+  ['fee', 0, 0, /umeshinda|zawadi|জিতেছেন|লটারি|পুরস্কার|مبارک|انعام|امداد|برنده|جایزه/, /\blipa\b|\bada\b|ফি(?![ঀ-৾])|পাঠান|فیس|بھیجیں|جمع کروا|واریز|هزینه/],
+  // Chinese by sound: a "safe account" to move money to; Japanese by sound: "it's me" and money needed or to send
+  ['safeacct', 0, 0, /anquan zhang ?hu/, /zhuan|hui ?kuan/],
+  ['family', 0, 0, /\bore (?:ore|da|dayo|desu)\b/, /man ?en|okane ga|furikom|kashite/],
+  // Swahili: money sent by mistake, to send back
+  ['overpay', 0, 0, /kimakosa|kwa makosa/, /rudish/],
+  // Romanian: a parcel fee or a bank card or account blocked (with a cheap web address), a prize with only a fee or
+  // transport to pay
+  ['delivery', 4, 0, /\bcolet/, /\btaxa\b|\bplatiti\b|\bplata\b/],
+  ['verify', 4, 0, /\bcontul|\bcardul/, /blocat|suspendat|confirmati|verificati/],
+  ['prize', 2, 0, /felicitari|castigat/, /\bplatiti\b|\btaxa\b|transport/],
+  // a payment app: an account to upgrade or verify, and a fee or more money to pay or send first
+  ['upgrade', 5, 0, /zelle|venmo|cash ?app|paypal|gcash|\bpix\b|\bdana\b|paytm|पेटीएम|alipay|支付宝|lydia|satispay|paypay|m-?pesa|bkash|кошел/,
+   /business|merchant|upgrad|verifica|verifie|verify (?:your|the)|activat|negocio|ret(?:en)?id|geschaft|tertahan|aggiorn|認証|升级|商家|верифиц|mizajou|वेरिफाई/,
+   /\bfee|charge|\bsend|\bpay\b|envi[ae]r?\b|taxa|frais|envoy|biaya|kirim|invia|комисс|оплат|手数料|送金|费|शुल्क|\bvoye|magpadala/],
+  // an antivirus plan, a subscription or membership, or a shop order said to be charged already (not one still to come), with
+  // no link, and a number to call (or a key to press) to cancel it, in that sentence or the next
+  ['callback', 3, 0, /[vw]ir[iu]s|вирус|ウイルス|백신|norton|mcafee|geek|subscri|suscrip|ab+on|subskryp|membership|فيروس|\border|pedido|commande|bestellung|ordine|заказ|注文|주문/,
+   /charged|debited|renewed|placed|processed|billed|renovo|renovad|cobrad|debitee?s?\b|prelevee?s?\b|renouvelee?s?\b|abgebucht|bestatigt|verlangert|addebitat|rinnovat|odnowion|продлен(?!и)|списан(?!и)|請求され|결제(?:되|.{0,12}완료)|đa đuoc gia han|تم تجديد/,
+   /cancel|refund|not you|wasn'?t you|did ?n'?t|did not|dispute|anul|reembols|annul|resili|rembours|stornier|kundig|nicht von|rimbors|キャンセル|취소|huy|отмен|إلغاء|الغاء/],
+  // a mailbox said to be full, with a cheap web address
+  ['threat', 4, 0, /mailbox|inbox|e-?mail (?:storage|account)|buzon|boite|postfach|casella|skrzynk/, /full|9\d ?%|quota|storage|lleno|espacio|pleine|voll|piena|pełn/],
+  // a card or payment declined, to be updated through a cheap web address
+  ['verify', 4, 0, /card|payment|billing|tarjeta|pago|carte|paiement|karte|zahlung|carta|pagamento|karta/, /declin|fail|expir|unsuccess|reject|rechaz|refus|echou|abgelehnt|rifiut|odrzuc/,
+   /update|re-?enter|confirm|verify|actualiz|mettez|aktualisier|aggiorn|zaktualiz/]],
+ money: /[$€£₱₹¥₫₽₩]\s?\d|\d\s?(?:[$€£₱₹¥₫₽₩円元원]|zł|lei|ksh|rs|usd|eur|dollar|pesos|reais|руб|रुपये|টাকা|روپے|ريال|đ|vnd|rp|php)|\b(?:rp|r\$|ksh|rs\.?|inr|tk)\s?\d/,
+ key: /\bpress (?:1|one)\b|\bpulse (?:el )?1\b|appuyez sur (?:la touche )?1\b/,
+ raf: /raffle|drawing|rifa|sorteo|tombola|lotteria|sorteio|tirage|verlosung|losowanie|undian|bunot/,
+ pick: /pick\w* (?:\w+ )?up|collect|come (?:get|by)|recog|retir|ritir|recuper|abhol|odbier|ambil|kunin/,
+ ask: /send|fee|bank|card|account|detail|code|click|link|claim|ship|deliver|tax|wire|envi|pa[gy]|tarjeta|cuenta|envoy/
+};
+// the signs (no new sign): the kinds above raised to 3, then the raffle made lighter
+function r23Signs(c) {
+ const {text, fired, L} = c, X = R23X, u = text.normalize('NFD').replace(/[̀-ͯ]/g, '').normalize('NFC').toLowerCase(), money = X.money.test(u),
+  t9 = s => (s.match(/\d[\d ().-]{7,}\d/g) || []).some(p => p.replace(/\D/g, '').length >= 9), tel = t9(u), tld = fired.some(f => f.id === 'tld'),
+  need = [1, L.length || tld, L.length || tld || money, money && !L.length && (tel || X.key.test(u)), tld, (u.match(new RegExp(X.money.source, 'g')) || []).length > 1];
+ if (L.length || !R22X.scam.test(u) || !R22X.warn.test(u)) for (const [id, k, no, ...rs] of X.k) if (need[k] && !(no && no.test(u)) && rs.every(r => r.test(u))
+  && (k !== 3 || u.split(/[.!?]\s|\n/).some((s, i, a) => rs[rs.length - 1].test(s) && (s += ' ' + a[i + 1], t9(s) || X.key.test(s))))) {
+  const m = rs[0].exec(u), sp = [m.index, m.index + m[0].length], f = fired.find(x => x.id === id);
+  if (f) { if (f.w < 3) f.w = 3; f.spans.push(sp); } else { const o = RULES.find(r => r.id === id) || R12C_EN[id] || R13B_EN[id]; c.add(id, 3, o.t, o.y, [sp]); } }
+ const p = fired.find(f => f.id === 'prize' && f.w > 0);
+ if (p && !L.length && !money && !tel && !fired.some(g => g !== p && g.w >= 2) && X.raf.test(u) && X.pick.test(u) && !X.ask.test(u)) p.w = 0;
+}
+// the second reading: words with a slash, bar or backslash between every letter (two such words or more) are read joined
+function r23Clean(get, edit, idx, k, spans) {
+ const s = get(), re = /(?<![\w\/|\\])[A-Za-z]([\/|\\])[A-Za-z](?:\1[A-Za-z])+(?![\w\/|\\])/g, l = []; let m;
+ while ((m = re.exec(s))) { const rep = m[0].replace(/[\/|\\]/g, ''); l.push([m.index, m.index + m[0].length, rep, Array.from(rep, (x, j) => m.index + 2 * j)]); }
+ if (l.length > 1) { k.r23 = l.length; for (const [a, b] of l) spans.push([idx(a), idx(b - 1) + 1]); edit(l); }
+}
+// ---- end r23 ----
 const TR = {es:ES, vi:VI, zh:ZH, tl:TL, ko:KO, pt:PT, ru:RU, ar:AR, ht:HT, hi:HI, fr:FR, ...(R12D ? {de:DE, ja:JA} : {}), ...(R14ON ? {id:ID} : {}), ...(R15ON ? {it:IT} : {}), ...(R16ON ? {pl:PL} : {})};
 for (const lg of Object.keys(TR)) TR[lg].story = STORY_T[lg];
 for (const lg of Object.keys(TR)) Object.assign(TR[lg], SHOP_TR[lg]); // r9a
@@ -8142,6 +8227,7 @@ function check(text,lang){
  if(R20ON)r20Signs({text,ft,L,fired,add,xon,lang}); // r20: fees by phone or payment app, calm call-backs, red-team batch 9 by type
  if(R21ON)r21Signs({text,ft,L,fired,add,xon,lang}); // r21: payment words written another way, red-team batch 10 by type
  if(R22ON)r22Signs({text,L,fired,add}); // r22: store-card numbers, free items with only the shipping, Dutch and Ukrainian, red-team batch 11 by type
+ if(R23ON)r23Signs({text,L,fired,add}); // r23: languages in Latin letters, five more languages, payment-app fees, call-to-cancel notices, red-team batch 12 by type
  const sig=fired.filter(f=>f.w>0||f.note).sort((a,b)=>b.w-a.w);
  const score=sig.reduce((a,f)=>a+f.w,0);
  const max=sig.length?sig[0].w:0;
