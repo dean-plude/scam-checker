@@ -1,5 +1,5 @@
 // Is this a scam? phone app: the page text in id. Made by apps/build-apps.js from page.html; do not edit.
-SCLANG("id","40b6a55780",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,V26,XL,ES_HTML,ARI){
+SCLANG("id","e0395fc715",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,V26,XL,ES_HTML,ARI){
 XL.id={
 EX:[
  ["SMS tol","EZDriveMA: Ada tagihan tol sebesar $6,99 yang belum dibayar untuk kendaraan Anda. Bayar dalam 12 jam untuk menghindari denda keterlambatan $50: https://ezdrivema-tolls.top/pay"],
