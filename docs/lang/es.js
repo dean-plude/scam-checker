@@ -1,5 +1,5 @@
 // Is this a scam? phone app: the page text in es. Made by apps/build-apps.js from page.html; do not edit.
-SCLANG("es","761add353d",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,V26,XL,ES_HTML,ARI){
+SCLANG("es","bba9b190a0",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,V26,XL,ES_HTML,ARI){
 EX.es=[
  ['Mensaje de peaje',"Aviso de peaje: Su vehículo tiene un saldo de peaje pendiente de $6.99. Para evitar un recargo de $50, pague en las próximas 12 horas: https://peaje-txtag.top/pagar"],
  ['Mensaje de paquete',"USPS: Su paquete está retenido por una dirección incompleta. Actualice su dirección en las próximas 24 horas o será devuelto: https://usps-entrega.info/rastreo"],

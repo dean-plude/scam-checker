@@ -2895,6 +2895,8 @@ const R23 = true; // r23: languages typed in Latin letters, Swahili, Bengali, Ur
 const R23ON = R22ON && R23; // r23 builds on r22: with R22 off (or R21, R20, R19, R18, R17, R16, R15, R14, R13B, R13) r23 is off too
 const R24 = true; // r24: Hebrew, Greek, Czech, Hungarian, Malay, Tamil, Punjabi, Somali, Korean and Russian in Latin letters, technician notices, fewer false alarms; see the r24 block
 const R24ON = R23ON && R24; // r24 builds on r23: with R23 off (or R22, R21, R20, R19, R18, R17, R16, R15, R14, R13B, R13) r24 is off too
+const R25 = true; // r25: a fallback for languages with no word lists, screen sharing with a "bank", passwords at cheap addresses, stock tips, fewer false alarms; see the r25 block
+const R25ON = R24ON && R25; // r25 builds on r24: with R24 off (or R23, R22, R21, R20, R19, R18, R17, R16, R15, R14, R13B, R13) r25 is off too
 // r12e: fixes for the red team's second batch. Everything r12e adds to the engine is behind the line above (set to false,
 // the engine is exactly engine.pre-r12e.js: same-r12e.js shows it). With it on: four new signs, with their texts in all 14
 // languages (gamescam: free Robux, V-Bucks, Nitro or skins, "I reported your account by mistake", trades that need your
@@ -8055,7 +8057,7 @@ function r23Signs(c) {
  const {text, fired, L} = c, X = R23X, u = text.normalize('NFD').replace(/[̀-ͯ]/g, '').normalize('NFC').toLowerCase(), money = X.money.test(u),
   t9 = s => (s.match(/\d[\d ().-]{7,}\d/g) || []).some(p => p.replace(/\D/g, '').length >= 9), tel = t9(u), tld = fired.some(f => f.id === 'tld'),
   need = [1, L.length || tld, L.length || tld || money, money && !L.length && (tel || X.key.test(u)), tld, (u.match(new RegExp(X.money.source, 'g')) || []).length > 1, !L.length && (tel || X.key.test(u))]; // r24: need 6
- if (L.length || !R22X.scam.test(u) || !R22X.warn.test(u)) for (const [id, k, no, ...rs] of R24ON ? X.k.concat(R24X.k) : X.k) if (need[k] && !(no && no.test(u)) && rs.every(r => r.test(u))
+ if (L.length || !R22X.scam.test(u) || !R22X.warn.test(u)) for (const [id, k, no, ...rs] of R24ON ? X.k.concat(R24X.k, R25ON ? R25X.k : []) : X.k) if (need[k] && !(no && no.test(u)) && rs.every(r => r.test(u))
   && (k !== 3 || u.split(/[.!?]\s|\n/).some((s, i, a) => rs[rs.length - 1].test(s) && (s += ' ' + a[i + 1], t9(s) || X.key.test(s))))) {
   const m = rs[0].exec(u), sp = [m.index, m.index + m[0].length], f = fired.find(x => x.id === id);
   if (f) { if (f.w < 3) f.w = 3; f.spans.push(sp); } else { const o = RULES.find(r => r.id === id) || R12C_EN[id] || R13B_EN[id]; c.add(id, 3, o.t, o.y, [sp]); } }
@@ -8151,6 +8153,79 @@ function r24Clean(get, edit, idx, k, spans) {
  if (l.length > 2) { k.r23 = (k.r23 || 0) + l.length; for (const [a, b] of l) spans.push([idx(a), idx(b - 1) + 1]); edit(l); }
 }
 // ---- end r24 ----
+// ---- r25: red-team batch 14 by type (behind R25) ----
+// r25: no new sign and no new page text. Everything here runs only with R25 on ("const R25ON = R24ON && R25;"); with it
+// off r25Signs is not called and r23Signs reads only the older kinds. What it adds:
+//  - a fallback for a message with almost no English or Spanish words, in any language or script: signs that need no
+//    translation, read together (an amount with a currency sign, code or name, in any digits; a web address; a payment app;
+//    a code; a parent named first; a word for a phone or a number): a cheap web address with a hyphenated name or an
+//    amount (tld counts 3); a big amount and then a much smaller one, with a fee word, a payment app or a one- or two-word
+//    cheer to open with (fee); a parent named first, an amount, a phone or number word, and a payment app, an account
+//    number, a question or both words (family); a one-time code to send, in an Indian language, with no code given and no
+//    "never" (codeask);
+//  - kinds (R25X.k, read by r23Signs): a "bank", "fraud team" or police that asks for a shared screen on a call or with an
+//    app open (remote); a password asked for with a cheap web address (secret); a stock tip to buy before the news or
+//    because it will "explode" (invest); a code to send, and a "safe account", in Bulgarian, Serbian or Croatian;
+//  - fewer false alarms: a remote-desktop tool named for work (a printer, driver, update, workstation) or in a session
+//    receipt, with no link, amount, phone number or other sign and no bank, agency, refund, code, password, payment or
+//    hurry (remote counts 0); a tax refund that will be deposited, with no link, phone number or other sign and no ask to
+//    verify, claim, call, click or pay (taxref counts 0).
+// The non-English words are machine-written and NOT reviewed by native speakers.
+const R25X = {
+ k: [
+  ['remote', 0, 0, /screen|pantalla|ecran|bildschirm|ekran|экран|man hinh|屏幕|화면|画面|tela|schermo|layar|स्क्रीन|شاش/,
+   /shar|compart|partag|teil|udostep|демонстр|chia se|共享|공유|共有|condivid|bagikan|शेयर|شارك|pataje/,
+   /bank|banco|banque|fraud|betrug|oszust|мошен|банк|ngan hang|gian lan|银行|은행|銀行|不正|bangko|بنك|احتيال|बैंक|polic|sheriff|\birs\b/,
+   /call|line|llamad|appel|anruf|rozmow|звон|cuoc goi|通话|통화|通話|tawag|مكالم|कॉल|app|aplik|aplica|прилож|ung dung|应用|앱|アプリ|ऐप|تطبيق/],
+  ['secret', 4, /never|nunca|jamais|niemals|nigdy|никогда/, /password|senha|mot de passe|contrase|passwort|has[lł]o|пароль|mat khau|密码|비밀번호|パスワード|sandi/],
+  ['invest', 0, 0, /\$[a-z]{2,5}\b|stock|shares|penny|accion|ac(?:ao|oes)|titolo|aktie|akcj|акци|株|주식|股票|saham|co phieu/,
+   /insider|before (?:the )?(?:news|announc|press)|antes (?:de que salga|da noticia)|prima che esca|avant l'annonce|explod|skyrocket|to the moon|will \d+ ?x\b/,
+   /\bbuy|load up|get in|compr|achet|kauf|kup|покуп|mua|买|매수|買|beli/],
+  // Bulgarian, Serbian and Croatian: a code to send; a "safe account"
+  ['codeask', 0, /никога|никому|nikad|nikome|не (?:спод|съобщ|казв)|ne (?:dijel|salj|daj)/, /код|\bkod/, /изпрат|прати|пошаљ|posalj|daj(?:te)? nam/],
+  ['safeacct', 0, 0, /(?:sigur|bezbed|zastic)\w* (?:\w+ )?racun|(?:сигурн|безбедн)\S* (?:сметк|рачун)/]],
+ // the fallback: English and Spanish words; amounts (currency before or after a number, in any digits); cheap endings
+ ew: /\b(?:the|and|you|your|this|with|that|have|are|our|will|please|from|los|las|que|por|para|usted|una|con|del)\b/g,
+ mo: /(?:[$€£₹₦₱¥₩₫₽₺₴₸₪฿៛₭₵] ?|\b(?:rs|rp|ksh|kes|tsh|tzs|ugx|tl|usd|eur|inr)\.? ?|रु\.? ?|රු\. ?|(?<![a-z]{2})[rn](?=\d{3}|\d{1,3},\d))(\p{Nd}(?:[\p{Nd}., ]*\p{Nd})?)|(\p{Nd}(?:[\p{Nd}., ]*\p{Nd})?) ?(?:[$€£₹₦₱¥₩₫₽₺₴₸₪฿៛₭₵]|(?:kr|kn|zł|ft|kc|lei|lv|leva|лева|лв|din|dinar\w*|lek\w*|tl|usd|eur|gbp|inr|ngn|zar|kes|nok|sek|dkk|isk|rsd|bgn|etb|birr|khr|npr|gel|lari|naira|rand|euro|dollar\w*|rupe\w*)(?![\p{L}\p{N}])|ብር|ກີບ|ကျပ်|ლარ|ដុល្លារ|रुप|लाख|ಲಕ್ಷ|లక్ష|ലക്ഷ|લાખ)/gu,
+ lk: /लाख|ಲಕ್ಷ|లక్ష|ലക്ഷ|લાખ/,
+ cheap: /^(?:top|xin|xyz|icu|sbs|cfd|cyou|buzz|bond|rest|quest|monster|lol|mom|bar|pw|tk|ml|ga|cf|gq|win|vip|click|cc)$/,
+ fw: /fee|processing|charge|ఫీజు|ફી|फी|फीस|शुल्क|ಶುಲ್ಕ|ഫീസ്|ಫೀ/,
+ ch: /^\W*\S+(?: \S+)?!/,
+ pay: /swish|vipps|mobilepay|telebirr|esewa|khalti|m-?pesa|paytm|phonepe|google ?pay|gpay|\bupi\b|bkash|nagad|kbzpay|opay|palmpay|gcash|venmo|zelle|cash ?app|paypal|revolut|western union|moneygram|ecocash/,
+ fam: /^\W*(?:\S+ )?\W*(?:mama|mamma|mami|mamo|mom|mum|maman|mae|anne|aiti|mor|mutti|papa|pappa|tata|tati|tato|baba|hooyo|aabe|amma|mummy|dad|daddy|እማ|አባ|мамо|мама|тато|татко|папа)(?![a-z])/,
+ ph: /telef|mobil|phone|puhelin|ekwent|foonu|ስል[ክኬ]|телеф|handy|simu/,
+ nw: /num[ae]r|nummer|broj|cislo|nomor|namba|lambar|ቁጥር|номер|number/,
+ ac: /\d{9,}|\biban\b|\b[a-z]{2}\d{2}(?: ?\d{4}){3}/,
+ otp: /\b(?:otp|cvv|kyc)\b/,
+ snd: /મોકલ|పంప|ಕಳುಹಿಸ|पठाउ|पाठव|അയയ്ക്ക/,
+ neg: /નહીં|ક્યારેય|వద్దు|ఎప్పుడూ|ಬೇಡ|ಎಂದಿಗೂ|नगर्नु|कहिल्यै|नका|कधी|ഒരിക്കലും|അരുത്/,
+ // fewer false alarms: a remote tool at work or in a session receipt; a tax refund to be deposited
+ work: /print|impresor|imprimant|drucker|stampant|drukar|принтер|may in|프린터|プリンタ|打印|scanner|driver|treiber|controlador|update|actualiz|workstation|session|sesion|sitzung|сеанс|connection/,
+ tool: /anydesk|teamviewer|팀뷰어|ultraviewer|rustdesk|splashtop|logmein|screenconnect|remote|远程|원격|リモート|удален/,
+ ask: /\.apk|tax|pajak|denda|fine\b|impuest|steuer|impot|налог|bank|banco|refund|reembols|\birs\b|polic|gov|agenc|virus|hack|infect|microsoft|apple|amazon|paypal|geek|norton|mcafee|fraud|code|codigo|password|contrase|\bid\b|\bpin\b|\bpay|\bpag|fee|urgent|immediat|\bnow\b|ahora|asap|account|cuenta|won\b|prize|winner/,
+ dep: /deposit|cai\w* na conta|creditad|accredit|gutgeschrieben|uberwiesen|wplyn|зачисл|到账|입금|振り込|papasok|يود[عي]|जमा/,
+ tq: /verif|confirm|claim|click|call|reply|identi|detail|update|submit|provide|enter|\btap\b|log ?in|sign in|fee|\bpay|reclam|haga clic|llam|respond|datos|clique|ligue|dados|appel|\bpag|envi|send/
+};
+// the signs (no new sign): the two false alarms made lighter, then the fallback
+function r25Signs(c) {
+ const {text, fired, L} = c, X = R25X, u = text.normalize('NFD').replace(/[̀-ͯ]/g, '').normalize('NFC').toLowerCase(),
+  o2 = id => fired.some(g => g.id !== id && g.w >= 2), tel = (u.match(/\d[\d ().-]{7,}\d/g) || []).some(p => p.replace(/\D/g, '').length >= 9),
+  am = [...u.matchAll(X.mo)], tld = fired.find(f => f.id === 'tld'),
+  up = (id, i) => { const f = fired.find(x => x.id === id), sp = [i, i + 1]; if (f) { if (f.w < 3) f.w = 3; } else { const o = RULES.find(r => r.id === id) || R12C_EN[id]; c.add(id, 3, o.t, o.y, [sp]); } };
+ const rm = fired.find(f => f.id === 'remote' && f.w > 0), tx = fired.find(f => f.id === 'taxref' && f.w > 0);
+ if (rm && !L.length && !am.length && !tel && !o2('remote') && X.tool.test(u) && X.work.test(u) && !X.ask.test(u)) rm.w = 0;
+ if (tx && !L.length && !tel && !o2('taxref') && X.dep.test(u) && !X.tq.test(u)) tx.w = 0;
+ if ((u.match(X.ew) || []).length > 1) return;
+ // amounts as numbers: any digits read as 0 to 9, a last group of one or two digits read as cents, "lakh" as 100000
+ const n = m => { let s = (m[1] || m[2]).replace(/\p{Nd}/gu, d => { const k = d.codePointAt(0); return (k - (k > 2304 && k < 3584 ? 6 : 0)) % 16; }).replace(/[., ]\d{1,2}$/, '');
+  return +s.replace(/\D/g, '') * (X.lk.test(u.slice(m.index, m.index + m[0].length + 6)) ? 1e5 : 1); }, v = am.map(n), P = X.pay.test(u);
+ if (tld && !fired.some(f => f.w >= 3) && L.some(l => X.cheap.test(l.tld) && (am.length || l.h.includes('-')))) tld.w = 3;
+ if (v.length > 1 && v[0] >= 1000 && v.slice(1).some(b => b > 0 && v[0] >= 15 * b) && (X.fw.test(u) || P || X.ch.test(u))) up('fee', am[0].index);
+ const ph = X.ph.test(u), nw = X.nw.test(u);
+ if (am.length && X.fam.test(u) && (ph || nw) && (P || X.ac.test(u) || u.includes('?') || (ph && nw))) up('family', 0);
+ if (X.otp.test(u) && !/\p{Nd}{4,8}/u.test(text) && X.snd.test(u) && !X.neg.test(u)) up('codeask', u.search(X.otp));
+}
+// ---- end r25 ----
 const TR = {es:ES, vi:VI, zh:ZH, tl:TL, ko:KO, pt:PT, ru:RU, ar:AR, ht:HT, hi:HI, fr:FR, ...(R12D ? {de:DE, ja:JA} : {}), ...(R14ON ? {id:ID} : {}), ...(R15ON ? {it:IT} : {}), ...(R16ON ? {pl:PL} : {})};
 for (const lg of Object.keys(TR)) TR[lg].story = STORY_T[lg];
 for (const lg of Object.keys(TR)) Object.assign(TR[lg], SHOP_TR[lg]); // r9a
@@ -8314,6 +8389,7 @@ function check(text,lang){
  if(R22ON)r22Signs({text,L,fired,add}); // r22: store-card numbers, free items with only the shipping, Dutch and Ukrainian, red-team batch 11 by type
  if(R23ON)r23Signs({text,L,fired,add}); // r23: languages in Latin letters, five more languages, payment-app fees, call-to-cancel notices, red-team batch 12 by type
  if(R24ON)r24Signs({text,L,fired}); // r24: eight more languages, Korean and Russian in Latin letters, technician notices, honest renewals and borrowed phones, red-team batch 13 by type
+ if(R25ON)r25Signs({text,L,fired,add}); // r25: a fallback for languages with no word lists, screen sharing, passwords at cheap addresses, stock tips, red-team batch 14 by type
  const sig=fired.filter(f=>f.w>0||f.note).sort((a,b)=>b.w-a.w);
  const score=sig.reduce((a,f)=>a+f.w,0);
  const max=sig.length?sig[0].w:0;
