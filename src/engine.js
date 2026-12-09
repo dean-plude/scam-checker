@@ -2893,6 +2893,8 @@ const R22 = true; // r22: store-card numbers asked for, free items with only the
 const R22ON = R21ON && R22; // r22 builds on r21: with R21 off (or R20, R19, R18, R17, R16, R15, R14, R13B, R13) r22 is off too
 const R23 = true; // r23: languages typed in Latin letters, Swahili, Bengali, Urdu, Farsi, Romanian, payment-app fees, call-to-cancel notices; see the r23 block
 const R23ON = R22ON && R23; // r23 builds on r22: with R22 off (or R21, R20, R19, R18, R17, R16, R15, R14, R13B, R13) r23 is off too
+const R24 = true; // r24: Hebrew, Greek, Czech, Hungarian, Malay, Tamil, Punjabi, Somali, Korean and Russian in Latin letters, technician notices, fewer false alarms; see the r24 block
+const R24ON = R23ON && R24; // r24 builds on r23: with R23 off (or R22, R21, R20, R19, R18, R17, R16, R15, R14, R13B, R13) r24 is off too
 // r12e: fixes for the red team's second batch. Everything r12e adds to the engine is behind the line above (set to false,
 // the engine is exactly engine.pre-r12e.js: same-r12e.js shows it). With it on: four new signs, with their texts in all 14
 // languages (gamescam: free Robux, V-Bucks, Nitro or skins, "I reported your account by mistake", trades that need your
@@ -3163,6 +3165,7 @@ function r12cClean(text){
  if (R20ON) r20Pre(() => s, edit, idx, k, spans); // r20: other scripts' digits, look-alike letters, links with spaces
  if (R19ON) r19Pre(() => s, edit, idx, k, spans); // r19: picture-text letters, status bars, broken lines, spread phone numbers, styled letters
  if (R23ON) r23Clean(() => s, edit, idx, k, spans); // r23: a slash, bar or backslash between every letter (after the older passes, which keep their own weights)
+ if (R24ON) r24Clean(() => s, edit, idx, k, spans); // r24: a comma between every letter
  if (R20ON) r20Fix(() => s, edit); // r20: words with dropped letters
  if (R18ON) r18Clean(() => s, edit); // r18: phone numbers in words or letters, text broken into short lines, words run together
  if (map == null) return null;
@@ -8051,8 +8054,8 @@ const R23X = {
 function r23Signs(c) {
  const {text, fired, L} = c, X = R23X, u = text.normalize('NFD').replace(/[̀-ͯ]/g, '').normalize('NFC').toLowerCase(), money = X.money.test(u),
   t9 = s => (s.match(/\d[\d ().-]{7,}\d/g) || []).some(p => p.replace(/\D/g, '').length >= 9), tel = t9(u), tld = fired.some(f => f.id === 'tld'),
-  need = [1, L.length || tld, L.length || tld || money, money && !L.length && (tel || X.key.test(u)), tld, (u.match(new RegExp(X.money.source, 'g')) || []).length > 1];
- if (L.length || !R22X.scam.test(u) || !R22X.warn.test(u)) for (const [id, k, no, ...rs] of X.k) if (need[k] && !(no && no.test(u)) && rs.every(r => r.test(u))
+  need = [1, L.length || tld, L.length || tld || money, money && !L.length && (tel || X.key.test(u)), tld, (u.match(new RegExp(X.money.source, 'g')) || []).length > 1, !L.length && (tel || X.key.test(u))]; // r24: need 6
+ if (L.length || !R22X.scam.test(u) || !R22X.warn.test(u)) for (const [id, k, no, ...rs] of R24ON ? X.k.concat(R24X.k) : X.k) if (need[k] && !(no && no.test(u)) && rs.every(r => r.test(u))
   && (k !== 3 || u.split(/[.!?]\s|\n/).some((s, i, a) => rs[rs.length - 1].test(s) && (s += ' ' + a[i + 1], t9(s) || X.key.test(s))))) {
   const m = rs[0].exec(u), sp = [m.index, m.index + m[0].length], f = fired.find(x => x.id === id);
   if (f) { if (f.w < 3) f.w = 3; f.spans.push(sp); } else { const o = RULES.find(r => r.id === id) || R12C_EN[id] || R13B_EN[id]; c.add(id, 3, o.t, o.y, [sp]); } }
@@ -8066,6 +8069,88 @@ function r23Clean(get, edit, idx, k, spans) {
  if (l.length > 1) { k.r23 = l.length; for (const [a, b] of l) spans.push([idx(a), idx(b - 1) + 1]); edit(l); }
 }
 // ---- end r23 ----
+// ---- r24: red-team batch 13 by type (behind R24) ----
+// r24: no new sign and no new page text. Everything here runs only with R24 on ("const R24ON = R23ON && R24;"); with it
+// off r24Signs and r24Clean are not called and r23Signs reads only its own kinds. What it adds:
+//  - Hebrew, Greek, Czech, Hungarian, Malay, Tamil, Punjabi and Somali, which the page does not have (no page language is
+//    added): a code to be sent, a bank card or account blocked or a parcel fee with a cheap web address, a prize with a fee,
+//    a relative who needs money sent;
+//  - Korean and Russian typed in Latin letters (a relative who needs money, a code to read out, a "safe account"), and
+//    Spanish texting shorthand (a new number and money to send);
+//  - a notice in a software or antivirus company's name that a device is infected or a licence has run out, with no link
+//    and a phone number to call a technician (tech);
+//  - words written with a comma between every letter (three such words or more) are read joined up, as r23 does for
+//    slashes;
+//  - fewer false alarms: a subscription renewed, with a plain "to cancel, call" and a toll-free number, and no other sign,
+//    no link, no denial ("not you", "did not authorize"), no dispute and no pressure (callback and invoice count 0); and a
+//    "relative, it's me" text sent from someone else's phone (or a dead one) that only arranges a time or a pick-up, with
+//    no money, code, link, payment app or new number (family and newnum count 0).
+// The kinds use r23's reader (R23X.k's form; need 6: a phone number or a key to press, and no link). The non-English words
+// are machine-written and NOT reviewed by native speakers.
+const R24X = {
+ k: [
+  // Hebrew
+  ['codeask', 0, /(?:^|\s)(?:לא|אל|לעולם)\s/, /קוד/, /שלח|השב|תמסור|תגיד/],
+  ['delivery', 4, 0, /חבילה|משלוח/, /לשלם|תשלום|דמי/],
+  ['prize', 0, 0, /זכית/, /לשלם|תשלום|עמלה/],
+  ['family', 0, 0, /אמא|אבא|סבתא|סבא/, /כסף|₪/, /תעביר|העבר|שלח/],
+  // Greek (read without accents)
+  ['codeask', 0, /ποτε|μην? /, /κωδικ/, /στειλ|πειτε|πες|δωσ/],
+  ['delivery', 4, 0, /δεμα/, /πληρω/],
+  ['prize', 2, 0, /κερδισ|συγχαρητ/, /πληρω/],
+  ['verify', 4, 0, /λογαριασμ|καρτ/, /κλειδ|μπλοκ|ανασταλ|αναστολ/],
+  ['family', 0, 0, /μαμα|μπαμπα|γιαγια|παππου/, /ευρω|€|λεφτα|χρηματ/, /στειλ|χρειαζ/],
+  // Czech and Hungarian
+  ['codeask', 0, /nikomu|nesdel|nikdy|senkinek|soha/, /\bkod/, /\bposl|sdel|kuldje|adja meg/],
+  ['verify', 4, 0, /\bucet|\bkart|kartya|szamla|fiok/, /zablok|pozastav|overt|potvrd|letilt|zarol|felfuggeszt|aktival/],
+  ['delivery', 4, 0, /zasilk|balik|csomag/, /zaplat|poplat|doplat|fizes|\bdij/],
+  ['prize', 0, 0, /vyhral|gratul|nyert/, /poplat|zaplat|\bdij|fizes/],
+  ['family', 0, 0, /\b(?:mami|tati|babi|anya|apa|nagyi)\b/, /\bkc\b|penize|penez|\bft\b|\bpenz/, /posl|potrebuj|zaplat|utal|kuld/],
+  // Malay
+  ['codeask', 0, /jangan|tidak akan/, /\bkod\b|\btac\b|\botp\b/, /berikan|hantar|beritahu/],
+  ['prize', 0, 0, /tahniah|memenangi/, /bayar|yuran/],
+  ['delivery', 4, 0, /bungkusan/, /bayar|caj/],
+  ['family', 0, 0, /\b(?:mak|ayah|abah|nenek|atuk)\b/, /nombor baru|telefon/, /duit|\brm ?\d|transfer|pindah/],
+  // Tamil and Punjabi
+  ['codeask', 0, /வேண்டாம்|கூடாது|ਨਾ |ਕਦੇ/, /otp|ஓடிபி|ਕੋਡ/, /அனுப்ப|சொல்ல|ਭੇਜ|ਦੱਸ/],
+  ['prize', 0, 0, /பரிசு|வென்ற|ਲਾਟਰੀ|ਇਨਾਮ/, /கட்டண|செலுத்த|ਫੀਸ/],
+  ['delivery', 4, 0, /பார்சல்|ਪਾਰਸਲ/, /கட்டண|செலுத்த|ਫੀਸ|ਭੁਗਤਾਨ/],
+  ['family', 0, 0, /அம்மா|அப்பா|பாட்டி|தாத்தா|ਦਾਦੀ|ਦਾਦਾ|ਨਾਨੀ|ਨਾਨਾ|ਮੰਮੀ|ਪਾਪਾ/, /ரூபாய்|பணம்|ਰੁਪਏ|ਪੈਸੇ/, /அனுப்ப|வேண்டும்|ਚਾਹੀਦ|ਭੇਜ/],
+  // Somali
+  ['family', 0, 0, /\b(?:hooyo|aabe|abti|eedo|habo|ayeeyo)\b/, /lacag|\$ ?\d/, /soo dir|u dir|baahan/],
+  ['prize', 0, 0, /hambalyo|guuleysat|abaalmarin/, /khidmad|soo dir|bixi/],
+  // Korean and Russian in Latin letters
+  ['family', 0, 0, /\b(?:halmeoni|halabeoji|eomma|appa|imo|samchon|nuna|hyeong|eonni|oppa)\b/, /\d ?man ?won|\bdon\b|don-?i\b|hapuigeum|bosukgeum/, /piryo|bonae|songgeum|ibgeum|jullae/],
+  ['codeask', 0, /jeoldae|malgo|malji|nikomu|nikogda/, /injeung ?beonho|bimil ?beonho|\bkod\b/, /allyeo|alryeo|bonae|malhae|prodiktu|skazhi|nazovi|soobshchi|prishli/],
+  ['family', 0, 0, /\b(?:mama|papa|babushka|dedushka|babul)/, /den'?gi|deneg|tysyach|rubl/, /skin|perevedi|perekin|otprav|nuzhn/],
+  ['safeacct', 0, 0, /(?:bezopasn|rezervn)\w* schet/, /perevedi|perevest|perevodi/],
+  // Spanish texting shorthand: a new number and money to send
+  ['newnum', 0, 0, /\bcambie de? (?:numero|num|cel)|\bmi (?:nuevo (?:num|cel)|num nuevo)/, /\bme? (?:mand|deposit|prest|pas|transfier)/, /\d{3}|\$|zelle|cash ?app|venmo|nequi|yape/],
+  // a software or antivirus company: a device infected or a licence run out, and a technician to call
+  ['tech', 6, 0, /microsoft|windows|apple|icloud|\bmac\b|norton|mcafee|defender|antivir/, /li[cz]en[csz]\w* (?:\w+ )?(?:expir|vencid|venci|abgelaufen|scadut)|infect|virus|вирус|истек|hack|trojan|spyware|malware|заражен/, /technic|tecnic|techniker|техни|специалист|الفني/]],
+ rn: /renew|renouvel|renov|verlanger|rinnov|odnow|продл/,
+ pl: /\bto (?:cancel|turn off|stop)|\b(?:wish|want|like) to cancel|para cancelar|pour (?:annuler|resilier)|zum kundigen|per disdire/,
+ dn: /did ?n'?t|did not|not you|wasn'?t you|authori|dispute|fraud|immediate|urgent|\bnow\b|today|within 24|reconoce|autoriz|technic|remote|access/,
+ tf: /(?:^|[^\d$€£.,])(?:1[ .-]?)?\(?8(?:00|33|44|55|66|77|88)\)?[ .-]?\d{3}[ .-]?\d{4}(?!\d)|(?:^|[^\d$€£.,])0?800 ?\d/,
+ bw: /'s (?:phone|cell)|friend'?s? phone|batter|phone (?:is )?dead|mine died|(?:celular|telefono|telefone|cel|telephone|portable) d[eoi] |handy von|akku|telefon \w+ |с телефона|разряд|батаре|batri|scaric/,
+ pu: /\b(?:pick|get|grab) me|come get|\b(?:at|by) \d|\d ?(?:am|pm|h)\b|\d:\d\d|\ba las \d|\bas \d|\b(?:um|alle) \d|\ba \d|recog|busca|cherch|cheche|abhol|prendere|забери|буду|llego|chego|rentre|be (?:home|back)/,
+ ask: /money|cash|send|transfer|wire|gift|card|code|bank|account|fee|bail|lawyer|envi|mand|deposit|tarjeta|cuenta|codigo|карт|код|voye|padala|dinero|plata|dinheiro|argent|geld|soldi|pieniad|деньг|денег|перев|lajan|pera|pix|zelle|venmo|paypal|whatsapp|save|nuev|novo|nouveau|neue|nuovo|nowy|новый|\d{3}/
+};
+// the signs (no new sign; the kinds are read by r23Signs): the renewal and the borrowed phone made lighter
+function r24Signs(c) {
+ const {text, fired, L} = c, X = R24X, u = text.normalize('NFD').replace(/[̀-ͯ]/g, '').normalize('NFC').toLowerCase(),
+  o2 = ids => fired.some(g => !ids.includes(g.id) && g.w >= 2), cb = fired.filter(f => ['callback', 'invoice'].includes(f.id) && f.w > 1),
+  fm = fired.find(f => f.id === 'family' && f.w > 0);
+ if (cb.length && !L.length && X.rn.test(u) && X.pl.test(u) && X.tf.test(u) && !X.dn.test(u) && !o2(['callback', 'invoice'])) for (const f of cb) f.w = 0;
+ if (fm && !L.length && X.bw.test(u) && X.pu.test(u) && !R23X.money.test(u) && !X.ask.test(u) && !o2(['family', 'newnum'])) for (const f of fired) if (f.id === 'family' || f.id === 'newnum') f.w = 0;
+}
+// the second reading: words with a comma between every letter (at least four letters, three such words or more) are read joined
+function r24Clean(get, edit, idx, k, spans) {
+ const s = get(), re = /(?<![\w,])[A-Za-z](?:,[A-Za-z]){3,}(?![\w,])/g, l = []; let m;
+ while ((m = re.exec(s))) { const rep = m[0].replace(/,/g, ''); l.push([m.index, m.index + m[0].length, rep, Array.from(rep, (x, j) => m.index + 2 * j)]); }
+ if (l.length > 2) { k.r23 = (k.r23 || 0) + l.length; for (const [a, b] of l) spans.push([idx(a), idx(b - 1) + 1]); edit(l); }
+}
+// ---- end r24 ----
 const TR = {es:ES, vi:VI, zh:ZH, tl:TL, ko:KO, pt:PT, ru:RU, ar:AR, ht:HT, hi:HI, fr:FR, ...(R12D ? {de:DE, ja:JA} : {}), ...(R14ON ? {id:ID} : {}), ...(R15ON ? {it:IT} : {}), ...(R16ON ? {pl:PL} : {})};
 for (const lg of Object.keys(TR)) TR[lg].story = STORY_T[lg];
 for (const lg of Object.keys(TR)) Object.assign(TR[lg], SHOP_TR[lg]); // r9a
@@ -8228,6 +8313,7 @@ function check(text,lang){
  if(R21ON)r21Signs({text,ft,L,fired,add,xon,lang}); // r21: payment words written another way, red-team batch 10 by type
  if(R22ON)r22Signs({text,L,fired,add}); // r22: store-card numbers, free items with only the shipping, Dutch and Ukrainian, red-team batch 11 by type
  if(R23ON)r23Signs({text,L,fired,add}); // r23: languages in Latin letters, five more languages, payment-app fees, call-to-cancel notices, red-team batch 12 by type
+ if(R24ON)r24Signs({text,L,fired}); // r24: eight more languages, Korean and Russian in Latin letters, technician notices, honest renewals and borrowed phones, red-team batch 13 by type
  const sig=fired.filter(f=>f.w>0||f.note).sort((a,b)=>b.w-a.w);
  const score=sig.reduce((a,f)=>a+f.w,0);
  const max=sig.length?sig[0].w:0;

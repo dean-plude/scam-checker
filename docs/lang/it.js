@@ -1,5 +1,5 @@
 // Is this a scam? phone app: the page text in it. Made by apps/build-apps.js from page.html; do not edit.
-SCLANG("it","1618232c85",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,V26,XL,ES_HTML,ARI){
+SCLANG("it","761add353d",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,V26,XL,ES_HTML,ARI){
 XL.it={
 EX:[
  ["SMS pedaggio","EZDriveMA: risulta un pedaggio non pagato di 6,99 $ per il suo veicolo. Paghi entro 12 ore per evitare la penale di 50 $: https://ezdrivema-tolls.top/pay"],

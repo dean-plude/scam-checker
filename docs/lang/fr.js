@@ -1,5 +1,5 @@
 // Is this a scam? phone app: the page text in fr. Made by apps/build-apps.js from page.html; do not edit.
-SCLANG("fr","1618232c85",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,V26,XL,ES_HTML,ARI){
+SCLANG("fr","761add353d",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,V26,XL,ES_HTML,ARI){
 XL.fr={
 EX:[
  ["Message de péage","EZDriveMA : vous avez un péage impayé de 6,99 $ pour votre véhicule. Payez dans les 12 heures pour éviter des frais de retard de 50 $ : https://ezdrivema-tolls.top/pay"],

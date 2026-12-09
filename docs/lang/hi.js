@@ -1,5 +1,5 @@
 // Is this a scam? phone app: the page text in hi. Made by apps/build-apps.js from page.html; do not edit.
-SCLANG("hi","1618232c85",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,V26,XL,ES_HTML,ARI){
+SCLANG("hi","761add353d",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,V26,XL,ES_HTML,ARI){
 XL.hi={
 EX:[
  ["टोल का मैसेज","EZDriveMA: आपकी गाड़ी पर $6.99 का टोल बकाया है। $50 की लेट फ़ीस से बचने के लिए 12 घंटे में भुगतान करें: https://ezdrivema-tolls.top/pay"],
