@@ -1,5 +1,5 @@
 // Is this a scam? phone app: the page text in it. Made by apps/build-apps.js from page.html; do not edit.
-SCLANG("it","9ac372dca5",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,V26,XL,ES_HTML,ARI){
+SCLANG("it","d61c610362",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,UNREAD,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,V26,XL,ES_HTML,ARI){
 XL.it={
 EX:[
  ["SMS pedaggio","EZDriveMA: risulta un pedaggio non pagato di 6,99 $ per il suo veicolo. Paghi entro 12 ore per evitare la penale di 50 $: https://ezdrivema-tolls.top/pay"],
@@ -170,6 +170,7 @@ LK.it={h:'Ha ricevuto un link che la lascia in dubbio?',fact:'Incolli qui il lin
  steps:t=>['Non clicchi link in messaggi che non si aspettava.','Per aprire il sito di un’azienda, scriva a mano l’indirizzo o apra la sua app.','Se ha già scritto una password o un numero di carta su quel sito, veda la sezione “'+t+'” di questa pagina.']
 };
 MIMEN.it='Questa email era salvata in forma codificata. È stata ritradotta sul suo dispositivo prima del controllo, e qui c’è il testo che ne è risultato.';
+UNREAD.it={h:'Questo strumento non sa leggere questa lingua',p:'Quindi non può dire se il messaggio è sicuro. Se le chiedono soldi, un codice o di accedere, verifichi prima con il mittente in un altro modo.'};
 CALL.it={open:'È al telefono con una chiamata sospetta?',note:'Risponda Sì o No a cinque brevi domande durante la conversazione.',title:'Questa telefonata è una truffa?',sub:'Tocchi Sì o No. Chiudere la telefonata è sempre sicuro.',prog:(i,n)=>'Domanda '+i+' di '+n,
  q:['Le chiedono soldi, carte regalo, cripto, un codice, una password o il numero della Social Security?','Dicono che un suo familiare è nei guai?','Dicono che verrà arrestato o che il suo conto verrà bloccato?','Le chiedono di restare al telefono o di tenere qualcosa segreto?','Vogliono entrare nel suo computer o nel suo telefono?'],
  yes:'Sì',no:'No',back:'Indietro',unsure:'Non è sicuro? Scelga Sì. È più sicuro.',

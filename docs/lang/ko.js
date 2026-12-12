@@ -1,5 +1,5 @@
 // Is this a scam? phone app: the page text in ko. Made by apps/build-apps.js from page.html; do not edit.
-SCLANG("ko","9ac372dca5",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,V26,XL,ES_HTML,ARI){
+SCLANG("ko","d61c610362",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,UNREAD,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,V26,XL,ES_HTML,ARI){
 XL.ko={
 EX:[
  ['통행료 문자',"Massachusetts EZDriveMA: 고객님 차량에 미납 통행료 $6.99가 있습니다. 연체료 $50를 피하려면 12시간 이내에 결제하세요: https://ezdrivema-tolls.top/pay"],
@@ -149,6 +149,7 @@ LK.ko={h:'확실하지 않은 링크를 받았나요?',fact:'링크를 여기에
  steps:t=>['예상하지 못한 메시지 속 링크는 누르지 마세요.','회사 웹사이트에 가려면 주소를 직접 입력하거나 회사 앱을 여세요.','그 페이지에 이미 비밀번호나 카드 번호를 입력했다면, 이 페이지의 “'+t+'” 부분을 보세요.']
 };
 MIMEN.ko='이 이메일은 부호로 바꾼 형태로 저장되어 있었습니다. 확인하기 전에 이 기기에서 원래 글로 바꿨으며, 여기에는 바꾼 글을 보여 드립니다.';
+UNREAD.ko={h:'이 검사기는 이 언어를 읽을 수 없습니다',p:'그래서 안전한지 알 수 없습니다. 돈, 인증 코드, 로그인을 요구하면 먼저 다른 방법으로 보낸 사람에게 확인하세요.'};
 CALL.ko={open:'지금 수상한 전화를 받고 계신가요?',note:'통화하면서 예/아니요 질문 다섯 개에 답해 보세요.',title:'이 전화는 사기일까요?',sub:'예 또는 아니요를 누르세요. 전화를 끊는 것은 언제나 안전합니다.',prog:(i,n)=>n+'개 질문 중 '+i+'번째',
  q:['돈, 기프트카드, 암호화폐, 인증번호, 비밀번호 또는 사회보장번호를 달라고 하나요?','가족이 곤란한 일을 당했다고 하나요?','체포될 거라고 하거나 계좌가 잠겼다고 하나요?','전화를 끊지 말라고 하거나 비밀로 하라고 하나요?','컴퓨터나 휴대폰에 연결하겠다고 하나요?'],
  yes:'예',no:'아니요',back:'뒤로',unsure:'잘 모르겠다면 예를 고르세요. 그게 더 안전합니다.',

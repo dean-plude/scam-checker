@@ -1,5 +1,5 @@
 // Is this a scam? phone app: the page text in fr. Made by apps/build-apps.js from page.html; do not edit.
-SCLANG("fr","9ac372dca5",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,V26,XL,ES_HTML,ARI){
+SCLANG("fr","d61c610362",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,UNREAD,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,V26,XL,ES_HTML,ARI){
 XL.fr={
 EX:[
  ["Message de péage","EZDriveMA : vous avez un péage impayé de 6,99 $ pour votre véhicule. Payez dans les 12 heures pour éviter des frais de retard de 50 $ : https://ezdrivema-tolls.top/pay"],
@@ -170,6 +170,7 @@ LK.fr={h:'Vous avez reçu un lien dont vous n’êtes pas sûr ?',fact:'Collez l
  steps:t=>['Ne cliquez pas sur les liens des messages que vous n’attendiez pas.','Pour aller sur le site d’une entreprise, tapez vous-même son adresse ou ouvrez son application.','Si vous avez déjà tapé un mot de passe ou un numéro de carte sur cette page, voyez la partie « '+t+' » de cette page.']
 };
 MIMEN.fr='Ce courriel était enregistré sous une forme codée. Il a été décodé sur votre appareil avant la vérification, et c’est le texte décodé qui est affiché ici.';
+UNREAD.fr={h:'Cet outil ne sait pas lire cette langue',p:'Il ne peut donc pas dire si c’est sans risque. Si on vous demande de l’argent, un code ou une connexion, vérifiez d’abord auprès de l’expéditeur par un autre moyen.'};
 CALL.fr={open:'En ce moment au téléphone avec un appel suspect ?',note:'Répondez à cinq petites questions par oui ou non pendant que vous êtes au téléphone.',title:'Cet appel est-il une arnaque ?',sub:'Appuyez sur Oui ou Non. Raccrocher est toujours sans danger.',prog:(i,n)=>'Question '+i+' sur '+n,
  q:['Vous demande-t-on de l’argent, des cartes-cadeaux, de la crypto, un code, un mot de passe ou votre numéro de Sécurité sociale ?','Dit-on qu’un membre de votre famille a des ennuis ?','Dit-on que vous allez être arrêté ou que votre compte est bloqué ?','Vous demande-t-on de rester en ligne ou de garder le secret ?','Veut-on entrer dans votre ordinateur ou votre téléphone ?'],
  yes:'Oui',no:'Non',back:'Retour',unsure:'Pas sûr ? Choisissez Oui. C’est plus prudent.',

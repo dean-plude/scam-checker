@@ -1,5 +1,5 @@
 // Is this a scam? phone app: the page text in pt. Made by apps/build-apps.js from page.html; do not edit.
-SCLANG("pt","9ac372dca5",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,V26,XL,ES_HTML,ARI){
+SCLANG("pt","d61c610362",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,UNREAD,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,V26,XL,ES_HTML,ARI){
 XL.pt={
 EX:[
  ['Mensagem de pedágio',"Aviso de pedágio EZDriveMA: Seu veículo tem um pedágio pendente de $6.99. Para evitar uma multa de $50, pague em até 12 horas: https://ezdrivema-tolls.top/pay"],
@@ -170,6 +170,7 @@ LK.pt={h:'Recebeu um link e não tem certeza?',fact:'Cole o link aqui para ver p
  steps:t=>['Não toque em links de mensagens que você não esperava.','Para entrar no site de uma empresa, digite o endereço você mesmo ou abra o aplicativo dela.','Se você já digitou uma senha ou o número do cartão na página, veja “'+t+'” nesta página.']
 };
 MIMEN.pt='Este e-mail estava guardado num formato codificado. Ele foi decodificado no seu aparelho antes da verificação, e o texto decodificado aparece aqui.';
+UNREAD.pt={h:'Esta ferramenta não consegue ler este idioma',p:'Por isso não dá para dizer se é seguro. Se pedirem dinheiro, um código ou login, confirme antes com quem enviou por outro meio.'};
 CALL.pt={open:'Está numa ligação suspeita agora?',note:'Responda cinco perguntas rápidas de sim ou não enquanto está no telefone.',title:'Esta ligação é golpe?',sub:'Toque em Sim ou Não. Desligar é sempre seguro.',prog:(i,n)=>'Pergunta '+i+' de '+n,
  q:['Estão pedindo dinheiro, cartões-presente, criptomoeda, um código, uma senha ou o seu número do Seguro Social?','Dizem que alguém da sua família está com problemas?','Dizem que vão prender você, ou que a sua conta está bloqueada?','Pedem para você não desligar ou para guardar segredo?','Querem se conectar ao seu computador ou celular?'],
  yes:'Sim',no:'Não',back:'Voltar',unsure:'Na dúvida? Escolha Sim. É mais seguro.',

@@ -1,5 +1,5 @@
 // Is this a scam? phone app: the page text in ja. Made by apps/build-apps.js from page.html; do not edit.
-SCLANG("ja","9ac372dca5",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,V26,XL,ES_HTML,ARI){
+SCLANG("ja","d61c610362",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,UNREAD,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,V26,XL,ES_HTML,ARI){
 XL.ja={
 EX:[
  ["通行料金のSMS","EZDriveMA：お客様の車両に未払いの通行料金6.99ドルがあります。延滞料50ドルを避けるため、12時間以内にお支払いください：https://ezdrivema-tolls.top/pay"],
@@ -170,6 +170,7 @@ LK.ja={h:'自信のないリンクが届きましたか？',fact:'ここにリ�
  steps:t=>['思いがけないメッセージのリンクはクリックしないでください。','会社のサイトに行くときは、アドレスを自分で入力するか、アプリを開いてください。','もしそのページでパスワードやカード番号を入力してしまったら、このページの「'+t+'」を見てください。']
 };
 MIMEN.ja='このメールは符号化された形で保存されていました。チェックの前にあなたの端末の中で元に戻し、元に戻した文章をここに表示しています。';
+UNREAD.ja={h:'このチェッカーはこの言語を読めません',p:'そのため、安全かどうか判断できません。お金やコード、ログインを求められたら、まず別の方法で送り主に確認してください。'};
 CALL.ja={open:'今、あやしい電話の最中ですか？',note:'電話をしながら、はい・いいえで答える短い質問に五つ答えてください。',title:'この電話は詐欺？',sub:'「はい」か「いいえ」を押してください。電話を切るのはいつでも安全です。',prog:(i,n)=>n+'問中'+i+'問目',
  q:['お金、ギフトカード、暗号資産、コード、パスワード、社会保障番号を求められていますか？','家族が困っていると言われていますか？','逮捕される、または口座が止められると言われていますか？','電話を切らないように、または秘密にするように言われていますか？','パソコンや携帯を操作させてほしいと言われていますか？'],
  yes:'はい',no:'いいえ',back:'戻る',unsure:'分からなければ「はい」を選んでください。その方が安全です。',

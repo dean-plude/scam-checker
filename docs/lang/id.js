@@ -1,5 +1,5 @@
 // Is this a scam? phone app: the page text in id. Made by apps/build-apps.js from page.html; do not edit.
-SCLANG("id","9ac372dca5",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,V26,XL,ES_HTML,ARI){
+SCLANG("id","d61c610362",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,UNREAD,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,V26,XL,ES_HTML,ARI){
 XL.id={
 EX:[
  ["SMS tol","EZDriveMA: Ada tagihan tol sebesar $6,99 yang belum dibayar untuk kendaraan Anda. Bayar dalam 12 jam untuk menghindari denda keterlambatan $50: https://ezdrivema-tolls.top/pay"],
@@ -170,6 +170,7 @@ LK.id={h:'Menerima link yang membuat Anda ragu?',fact:'Tempelkan link di sini un
  steps:t=>['Jangan klik link di pesan yang tidak Anda harapkan.','Untuk membuka situs sebuah perusahaan, ketik sendiri alamatnya atau buka aplikasinya.','Jika Anda sudah mengetik kata sandi atau nomor kartu di situs itu, lihat bagian “'+t+'” di halaman ini.']
 };
 MIMEN.id='Email ini disimpan dalam bentuk berkode. Email ini sudah diterjemahkan kembali di perangkat Anda sebelum diperiksa, dan di sini tertulis teks hasilnya.';
+UNREAD.id={h:'Alat ini tidak bisa membaca bahasa ini',p:'Jadi alat ini tidak bisa menilai apakah pesan ini aman. Jika diminta uang, kode, atau masuk akun, periksa dulu ke pengirim dengan cara lain.'};
 CALL.id={open:'Sedang di telepon dengan panggilan yang mencurigakan?',note:'Jawab lima pertanyaan singkat dengan Ya atau Tidak selama percakapan.',title:'Apakah telepon ini penipuan?',sub:'Ketuk Ya atau Tidak. Menutup telepon selalu aman.',prog:(i,n)=>'Pertanyaan '+i+' dari '+n,
  q:['Apakah mereka meminta uang, kartu hadiah, kripto, kode, kata sandi, atau nomor Jaminan Sosial (Social Security) Anda?','Apakah mereka mengatakan anggota keluarga Anda dalam kesulitan?','Apakah mereka mengatakan Anda akan ditangkap atau rekening Anda akan diblokir?','Apakah Anda diminta tetap di telepon atau merahasiakan sesuatu?','Apakah mereka ingin masuk ke komputer atau HP Anda?'],
  yes:'Ya',no:'Tidak',back:'Kembali',unsure:'Tidak yakin? Pilih Ya. Itu lebih aman.',

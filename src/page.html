@@ -2838,14 +2838,14 @@ function render(){
  const sr=$('#resultsr');
  box.classList.toggle('is-empty',r.level<0);
  if(r.level<0){HS.lvl=-1;box.innerHTML='<h2>'+U.emptyH+'</h2><p class="empty">'+U.emptyP+'</p>';$('#extra').innerHTML='';if(sr)sr.textContent='';return;}
- const L=LEVELS[lang][r.level];
- let h='<div class="verdict" style="--c:'+L.c+'">'+ICON[r.level]+'<div><h2>'+L.h+'</h2><p>'+L.p+'</p></div></div>';
+ const L=/*r27{*/r.unread?Object.assign({},LEVELS[lang][r.level],UNREAD[lang]||UNREAD.en,{c:'var(--soft)'}):/*}r27*/LEVELS[lang][r.level];
+ let h='<div class="verdict" style="--c:'+L.c+'">'+/*r27{*/(r.unread?UNICON:/*}r27*/ICON[r.level]/*r27{*/)/*}r27*/+'<div><h2>'+L.h+'</h2><p>'+L.p+'</p></div></div>';
  h+='<div class="scale l'+r.level+'" style="--c:'+L.c+'" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="scalelab" aria-hidden="true">'+U.scale.map(x=>'<span>'+x+'</span>').join('')+'</div>';
  if(r.decoded)h+='<p class="note">'+esc(MIMEN[lang]||MIMEN.en)+'</p>';
  h+='<div class="slip" dir="auto">'+marked(r.text!=null?r.text:text,r.signs)+'</div>';
  if(r.signs.length){
   h+='<p class="slipcap">'+U.slipcap+'</p><ol class="signs">'+r.signs.map((s,i)=>'<li'+(s.note?' class="mild"':'')+'><span class="n">'+(i+1)+'</span><div><h3>'+esc(s.t)+'</h3><p>'+esc(s.y)+'</p></div></li>').join('')+'</ol>';
- }else{
+ }else/*r27{*/ if(!r.unread)/*}r27*/{
   h+='<p class="note">'+U.none+'</p>';
  }
  h+='<div class="row copy">'+(U.noVoice?'<p class="note novoice" id="novoice">'+U.noVoice+'</p>':'speechSynthesis' in window?'<button type="button" class="plain" id="say">'+U.say+'</button>':'')+(navigator.share?'<button type="button" class="plain" id="ask">'+U.ask+'</button>':'')+'<button type="button" class="plain" id="copy">'+U.copy+'</button><span id="copied" class="note" role="status"></span></div>';
@@ -3270,7 +3270,28 @@ ja:'このメールは符号化された形で保存されていました。チ�
 id:'Email ini disimpan dalam bentuk berkode. Email ini sudah diterjemahkan kembali di perangkat Anda sebelum diperiksa, dan di sini tertulis teks hasilnya.'/*}r14*//*r15{*/,
 it:'Questa email era salvata in forma codificata. È stata ritradotta sul suo dispositivo prima del controllo, e qui c’è il testo che ne è risultato.'/*}r15*//*r16{*/,
 pl:'Ten e-mail był zapisany w zakodowanej formie. Przed sprawdzeniem został rozkodowany na Twoim urządzeniu, a tutaj jest tekst, który z tego wyszedł.'/*}r16*/};
-let lkLast=null;
+/*r27{*/
+// r27: shown in place of the verdict when the message is mostly in a language the checker can't read and nothing was found;
+// it is not a warning level (the level and score stay as they are), it only keeps the page from calling such a message safe
+const UNREAD={en:{h:'This checker can’t read this language',p:'So it can’t say whether this is safe. If it asks for money, a code or a sign-in, check with the sender another way first.'},
+es:{h:'Esta herramienta no puede leer este idioma',p:'Por eso no puede decir si es seguro. Si le piden dinero, un código o iniciar sesión, confirme primero con quien lo envió por otro medio.'},
+vi:{h:'Công cụ này không đọc được ngôn ngữ này',p:'Vì vậy nó không thể biết tin này có an toàn không. Nếu tin nhắn đòi tiền, mã số hoặc đăng nhập, hãy hỏi lại người gửi bằng cách khác trước.'},
+zh:{h:'本工具读不懂这种语言',p:'所以无法判断这条消息是否安全。如果对方要钱、要验证码或让您登录，请先用其他方式向发送人核实。'},
+tl:{h:'Hindi mabasa ng checker na ito ang wikang ito',p:'Kaya hindi nito masabi kung ligtas ito. Kung humihingi ito ng pera, code o pag-sign in, kumpirmahin muna sa nagpadala sa ibang paraan.'},
+ko:{h:'이 검사기는 이 언어를 읽을 수 없습니다',p:'그래서 안전한지 알 수 없습니다. 돈, 인증 코드, 로그인을 요구하면 먼저 다른 방법으로 보낸 사람에게 확인하세요.'},
+pt:{h:'Esta ferramenta não consegue ler este idioma',p:'Por isso não dá para dizer se é seguro. Se pedirem dinheiro, um código ou login, confirme antes com quem enviou por outro meio.'},
+ru:{h:'Эта проверка не понимает этот язык',p:'Поэтому она не может сказать, безопасно ли это. Если просят деньги, код или вход в аккаунт, сначала проверьте у отправителя другим способом.'},
+ar:{h:'لا تستطيع هذه الأداة قراءة هذه اللغة',p:'لذلك لا يمكنها أن تقول إن كانت الرسالة آمنة. إذا طُلب منك مال أو رمز أو تسجيل دخول، فتأكد أولًا من المرسل بطريقة أخرى.'},
+ht:{h:'Zouti sa a pa ka li lang sa a',p:'Se poutèt sa li pa ka di si mesaj la an sekirite. Si yo mande w lajan, yon kòd oswa pou konekte, verifye avèk moun ki voye l la yon lòt jan anvan.'},
+hi:{h:'यह जाँच इस भाषा को नहीं पढ़ सकती',p:'इसलिए यह नहीं बता सकती कि संदेश सुरक्षित है या नहीं। अगर इसमें पैसे, कोड या लॉग-इन माँगा गया है, तो पहले भेजने वाले से किसी और तरीके से पुष्टि करें।'},
+fr:{h:'Cet outil ne sait pas lire cette langue',p:'Il ne peut donc pas dire si c’est sans risque. Si on vous demande de l’argent, un code ou une connexion, vérifiez d’abord auprès de l’expéditeur par un autre moyen.'},
+de:{h:'Diese Sprache kann die Prüfung nicht lesen',p:'Deshalb kann sie nicht sagen, ob die Nachricht sicher ist. Wenn Geld, ein Code oder eine Anmeldung verlangt wird, fragen Sie zuerst auf anderem Weg beim Absender nach.'},
+ja:{h:'このチェッカーはこの言語を読めません',p:'そのため、安全かどうか判断できません。お金やコード、ログインを求められたら、まず別の方法で送り主に確認してください。'},
+id:{h:'Alat ini tidak bisa membaca bahasa ini',p:'Jadi alat ini tidak bisa menilai apakah pesan ini aman. Jika diminta uang, kode, atau masuk akun, periksa dulu ke pengirim dengan cara lain.'},
+it:{h:'Questo strumento non sa leggere questa lingua',p:'Quindi non può dire se il messaggio è sicuro. Se le chiedono soldi, un codice o di accedere, verifichi prima con il mittente in un altro modo.'},
+pl:{h:'To narzędzie nie umie czytać w tym języku',p:'Dlatego nie może ocenić, czy wiadomość jest bezpieczna. Jeśli ktoś prosi o pieniądze, kod lub logowanie, najpierw sprawdź u nadawcy w inny sposób.'}};
+const UNICON='<svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24" fill="var(--soft)"/><path d="M19 20a7 7 0 1 1 9 7c-2 1-2 2-2 5" fill="none" stroke="var(--btnink)" stroke-width="5" stroke-linecap="round"/><circle cx="26" cy="40" r="3.5" fill="var(--btnink)"/></svg>';
+/*}r27*/let lkLast=null;
 function linkRender(){
  const P=LK[lang]||LK.en,box=$('#lk-res');if(!box)return;
  $('#lk-h').textContent=P.h;$('#lk-fact').textContent=P.fact;$('#lk-label').textContent=P.label;$('#lk-go').textContent=P.btn;
@@ -4587,8 +4608,8 @@ function smplShow(){
  box.textContent='';
  const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
  if(r.level<0){box.append(el('p','smpl-empty',T.empty));return r}
- const V=T.v[r.level],L=(LEVELS[lang]||LEVELS.en)[r.level];
- const v=el('div','smpl-v l'+r.level);v.style.setProperty('--c',L.c);v.insertAdjacentHTML('afterbegin',ICON[r.level]);
+ const V=/*r27{*/r.unread?[(UNREAD[lang]||UNREAD.en).h,(UNREAD[lang]||UNREAD.en).p]:/*}r27*/T.v[r.level],L=(LEVELS[lang]||LEVELS.en)[r.level];
+ const v=el('div','smpl-v l'+r.level);v.style.setProperty('--c',/*r27{*/r.unread?'var(--soft)':/*}r27*/L.c);v.insertAdjacentHTML('afterbegin',/*r27{*/r.unread?UNICON:/*}r27*/ICON[r.level]);
  const d=el('div');d.append(el('h2',null,V[0]),el('p',null,V[1]));v.append(d);box.append(v);
  let why=[];if(r.level>0){why=r.signs.filter(s=>!s.note);if(!why.length)why=r.signs;why=why.slice(0,3).map(s=>s.t)}
  if(why.length){const ul=el('ul','smpl-rs');for(const x of why)ul.append(el('li',null,x));box.append(el('p','smpl-why',T.why),ul)}

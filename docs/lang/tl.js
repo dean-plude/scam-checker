@@ -1,5 +1,5 @@
 // Is this a scam? phone app: the page text in tl. Made by apps/build-apps.js from page.html; do not edit.
-SCLANG("tl","9ac372dca5",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,V26,XL,ES_HTML,ARI){
+SCLANG("tl","d61c610362",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,UNREAD,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,V26,XL,ES_HTML,ARI){
 XL.tl={
 EX:[
  ['Text tungkol sa toll',"Massachusetts EZDriveMA: May hindi pa nababayarang toll ang sasakyan ninyo na $6.99. Para maiwasan ang late fee na $50, magbayad sa loob ng 12 oras: https://ezdrivema-tolls.top/pay"],
@@ -144,6 +144,7 @@ LK.tl={h:'May link na hindi kayo sigurado?',fact:'I-paste dito ang link para mak
  steps:t=>['Huwag i-tap ang mga link sa mensaheng hindi ninyo inaasahan.','Para pumunta sa website ng kompanya, i-type ninyo mismo ang address nito o buksan ang app nila.','Kung nag-type na kayo ng password o numero ng card sa page na iyon, tingnan ang “'+t+'” sa page na ito.']
 };
 MIMEN.tl='Naka-code ang pagkakatago ng email na ito. Na-decode ito sa device ninyo bago tiningnan, at ang na-decode na text ang ipinapakita dito.';
+UNREAD.tl={h:'Hindi mabasa ng checker na ito ang wikang ito',p:'Kaya hindi nito masabi kung ligtas ito. Kung humihingi ito ng pera, code o pag-sign in, kumpirmahin muna sa nagpadala sa ibang paraan.'};
 CALL.tl={open:'May kahina-hinalang tawag kayo ngayon?',note:'Sagutin ang limang mabilis na tanong na oo o hindi habang nasa telepono.',title:'Scam ba ang tawag na ito?',sub:'Pindutin ang Oo o Hindi. Laging ligtas na ibaba ang telepono.',prog:(i,n)=>'Tanong '+i+' sa '+n,
  q:['Humihingi ba sila ng pera, gift cards, crypto, code, password o Social Security number ninyo?','Sinasabi ba nilang may kapamilya kayong nasa gulo?','Sinasabi ba nilang aarestuhin kayo, o naka-lock ang account ninyo?','Sinasabi ba nilang huwag ibaba ang telepono o ilihim ito?','Gusto ba nilang kumonekta sa computer o phone ninyo?'],
  yes:'Oo',no:'Hindi',back:'Bumalik',unsure:'Hindi sigurado? Piliin ang Oo. Mas ligtas iyon.',

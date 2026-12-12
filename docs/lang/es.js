@@ -1,5 +1,5 @@
 // Is this a scam? phone app: the page text in es. Made by apps/build-apps.js from page.html; do not edit.
-SCLANG("es","9ac372dca5",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,V26,XL,ES_HTML,ARI){
+SCLANG("es","d61c610362",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,UNREAD,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,V26,XL,ES_HTML,ARI){
 EX.es=[
  ['Mensaje de peaje',"Aviso de peaje: Su vehículo tiene un saldo de peaje pendiente de $6.99. Para evitar un recargo de $50, pague en las próximas 12 horas: https://peaje-txtag.top/pagar"],
  ['Mensaje de paquete',"USPS: Su paquete está retenido por una dirección incompleta. Actualice su dirección en las próximas 24 horas o será devuelto: https://usps-entrega.info/rastreo"],
@@ -140,6 +140,7 @@ LK.es={h:'¿Tiene un enlace del que no está seguro?',fact:'Pegue el enlace aqu�
  steps:t=>['No toque enlaces en mensajes que no esperaba.','Para visitar el sitio web de una compañía, escriba usted mismo la dirección o abra su aplicación.','Si ya escribió una contraseña o un número de tarjeta en esa página, vea “'+t+'” en esta página.']
 };
 MIMEN.es='Este correo estaba guardado en una forma codificada. Se decodificó en su aparato antes de revisarlo, y aquí se muestra el texto decodificado.';
+UNREAD.es={h:'Esta herramienta no puede leer este idioma',p:'Por eso no puede decir si es seguro. Si le piden dinero, un código o iniciar sesión, confirme primero con quien lo envió por otro medio.'};
 CALL.es={open:'¿Está en una llamada sospechosa ahora mismo?',note:'Conteste cinco preguntas rápidas de sí o no mientras está al teléfono.',title:'¿Esta llamada es una estafa?',sub:'Toque Sí o No. Colgar siempre es seguro.',prog:(i,n)=>'Pregunta '+i+' de '+n,
  q:['¿Le piden dinero, tarjetas de regalo, criptomonedas, un código, una contraseña o su número de Seguro Social?','¿Le dicen que un familiar está en problemas?','¿Le dicen que le van a arrestar o que su cuenta está bloqueada?','¿Le dicen que no cuelgue o que guarde el secreto?','¿Quieren conectarse a su computadora o a su teléfono?'],
  yes:'Sí',no:'No',back:'Atrás',unsure:'¿Tiene dudas? Elija Sí. Es lo más seguro.',

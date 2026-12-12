@@ -1,5 +1,5 @@
 // Is this a scam? phone app: the page text in zh. Made by apps/build-apps.js from page.html; do not edit.
-SCLANG("zh","9ac372dca5",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,V26,XL,ES_HTML,ARI){
+SCLANG("zh","d61c610362",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,UNREAD,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,V26,XL,ES_HTML,ARI){
 XL.zh={
 EX:[
  ['过路费短信',"Massachusetts EZDriveMA：您的车辆有$6.99的过路费未付。为避免$50滞纳金，请在12小时内付款：https://ezdrivema-tolls.top/pay"],
@@ -144,6 +144,7 @@ LK.zh={h:'收到不确定的链接？',fact:'把链接粘贴到这里，看看�
  steps:t=>['不要点开您没料到的信息里的链接。','要访问公司的网站，请自己输入网址或打开它的应用程序。','如果您已经在那个页面输入了密码或卡号，请看本页的“'+t+'”部分。']
 };
 MIMEN.zh='这封邮件是以编码形式保存的。检查之前已在您的设备上解码，这里显示的是解码后的内容。';
+UNREAD.zh={h:'本工具读不懂这种语言',p:'所以无法判断这条消息是否安全。如果对方要钱、要验证码或让您登录，请先用其他方式向发送人核实。'};
 CALL.zh={open:'正在接一个可疑电话？',note:'边打电话边回答五个简单的是非题。',title:'这个电话是诈骗吗？',sub:'点“是”或“否”。挂断电话永远是安全的。',prog:(i,n)=>'第'+i+'题，共'+n+'题',
  q:['对方是否在要钱、礼品卡、加密货币、验证码、密码或您的社会安全号码？','对方是否说您的家人出事了？','对方是否说您会被逮捕，或者您的账户被锁了？','对方是否叫您不要挂电话，或者要您保密？','对方是否想连接您的电脑或手机？'],
  yes:'是',no:'否',back:'上一步',unsure:'不确定？请选“是”。这样更安全。',

@@ -1,5 +1,5 @@
 // Is this a scam? phone app: the page text in de. Made by apps/build-apps.js from page.html; do not edit.
-SCLANG("de","9ac372dca5",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,V26,XL,ES_HTML,ARI){
+SCLANG("de","d61c610362",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,UNREAD,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,V26,XL,ES_HTML,ARI){
 XL.de={
 EX:[
  ["Maut-SMS","EZDriveMA: Für Ihr Fahrzeug ist eine Mautgebühr von 6,99 $ offen. Zahlen Sie innerhalb von 12 Stunden, um eine Säumnisgebühr von 50 $ zu vermeiden: https://ezdrivema-tolls.top/pay"],
@@ -170,6 +170,7 @@ LK.de={h:'Einen Link bekommen, bei dem Sie unsicher sind?',fact:'Fügen Sie den 
  steps:t=>['Klicken Sie nicht auf Links in Nachrichten, die Sie nicht erwartet haben.','Um auf die Seite einer Firma zu gehen, tippen Sie die Adresse selbst ein oder öffnen Sie ihre App.','Wenn Sie auf dieser Seite schon ein Passwort oder eine Kartennummer eingetippt haben, sehen Sie sich den Teil „'+t+'“ dieser Seite an.']
 };
 MIMEN.de='Diese E-Mail war in einer kodierten Form gespeichert. Sie wurde vor der Prüfung auf Ihrem Gerät entschlüsselt, und hier steht der entschlüsselte Text.';
+UNREAD.de={h:'Diese Sprache kann die Prüfung nicht lesen',p:'Deshalb kann sie nicht sagen, ob die Nachricht sicher ist. Wenn Geld, ein Code oder eine Anmeldung verlangt wird, fragen Sie zuerst auf anderem Weg beim Absender nach.'};
 CALL.de={open:'Gerade am Telefon mit einem verdächtigen Anruf?',note:'Beantworten Sie während des Gesprächs fünf kurze Fragen mit Ja oder Nein.',title:'Ist dieser Anruf Betrug?',sub:'Tippen Sie auf Ja oder Nein. Auflegen ist immer sicher.',prog:(i,n)=>'Frage '+i+' von '+n,
  q:['Will man Geld, Geschenkkarten, Krypto, einen Code, ein Passwort oder Ihre Sozialversicherungsnummer von Ihnen?','Sagt man, ein Familienmitglied steckt in Schwierigkeiten?','Sagt man, Sie werden festgenommen oder Ihr Konto wird gesperrt?','Sollen Sie am Telefon bleiben oder etwas geheim halten?','Will man auf Ihren Computer oder Ihr Handy zugreifen?'],
  yes:'Ja',no:'Nein',back:'Zurück',unsure:'Nicht sicher? Wählen Sie Ja. Das ist sicherer.',

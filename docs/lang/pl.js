@@ -1,5 +1,5 @@
 // Is this a scam? phone app: the page text in pl. Made by apps/build-apps.js from page.html; do not edit.
-SCLANG("pl","9ac372dca5",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,V26,XL,ES_HTML,ARI){
+SCLANG("pl","d61c610362",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,UNREAD,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,V26,XL,ES_HTML,ARI){
 XL.pl={
 EX:[
  ["SMS o opłacie drogowej","EZDriveMA: masz nieopłacony przejazd na kwotę 6,99 $ za Twój pojazd. Zapłać w ciągu 12 godzin, aby uniknąć kary 50 $: https://ezdrivema-tolls.top/pay"],
@@ -170,6 +170,7 @@ LK.pl={h:'Dostałeś link, co do którego masz wątpliwości?',fact:'Wklej tu li
  steps:t=>['Nie klikaj linków w wiadomościach, których się nie spodziewałeś.','Żeby otworzyć stronę firmy, wpisz adres ręcznie albo otwórz jej aplikację.','Jeśli już wpisałeś hasło lub numer karty na tej stronie, zobacz część „'+t+'” na tej stronie.']
 };
 MIMEN.pl='Ten e-mail był zapisany w zakodowanej formie. Przed sprawdzeniem został rozkodowany na Twoim urządzeniu, a tutaj jest tekst, który z tego wyszedł.';
+UNREAD.pl={h:'To narzędzie nie umie czytać w tym języku',p:'Dlatego nie może ocenić, czy wiadomość jest bezpieczna. Jeśli ktoś prosi o pieniądze, kod lub logowanie, najpierw sprawdź u nadawcy w inny sposób.'};
 CALL.pl={open:'Rozmawiasz właśnie przez telefon i coś Cię niepokoi?',note:'Odpowiedz Tak lub Nie na pięć krótkich pytań w trakcie rozmowy.',title:'Czy ten telefon to oszustwo?',sub:'Dotknij Tak lub Nie. Rozłączenie się jest zawsze bezpieczne.',prog:(i,n)=>'Pytanie '+i+' z '+n,
  q:['Czy proszą o pieniądze, karty podarunkowe, kryptowaluty, kod, hasło lub numer Social Security?','Czy mówią, że ktoś z Twojej rodziny jest w kłopotach?','Czy mówią, że zostaniesz aresztowany albo że Twoje konto zostanie zablokowane?','Czy proszą, żebyś się nie rozłączał albo zachował coś w tajemnicy?','Czy chcą dostać się do Twojego komputera lub telefonu?'],
  yes:'Tak',no:'Nie',back:'Wstecz',unsure:'Nie masz pewności? Wybierz Tak. Tak jest bezpieczniej.',

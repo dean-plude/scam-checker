@@ -2922,6 +2922,8 @@ const R25 = true; // r25: a fallback for languages with no word lists, screen sh
 const R25ON = R24ON && R25; // r25 builds on r24: with R24 off (or R23, R22, R21, R20, R19, R18, R17, R16, R15, R14, R13B, R13) r25 is off too
 const R26 = true; // r26: the fallback for languages with no word lists reads more, money back for a reply of YES, gift cards given as presents; see the r26 block
 const R26ON = R25ON && R26; // r26 builds on r25: with R25 off (or R24, R23, ... R13) r26 is off too
+const R27 = true; // r27: a notice for messages in a language the checker can't read, amounts in words, approving someone else's sign-in; see the r27 block
+const R27ON = R26ON && R27; // r27 builds on r26: with R26 off (or R25, R24, ... R13) r27 is off too
 // r12e: fixes for the red team's second batch. Everything r12e adds to the engine is behind the line above (set to false,
 // the engine is exactly engine.pre-r12e.js: same-r12e.js shows it). With it on: four new signs, with their texts in all 14
 // languages (gamescam: free Robux, V-Bucks, Nitro or skins, "I reported your account by mistake", trades that need your
@@ -3195,6 +3197,7 @@ function r12cClean(text){
  if (R24ON) r24Clean(() => s, edit, idx, k, spans); // r24: a comma between every letter
  if (R20ON) r20Fix(() => s, edit); // r20: words with dropped letters
  if (R18ON) r18Clean(() => s, edit); // r18: phone numbers in words or letters, text broken into short lines, words run together
+ if (R27ON) r27Words(() => s, edit); // r27: an English amount in words read as digits
  if (map == null) return null;
  const kinds = ['inv', 'fw', 'dots', 'leet'].filter(x => k[x] > 0).length;
  const disguise = k.inv >= 3 || k.fw >= 2 || k.dots >= 2 || k.leet >= 2 || kinds >= 2 || (R15ON && k.r15 > 0) || (R16ON && k.r16 > 0) || (R17ON && k.r17 > 0) || (R19ON && k.r19 > 0) || (R20ON && k.r20 > 0) || (R21ON && k.r21 > 0) || (R23ON && k.r23 > 0); // r15: k.r15; r16: k.r16; r17: k.r17; r19: k.r19; r20: k.r20; r21: k.r21
@@ -8257,6 +8260,10 @@ function r25Signs(c) {
   // r26: a word for a code and a word for blocked, with no code given and no "never"
   if (Z.cw.test(uf) && Z.bl.test(uf) && !/\p{Nd}{4,8}/u.test(text) && !Z.neg.test(uf)) up('codeask', uf.search(Z.cw));
  }
+ if (R27ON) { // r27: a word for thousands, then in a later sentence a word for hundreds, with a fee word, a payment app or a cheer
+  const T7 = R27X, a = uf.search(T7.th), r = a < 0 ? '' : uf.slice(a), b = r.search(T7.hd);
+  if (b > 0 && /[.!?\n]/.test(r.slice(0, b)) && (Z.fw.test(uf) || P || X.ch.test(u))) up('fee', a);
+ }
 }
 // ---- end r25 ----
 // ---- r26: red-team batch 15 by type (behind R26) ----
@@ -8307,6 +8314,90 @@ function r26Signs(c) {
  if (g && !L.length && X.got.test(u) && !X.gask.test(u) && !R12CGIFTASK.test(text) && !fired.some(f => f !== g && f.w >= 2)) g.w = 0;
 }
 // ---- end r26 ----
+// ---- r27: red-team batch 16 by type (behind R27) ----
+// r27: no new sign. Everything here runs only with R27 on ("const R27ON = R26ON && R27;"); with it off r27Words, r27Signs
+// and r27Unread are not called and the fallback in r25Signs reads only the older kinds. What it adds:
+//  - a separate field, res.unread (not a level, not a score, not a sign), when a message the checker finds no strong sign in
+//    (level 0 or 1) is mostly in a language it can't read: mostly letters of a script none of the page languages is written
+//    in, or Latin letters with almost none of the common words of the languages it reads, no letters that only those
+//    languages use, and the look of another language (letters none of them use, most words ending in a vowel, or word
+//    starts none of them have). The page then says it can't read the language well, in place of "no warning signs";
+//  - the second reading: an English amount written in words before a currency word (or a number of "grand") is read as the
+//    amount in digits, so the older rules about amounts read it;
+//  - the fallback for languages with no word lists: a word for thousands and, in a later sentence, a word for hundreds (in
+//    the page languages and a few more), with a fee word, a payment app or a one- or two-word cheer to open with (fee);
+//  - a sign-in prompt to approve for someone else: logging in to the writer's (or a third person's) email or account and
+//    approving the request, prompt or pop-up there, or approving a prompt that pops up because the writer is locked out
+//    (approve, an older sign), in English and five more page languages; not when the message says not to approve, says
+//    the prompt is only for your own sign-in, or names you as the one signing in.
+// The non-English words are machine-written and NOT reviewed by native speakers.
+const R27X = {
+ // letters of the scripts the page languages are written in, other than Latin; letters only page languages use
+ rd: /[\p{Script=Cyrillic}\p{Script=Arabic}\p{Script=Devanagari}\p{Script=Han}\p{Script=Hangul}\p{Script=Hiragana}\p{Script=Katakana}]/gu,
+ mine: /[ñ¿¡łśźżąęãç]/i,
+ // very common words of the languages the checker reads (also written in Latin letters), beyond the word lists below
+ kw: /\b(?:que|para|com|por|pelo|pela|foi|uma|seu|sua|mais|muito|hoje|amanha|pode|bom|dia|obrigado|obrigada|depois|aqui|onde|como|mas|nao|der|die|das|und|ist|nicht|mit|bei|auf|ein|eine|heute|alle|il|di|del|della|nel|nella|nell|dell|all|che|per|con|non|sono|alla|sul|dei|questo|questa|anche|tutti|sempre|ancora|molto|grazie|oggi|domani|ciao|quando|cuando|quand|the|and|you|with|this|that|your|for|are|los|las|esta|este|hola|gracias|hoy|muy|pero|les|des|une|est|pour|pas|avec|vous|nous|dans|sur|yang|dan|ini|itu|untuk|dengan|tidak|ada|dari|akan|nou|pou|nan|gen|jiska|hai|hain|nahi|nahin|kya|aap|mein|aur|bhi|kal|aaj|jana|karo|raha|rahi|gaya|baje|khana|khane|shaam|subah|accha|theek|women|nimen|mingtian|jintian|zuotian|dianhua|xiexie|meiyou|shenme|zenme|dao|gei|jia|hao|zai|appa|eomma|oneul|naeil|eoje|jigeum|saranghae|annyeong|neutge|doma|vsyo|khorosho|vecherom|pozvonyu|privet|spasibo|segodnya|zavtra|seychas|tebya|menya|da|do|de|la|el|en|et|un)\b/,
+ vi: /[ạảấầẩẫậắằẳẵặẹẻẽếềểễệỉỏốồổỗộớờởỡợủứừửữựỳỵỷỹăđơư]/i,
+ // the look of another language: letters none of the page languages use, accents with many words ending in a vowel,
+ // word starts none of them have
+ fl: /[ōāēīūģķļņŗšžčřěůťďňőűþðəşğıħġẹṣɓɗƙɛɔŋŵŷėįųõị]/i,
+ ac: /[áíóúàèìòùâêîôûë]/i,
+ cl: /^(?:n[gtqkdy]|mb|mp|t[sx]|tl|kw|kh|hl|dl|mw|rw|gw|bh|dh|mh|zw|ll|dd|ff|rh|qh|xw)/,
+ // English number words, before a currency word or as "grand"
+ nw: /\b((?:a|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)(?:[\s-]+(?:and[\s-]+)?(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|million|grand))*)(?:[\s-]+(dollars?|bucks|usd|euros?|pounds?))?\b/gi,
+ nu: 'one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(' '),
+ nt: 'twenty thirty forty fifty sixty seventy eighty ninety'.split(' '),
+ // thousands and hundreds, on the folded text of the fallback
+ th: /thousand|\bmil\b|mille|\bmila\b|tausend|tysiac|tysiec|\bribu\b|libo|hazaa?r|\bnghin\b|\bngan\b|千|万|천|만|тысяч|ألف|آلاف|हजार|हज़ार|tuhat|nkulungwane|\belfu\b|duizend|tusen|tusind|\bezer\b|\bmii\b|tisuc|hiljad|tisic|tukstan|million|mill[oó]n|миллион|\btrieu\b|\bjuta\b|ሺ/,
+ hd: /hundred|cien|cientos|\bcents?\b|hundert|\bsto\b|ratus|\bdaan\b|\btram\b|百|백|сот|\bсто\b|مئة|مائة|सौ|sada\b|simt|\bszaz|honderd|hundra|hundrede|\bmia\b|khulu|\bsute\b|stotin|\bboqol|መቶ|cento|centos|\bcem\b|\byuz\b|sataa?\b/,
+ // approving a sign-in for someone else
+ aIn: /\b(?:log|sign)\s*(?:in|on)(?:to)?\s+(?:to\s+)?(?:my|his|her|their)\s+(?:[\w-]+\s+)?(?:e-?mail|account|gmail|outlook|icloud|apple id|phone)\b/i,
+ aOk: /\b(?:approve|accept|allow|authori[sz]e|tap\s+(?:yes|approve|allow|ok)\s+(?:on|for))\s+(?:the|a|that|this|any)\s+(?:(?:sign-?in|log-?in|login|security|verification|access|device|mfa|2fa|push)\s+)?(?:request|prompt|notification|pop-?up|alert)\b(\s+(?:that|which)?\s*(?:pops?|comes?|shows?) up)?|\b(?:sign-?in|log-?in|login|security|verification|approval|mfa|2fa|push)\s+(?:request|prompt|notification|pop-?up|alert)\b[^.!?\n]{0,40}[.!?,;:]?\s*[^.!?\n]{0,30}?\b(?:tap|press|hit|click|choose|select)\s+(?:on\s+)?["“]?(?:yes|approve|allow|ok)\b/i,
+ aOut: /\blocked out\b|\bcan'?t (?:get|log|sign) (?:in|into)\b/i,
+ aYou: /\bif (?:this|it) (?:was|is) you\b|\bwhen you (?:sign|log)\b|\byour own (?:sign|log)/i,
+ // the same in Spanish, Portuguese, French, German and Italian, on the folded text: into my mail or account ... approve the request
+ aX: /\b(?:inici|entr|ingres|abr|acess|connect|meld|acced)\w*\b[^.!?\n]{0,25}\b(?:mi|meu|minha|mon|ma|mein\w*|mio|mia)\s+(?:correo|cuenta|e-?mail|conta|compte|messagerie|konto|account|posta)\b[^.!?\n]{0,80}?\b(?:aprob|aprueb|acept|autoriz|aprov|aceit|approuv|valid|bestatig|genehmig|akzeptier|approv|accett)\w*/i
+};
+// r27: the English amount in words, read as digits (the second reading)
+function r27Words(get, edit) {
+ const s = get(), X = R27X, l = []; let m; X.nw.lastIndex = 0;
+ while ((m = X.nw.exec(s))) { const ws = m[1].toLowerCase().split(/[\s-]+/), cur = (m[2] || '').toLowerCase(); let t = 0, c = 0, ok = 0;
+  if (!cur && ws[ws.length - 1] !== 'grand') continue;
+  for (const w of ws) { const u = X.nu.indexOf(w) + 1, d = X.nt.indexOf(w);
+   if (u) { c += u; ok = 1; } else if (d >= 0) { c += (d + 2) * 10; ok = 1; } else if (w === 'a') c += 1;
+   else if (w === 'hundred') { c = (c || 1) * 100; ok = 1; } else if (w !== 'and') { t += (c || 1) * (w === 'million' ? 1e6 : 1e3); c = 0; ok = 1; } }
+  const v = t + c; if (!ok || v < 2) continue;
+  l.push([m.index, m.index + m[0].length, (/^eu/.test(cur) ? '€' : /^p/.test(cur) ? '£' : '$') + v]); }
+ if (l.length) edit(l);
+}
+// r27: a sign-in to approve for someone else (approve)
+function r27Signs(c) {
+ const {text, fired} = c, X = R27X, Q7 = R17X, f = text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+ if (Q7.approveDeny.test(text) || X.aYou.test(text)) return;
+ const m = X.aOk.exec(text), x = X.aX.exec(f);
+ if (!(m && (X.aIn.test(text) || (m[1] && X.aOut.test(text))) || x)) return;
+ const sp = m ? [m.index, m.index + m[0].length] : [x.index, x.index + x[0].length], g = fired.find(z => z.id === 'approve');
+ if (g) { if (g.w < 3) g.w = 3; } else { const o = R17_EN.approve; c.add('approve', 3, o.t, o.y, [sp]); }
+}
+// r27: a message in a language the checker can't read (true or false)
+function r27Unread(text) {
+ const X = R27X, s = text.normalize('NFKC').replace(/\b(?:https?:\/\/|www\.)\S+|\S+@\S+/gi, ' '), n = re => (s.match(re) || []).length,
+  all = n(/\p{L}/gu), lat = n(/\p{Script=Latin}/gu), rd = n(X.rd);
+ if (all < 8) return false;
+ if (all - lat - rd > all / 2) return true;
+ if (lat <= all / 2 || X.mine.test(s)) return false;
+ // a language the checker reads, by its word lists (the same counts as xlangs, without the moved word lists of r21)
+ const f = fold(s), d = (re, t) => distinct(re, t || f);
+ if (X.vi.test(s) && (VIC.test(s.normalize('NFC')) || d(VIW) >= 2) || d(TLW, s) >= 2 || d(PTW) + d(R12EPTW) >= 2 || d(HTW) >= 2 || d(HIW) >= 2 || d(FRW) >= 2 || d(DEW) >= 2 || d(IDW) >= 2 || d(ITW) + d(R16ITW) >= 2 || d(PLW, r16Fold(f)) + d(R17PLW, r16Fold(f)) >= 2) return false;
+ const tk = s.normalize('NFD').replace(/\p{M}/gu, '').replace(/[’‘]/g, "'").toLowerCase().match(/[a-z]{2,}/g) || [];
+ if (tk.length < 7) return false;
+ const vf = tk.filter(w => /[aeiou]$/.test(w)).length / tk.length, kn = tk.filter(w => R27KW.some(r => r.test(w))).length;
+ if (kn / tk.length > (vf >= .8 ? 0.22 : 0.15)) return false;
+ return X.fl.test(s) || (X.ac.test(s) && vf >= .3) || vf >= .5 || tk.filter(w => X.cl.test(w)).length >= 2;
+}
+// the common words of the languages the checker reads, each list made to match one whole word
+const R27KW = [R27X.kw, VIW, TLW, PTW, FRW, DEW, IDW, ITW, PLW, HTW, HIW, R12EPTW, R16ITW, R17PLW, ...Object.values(R21LW), ...R21LO].map(r => new RegExp('^(?:' + r.source.replace(/^\\b\((?:\?:)?/, '(').replace(/\)\\b$/, ')') + ')$', 'i'));
+// ---- end r27 ----
 const TR = {es:ES, vi:VI, zh:ZH, tl:TL, ko:KO, pt:PT, ru:RU, ar:AR, ht:HT, hi:HI, fr:FR, ...(R12D ? {de:DE, ja:JA} : {}), ...(R14ON ? {id:ID} : {}), ...(R15ON ? {it:IT} : {}), ...(R16ON ? {pl:PL} : {})};
 for (const lg of Object.keys(TR)) TR[lg].story = STORY_T[lg];
 for (const lg of Object.keys(TR)) Object.assign(TR[lg], SHOP_TR[lg]); // r9a
@@ -8472,6 +8563,7 @@ function check(text,lang){
  if(R24ON)r24Signs({text,L,fired}); // r24: eight more languages, Korean and Russian in Latin letters, technician notices, honest renewals and borrowed phones, red-team batch 13 by type
  if(R25ON)r25Signs({text,L,fired,add}); // r25: a fallback for languages with no word lists, screen sharing, passwords at cheap addresses, stock tips, red-team batch 14 by type
  if(R26ON)r26Signs({text,L,fired}); // r26: gift cards given as presents, red-team batch 15 by type (the rest is read by r23Signs and r25Signs)
+ if(R27ON)r27Signs({text,fired,add}); // r27: a sign-in to approve for someone else, red-team batch 16 by type (the rest is read by r25Signs, the second reading and r27Unread)
  const sig=fired.filter(f=>f.w>0||f.note).sort((a,b)=>b.w-a.w);
  const score=sig.reduce((a,f)=>a+f.w,0);
  const max=sig.length?sig[0].w:0;
@@ -8482,6 +8574,7 @@ function check(text,lang){
  if(sto.w)res.story=sto.stages;
  // r12c: the second reading, with the text cleaned up; signs found only there count too (highlights mapped back)
  if(R12C&&!R12CIN){const cl=r12cClean(text);if(cl){R12CIN=true;let r2;try{r2=check(cl.s,lang);}finally{R12CIN=false;}if(res.level>=0)r12cMerge(res,cl,r2,D);}}
+ if(R27ON&&!R12CIN&&res.level>=0&&res.level<2&&r27Unread(text))res.unread=true; // r27: a language the checker can't read (not a level, a score or a sign)
  return res;
 }
 const R12DX = R12D ? {DE, JA} : {}; // r12d: the German and Japanese sign texts are exported only with R12D on

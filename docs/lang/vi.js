@@ -1,5 +1,5 @@
 // Is this a scam? phone app: the page text in vi. Made by apps/build-apps.js from page.html; do not edit.
-SCLANG("vi","9ac372dca5",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,V26,XL,ES_HTML,ARI){
+SCLANG("vi","d61c610362",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,UNREAD,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,V26,XL,ES_HTML,ARI){
 XL.vi={
 EX:[
  ['Tin nhắn phí cầu đường',"Massachusetts EZDriveMA: Xe của quý vị còn nợ phí cầu đường $6.99. Để tránh phí trễ hạn $50, hãy thanh toán trong vòng 12 giờ: https://ezdrivema-tolls.top/pay"],
@@ -144,6 +144,7 @@ LK.vi={h:'Có đường link mà quý vị không chắc chắn?',fact:'Hãy dá
  steps:t=>['Đừng bấm vào link trong tin nhắn mà quý vị không chờ đợi.','Muốn vào trang web của một công ty, hãy tự gõ địa chỉ hoặc mở ứng dụng của họ.','Nếu quý vị đã gõ mật khẩu hoặc số thẻ vào trang đó, hãy xem phần “'+t+'” trên trang này.']
 };
 MIMEN.vi='Email này được lưu ở dạng mã hóa. Nó đã được giải mã ngay trên máy của quý vị trước khi kiểm tra, và nội dung đã giải mã được hiện ở đây.';
+UNREAD.vi={h:'Công cụ này không đọc được ngôn ngữ này',p:'Vì vậy nó không thể biết tin này có an toàn không. Nếu tin nhắn đòi tiền, mã số hoặc đăng nhập, hãy hỏi lại người gửi bằng cách khác trước.'};
 CALL.vi={open:'Đang nghe một cuộc gọi đáng ngờ?',note:'Trả lời năm câu hỏi có hoặc không ngay trong lúc nghe điện thoại.',title:'Cuộc gọi này có phải lừa đảo không?',sub:'Chạm Có hoặc Không. Cúp máy lúc nào cũng an toàn.',prog:(i,n)=>'Câu hỏi '+i+' trên '+n,
  q:['Họ có đòi tiền, thẻ quà tặng, tiền mã hóa, mã số, mật khẩu hay số An Sinh Xã Hội của quý vị không?','Họ có nói người thân của quý vị đang gặp chuyện không?','Họ có nói quý vị sắp bị bắt, hoặc tài khoản của quý vị bị khóa không?','Họ có bảo quý vị đừng cúp máy hoặc giữ bí mật chuyện này không?','Họ có muốn kết nối vào máy tính hoặc điện thoại của quý vị không?'],
  yes:'Có',no:'Không',back:'Quay lại',unsure:'Không chắc? Hãy chọn Có. Như vậy an toàn hơn.',

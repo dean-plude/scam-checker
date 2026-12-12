@@ -1,5 +1,5 @@
 // Is this a scam? phone app: the page text in ht. Made by apps/build-apps.js from page.html; do not edit.
-SCLANG("ht","9ac372dca5",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,V26,XL,ES_HTML,ARI){
+SCLANG("ht","d61c610362",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,UNREAD,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,V26,XL,ES_HTML,ARI){
 XL.ht={
 EX:[
  ["Mesaj peyaj","EZDriveMA: Ou gen yon peyaj ki pa peye sou machin ou ($6.99). Pou evite yon amann reta $50, peye nan 12 èdtan: https://ezdrivema-tolls.top/pay"],
@@ -171,6 +171,7 @@ LK.ht={h:'Ou resevwa yon lyen ou pa sèten de li?',fact:'Kole lyen an la a pou w
  steps:t=>['Pa klike sou lyen nan mesaj ou pa t ap tann.','Pou ale sou sit yon konpayi, tape adrès li ou menm oswa louvri aplikasyon li.','Si ou te deja tape yon modpas oswa yon nimewo kat sou paj sa a, gade pati “'+t+'” sou paj sa a.']
 };
 MIMEN.ht='Imèl sa a te sove nan yon fòm kode. Li te dekode sou aparèy ou anvan tès la, epi se tèks dekode a ki parèt la a.';
+UNREAD.ht={h:'Zouti sa a pa ka li lang sa a',p:'Se poutèt sa li pa ka di si mesaj la an sekirite. Si yo mande w lajan, yon kòd oswa pou konekte, verifye avèk moun ki voye l la yon lòt jan anvan.'};
 CALL.ht={open:'Ou nan yon apèl sispèk kounye a?',note:'Reponn senk ti kesyon wi oswa non pandan ou nan telefòn nan.',title:'Èske apèl sa a se yon eskwokri?',sub:'Peze Wi oswa Non. Rakwoche toujou san danje.',prog:(i,n)=>'Kesyon '+i+' sou '+n,
  q:['Èske y ap mande lajan, kat kado, kripto, yon kòd, yon modpas oswa nimewo Sekirite Sosyal ou?','Èske yo di yon moun nan fanmi w nan pwoblèm?','Èske yo di y ap arete w, oswa kont ou bloke?','Èske y ap di w rete nan liy lan oswa kenbe sa an sekrè?','Èske yo vle konekte nan òdinatè w oswa telefòn ou?'],
  yes:'Wi',no:'Non',back:'Retounen',unsure:'Ou pa sèten? Chwazi Wi. Se pi an sekirite.',
