@@ -2897,6 +2897,8 @@ const R24 = true; // r24: Hebrew, Greek, Czech, Hungarian, Malay, Tamil, Punjabi
 const R24ON = R23ON && R24; // r24 builds on r23: with R23 off (or R22, R21, R20, R19, R18, R17, R16, R15, R14, R13B, R13) r24 is off too
 const R25 = true; // r25: a fallback for languages with no word lists, screen sharing with a "bank", passwords at cheap addresses, stock tips, fewer false alarms; see the r25 block
 const R25ON = R24ON && R25; // r25 builds on r24: with R24 off (or R23, R22, R21, R20, R19, R18, R17, R16, R15, R14, R13B, R13) r25 is off too
+const R26 = true; // r26: the fallback for languages with no word lists reads more, money back for a reply of YES, gift cards given as presents; see the r26 block
+const R26ON = R25ON && R26; // r26 builds on r25: with R25 off (or R24, R23, ... R13) r26 is off too
 // r12e: fixes for the red team's second batch. Everything r12e adds to the engine is behind the line above (set to false,
 // the engine is exactly engine.pre-r12e.js: same-r12e.js shows it). With it on: four new signs, with their texts in all 14
 // languages (gamescam: free Robux, V-Bucks, Nitro or skins, "I reported your account by mistake", trades that need your
@@ -8057,7 +8059,7 @@ function r23Signs(c) {
  const {text, fired, L} = c, X = R23X, u = text.normalize('NFD').replace(/[̀-ͯ]/g, '').normalize('NFC').toLowerCase(), money = X.money.test(u),
   t9 = s => (s.match(/\d[\d ().-]{7,}\d/g) || []).some(p => p.replace(/\D/g, '').length >= 9), tel = t9(u), tld = fired.some(f => f.id === 'tld'),
   need = [1, L.length || tld, L.length || tld || money, money && !L.length && (tel || X.key.test(u)), tld, (u.match(new RegExp(X.money.source, 'g')) || []).length > 1, !L.length && (tel || X.key.test(u))]; // r24: need 6
- if (L.length || !R22X.scam.test(u) || !R22X.warn.test(u)) for (const [id, k, no, ...rs] of R24ON ? X.k.concat(R24X.k, R25ON ? R25X.k : []) : X.k) if (need[k] && !(no && no.test(u)) && rs.every(r => r.test(u))
+ if (L.length || !R22X.scam.test(u) || !R22X.warn.test(u)) for (const [id, k, no, ...rs] of R24ON ? X.k.concat(R24X.k, R25ON ? R25X.k : [], R26ON ? R26X.k : []) : X.k) if (need[k] && !(no && no.test(u)) && rs.every(r => r.test(u))
   && (k !== 3 || u.split(/[.!?]\s|\n/).some((s, i, a) => rs[rs.length - 1].test(s) && (s += ' ' + a[i + 1], t9(s) || X.key.test(s))))) {
   const m = rs[0].exec(u), sp = [m.index, m.index + m[0].length], f = fired.find(x => x.id === id);
   if (f) { if (f.w < 3) f.w = 3; f.spans.push(sp); } else { const o = RULES.find(r => r.id === id) || R12C_EN[id] || R13B_EN[id]; c.add(id, 3, o.t, o.y, [sp]); } }
@@ -8208,9 +8210,9 @@ const R25X = {
 };
 // the signs (no new sign): the two false alarms made lighter, then the fallback
 function r25Signs(c) {
- const {text, fired, L} = c, X = R25X, u = text.normalize('NFD').replace(/[̀-ͯ]/g, '').normalize('NFC').toLowerCase(),
-  o2 = id => fired.some(g => g.id !== id && g.w >= 2), tel = (u.match(/\d[\d ().-]{7,}\d/g) || []).some(p => p.replace(/\D/g, '').length >= 9),
-  am = [...u.matchAll(X.mo)], tld = fired.find(f => f.id === 'tld'),
+ const {text, fired, L} = c, X = R25X, Z = R26ON ? R26X : X, u = text.normalize('NFD').replace(/[̀-ͯ]/g, '').normalize('NFC').toLowerCase(),
+  uf = R26ON ? r26f(u) : u, o2 = id => fired.some(g => g.id !== id && g.w >= 2), tel = (u.match(/\d[\d ().-]{7,}\d/g) || []).some(p => p.replace(/\D/g, '').length >= 9),
+  am = [...u.matchAll(Z.mo)], tld = fired.find(f => f.id === 'tld'),
   up = (id, i) => { const f = fired.find(x => x.id === id), sp = [i, i + 1]; if (f) { if (f.w < 3) f.w = 3; } else { const o = RULES.find(r => r.id === id) || R12C_EN[id]; c.add(id, 3, o.t, o.y, [sp]); } };
  const rm = fired.find(f => f.id === 'remote' && f.w > 0), tx = fired.find(f => f.id === 'taxref' && f.w > 0);
  if (rm && !L.length && !am.length && !tel && !o2('remote') && X.tool.test(u) && X.work.test(u) && !X.ask.test(u)) rm.w = 0;
@@ -8218,14 +8220,70 @@ function r25Signs(c) {
  if ((u.match(X.ew) || []).length > 1) return;
  // amounts as numbers: any digits read as 0 to 9, a last group of one or two digits read as cents, "lakh" as 100000
  const n = m => { let s = (m[1] || m[2]).replace(/\p{Nd}/gu, d => { const k = d.codePointAt(0); return (k - (k > 2304 && k < 3584 ? 6 : 0)) % 16; }).replace(/[., ]\d{1,2}$/, '');
-  return +s.replace(/\D/g, '') * (X.lk.test(u.slice(m.index, m.index + m[0].length + 6)) ? 1e5 : 1); }, v = am.map(n), P = X.pay.test(u);
+  return +s.replace(/\D/g, '') * (X.lk.test(u.slice(m.index, m.index + m[0].length + 6)) ? 1e5 : R26ON && Z.ml.test(m[0]) ? 1e6 : R26ON && Z.th.test(m[0]) ? 1e3 : 1); }, v = am.map(n), P = X.pay.test(u);
  if (tld && !fired.some(f => f.w >= 3) && L.some(l => X.cheap.test(l.tld) && (am.length || l.h.includes('-')))) tld.w = 3;
- if (v.length > 1 && v[0] >= 1000 && v.slice(1).some(b => b > 0 && v[0] >= 15 * b) && (X.fw.test(u) || P || X.ch.test(u))) up('fee', am[0].index);
- const ph = X.ph.test(u), nw = X.nw.test(u);
- if (am.length && X.fam.test(u) && (ph || nw) && (P || X.ac.test(u) || u.includes('?') || (ph && nw))) up('family', 0);
- if (X.otp.test(u) && !/\p{Nd}{4,8}/u.test(text) && X.snd.test(u) && !X.neg.test(u)) up('codeask', u.search(X.otp));
+ if (v.length > 1 && !(R26ON && v.length > 2) && v[0] >= 1000 && v.slice(1).some(b => b > 0 && v[0] >= 15 * b) && (Z.fw.test(uf) || P || X.ch.test(u))) up('fee', am[0].index);
+ const ph = Z.ph.test(uf), nw = Z.nw.test(uf);
+ if (am.length && Z.fam.test(uf) && (ph || nw) && (P || X.ac.test(u) || u.includes('?') || (ph && nw))) up('family', 0);
+ if (X.otp.test(u) && !/\p{Nd}{4,8}/u.test(text) && Z.snd.test(uf) && !Z.neg.test(uf)) up('codeask', u.search(X.otp));
+ if (R26ON) {
+  // r26: a fee with one amount only, after a cheer, with a fee word and a loan or sign-up word
+  if (am.length === 1 && X.ch.test(u) && Z.fw.test(uf) && Z.lure.test(uf)) up('fee', am[0].index);
+  // r26: a parent or grandparent and a word for money, with a phone and a number, a card, or the police or a lawyer
+  if (Z.fam.test(uf) && Z.mw.test(uf) && ((ph && nw) || Z.cd.test(uf) || Z.pol.test(uf))) up('family', 0);
+  // r26: a word for a code and a word for blocked, with no code given and no "never"
+  if (Z.cw.test(uf) && Z.bl.test(uf) && !/\p{Nd}{4,8}/u.test(text) && !Z.neg.test(uf)) up('codeask', uf.search(Z.cw));
+ }
 }
 // ---- end r25 ----
+// ---- r26: red-team batch 15 by type (behind R26) ----
+// r26: no new sign and no new page text. Everything here runs only with R26 on ("const R26ON = R25ON && R26;"); with it
+// off r26Signs is not called, r23Signs reads only the older kinds and r25Signs reads R25X as before. What it adds:
+//  - the r25 fallback (a message with almost no English or Spanish words) reads more: amounts with more currency signs,
+//    codes and names, the name before the number too, a space between thousands after an R or N, and a word for thousand
+//    or million between number and currency (read as that many); more words for a parent or grandparent, a phone, a number
+//    and a fee, and for "send" and "never" in more scripts; a fee with only one amount, after a cheer, when a fee word and a
+//    loan or sign-up word come with it; a parent or grandparent and a word for money with a phone and a number, a card, or
+//    the police or a lawyer (family, no amount needed); a word for a code and a word for blocked with no code given
+//    (codeask); and a big amount and a much smaller one count as a fee only when there is no third amount (a receipt that
+//    gives a balance too stays clean);
+//  - kinds (R26X.k, read by r23Signs): money back (a refund, rebate or payout) once you reply YES, with card or bank
+//    details asked for (secret); a "safe account" in Slovenian, Czech or Slovak (safeacct);
+//  - fewer false alarms: a gift card the writer bought or got for someone, shown in a photo, with nobody asked to buy, send
+//    or read one, no card back, number or code, no link and no other sign (gift counts 0).
+//  - r26f: the scripts of India that share one layout (Bengali, Gurmukhi, Gujarati, Oriya, Tamil, Telugu, Kannada,
+//    Malayalam) are read as Devanagari letter for letter by the fallback's word lists, so one word written in Devanagari
+//    stands for the same word in each of them (the lists are folded the same way).
+// The non-English words are machine-written and NOT reviewed by native speakers.
+const r26j = (r, a, b) => new RegExp(r.source.split(a).join(b), r.flags), r26f = s => s.replace(/[ঁ-ൿ]/g, c => String.fromCharCode(c.charCodeAt() % 128 + 2304)), R26X = {
+ k: [
+  ['secret', 0, /never|scam|fake|ignor|delet|nunca|estafa/, /refund|rebate|reimburs|payout|unclaimed|owed|reembols|devoluc/,
+   /\b(?:reply|respond|text(?: back)?|answer|respond[ae]|contest[ae])(?: with| con)? ["'“]?(?:yes|y|si)\b/, /card|tarjeta|bank (?:detail|info)|account (?:number|detail)|routing|cuenta/],
+  ['safeacct', 0, 0, /(?:varn|varen|bezpecn)\S* (?:\S+ )?(?:racun|ucet)/]],
+ mo: r26j(r26j(r26j(r26j(r26j(r26j(R25X.mo, '₭₵]', '₭₵₾₼৳₮]'), '\\b(?:rs|', '\\b(?:naira|cedi|rand|azn|rs|'), '\\d{1,3},\\d)', '\\d{1,3}[, ]\\d{3})'),
+  '(?:kr|kn|', '(?:azn|manat|tenge|tugrik|so.m|taka|baht|cedi|shilling|kwacha|kr|kn|'), 'ብር|', 'төгрөг|те[ңн]ге|сум|лари|บาท|تومان|ریال|روپ|ብር|'),
+  '\\p{Nd})?) ?(?:[', '\\p{Nd})?) ?(?:(?:million|milyon|миллион|млн|сая|мянга\\S*|ming|tys\\S*|тыс\\S*|هزار|میلیون|elfu) ?)?(?:['),
+ ml: /mil|мил|млн|сая|میلیون/, th: /ming|tys|тыс|мянга|هزار|elfu/,
+ fam: RegExp(r26j(R25X.fam, '(?:mama|', '(?:ma(?=,)|ema|emme|апа|ээж|amm?i|امی|مامان|مور|niam|ou?[mp]a|nana|bibi|आज[ीो]|आई|अम्म|दादी|नानी|අම්ම|mama|').source + '|^\\W*(?:\\S+ )?\\W*(?:mammu|gjysh|nagy[im]|babc|babus|бабул|бабуш|дедуш)'),
+ ph: RegExp(R25X.ph.source + '|foon|ifoni|fon[iu]?\\b|فون|گوشی|تلفن|утас|ෆෝන්|फो[नॺ]|पोन'),
+ nw: RegExp(R25X.nw.source + '|nomm?er|numur|nombolo|نمبر|شمار|شمیر|дугаар|नंबर|नम्[बप]|නම්බර|ნომერ'),
+ fw: RegExp(r26f(R25X.fw.source) + '|haqq|komis|комис|\\bada\\b|tasu|maks|tax|díj|ucret|хураам|کارمزد|ธรรมเน|fooi|कट्टण'),
+ lure: /kredit|кредит|credit|laina|loan|registr|регистр|bhalis|usajili|رجسٹر|ज[िी]स्ट्रे|पंजीकरण|पतिवु/,
+ snd: RegExp(r26f(R25X.snd.source) + '|එවන්|पाठा|अनुप|بھیج|\\bturo|\\btuma|\\baika|ላክ'),
+ neg: RegExp(r26f(R25X.neg.source) + '|එපා|නො|वेण्टा|पोतुम|\\bkada\\b|kamwe|\\busi'),
+ mw: /\b(?:pul|para|peso|bani)\b|\b(?:pesa|paisa|geld|naud|pinig|raha|pen[ei]?z|denar|nova?c|kudi|imali|nyiaj|lacag|duit)|ақша|акча|мөнгө|пари|грош|ფულ|փող|λεφτ|χρήμ|ገንዘብ|เงิน|ငွေ|සල්ලි|මුදල|पण[मं]|डब्बु|टाका|पैस|پیس|پول/,
+ cd: /kart|карт|card|کارت|კარტ|քարտ|καρτ/,
+ pol: /polic|polit|poliis|полиц|поліц|प[ोु]लि[सश]|پولیس|پلیس|პოლიც|αστυνομ|advok|avokat|advocat|адвокат|वक[िी]ल|وکیل|ადვოკატ|\bbail|кауц|जमान|जाम[िी]|ضمانت/,
+ cw: /\bkod|\bkood|\bkód|\bкод|კოდ|κωδικ|կոդ/, bl: /blok|bllok|блок|ბლოკ|μπλοκ|bloc|bloq/,
+ // a gift card bought or got for someone, and words that ask about its back, number or code
+ got: /\b(?:got|bought|picked up|grabbed|compr|offert|achet|besorgt|gekauft)/, gask: /back|numb|code|\bpin\b|scratch|claim|redeem|activ|atr[aá]s|dorso|n[uú]mero|c[oó]digo|verso|r[uü]ckseite/
+};
+// the signs (no new sign): a gift card given as a present made lighter
+function r26Signs(c) {
+ const {text, fired, L} = c, X = R26X, u = text.toLowerCase(), g = fired.find(f => f.id === 'gift' && f.w > 0);
+ if (g && !L.length && X.got.test(u) && !X.gask.test(u) && !R12CGIFTASK.test(text) && !fired.some(f => f !== g && f.w >= 2)) g.w = 0;
+}
+// ---- end r26 ----
 const TR = {es:ES, vi:VI, zh:ZH, tl:TL, ko:KO, pt:PT, ru:RU, ar:AR, ht:HT, hi:HI, fr:FR, ...(R12D ? {de:DE, ja:JA} : {}), ...(R14ON ? {id:ID} : {}), ...(R15ON ? {it:IT} : {}), ...(R16ON ? {pl:PL} : {})};
 for (const lg of Object.keys(TR)) TR[lg].story = STORY_T[lg];
 for (const lg of Object.keys(TR)) Object.assign(TR[lg], SHOP_TR[lg]); // r9a
@@ -8390,6 +8448,7 @@ function check(text,lang){
  if(R23ON)r23Signs({text,L,fired,add}); // r23: languages in Latin letters, five more languages, payment-app fees, call-to-cancel notices, red-team batch 12 by type
  if(R24ON)r24Signs({text,L,fired}); // r24: eight more languages, Korean and Russian in Latin letters, technician notices, honest renewals and borrowed phones, red-team batch 13 by type
  if(R25ON)r25Signs({text,L,fired,add}); // r25: a fallback for languages with no word lists, screen sharing, passwords at cheap addresses, stock tips, red-team batch 14 by type
+ if(R26ON)r26Signs({text,L,fired}); // r26: gift cards given as presents, red-team batch 15 by type (the rest is read by r23Signs and r25Signs)
  const sig=fired.filter(f=>f.w>0||f.note).sort((a,b)=>b.w-a.w);
  const score=sig.reduce((a,f)=>a+f.w,0);
  const max=sig.length?sig[0].w:0;

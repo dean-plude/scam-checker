@@ -1,5 +1,5 @@
 // Is this a scam? phone app: the page text in pl. Made by apps/build-apps.js from page.html; do not edit.
-SCLANG("pl","bba9b190a0",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,V26,XL,ES_HTML,ARI){
+SCLANG("pl","9ac372dca5",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,V26,XL,ES_HTML,ARI){
 XL.pl={
 EX:[
  ["SMS o opłacie drogowej","EZDriveMA: masz nieopłacony przejazd na kwotę 6,99 $ za Twój pojazd. Zapłać w ciągu 12 godzin, aby uniknąć kary 50 $: https://ezdrivema-tolls.top/pay"],
