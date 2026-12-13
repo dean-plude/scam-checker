@@ -2926,6 +2926,8 @@ const R27 = true; // r27: a notice for messages in a language the checker can't 
 const R27ON = R26ON && R27; // r27 builds on r26: with R26 off (or R25, R24, ... R13) r27 is off too
 const R28 = true; // r28: red-team batch 17 by type: the main body, short asks, more fallback words, fewer false alarms
 const R28ON = R27ON && R28; // r28 builds on r27: with R27 off (or R26, ... R13) r28 is off too
+const R29 = true; // r29: red-team batch 18 by type: parts of a message read on their own, more fallback words, more kinds
+const R29ON = R28ON && R29; // r29 builds on r28: with R28 off (or R27, ... R13) r29 is off too
 // r12e: fixes for the red team's second batch. Everything r12e adds to the engine is behind the line above (set to false,
 // the engine is exactly engine.pre-r12e.js: same-r12e.js shows it). With it on: four new signs, with their texts in all 14
 // languages (gamescam: free Robux, V-Bucks, Nitro or skins, "I reported your account by mistake", trades that need your
@@ -8238,7 +8240,7 @@ const R25X = {
 };
 // the signs (no new sign): the two false alarms made lighter, then the fallback
 function r25Signs(c) {
- const {text, fired, L} = c, X = R25X, Z = R28ON ? R28Z : R26ON ? R26X : X, u = r28u(text),
+ const {text, fired, L} = c, X = R25X, Z = R29ON ? R29Z : R28ON ? R28Z : R26ON ? R26X : X, u = r28u(text),
   uf = R26ON ? r26f(u) : u, o2 = id => fired.some(g => g.id !== id && g.w >= 2), tel = (u.match(/\d[\d ().-]{7,}\d/g) || []).some(p => p.replace(/\D/g, '').length >= 9),
   am = [...u.matchAll(Z.mo)], tld = fired.find(f => f.id === 'tld'),
   up = (id, i) => { const f = fired.find(x => x.id === id), sp = [i, i + 1]; if (f) { if (f.w < 3) f.w = 3; } else { const o = RULES.find(r => r.id === id) || R12C_EN[id]; c.add(id, 3, o.t, o.y, [sp]); } };
@@ -8268,7 +8270,8 @@ function r25Signs(c) {
   if (b > 0 && /[.!?\n]/.test(r.slice(0, b)) && (Z.fw.test(uf) || P || X.ch.test(u))) up('fee', a);
  }
  // r28: a parent named first, money, and two of a number, a phone, a question, a hurry word, "don't tell" and "send me"
- if (R28ON && R28X.f4.test(uf) && !R28X.sent.test(uf) && !(R28X.ty.test(uf) && !R28X.sec.test(uf) && !R28X.ur.test(uf)) && (Z.mw.test(uf) || /\bmoney\b/.test(u)) && [nw, ph, /[?՞؟]/.test(u), R28X.ur.test(uf), R28X.sec.test(uf), R28X.sn.test(uf)].filter(Boolean).length > 1) up('family', 0);
+ const G = R29ON ? R29Q : R28X;
+ if (R28ON && G.f4.test(uf) && !G.sent.test(uf) && !(G.ty.test(uf) && !G.sec.test(uf) && !G.ur.test(uf)) && (Z.mw.test(uf) || /\bmoney\b/.test(u)) && [nw, ph, /[?՞؟]/.test(u), G.ur.test(uf), G.sec.test(uf), G.sn.test(uf)].filter(Boolean).length > 1) up('family', 0);
 }
 // ---- end r25 ----
 // ---- r26: red-team batch 15 by type (behind R26) ----
@@ -8484,7 +8487,7 @@ function r28Body(s) { const m = R28X.ft.exec(s); return m && /\p{L}{3}/u.test(s.
 function r28Unread(s) { const b = r28Body(s); return b !== s && r27Unread(b); }
 // the signs (no new sign): the false alarms made lighter, the kinds, then the short asks
 function r28Signs(c) {
- const {text, fired, L} = c, X = R28X, u = r28u(text), tel = (u.match(/\d[\d ().-]{7,}\d/g) || []).some(p => p.replace(/\D/g, '').length >= 9),
+ const {text, fired, L} = c, X = R29ON ? R29Q : R28X, u = r28u(text), tel = (u.match(/\d[\d ().-]{7,}\d/g) || []).some(p => p.replace(/\D/g, '').length >= 9),
   money = R23X.money.test(u), o2 = ids => fired.some(g => !ids.includes(g.id) && g.w >= 2), get = id => fired.find(f => f.id === id && f.w > 0),
   up = (id, i, n) => { const f = fired.find(x => x.id === id), sp = [i, i + n]; if (f) { if (f.w < 3) f.w = 3; f.spans.push(sp); } else { const o = RULES.find(r => r.id === id) || R12C_EN[id]; c.add(id, 3, o.t, o.y, [sp]); } };
  const fm = get('family'), of = get('official');
@@ -8499,6 +8502,91 @@ function r28Signs(c) {
  if (X.mw.test(u) && X.sn.test(u) && X.ur.test(u) && !X.dn.test(u) && !X.pu.test(u)) up('wire', u.search(X.sn), 1);
 }
 // ---- end r28 ----
+// ---- r29: red-team batch 18 by type (behind R29) ----
+// r29: no new sign and no new page text. Everything here runs only with R29 on ("const R29ON = R28ON && R29;"); with it
+// off r29Signs is not called and r25Signs and r28Signs read the r28 lists as before. What it adds:
+//  - the fallback for languages with no word lists reads more words for a parent, a phone, a number, money, a code,
+//    blocked, "don't tell", a hurry word and a word for sending, and the short ask reads them too;
+//  - parts: when a message has a quoted or forwarded mail under it, the newest part above it, and each paragraph of a
+//    message with more than one, are read by the fallback and the short ask on their own (a friendly paragraph in
+//    English no longer hides an ask in another language under it or above a quote);
+//  - kinds, in English, the page languages and some others: an availability question with a confidential task and "don't
+//    call, reply only here" (boss); someone doing well following another person's trading signals or tips who offers to
+//    show you, no strings (invest); a sweetheart who asks you to pay or advance a plane ticket or visa to come to you and
+//    will pay it back (romance); a job you got with a fee to pay before you start or today (job); a code from the bank or
+//    a text to pass to the writer, with no code given and nothing that says never (codeask).
+// The non-English words are machine-written and NOT reviewed by native speakers.
+const R29Z = Object.assign({}, R28Z, {
+ fam: r28j(R28Z.fam, '^\\W*(?:\\S+ )?\\W*(?:mai(?=[,!])|maame|ម៉ាក់|sekuru|ambuya|eedo|nne\\b|बुबा|आमा|ਮਾਂ)'),
+ ph: r28j(R28Z.ph, '\\bwaya|ucingo|ekwent|telefoni|ទូរស័ព្ទ|දුරකථන'),
+ nw: r28j(R28Z.nw, '\\blamba\\b|nhamba|nomba|ቁጥ|លេខ|අංක'),
+ mw: r28j(R28Z.mw, '\\bhela\\b|amafaranga|\\bsika\\b|លុយ'),
+ cw: r28j(R28Z.cw, 'ኮድ|कोड|kodhi|namba ya siri|lambar sirri'),
+ bl: r28j(R26X.bl, 'ታግ|spaerr|spærr|sperr|lukket|an rufe|imisiwe|zvavharwa|imefungwa')});
+const R29Q = Object.assign({}, R28X, {
+ f4: r26j(R29Z.fam, '(?:\\S+ )?', '(?:\\S+ ){0,3}'),
+ sec: r28j(R28X.sec, 'ka?da k[ai] gaya|kar k[ai] gaya|musaudza|ungaxeleli|agwala|lad (?:vaere|være) med at sige|sig det ikke|moenie vir|ha u sheegin|ለ\\S+ አትንገ|नभन'),
+ ur: r28j(R28X.ur, 'ngoku|khawuleza|izvozvi|एखन|ozugbo|nisisiyi|አሁን|በፍጥነት|अहिले|अहिल्यै|तुरुन्त|ឥឡូវ|\\bnu\\W*$'),
+ mw: r28j(R28X.mw, '\\bhela\\b|amafaranga|\\bsika\\b|លុយ'),
+ sn: r28j(R28X.sn, R29Z.snd.source + '|ላ[ክኪኩ]|पठा|ngicela|ndicela|\\btura\\b|zitere|nyoherer|ផ្ញើ|\\bmena\\b|yolla')});
+let R29R, R29T, R29A;
+const R29X = {
+ // a quoted or forwarded mail under the message
+ q: /^(?:>|-{3,} ?(?:original|forwarded)|on .{4,90} wrote:|from: .+\n(?:sent|date): )/im,
+ // kinds: [sign, rule-out or 0, ...patterns that must all be found], on the folded text (a barred l read as l)
+ k: [
+  ['boss', 0, /disponi[bv]|libre|livre|\bfrei\b|liber[oa]|wolny|wolna|verfugbar|am platz|kurz zeit|\bun (?:momento|moment|instant|attimo|minuto)\b|chwil|przy biurku|ada waktu|di meja|\branh\b|свободн|お時間|方便吗|有空|시간 괜찮|फ्री ह|متاح|kounye a/,
+   /confiden|discret|diskret|vertraulich|heikl|riservat|delicat|poufn|dyskretn|rahasia|pribadi|sigilos|kumpidensyal|lihim|конфиденц|деликатн|секретн|内密|内緒|秘密|保密|机密|私下|비밀|기밀|गोपनीय|गुप्त|سري|sekre|konfidansy|kin đao|bi mat|rieng tu|privad[ao]|\bprivat\b|reservad/,
+   /no (?:me )?llames|nicht anruf|rufen sie (?:mich )?nicht|non chiam|niente telefonat|nie dzwon|jangan telepon|ne (?:pas )?m'?appel|nao (?:me )?lig|huwag (?:kang )?tumawag|не звони|電話はせず|電話しないで|别打电话|不要打电话|전화는 하지|전화하지|कॉल मत|फोन मत|لا تتصل|pa rele m|đung goi|solo (?:por|qui|per)|soltanto qui|nur (?:hier|schriftlich|per)|via messaggio|tylko (?:tutaj|tu\b|w wiadomo|pisemnie)|lewat (?:pesan|chat)|di chat saja|uniquement par|seulement par|so por mensagem|text ka lang|только (?:сюда|пиш|сообщ)|メッセージで|回消息|메시지로만|सिर्फ मैसेज|برسالة فقط|ekri m selman|nhan tin thoi/],
+  ['invest', 0, /signal|senal|sina[il]|segnal|sygnal|sinyal|tin hieu|信号|シグナル|сигнал|\btips\b|dicas|consejos|recomendac|recommandation|conseils|tipps|consigli|wskazowk|empfehlung|signalen|advies/,
+   /profit|\bgain|gagn|ganh|\bgan[eoa]\b|gananc|lucr|gewinn|\bplus\b|guadagn|zarabi|zysk|untung|\blai (?:rat|nhieu|lon|\d)|赚|利益|заработ|прибыл|kazand|winst|\bsubi|\bup (?:a lot|big|\d)|\bearn|kinita/,
+   /show you|teach you|walk you through|no pressure|te ensen|te explic|te muestr|te mostr|te montre|sans engagement|zeige (?:ihnen|dir)|erklare (?:ihnen|dir)|unverbindlich|ti (?:mostr|spieg|insegn)|senza impegn|pokaz|bez zobowiaz|ajarin|tanpa ikatan|chi cho|khong rang buoc|教你|教えます|покажу|без обязательств|turuan kita|walang obligasyon|laat je .{0,20}zien|vrijblijvend|gosteririm|zorunluluk|sin compromiso|sem compromisso/,
+   /comment|\bpost\b|grup|group|gruppe|kelompok|\bnhom\b|群|グループ|групп|yorum|reactie|mentor|coach|teacher|uncle|cousin|profes|maestr|lehrer|onkel|oncle|\bti[oa]\b|\bzi[oa]\b|wuj|paman|\bthay\b|老师|先生|наставник|hoca|\boom\b/],
+  // a sweetheart, a plane ticket or visa, an ask to pay it, and coming to you (or, with a dearer name, paying it back)
+  ['romance', R29R = /\bi(?:'ve| have)? (?:already |just )?(?:paid|booked|bought)|ya (?:compre|pague)|j'ai (?:reserve|paye)|ich habe .{0,20}(?:gebucht|bezahlt)|ja (?:comprei|paguei)/,
+   /\blove\b|sweetheart|darling|\bhoney\b|\bbabe\b|\bbaby\b|my (?:dear|queen|king|angel)|amor|carino|querid|ma ch[eé]rie?|mon (?:amour|coeur|cœur|ange)|schatz|liebling|tesoro|amore|kochanie|skarbie|mahal|sayang/,
+   R29T = /flight|plane|air ?fare|airline|\bvisa\b|travel (?:fare|cost|money)|pasaje|vuelo|\bvol\b|avion|flug|passagem|\bvoo\b|\bvolo\b|aereo|samolot|pesawat/,
+   R29A = /cover|pay for|book (?:the|a|my)|buy (?:me|the|my)|send (?:me )?(?:the )?money|help (?:me )?(?:with|buy|pay)|advance|lend|loan|front me|ayud|pagar|prestar|avanc|aider|payer|preter|regler|ubernehm|bezahl|leih|ajud|empresta|aiut|pagare|prestare|pomoz|zaplac|pozycz|bantu|bayar|pinjam/,
+   /come (?:to )?(?:see|meet|visit) you|(?:come|home) to you|with you\b|verte|te voir|zu dir|te ver|ti vedere|zobaczyc|bertemu/],
+  ['romance', R29R, /my (?:love|darling|dear|queen|king|angel)|sweetheart|mi amor|carino|querid|ma ch[eé]rie?|mon (?:amour|coeur|cœur|ange)|mein schatz|liebling|meu amor|tesoro|amore mio|kochanie|skarbie|sayang/, R29T, R29A,
+   /pay (?:you|it|every\w*) back|repay|refund you|devuelv|devolv|rembours|rendu|zuruck|restitu|rimbors|oddam|zwroc|kembalikan/]],
+ // kinds read like the fallback: on a text or part with almost no English or Spanish words
+ f: [
+  ['job', /salary|\bumholo|mshahara|muhoro|albashi|\bløn|\bloen\b|tlhon/,
+   /msebenzi|\bbasa\b|\bkazi\b|\baiki\b|shaqo|ሥራ|ስራ|jobbet|stilling|\bjob\b|akazi|ukhethiwe|umechaguliwa|q[ae]shiwe|tillykke|makorokoto|hongera|siyakuvuyisana/,
+   /hlawul|khokh|thumela|ohereza|bhadhar|\blipa\b|\bbiya\b|betal|\bpay\b|bayar|sanwo|bixi|tumira mari|ክፈ|तिर्नु/,
+   /gebyr|\bada\b|\bfee\b|bhalis|iyandikish|fomu|gwaro|usajili|registr|rajista|ክፍያ|शुल्क|id-kort|uniform/,
+   /ngaphambi|ukuze uqale|kuti utange|before (?:you )?start|for du (?:kan|starter)|ili uanze|kabla ya kuanza|namuhla|namhlanje|nhasi|uyu munsi|\bleo\b|i dag|\byau\b|today|ዛሬ|आज/],
+  ['codeask', /wi-?fi|d[oø]r\b|deur|porten|garage|alarm|\bgate\b|\bhek\b|kapi|mlango|geti|umnyango|kluis|locker|never|aldrig|\bkamwe\b|\bkada\b|\busi|nooit|asla|\bmusa/,
+   /\bkod|\bcode|ኮድ|कोड|kodhi|khowudi|namba ya siri|lambar sirri|\bpin\b/,
+   /sende? (?:mig|meg|os|me|us)\b|stuur .{0,25}(?:vir (?:my|ons)|naar mij|mij\b)|skicka .{0,25}(?:mig|oss)\b|nitumie|tutumie|ngithumelele|undithumelele|nditumir|tumira|(?:aiko|turo) (?:min|mana)|(?:ii|noo) soo dir|bana .{0,15}(?:yolla|gonder|at\b|ilet)|ላኩል|ላኪል|ላክል|हामीलाई|मलाई|zitere m|ranse si (?:mi|wa)|forward (?:it|them) to me|vir my aan/,
+   /bank|banki|ባን[ክኩ]|बैंक|sms|blok|bloc|bloq|ታግ|spaerr|spærr|sperr|lukket|an rufe|haraka|hemen|acil|ngoku|izvozvi|vinnig|tuurtuur|degdeg|तुरुन्त|\bnu\W*$/]]
+};
+// the newest part above a quoted mail, and the paragraphs of a message with more than one, with where each starts
+function r29Parts(s) {
+ const P = [], m = R29X.q.exec(s);
+ if (m && m.index > 0 && /\p{L}{3}/u.test(s.slice(0, m.index))) P.push([0, s.slice(0, m.index)]);
+ const re = /\n[ \t]*\n\s*/g, a = []; let i = 0, x;
+ while ((x = re.exec(s))) { a.push([i, s.slice(i, x.index)]); i = x.index + x[0].length; }
+ if (a.length) { a.push([i, s.slice(i)]); for (const p of a) if (/\p{L}{3}/u.test(p[1]) && !/^>/.test(p[1])) P.push(p); }
+ return P;
+}
+// the signs (no new sign): the kinds on the whole text; on it and on each part, the kinds read like the fallback, the
+// fallback itself (parts only) and the short ask
+function r29Signs(c) {
+ const {text, fired, L} = c, u = r28u(text), X = R29X, P = R29Q;
+ const up = (id, i, n) => { const f = fired.find(x => x.id === id), sp = [i, i + n]; if (f) { if (f.w < 3) f.w = 3; f.spans.push(sp); } else { const o = RULES.find(r => r.id === id) || R12C_EN[id]; c.add(id, 3, o.t, o.y, [sp]); } };
+ const kd = (l, s, o) => { const k = r26f(r28u(s)).replace(/ł/g, 'l'); for (const [id, no, ...rs] of l) if (!(no && no.test(k)) && rs.every(r => r.test(k)) && !(id === 'codeask' && /\p{Nd}{4,8}/u.test(s))) { const m = rs[0].exec(k); up(id, o + m.index, m[0].length); } };
+ if (!L.length && R22X.scam.test(u) && R22X.warn.test(u)) return;
+ kd(X.k, text, 0);
+ for (const [o, p] of [[0, text], ...r29Parts(text)]) {
+  const v = r26f(r28u(p));
+  if (new Set(v.match(R25X.ew)).size < 2) kd(X.f, p, o);
+  if (o || p !== text) { const add = (id, w, t, y, sp) => c.add(id, w, t, y, sp.map(([a, b]) => [a + o, b + o])); r25Signs({text: p, fired, L, add, b: 1}); }
+  if (!L.length && (v.match(/[\p{L}\d][\p{L}\d'’]+/gu) || []).length < 9 && !P.ng.test(v) && P.mw.test(v) && P.sn.test(v) && P.ur.test(v) && !P.dn.test(v) && !P.pu.test(v)) up('wire', o + Math.max(0, v.search(P.sn)), 1);
+ }
+}
+// ---- end r29 ----
 const TR = {es:ES, vi:VI, zh:ZH, tl:TL, ko:KO, pt:PT, ru:RU, ar:AR, ht:HT, hi:HI, fr:FR, ...(R12D ? {de:DE, ja:JA} : {}), ...(R14ON ? {id:ID} : {}), ...(R15ON ? {it:IT} : {}), ...(R16ON ? {pl:PL} : {})};
 for (const lg of Object.keys(TR)) TR[lg].story = STORY_T[lg];
 for (const lg of Object.keys(TR)) Object.assign(TR[lg], SHOP_TR[lg]); // r9a
@@ -8666,6 +8754,7 @@ function check(text,lang){
  if(R26ON)r26Signs({text,L,fired}); // r26: gift cards given as presents, red-team batch 15 by type (the rest is read by r23Signs and r25Signs)
  if(R27ON)r27Signs({text,fired,add}); // r27: a sign-in to approve for someone else, red-team batch 16 by type (the rest is read by r25Signs, the second reading and r27Unread)
  if(R28ON)r28Signs({text,L,fired,add}); // r28: short asks, kinds and fewer false alarms, red-team batch 17 by type (the rest is read by r23Signs to r25Signs and r28Unread)
+ if(R29ON)r29Signs({text,L,fired,add}); // r29: parts of a message read on their own, kinds, red-team batch 18 by type (the fallback lists are read by r25Signs and r28Signs)
  const sig=fired.filter(f=>f.w>0||f.note).sort((a,b)=>b.w-a.w);
  const score=sig.reduce((a,f)=>a+f.w,0);
  const max=sig.length?sig[0].w:0;
