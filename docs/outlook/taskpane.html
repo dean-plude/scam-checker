@@ -2924,6 +2924,8 @@ const R26 = true; // r26: the fallback for languages with no word lists reads mo
 const R26ON = R25ON && R26; // r26 builds on r25: with R25 off (or R24, R23, ... R13) r26 is off too
 const R27 = true; // r27: a notice for messages in a language the checker can't read, amounts in words, approving someone else's sign-in; see the r27 block
 const R27ON = R26ON && R27; // r27 builds on r26: with R26 off (or R25, R24, ... R13) r27 is off too
+const R28 = true; // r28: red-team batch 17 by type: the main body, short asks, more fallback words, fewer false alarms
+const R28ON = R27ON && R28; // r28 builds on r27: with R27 off (or R26, ... R13) r28 is off too
 // r12e: fixes for the red team's second batch. Everything r12e adds to the engine is behind the line above (set to false,
 // the engine is exactly engine.pre-r12e.js: same-r12e.js shows it). With it on: four new signs, with their texts in all 14
 // languages (gamescam: free Robux, V-Bucks, Nitro or skins, "I reported your account by mistake", trades that need your
@@ -8082,7 +8084,7 @@ const R23X = {
 };
 // the signs (no new sign): the kinds above raised to 3, then the raffle made lighter
 function r23Signs(c) {
- const {text, fired, L} = c, X = R23X, u = text.normalize('NFD').replace(/[̀-ͯ]/g, '').normalize('NFC').toLowerCase(), money = X.money.test(u),
+ const {text, fired, L} = c, X = R23X, u = r28u(text), money = X.money.test(u),
   t9 = s => (s.match(/\d[\d ().-]{7,}\d/g) || []).some(p => p.replace(/\D/g, '').length >= 9), tel = t9(u), tld = fired.some(f => f.id === 'tld'),
   need = [1, L.length || tld, L.length || tld || money, money && !L.length && (tel || X.key.test(u)), tld, (u.match(new RegExp(X.money.source, 'g')) || []).length > 1, !L.length && (tel || X.key.test(u))]; // r24: need 6
  if (L.length || !R22X.scam.test(u) || !R22X.warn.test(u)) for (const [id, k, no, ...rs] of R24ON ? X.k.concat(R24X.k, R25ON ? R25X.k : [], R26ON ? R26X.k : []) : X.k) if (need[k] && !(no && no.test(u)) && rs.every(r => r.test(u))
@@ -8168,7 +8170,7 @@ const R24X = {
 };
 // the signs (no new sign; the kinds are read by r23Signs): the renewal and the borrowed phone made lighter
 function r24Signs(c) {
- const {text, fired, L} = c, X = R24X, u = text.normalize('NFD').replace(/[̀-ͯ]/g, '').normalize('NFC').toLowerCase(),
+ const {text, fired, L} = c, X = R24X, u = r28u(text),
   o2 = ids => fired.some(g => !ids.includes(g.id) && g.w >= 2), cb = fired.filter(f => ['callback', 'invoice'].includes(f.id) && f.w > 1),
   fm = fired.find(f => f.id === 'family' && f.w > 0);
  if (cb.length && !L.length && X.rn.test(u) && X.pl.test(u) && X.tf.test(u) && !X.dn.test(u) && !o2(['callback', 'invoice'])) for (const f of cb) f.w = 0;
@@ -8236,14 +8238,15 @@ const R25X = {
 };
 // the signs (no new sign): the two false alarms made lighter, then the fallback
 function r25Signs(c) {
- const {text, fired, L} = c, X = R25X, Z = R26ON ? R26X : X, u = text.normalize('NFD').replace(/[̀-ͯ]/g, '').normalize('NFC').toLowerCase(),
+ const {text, fired, L} = c, X = R25X, Z = R28ON ? R28Z : R26ON ? R26X : X, u = r28u(text),
   uf = R26ON ? r26f(u) : u, o2 = id => fired.some(g => g.id !== id && g.w >= 2), tel = (u.match(/\d[\d ().-]{7,}\d/g) || []).some(p => p.replace(/\D/g, '').length >= 9),
   am = [...u.matchAll(Z.mo)], tld = fired.find(f => f.id === 'tld'),
   up = (id, i) => { const f = fired.find(x => x.id === id), sp = [i, i + 1]; if (f) { if (f.w < 3) f.w = 3; } else { const o = RULES.find(r => r.id === id) || R12C_EN[id]; c.add(id, 3, o.t, o.y, [sp]); } };
  const rm = fired.find(f => f.id === 'remote' && f.w > 0), tx = fired.find(f => f.id === 'taxref' && f.w > 0);
- if (rm && !L.length && !am.length && !tel && !o2('remote') && X.tool.test(u) && X.work.test(u) && !X.ask.test(u)) rm.w = 0;
- if (tx && !L.length && !tel && !o2('taxref') && X.dep.test(u) && !X.tq.test(u)) tx.w = 0;
- if ((u.match(X.ew) || []).length > 1) return;
+ if (!c.b && rm && !L.length && !am.length && !tel && !o2('remote') && X.tool.test(u) && X.work.test(u) && !X.ask.test(u)) rm.w = 0;
+ if (!c.b && tx && !L.length && !tel && !o2('taxref') && X.dep.test(u) && !X.tq.test(u)) tx.w = 0;
+ // r28: "please" counts once, and else the main body alone when a footer was left out
+ if (R28ON ? (u.match(X.ew) || []).filter((w, i, a) => w !== 'please' || a.indexOf(w) === i).length > 1 : (u.match(X.ew) || []).length > 1) { if (R28ON && !c.b) { const b = r28Body(text); if (b !== text) r25Signs({text: b, fired, L, add: c.add, b: 1}); } return; }
  // amounts as numbers: any digits read as 0 to 9, a last group of one or two digits read as cents, "lakh" as 100000
  const n = m => { let s = (m[1] || m[2]).replace(/\p{Nd}/gu, d => { const k = d.codePointAt(0); return (k - (k > 2304 && k < 3584 ? 6 : 0)) % 16; }).replace(/[., ]\d{1,2}$/, '');
   return +s.replace(/\D/g, '') * (X.lk.test(u.slice(m.index, m.index + m[0].length + 6)) ? 1e5 : R26ON && Z.ml.test(m[0]) ? 1e6 : R26ON && Z.th.test(m[0]) ? 1e3 : 1); }, v = am.map(n), P = X.pay.test(u);
@@ -8264,6 +8267,8 @@ function r25Signs(c) {
   const T7 = R27X, a = uf.search(T7.th), r = a < 0 ? '' : uf.slice(a), b = r.search(T7.hd);
   if (b > 0 && /[.!?\n]/.test(r.slice(0, b)) && (Z.fw.test(uf) || P || X.ch.test(u))) up('fee', a);
  }
+ // r28: a parent named first, money, and two of a number, a phone, a question, a hurry word, "don't tell" and "send me"
+ if (R28ON && R28X.f4.test(uf) && !R28X.sent.test(uf) && !(R28X.ty.test(uf) && !R28X.sec.test(uf) && !R28X.ur.test(uf)) && (Z.mw.test(uf) || /\bmoney\b/.test(u)) && [nw, ph, /[?՞؟]/.test(u), R28X.ur.test(uf), R28X.sec.test(uf), R28X.sn.test(uf)].filter(Boolean).length > 1) up('family', 0);
 }
 // ---- end r25 ----
 // ---- r26: red-team batch 15 by type (behind R26) ----
@@ -8398,6 +8403,102 @@ function r27Unread(text) {
 // the common words of the languages the checker reads, each list made to match one whole word
 const R27KW = [R27X.kw, VIW, TLW, PTW, FRW, DEW, IDW, ITW, PLW, HTW, HIW, R12EPTW, R16ITW, R17PLW, ...Object.values(R21LW), ...R21LO].map(r => new RegExp('^(?:' + r.source.replace(/^\\b\((?:\?:)?/, '(').replace(/\)\\b$/, ')') + ')$', 'i'));
 // ---- end r27 ----
+// ---- r28: red-team batch 17 by type (behind R28) ----
+// r28: no new sign and no new page text. Everything here runs only with R28 on ("const R28ON = R27ON && R28;"); with it
+// off r28Signs and r28Unread are not called, r28u folds as before and r25Signs reads the older lists. What it adds:
+//  - the folding of the later rounds also reads letters that have no accent mark to take off (a dotless i, a slashed o, a barred
+//    h, and hooked letters of some West African languages) as plain ones, so a word reads the same with or without them;
+//  - the main body: a trailing sign-off, signature or legal footer is left out when the fallback for languages with no word
+//    lists and the unread notice decide (both still read the whole text as before too). The fallback now steps aside only
+//    when two different common English or Spanish words are found (one word twice is not enough);
+//  - the fallback reads more words for a parent, money and a code, and a new family kind: a parent named first, money,
+//    and two of a number, a phone, a question, a hurry word, "don't tell" and a word for sending;
+//  - a short message (eight words or fewer, no link) that asks to send money with a hurry word, with nothing that says it
+//    was already done, is for something or someone else, or is not wanted (wire);
+//  - kinds: a parcel held at customs with a duty to pay today, in languages with no word lists here (delivery); a Dutch
+//    code from the bank to pass on (codeask); a sweetheart far away whose account or card is blocked and who asks for help
+//    (romance); money taken from you that can be got back after a step and a reply (recovery); in English and the page
+//    languages;
+//  - fewer false alarms: a child's or grandchild's "it's me" that only says they arrived, thanks or sends love, with no
+//    money, help, trouble, secret or number, or that says money was already sent with no hurry, secret or need (family
+//    counts 0); a police or office case update with no link that asks for nothing: no payment, card, code, account, money,
+//    call or threat, in a Latin-script text (official counts 0).
+// To stay within the phone app's size, the lists are short and some are made from others; kinds for a "boss" with a
+// confidential task, trading-group tips, and a short ask for a code were left out.
+// The non-English words are machine-written and NOT reviewed by native speakers.
+const R28X = {
+ // where a sign-off, signature or footer starts (a line of its own, after the message)
+ ft: /\n\s*(?:--+\s*\n|_{3,}|sent from my|get outlook|(?:thanks?(?: you)?(?: and| &)? )?(?:best |kind |warm )?regards\b|sincerely|cheers\b|confidential|this (?:e-?mail|message)\b)/i,
+ // kinds: [sign, rule-out or 0, ...patterns that must all be found], on the folded text
+ k: [
+  ['delivery', /(?:web)?site|\bapp\b|track|takip|\bpaid|odendi|platio|platil|placen|achitat\b|imelipwa|nimelipa|betaald|fizettem|zaplac|cleared|delivered/,
+   /\bpak[eo]|paket|kargo|kifurushi|pachet|colet|csomag|zasilk|balik|zending|δεμα|посыл/, /dogan|gumruk|carin|\bvam[ai]|forodh|douane|\bclo\b|\btull|τελων|тамож/,
+   /pagu|\bode[ymn]|\bplat[ie]|achit|\blipa\b|betaal|fizet|zaplat|maksa|betal|πληρω|оплат/, /\bsot\b|bugun|danas|\bleo\b|astazi|\bazi\b|\bdnes|vandaag|hemen|odmah|azonnal|today|\bnow\b/],
+  ['codeask', /nooit|niemand|wifi|deur|poort|garage|alarm/, /\bcode|sms-?code/, /doorgeven|door ?te geven|geef\b|doorsturen|stuur .{0,20}door|aan mij|naar mij/],
+  ['romance', 0, /\bmy (?:dear|love|queen|king|angel|sweet\w*|heart|baby)|sweetheart|darling|\bhoney\b|\bbabe\b|mi amor|carino|querid[ao]|ma cherie|mon (?:amour|coeur|ange)|meine? (?:liebe|schatz)|\bschatz|meu amor|minha querida|tesoro|amore|kochanie|skarbie/,
+   /\brig\b|offshore|vessel|\bship\b|at sea|platform|deploy|posting|mission|overseas|abroad|peacekeep|military|army|navy|barco|buque|plataforma|mision|navire|plateforme|einsatz|bohrinsel|schiff|navio|missao|missione|piattaforma|misj|statek/,
+   /account|card|bank|savings|funds|cuenta|tarjeta|compte|carte|konto|karte|conta|cartao|conto|carta|risparmi|ahorros|ersparn/,
+   /frozen|blocked|locked|stopped working|restricted|suspend|can'?t (?:access|reach|use)|no access|bloque|sin acceso|no tengo acceso|pas acces|gesperrt|keinen zugriff|nicht zugreifen|nao consigo acessar|sem acesso|bloccat|non posso accedere|zablokow|brak dostepu/,
+   /help me|help with|ayud|aider|helfen|ajud|dar uma forca|aiut|pomoc|pomoz/],
+  ['recovery', /returned the|(?:has|have|was|were) been returned|already|reversed|credited|zuruckgebucht|wieder auf|ya esta en|deja sur|ja esta na|gia sul|no further action|nothing else|no action|automatically|no charge|never pay|hang up/,
+   /(?:took|taken|stole|stolen|lost|scammed)\b.{0,40}\byou|\byou\b.{0,30}\blost|savings|robad|robaron|vole|perdu|gestohlen|genommen|erspart|roubad|rubat|sottratt|stracil|ukradzion|skradzion/,
+   /get (?:\w+ ){0,4}back|back to you|recover|returned|refund|devolv|recuper|rendre|rembours|restitu|zuruck|odzysk|zwroc/,
+   /step|check|verif|confirm|identity|process|paso|etape|schritt|prufung|passo|weryfik|krok/,
+   /\breply|respond|contest|repondez|antwort|rispond|odpisa|open your case|begin|start|iniciar|commencer|beginnen|comecar|iniziare|rozpocz/]],
+ // the fallback: more words, and the parts of the new family kind
+ sec: /usimwambie|usiseme|nemoj|nesakyk|ne (?:szolj|mondd)|soyleme|aytma|niet (?:vertellen|zeggen)|nu (?:spune|zice)|mos (?:i )?(?:thuaj|trego)|ungatsheli|u sheegin|kada ka gaya|don'?t tell|nie mow|ნუ ეტყვი|չասես|አትንገ/,
+ // the short ask (eight words or fewer): a word for sending or paying and a hurry word, and what rules it out
+ sn: /(?:\bsend|transfer)(?!(?: \S+){0,2} to (?!me\b|my\b))|\bwire|(?:cash ?app|venmo|zelle|paypal) me|transfi|enviame|mand[ae]me|mandami|envoie|\bvire[sz]?\b|uberweis|schick|\bsende|invia|przelej|wyslij|kirim|hantar|padal|\btuma\b|\bnitumi|thumel|ranse|aiko|turo|\bdir\b|gonder|maak .{0,20}over|stuur|trimite|\butal|kuld|posl[ia]|swisha|στειλ|ziga|yubor|bisin|uplat|perves|\bsi mi\b|nditumir|o.?tkaz|ላክ|ուղարկ|გადმომირიცხ|аудар|жібер/,
+ ur: /right now|bayii|asap|right away|immediately|urgent|hurry|quick|rapido|tout de suite|vite|sofort|schnell|dringend|subito|presto|szybko|natychmiast|pilnie|segera|haraka|\bsasa|manje|ngokushesha|kiakia|yanzu|hadda|degdeg|hemen|\bacil|\bsnel|vinnig|\bhned|rychl|gyorsan|direkt|αμεσως|ugbu|azonnal|odmah|hitno|tezda|skubiai|surgos|nutne|срочн|шұғыл|სასწრაფ|շտապ/,
+ pu: /\bto (?!me\b|my\b|this\b|that\b|it\b)\w|\b(?:for|fur|pour|per(?! favore)|dla|rent|tickets?|school|shule|ada|groceries|lunch|dinner|pizza|bills?)\b/,
+ ng: /\b(?:never|don'?t|do not|not|no|nunca|jamas|jamais|nie|nicht|kein|nooit|niet|asla|kamwe)\b/,
+ dn: /\bsent|\bi'?ll|\bi will|let me|\bpaid|\bgot\b|receiv|\bi'?ve|\bhave\b|already|mande\b|mandei|mandato|envoye|t'ai|uberwiesen|wyslal|sudah|\bdah\b|napadala|nimekutumia|nimepokea|ngikuthumel|ngiyitholile|aldim|gestuurd|ontvang|primit|trimis|megkaptam|poslal|swishat|masuk|\bti ho|hab dir|\bja te|mersi|koszi|dziek|later|tomorrow|manana|demain|morgen|amanha|domani|jutro|besok|bukas/,
+ // fewer false alarms: an "it's me" that only arrives, thanks or already sent money
+ sent: /jsem \w+ posl|posl\w* jsem|\bi(?:'?ve)? (?:just )?(?:sent|paid)|te mande\b|je t'ai (?:envoye|vire)|hab dir|ti ho (?:mandato|inviato)|wyslal(?:em|am)|sudah (?:aku )?(?:transfer|kirim)|napadala ko|nimekutumia|ngikuthumelele|am trimis|platio sam|poslao sam|ik heb .{0,20}(?:gestuurd|overgemaakt|betaald)|ek het .{0,30}(?:gestuur|ingesit|betaal)|yubordim|gonderdim|kuldtem|გამოგიგზავნე|ուղարկեցի/,
+ ty: /asante|thank|ngiyabonga|tesekkur|dankie|dank je|koszon|hvala|dekuji|dakujem|multumesc|faleminderit|rahmat|mahadsanid|na gode|merci|danke|gracias|obrigad|grazie|dziekuj|salamat|terima kasih|spasibo|спасибо|рахмет|მადლობ|շնորհակալ|አመሰግና/,
+ need: /need|brauch|necesit|besoin|potreb|potrzeb|kailangan|butuh|lazim|nodig|ihtiyac|\bkell|\bpay\b|zaplat|uhrad|transfer|send me|posli|nitumi/,
+ hi: /landed|arrived|\bgot (?:here|home|in|to)|made it|back (?:home|at)|home safe|birthday|love you|see you|miss you|llega|llegu|arrive|angekommen|zuhause|cheg|arrivat|dojecha|dotar|przyjecha|nakarating|dumating|sampai|tiba|te quiero|bisous|beij|bacio|buziak/,
+};
+// the second fallback lists: the older ones and more words
+const r28j = (r, s) => new RegExp(r.source + '|' + s, r.flags), R28Z = Object.assign({}, R26X, {
+ fam: r28j(R26X.fam, '^\\W*(?:\\S+ )?\\W*(?:ona|ota|ata|dada|daye|dayik|bavo|bav|amai|gogo|pa(?=,)|aba|әке|დედ|მამ|մամ|պապ|մայր|հայր)(?![a-z])'),
+ mw: r28j(R26X.mw, '\\bpara(?:ya|yi|ni|m|n)\\b|\\bowo\\b|\\bego\\b|\\bmari\\b|peniaz|(?<![\u1200-\u137f])ብር(?![\u1200-\u137f])|pengar|\\bpenge|(?<!\\b(?:mon|ton|son|le|du|au|votre|notre) )\\bpere\\b'),
+ cw: r28j(R26X.cw, '\\bcode|\\bcod(?:ul|e)\\b')});
+// the parent's word within the first four words (for the new family kind)
+R28X.f4 = r26j(R28Z.fam, '(?:\\S+ )?', '(?:\\S+ ){0,3}');
+// lists made from the others: money words for the short ask (mw), the asks that keep a case update a warning (oa),
+// thank-you words in dn and hi, and tr (money, sending, need, secrecy, codes, numbers, police, and trouble words) that
+// keep an arrival a warning
+R28X.mw = r28j(R28Z.mw, 'money|cash|[$€£]\\s?\\d|\\d\\s?(?:[$€£]|(?:dollars?|euros?|bucks|pounds)\\b)|dinero|plata|transferencia|argent|virement|dinheiro|\\bpix\\b|soldi|bonifico|pieni|\\buang|\\bpera\\b|деньг|гроші');
+R28X.oa = r28j(R23X.ask, 'transfer|uberweis|fine\\b|gift|crypto|bitcoin|warrant|arrest|password|call (?:us|this|back|the number)|confirm|verify|money|cash|safe|valuabl|jewel|gold|courier|zahl|gebuhr|strafe|haftbefehl|verhaft|konto|karte|kaution|geld|sicher|wertsach|schmuck|bargeld|kurier|holen .{0,25}ab|abgeholt|multa|fianza|dinero|seguro|amende|carte|compte|caution|argent|carta|conto|cauzione|soldi|sicur|zaplac|oplat|grzywn|mandat|kaucj|pieni|cartao|conta|fianca|dinheiro|anruf|rufen sie|llame|appelez|chiami|ligue|zadzwon');
+for (const k of ['dn', 'hi']) R28X[k] = r28j(R28X.ty, R28X[k].source);
+R28X.tr = new RegExp([R28X.mw, R28X.sn, R28X.need, R28X.sec, R28Z.cw, R28Z.nw, R26X.pol, /lost (?:my )?phone|phone (?:broke|is broken|was stolen|got stolen)|borrow|lawyer|attorney|jail|arrest|cops?\b|hospital|accident|crash|trouble|help|urgent|emergenc|between us|alone|(?:gift|credit|debit|bank|store|apple|google|steam) ?cards?|card (?:number|detail)|venmo|zelle|paypal|envi|mand|ayud|problema|aide|hilfe|ajud|aiut|pomoc|tulong|tolong|precis|bisogn|nadie|personne|niemand|nessuno|nikomu|secret|segred|geheim/].map(r => r.source).join('|'));
+// the folded text the later rounds read: no accents, lower case, and with R28 on the letters with no accent to strip made plain
+function r28u(s) {
+ const u = s.normalize('NFD').replace(/[̀-ͯ]/g, '').normalize('NFC').toLowerCase();
+ return R28ON ? u.replace(/[ıøħɓɗƙ]/g, x => 'iohbdk'['ıøħɓɗƙ'.indexOf(x)]) : u;
+}
+// the main body: the text up to a sign-off, signature or footer that comes after it (or the whole text)
+function r28Body(s) { const m = R28X.ft.exec(s); return m && /\p{L}{3}/u.test(s.slice(0, m.index)) ? s.slice(0, m.index) : s; }
+// the unread notice on the main body
+function r28Unread(s) { const b = r28Body(s); return b !== s && r27Unread(b); }
+// the signs (no new sign): the false alarms made lighter, the kinds, then the short asks
+function r28Signs(c) {
+ const {text, fired, L} = c, X = R28X, u = r28u(text), tel = (u.match(/\d[\d ().-]{7,}\d/g) || []).some(p => p.replace(/\D/g, '').length >= 9),
+  money = R23X.money.test(u), o2 = ids => fired.some(g => !ids.includes(g.id) && g.w >= 2), get = id => fired.find(f => f.id === id && f.w > 0),
+  up = (id, i, n) => { const f = fired.find(x => x.id === id), sp = [i, i + n]; if (f) { if (f.w < 3) f.w = 3; f.spans.push(sp); } else { const o = RULES.find(r => r.id === id) || R12C_EN[id]; c.add(id, 3, o.t, o.y, [sp]); } };
+ const fm = get('family'), of = get('official');
+ const b = r28u(r28Body(text)), Z = R28Z, fz = !Z.mw.test(u) && !Z.nw.test(u);
+ const fk = ['family', 'newnum', 'kintrouble'];
+ if (fm && !L.length && !money && !tel && (X.hi.test(b) && !X.tr.test(u) && fz || X.sent.test(u) && !X.sec.test(u) && !X.ur.test(u) && !X.need.test(u)) && !o2(fk)) for (const f of fired) if (fk.includes(f.id)) f.w = 0;
+ if (of && !L.length && !money && !X.oa.test(u) && !get('call') && !/[\u0370-\u1fff\u3000-\ud7ff]/.test(u) && !o2(['official', 'phonecall'])) of.w = 0;
+ const k = u.replace(/ł/g, 'l'); // the kinds read a barred l as l; the money test above keeps it
+  if (L.length || !R22X.scam.test(u) || !R22X.warn.test(u)) for (const [id, no, ...rs] of X.k) if (!(no && no.test(k)) && rs.every(r => r.test(k))) { const m = rs[0].exec(k); up(id, m.index, m[0].length); }
+ if (L.length || (u.match(/[\p{L}\d][\p{L}\d'’]+/gu) || []).length > 8) return;
+ if (X.ng.test(u)) return;
+ if (X.mw.test(u) && X.sn.test(u) && X.ur.test(u) && !X.dn.test(u) && !X.pu.test(u)) up('wire', u.search(X.sn), 1);
+}
+// ---- end r28 ----
 const TR = {es:ES, vi:VI, zh:ZH, tl:TL, ko:KO, pt:PT, ru:RU, ar:AR, ht:HT, hi:HI, fr:FR, ...(R12D ? {de:DE, ja:JA} : {}), ...(R14ON ? {id:ID} : {}), ...(R15ON ? {it:IT} : {}), ...(R16ON ? {pl:PL} : {})};
 for (const lg of Object.keys(TR)) TR[lg].story = STORY_T[lg];
 for (const lg of Object.keys(TR)) Object.assign(TR[lg], SHOP_TR[lg]); // r9a
@@ -8564,6 +8665,7 @@ function check(text,lang){
  if(R25ON)r25Signs({text,L,fired,add}); // r25: a fallback for languages with no word lists, screen sharing, passwords at cheap addresses, stock tips, red-team batch 14 by type
  if(R26ON)r26Signs({text,L,fired}); // r26: gift cards given as presents, red-team batch 15 by type (the rest is read by r23Signs and r25Signs)
  if(R27ON)r27Signs({text,fired,add}); // r27: a sign-in to approve for someone else, red-team batch 16 by type (the rest is read by r25Signs, the second reading and r27Unread)
+ if(R28ON)r28Signs({text,L,fired,add}); // r28: short asks, kinds and fewer false alarms, red-team batch 17 by type (the rest is read by r23Signs to r25Signs and r28Unread)
  const sig=fired.filter(f=>f.w>0||f.note).sort((a,b)=>b.w-a.w);
  const score=sig.reduce((a,f)=>a+f.w,0);
  const max=sig.length?sig[0].w:0;
@@ -8574,7 +8676,7 @@ function check(text,lang){
  if(sto.w)res.story=sto.stages;
  // r12c: the second reading, with the text cleaned up; signs found only there count too (highlights mapped back)
  if(R12C&&!R12CIN){const cl=r12cClean(text);if(cl){R12CIN=true;let r2;try{r2=check(cl.s,lang);}finally{R12CIN=false;}if(res.level>=0)r12cMerge(res,cl,r2,D);}}
- if(R27ON&&!R12CIN&&res.level>=0&&res.level<2&&r27Unread(text))res.unread=true; // r27: a language the checker can't read (not a level, a score or a sign)
+ if(R27ON&&!R12CIN&&res.level>=0&&res.level<2&&(r27Unread(text)||R28ON&&r28Unread(text)))res.unread=true; // r27: a language the checker can't read (not a level, a score or a sign)
  return res;
 }
 const R12DX = R12D ? {DE, JA} : {}; // r12d: the German and Japanese sign texts are exported only with R12D on
