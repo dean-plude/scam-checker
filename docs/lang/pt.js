@@ -1,5 +1,5 @@
 // Is this a scam? phone app: the page text in pt. Made by apps/build-apps.js from page.html; do not edit.
-SCLANG("pt","ebbc40c1c9",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,UNREAD,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,V26,XL,ES_HTML,ARI){
+SCLANG("pt","f9b1347aa7",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,UNREAD,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,V26,XL,ES_HTML,ARI){
 XL.pt={
 EX:[
  ['Mensagem de pedágio',"Aviso de pedágio EZDriveMA: Seu veículo tem um pedágio pendente de $6.99. Para evitar uma multa de $50, pague em até 12 horas: https://ezdrivema-tolls.top/pay"],

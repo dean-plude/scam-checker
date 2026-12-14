@@ -2932,6 +2932,8 @@ const R30 = true; // r30: red-team batch 19 by type: kinds from concept lists, a
 const R30ON = R29ON && R30; // r30 builds on r29: with R29 off (or R28, ... R13) r30 is off too
 const R31 = true; // r31: red-team batch 20 by type: a code ask in passing, a collection from a new number, kinds with a hurry or few places, more fallback words
 const R31ON = R30ON && R31; // r31 builds on r30: with R30 off (or R29, ... R13) r31 is off too
+const R32 = true; // r32: red-team batch 21 by type: the code ask as an idea in any layout, a changed contact, deadline boss and fund asks in more languages
+const R32ON = R31ON && R32; // r32 builds on r31: with R31 off (or R30, ... R13) r32 is off too
 // r12e: fixes for the red team's second batch. Everything r12e adds to the engine is behind the line above (set to false,
 // the engine is exactly engine.pre-r12e.js: same-r12e.js shows it). With it on: four new signs, with their texts in all 14
 // languages (gamescam: free Robux, V-Bucks, Nitro or skins, "I reported your account by mistake", trades that need your
@@ -8740,6 +8742,128 @@ function r31Signs(c) {
  if ((t(Xo.fi) || fu) && (t(Xo.gd) || fu) && t(Xo.gn) && t(Xo.iv) && h) at(Xo.gn, 'invest');
 }
 // ---- end r31 ----
+// ---- r32: red-team batch 21 by type (behind R32) ----
+// r32: no new sign and no new page text. Everything here runs only with R32 on ("const R32ON = R31ON && R32;"); with it
+// off r32Signs is not called and the older lists are left as they were (the lines below that add words run only with R32
+// on, once, when the engine loads). What it adds:
+//  - the code ask as an idea, not a phrase: in one clause, an ask aimed at the writer (send, tell, read, forward, "what is
+//    the", in the page languages; with "me", a question, a "please" or at the start of the clause), a code (a code, an OTP,
+//    digits, a verification number; a plain "number" only when a bank texts it) and where it comes from (a bank or a
+//    sign-in service, or a text that reaches the reader), with no "never", no code written out and nothing that makes it an
+//    everyday code (a door, wifi, a locker, a parcel, a courier, a promo), and not read by r14 as a warning (codeask). The
+//    layout is taken off first: list numbers and bullets, table bars, tabs and commas, quote marks (a quoted reply is read
+//    as one paragraph), so a list line, a table row, a quoted line or a subject line is read like a sentence; a clause that
+//    names the code and the bank may be followed by one that asks for "it";
+//  - a changed contact as one idea (a new, other, borrowed or work phone or number, a phone that broke or was lost, "my
+//    details changed"), with a collection or an amount each, an ask to send it to the writer or "this number", and a
+//    hurry, a time or secrecy, and nothing that says it was already sent (newnum);
+//  - boss: a payment to a supplier while out of reach (in a flight, can't call), by a deadline, with the details "to
+//    follow" (no role needed); and an ask to buy on one's own card, paid back later, with what to buy told later;
+//  - invest: a fund or a market word with steady returns (each week, stable), an invitation and a close or few places; a
+//    mentor's group in a market with few places and a hurry or an invitation (not a course or a class);
+//  - wire: a favour asked in an email's subject line alone (a transfer and an amount), with nothing about it in the body;
+//  - more words for the older kinds in Italian, Polish, Vietnamese and Indonesian (a leader, being in flight, a deadline, a
+//    payment), and fallback words (money, sending, a new number, "don't tell") for Welsh and Irish.
+// The non-English words are machine-written and NOT reviewed by native speakers.
+if (R32ON) {
+ const j = (o, k, s) => { o[k] = r28j(o[k], s); };
+ j(R30Q, 'mw', 'arian|airgead'); j(R30Q, 'sn', 'anfon|trosglwydd|drosglwydd|\\bs?h?eol|chugam|aistrigh'); j(R30Q, 'sec', 'paid a dweud|paid a son|na habair|na luaigh'); j(R30X, 'nn', 'rhif newydd|uimhir nua');
+ j(R30X, 'ro', 'responsabile|titolare|\\bsep\\b|\\bbos\\b|pimpinan');
+ j(R30X, 'aw', 'in volo|in aereo|w samolocie|tren may bay|len may bay|di pesawat|on (?:a|the) (?:plane|flight)|non posso chiamare|nie moge dzwonic|tiep khach|ban hop');
+ j(R30X, 'ur', 'entro (?:le|fine|oggi|stasera)|do konca dnia|han chot|paling lambat|sebelum jam');
+ j(R30X, 'e1', 'pagament|platnos|thanh toan|chuyen tien|đoi tac|pembayaran');
+ j(R30X, 'gd', 'espert|expert|ekspert'); j(R30X, 'sw', 'ke gian|gia mao|gia lam'); j(R30X, 'wn', 'canh giac');
+ j(R30X, 'iv', 'ikut|apunt|sign you up|save you a|count you in');
+}
+const R32X = {
+ // the ask, aimed at the writer
+ rq: /\b(?:send|forward|tell (?:me|us)(?! (?:if|whether|when|once|how))|read (?:me|out|it|them)|give (?:me|it|them)|pass (?:it|them|that|the|along|on)|share|text (?:me|it|back)(?! (?:when|if|once|whether|after|how))|copy (?:it|the|me)|screenshot|repeat|reply with|message it|type (?:it )?here)\b|\bdime\b|\bdame\b|pasame|mandame|enviame|mandarme|enviarme|pasarme|decirme|\bme (?:lo |la )?(?:pasas|mandas|envias|das|dices|lees)\b|envoie|donne|dis-moi|transmet|m.envoyer|me (?:donner|dire)|schick|\bsende|gib mir|sag mir|nenn mir|\bmanda|\benvia|me (?:passa|fala|diz|da|repassa)|repassa|mandami|mandarmi|inviami|dimmi|dammi|girami|passami|\bmi (?:giri|mandi|dici|passi)\b|podaj|powiedz|przeslij|wyslij|przekaz|\bgui\b|đoc cho|cho (?:minh|anh|chi|em|toi) biet|\bkirim|kasih|bacakan|sebutkan|teruskan|ibigay|pakisend|sabihin|ipadala|скаж|пришл|отправ|продиктуй|назови|перешли|发|告诉|给我|教えて|送って|伝えて|보내|알려|불러|[اأ]رسل|ابعث|قل لي|भेज|बता|\bvoye\b|ban m/,
+ // an ask that needs nothing more (what is the code, need the code)
+ rw: /what(?:.?s| is| was)(?: the| that| your| ur)\b|what (?:are|is) (?:they|it)\b|what (?:number|code|digits)|^\W*(?:i )?need\b/,
+ // a subject or a "will" before the verb (they will text me a code): not an ask
+ sb: /\b(?:will|.ll|would|shall|they|he|she|it|we|i|bank|did|does|has|have|may|might)\s+$/,
+ // "me", a please or "can you" (or the ask at the start of the clause)
+ me: /\b(?:me|here|mir|moi|mi|mnie|minh|aku|saya|mwen|akin|pra mim|para mim)\b|мне|我|私|나한테|لي|मुझे|can (?:you|u)|could (?:you|u)|pl[sz]\b|please|por favor|tu peux|pouvez|kannst du|puoi|potresti|mozesz|bitte|per favore|prosze|tolong|giup|пожалуйста|请|一下|ください|くれ|주세요|줄래|줘/,
+ // a code; a number; a strong code (for a text with no bank)
+ cd: /codes?\b|\b(?:kod\w*|codigo|codice|clave|senha|otp|pin|passcode|password|digits?|one.?time|verif\w*|token)\b|\bma (?:xac|otp|vua|so|cho)|код|码|コード|번호|رمز|कोड/,
+ nb: /\bnumber|numero|nummer|\bnumer|nomor|номер|رقم|नंबर|nimewo/,
+ st: /\b(?:otp|passcode|one.?time|verif\w*|digits?|security code)\b|\bma (?:xac|otp)|验证|認証|인증/,
+ // a bank or a sign-in service; a text that reaches the reader
+ bk: /\bbank|banco|banque|\bbanca\b|bancari|ngan hang|bangko|банк|银行|銀行|은행|بنك|बैंक|card (?:company|issuer)|paypal|whatsapp|telegram|venmo|cash ?app|zelle/,
+ tx: /\b(?:texts?|texted|sms|sends?|sent|messag\w*|lands?|arriv\w*|pops?|g[eo]t|comes?|came|receiv\w*|shows? up)\b|lleg|envi[oa]\b|mand[oa]\b|mandou|cheg|recib|recu|envoy|forward|reenvi|renvo|weiterleit|inoltr|repass|przekaz|terusk|перешл|kommt|schickt|bekomm|gesimst|ricev|scrive|przysl|dosta|nhan|gui ve|masuk|dikirim|dumating|tinext|приш|получ|发|收到|届|来た|온|받은|وصل|جاك|आया|voye|rive/,
+ // a "never" or a "don't" (not the Portuguese "no", "in the")
+ ng: /\b(?:never|don.?t|do not|not|nunca|jamas|jamais|nie|nicht|kein\w*|niemals|mai|nigdy|jangan|huwag|wag)\b|\bno (?:lo |la |le )?(?:compart|des |digas|pases|envies|mandes)|\bne (?:\S+ ){0,3}(?:pas|jamais)\b|đung|khong (?:bao gio|đuoc)|\bне\b|никогда|不要|别|勿|絶対|しないで|절대|마세요|لا |मत|pa janm/,
+ // an everyday code
+ co: /wi-?fi|door|gate|garage|alarm|locker|promo|discount|coupon|voucher|\bqr\b|\bzip|parking|tracking|booking|class|niemand|courier|parcel|package|paczk|paket|colis|encomenda|pacote|delivery|driver|\block|bike|meet|zoom|\bgym|dress|vestimenta|puerta|\bporta|\bporte|\btur\b|drzwi|\bcua\b|pintu|reserva|casillero|armario|consigne|loker|sort code|account number|routing|swift|iban|\bbic\b|bankleitzahl|clabe|referen|case number/,
+ // a code sent to the writer, not to the reader (the bank texts me)
+ mm: /(?:texts|texted|sends|sent|messaged) me\b|me (?:llego|mando|envio)|m.a envoye|mir (?:geschickt|gesendet)|mi ha (?:mandato|inviato)|chegou pra mim|me mandou/,
+ // a pronoun for the code named in the clause before
+ it: /\b(?:it|them|lo|la|le|ihn|ihm|es|o|a|go|je|no|itu|ito)\b|его|它|それ|그거|ه/,
+ // a changed contact
+ cc: /(?:\bnew|different|\bother|another|borrowed|\bwork|friend.?s|temp\w*|spare)(?: \S+)? (?:phone|number|mobile|cell)|(?:changed|switched|swapped) (?:my )?(?:phone|number|mobile|contact|cell)|contact (?:details|info\w*) (?:have |has )?changed|(?:old|previous|usual) (?:phone|number)(?: \S+){0,3} (?:stopped|isn.?t|is not|doesn.?t|no longer|died|broke)|(?:phone|mine) (?:died|broke|is broken|got stolen|was stolen)|lost my phone|this is me now|use this (?:one|number)|(?:movil|celular|telefono|numero|cel|handy|nummer|portable|cellulare) (?:nuevo|novo|nuovo)|(?:otro|nuevo|nueva|outro|novo|nouveau|autre|altro|nuovo|neue[sn]?|anderen?) (?:movil|celular|telefono|telefone|telephone|numero|cel|portable|handy|nummer|handynummer|cellulare)|(?:cambie|troquei|mudei|change|cambiato) (?:de )?(?:movil|celular|telefono|telefone|telephone|numero|portable)|\b(?:now|inn)\w* (?:numer|telefon)|zmienil\w* (?:numer|telefon)|(?:hp|nomor) baru|ganti (?:hp|nomor)|pakai hp|so (?:moi|khac)|đien thoai (?:moi|khac)|đoi so|bagong (?:number|numero|phone)|(?:нов|друг)\S* (?:номер|телефон)|сменил\S* номер/,
+ // a collection or an amount each; an amount; sending to the writer's number or account
+ cl: /collect|chip\w* in|club\w* together|whip.?round|\bpool|putting (?:together|in)|\beach\b|a head|per (?:person|head)|everyone.?s (?:doing|putting|giving)|juntando|juntamos|cada uno|cada um|colecta|vaquinha|cagnotte|chacun|rassembl|sammel|pro (?:person|kopf)|colletta|a testa|zbier|zrzut|na osobe|patungan|per orang|moi nguoi|сбор|скидыва/,
+ am: /[$£€]\s?\d|\d ?(?:euro|eur|reais|zl|ribu|rb|k|dollars|bucks|pounds|trieu|руб)\b/,
+ to: /to this (?:number|account)|into (?:the|my|this) account|put (?:\S+ ){0,2}in(?:to)?\b|a este numero|ce numero|esta conta|questo numero|ten numer|nomor ini|so nay|to my account|\bvire|pra mim|me los|me les|me li|ke aku/,
+ by: /\bby (?:\d|tonight|tomorrow|noon|midnight|end|friday|monday)|before (?:\d|tonight|tomorrow|friday)|bis (?:morgen|heute|\d)|entro|do (?:jutra|piatku|\d)|truoc|sebelum/,
+ // boss: details to follow; one's own card, paid back, what to buy told later
+ dt: /(?:send|text) (?:you )?the (?:details|account)|details (?:to follow|shortly|soon)|ti mando i dettagli|wysle szczegoly|szczegoly|so tai khoan (?:anh|chi) (?:gui|nhan)|rekening\w* (?:saya )?(?:kirim|menyusul)|te paso los datos|je t.envoie les (?:details|coordonnees)|ich schicke (?:dir )?die daten|mando os dados/,
+ oc: /(?:on|with) (?:your|ur) (?:own )?(?:\w+ )?card|con tu tarjeta|avec ta carte|mit deiner karte|no seu cartao|con la tua carta|twoja karta|the cua (?:em|ban)|kartu (?:kamu|anda)/,
+ pb: /pay (?:you )?back|reimburs|refund you|paid back|te lo devuelvo|reembols|rembourse|zuruck|devolvo|rimbors|zwroc|hoan lai|tra lai|ganti/,
+ wk: /client|customer|office|staff|company|meeting|gift ?cards?|cliente|bureau|kunde|ufficio|biuro|khach hang|kantor/,
+ tl: /i.?ll (?:tell|text|send|let) you (?:what|which|the list|how many)|tell you what to (?:get|buy)|te digo (?:que|cuales)|je te dis (?:quoi|lesquelles)|ich sage dir (?:was|welche)|ti dico (?:cosa|quali)|powiem (?:ci )?co|nanti (?:saya|aku) kasih tahu/,
+ // invest: steady returns; a close; a group; a market; a course or a class
+ gs: /(?:returns?|gains?|profits?|ganancias?|rendimientos?|rendements?|lucros?|rendiment\w*|guadagn\w*|zysk\w*|loi nhuan|keuntungan\w*|untung\w*|прибыл\w*|доход\w*|收益)(?: \S+){0,3} (?:steady|stable|stabil\w*|fixed|fij[ao]s|fixes|garant\w*|guarant\w*|consistent|costant\w*|stal[ei]|pewn\w*|đeu|on đinh|tetap|pasti|every (?:week|day)|each week|weekly|cada semana|semanal\w*|chaque semaine|jede woche|ogni settimana|co tydzien|moi tuan|hang tuan|tiap minggu|setiap minggu)|(?:steady|stable|fixed|guaranteed|consistent) (?:weekly )?(?:returns?|gains?|profits?|income)/,
+ cs: /\bclos\w*|cierra|ferme|schliess|chiude|zamyka|đong so|ditutup|only (?:takes|taking) \S+ more|vai nguoi|beberapa orang|a few (?:more )?(?:people|spots)/,
+ gp: /group|club|circle|grup|nhom|gruppo|grupa|groupe|grupo|kelompok/,
+ mk: /\bmarkets?\b|mercado|\bmarche\b|\bmarkt\b|mercato|rynek|thi truong/,
+ cr: /course|class|workshop|seminar|webinar|lesson|library|curso|clase|cours\b|\bkurs|corso|lop hoc|khoa hoc|kelas|bibliote|thu vien|perpustakaan|school|universit/,
+ // a subject line; a favour; a transfer
+ sj: /^(?:subject|objet|betreff|asunto|assunto|oggetto|temat|tieu đe|perihal|subjek|тема|主题|件名|제목|الموضوع|विषय)\s*:/,
+ fv: /favou?r|petit service|gefallen|favore|przysług|przysluga|nho chut|bantuan|услуг|帮个忙|부탁/,
+ tf: /virement|transfer|\bwire\b|bonifico|przelew|uberweis|chuyen khoan|transferencia|\bpix\b|send (?:me )?(?:\$|money)/
+};
+// the text without its layout: list numbers and bullets, quote marks, table bars, tabs and commas between cells; lines of a
+// quoted reply joined into one paragraph. Returns the clauses with their place in the folded text.
+function r32Clauses(k) {
+ const out = []; let at = 0, q = null;
+ const push = (s, a) => { let b = 0; for (const p of s.split(/(?<=[.!?。！？])\s+|[.;](?=\s|$)/)) { const i = s.indexOf(p, b); b = i + p.length; if (/\S/.test(p)) out.push([p, a]); } };
+ for (const line of k.split('\n')) {
+  const quo = /^\s*>/.test(line);
+  let s = line.replace(/^[\s>]*(?:(?:\d{1,2}|[a-z])[.)]\s+|[-*•·]\s+)?/, '').replace(/\s*[|\t]\s*/g, ' , ');
+  if (/,\S/.test(s) && (s.match(/,/g) || []).length >= 2) s = s.replace(/\s*,\s*/g, ' , ');
+  if (quo) { if (q) q[0] += ' ' + s; else q = [s, at]; } else { if (q) { push(q[0], q[1]); q = null; } push(s, at); }
+  at += line.length + 1;
+ }
+ if (q) push(q[0], q[1]);
+ return out;
+}
+// the signs (no new sign); all of them step aside in a message that warns about a scam
+function r32Signs(c) {
+ const {text, fired, L} = c, X = R32X, Xo = R30X, Qo = R30Q, up = r30Up(c), k = r26f(r28u(text)).replace(/ł/g, 'l'), t = r => r.test(k), ng = (id, a, n) => { const z = [{id, spans: [[a, a + n]]}]; r14Neg(z, text, c.ft, c.xon, c.lang); return z.length && (up(id, a, n), 1); };
+ if (!L.length && (t(Xo.sw) && t(Xo.wn) || t(R22X.scam) && t(R22X.warn))) return;
+ // the code ask
+ const C = r32Clauses(k), src = s => X.bk.test(s) && (X.tx.test(s) || R31X.cp.test(s)) || X.tx.test(s) && R31X.cp.test(s) && (X.st.test(s) || X.me.test(s)),
+  code = s => X.cd.test(s) || X.nb.test(s) && X.bk.test(s) && X.tx.test(s), ask = s => { s = s.trim().replace(X.sj, '').replace(/^(?:[\p{L} ]{1,25}(?::| [–-]) +)+/u, ''); const m = [...s.matchAll(RegExp(X.rq, 'g'))].find(m => !X.sb.test(s.slice(0, m.index))); return X.rw.test(s) || m && (X.me.test(s) || m.index < 4); },
+  ok = s => !X.ng.test(s) && !X.mm.test(s) && !/\p{Nd}{4,8}/u.test(s) && !X.co.test(s);
+ for (let i = 0; i < C.length; i++) {
+  const [s, a] = C[i], n = C[i + 1];
+  if (code(s) && src(s) && ok(s) && (ask(s) || n && ask(n[0]) && X.it.test(n[0]) && ok(n[0])) && ng('codeask', a, s.length)) break;
+ }
+ const d = t(Xo.ur) || t(R31X.dl), h = d || t(R31X.sc) || t(X.by);
+ // a collection from a changed contact
+ if ((t(X.cc) || t(Xo.nn) || fired.some(f => f.id === 'newnum' && f.w > 0)) && (t(R31X.cl) || t(X.cl)) && (t(Qo.sn) || t(X.to)) && (h || t(Qo.sec)) && !t(Qo.sent)) ng('newnum', Math.max(0, k.search(X.cc)), 1);
+ // boss: a supplier paid while out of reach, details to follow; one's own card, paid back, told later what to buy
+ if (t(Xo.e1) && t(Xo.aw) && (d || t(X.by)) && t(X.dt) && !t(Xo.pd) && !t(R31X.pd)) ng('boss', Math.max(0, k.search(Xo.e1)), 1);
+ if (t(X.oc) && t(X.pb) && t(X.tl) && t(X.wk)) ng('boss', k.search(X.oc), 1);
+ // invest: steady returns from a fund with an invitation and a close; a mentor's group in a market with few places
+ if ((t(R31X.fu) || t(Xo.fi) || /\bdana\b|\bquy\b/.test(k)) && t(X.gs) && t(Xo.iv) && (h || t(X.cs))) ng('invest', k.search(X.gs), 1);
+ if (t(Xo.gd) && t(X.gp) && (t(Xo.fi) || t(X.mk)) && (t(R31X.sc) || t(X.cs)) && (t(Xo.iv) || d) && !t(X.cr)) ng('invest', k.search(Xo.gd), 1);
+ // wire: a favour asked in the subject line alone
+ const sl = C.find(([s]) => X.sj.test(s));
+ if (sl && X.fv.test(sl[0]) && X.tf.test(sl[0]) && (X.am.test(sl[0]) || /\d/.test(sl[0])) && (k.slice(k.indexOf('\n', sl[1]) >>> 0).match(/[\p{L}\d]+/gu) || []).length < 8) ng('wire', sl[1], sl[0].length);
+}
+// ---- end r32 ----
 const TR = {es:ES, vi:VI, zh:ZH, tl:TL, ko:KO, pt:PT, ru:RU, ar:AR, ht:HT, hi:HI, fr:FR, ...(R12D ? {de:DE, ja:JA} : {}), ...(R14ON ? {id:ID} : {}), ...(R15ON ? {it:IT} : {}), ...(R16ON ? {pl:PL} : {})};
 for (const lg of Object.keys(TR)) TR[lg].story = STORY_T[lg];
 for (const lg of Object.keys(TR)) Object.assign(TR[lg], SHOP_TR[lg]); // r9a
@@ -8910,6 +9034,7 @@ function check(text,lang){
  if(R29ON)r29Signs({text,L,fired,add}); // r29: parts of a message read on their own, kinds, red-team batch 18 by type (the fallback lists are read by r25Signs and r28Signs)
  if(R30ON)r30Signs({text,L,fired,add}); // r30: kinds from concept lists, a money ask in a later part, red-team batch 19 by type (the fallback lists are read by r25Signs, r28Signs and r29Signs)
  if(R31ON)r31Signs({text,L,fired,add,ft,xon,lang}); // r31: a code ask in passing, a collection from a new number, kinds with a hurry or few places, red-team batch 20 by type (the fallback words are read by the older rounds)
+ if(R32ON)r32Signs({text,L,fired,add,ft,xon,lang}); // r32: the code ask as an idea in any layout, a changed contact, deadline boss and fund asks, red-team batch 21 by type (the added words are read by the older rounds)
  const sig=fired.filter(f=>f.w>0||f.note).sort((a,b)=>b.w-a.w);
  const score=sig.reduce((a,f)=>a+f.w,0);
  const max=sig.length?sig[0].w:0;
