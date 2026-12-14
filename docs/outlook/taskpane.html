@@ -2934,6 +2934,11 @@ const R31 = true; // r31: red-team batch 20 by type: a code ask in passing, a co
 const R31ON = R30ON && R31; // r31 builds on r30: with R30 off (or R29, ... R13) r31 is off too
 const R32 = true; // r32: red-team batch 21 by type: the code ask as an idea in any layout, a changed contact, deadline boss and fund asks in more languages
 const R32ON = R31ON && R32; // r32 builds on r31: with R31 off (or R30, ... R13) r32 is off too
+// r33: red-team batch 22 by idea: passing on a text or number that reached the reader, a money ask from a changed contact, an
+// app named by its look. r33 builds on r32: with R32 off (or R31, ... R13) r33 is off too. (The flag line has no comment of
+// its own: apps/engine-split.js reads it as it stands.)
+const R33 = true;
+const R33ON = R32ON && R33;
 // r12e: fixes for the red team's second batch. Everything r12e adds to the engine is behind the line above (set to false,
 // the engine is exactly engine.pre-r12e.js: same-r12e.js shows it). With it on: four new signs, with their texts in all 14
 // languages (gamescam: free Robux, V-Bucks, Nitro or skins, "I reported your account by mistake", trades that need your
@@ -8864,6 +8869,70 @@ function r32Signs(c) {
  if (sl && X.fv.test(sl[0]) && X.tf.test(sl[0]) && (X.am.test(sl[0]) || /\d/.test(sl[0])) && (k.slice(k.indexOf('\n', sl[1]) >>> 0).match(/[\p{L}\d]+/gu) || []).length < 8) ng('wire', sl[1], sl[0].length);
 }
 // ---- end r32 ----
+// ---- r33: red-team batch 22 by idea (behind R33) ----
+// r33: no new sign and no new page text. Everything here runs only with R33 on ("const R33ON = R32ON && R33;"); with it off
+// r33Signs is not called. Each step stands aside in a message that warns about a scam (r32's test), and each is read by r14
+// as a warning or not (r14Neg). It reuses r32's word sets (the asks, "me", the codes, a number, a bank, a never, a changed
+// contact) and r30's (a new number). What it adds:
+//  - pass it on (codeask): an ask aimed at the writer to pass on (send, forward, read out, tell, paste, copy, screenshot,
+//    reply with, in the page languages, with "me", "us", "here", "over" or "back", or r32's "what's the number") a short-lived
+//    text or number (a number, digits, a PIN or a code; or a text from a bank, a login or a check, one that came just now
+//    or by mistake) that reached the reader (it came, arrived, popped up, was sent to their phone or screen, they got or
+//    will get it); the ask in one clause, the thing and where it came from in it or in the clause before. Not when the ask
+//    is not to the writer (when, if, once, to someone else), says never, not, no one or ignore, the writer got it, the code
+//    is written out, or it is about a door, a locker, a router, a ticket, a booking, a time or a person's number;
+//  - a money ask from a changed contact (newnum): a borrowed, a friend's or a family member's phone, a phone that died or
+//    broke, or a new number, with an ask to lend, advance, front or send money to the writer (slang too) and an amount or a
+//    payment app; not when it thanks, pays back or splits;
+//  - an app named by its look (remote): an app told apart by a colour or by arrows on its icon, with an ask to
+//    install, open or get it and to read out the number or ID it shows, or to let the writer in; not a version or a photo.
+//    Its words are English, Spanish, French, German, Portuguese and Italian only (the phone app had no more room).
+// The non-English words are machine-written and NOT reviewed by native speakers.
+const R33X = {
+ // more asks (r32's are R32X.rq), which need a "me" word near them (or start the clause); more "me" words
+ pa: /\b(?:shoot|flick|paste|say|post|drop|dm|ping|snap|fwd|read|tell|give|pass|copy|text|message|encaminh\w*|\w+m[ei]l[oaie]s?|dict\w*|transf\w*|leit\w*|chuyen|lis|lies|vorles\w*|legg\w*|dett\w*|inoltr\w*|przeczytaj|przepisz|i-?forward|paki\w+)\b|ترسل|फॉरवर्ड|읽어|念|读|読み|転送|скинь|прочитай/,
+ tm: /\b(?:us|over|back|along|my way|out loud|aloud|chat|call|uns|aqui|ici|qui)\b|\b(?:pas|mand|envi|d|di|dimm|damm|gir|invi|pass|le|legg|dett|copi)\w{0,2}(?:me|mi)\b|-(?:moi|me)\b|\bcho (?:anh|chi|em|minh|toi)\b|\bnh[ae]\b|pwede mo|もらえ/,
+ af: /^\W*(?:\S+ ){0,2}(?:when|if|once|whether|after|as soon as|how|what time|cuando|quand|wenn|ob|quando|se)\b|^\W*(?:\S+ ){0,3}to (?!me\b|us\b|my\b|this\b)\w/,
+ // the thing: digits (r32's codes and numbers too); a text that is short-lived (or from a bank)
+ nu: /\b(?:whatever (?:arrives|comes|pops up)|numbers|figures|pins|digit\w*|chif\w*|zahl\w*|ziffer\w*|cifr\w*|cyfr\w*|angka|con so)\b|цифр|数字|番号|숫자|أرقام|अंक/,
+ tx: /\b(?:texts?|sms|messages?|msg|notification|alert|texto|mensaje|mensagem|messaggio|nachricht|wiadomosc\w*|pesan|tin nhan|mensahe|mesaj)\b|сообщени|смс|短信|信息|消息|メッセージ|문자|메시지|رسالة|मैसेज|संदेश/,
+ tq: /\b(?:bank|banco|banque|banca|log-?in|sign.?in|verif\w*|security|confirm\w*|release|unlock|access|reset|authori[sz]\w*|just|by (?:mistake|accident)|wrong number|connexion|securite|sicherheit|anmeld\w*|acesso|seguranca|accesso|acceso|equivoc\w*|erreur|versehentlich|errore|engano|sbaglio)\b|acaba de|vient de|gerade|appena|agora|đang nhap|ログイン|認証|로그인|인증|الدخول|लॉगिन|登录|验证|вход|логин/,
+ // it reached the reader: they got it or will, it came, arrived or popped up, on or to their phone or screen
+ rr: /\b(?:you|u|ya)(?: \S+){0,2} (?:get|got|receiv\w*)\b|\b(?:texted|sent|went|came) (?:to )?(?:you|u|your|ur)\b|\b(?:on|to|onto|in) (?:your|ur|the) (?:\S+ )?(?:phone|screen|mobile|cell|device)\b|appear\w*|flash\w*|buzz\w*|any (?:second|minute|moment)|in a (?:sec|second|minute|min|moment)|pra (?:voce|ti)|para (?:voce|ti)|aparec|recev|parvenu|chez (?:toi|vous)|erhalt|gelandet|erschien|bei (?:dir|ihnen)|compars|appars|arriv|otrzyma|ve may|muncul|diterima|natanggap|napunta|высвет|你手机|受け取|画面に|받|왔|갔|استلم|आए|मिल|गया/,
+ dv: /\b(?:phone|screen|mobile|cell|handy|movil|celular|telefono|pantalla|ecran|portable|telephone|bildschirm|telemovel|tela|ecra|schermo|cellulare|telefon|ekran|hp|ponsel|layar|man hinh|just|texted)\b|acaba de|vient de|gerade|appena|agora|телефон|экран|手机|屏幕|携帯|スマホ|画面|폰|화면|هاتف|جوال|شاشة|फोन|मोबाइल/,
+ // not to pass on: no one, ignore (r32's never too); the writer got it; an everyday number
+ ng: /\b(?:no one|nobody|anyone|anybody|ignore|delete|nadie|personne|niemand|ninguem|nao|nessuno|nikomu|khong)\b|никому|(?<!\S)не /,
+ fp: /\b(?:i|we) (?:\S+ )?(?:got|received)\b|j.ai (?:\S+ )?recu|ich (?:\S+ ){0,4}(?:bekommen|erhalten)|\brecebi|ho (?:\S+ )?ricevut|\brecibi\b/,
+ ev: /\b(?:router|wi-?fi|door|gate|locker|garage|parking|raffle|ticket|seat|table|room|flat|building|platform|tracking|booking|reservation|receipt|invoice|order number|reference|appointment|address|bus|train|menu|photo|picture|album|score|grade|pick ?up|collect|puerta|porte|tur|porta|casillero|casier|fach|armadietto|armario|szafk|loker|horario|heure|uhrzeit|orario|(?<!one.)time|eta|queue|lottery|bingo|exam|test|quiz|result|flight|(?:phone|contact|whose) number)\b/,
+ // a changed contact (r30's and r32's words too); a money ask to the writer; an amount or an app; thanks, a pay-back or a split
+ cc: /\b(?:on|from|using|borrow\w*) (?:a |my )?\w+.s (?:phone|cell|mobile)|\bphone (?:died|is dead|is broken|broke|got (?:stolen|lost|smashed)|is off)|\b(?:lost|broke|smashed|dropped) my phone|\b(?:movil|celular|telefono|telefone|telemovel|telephone|portable|tel|handy|cellulare) (?:de|del|do|da|d.une?|eines|einer|von|di|della) |\b(?:telefonu|komorki|hp|ponsel|phone|cp) (?:kolegi|znajom|brata|siostry|teman|temen|kakak|adik|ng)\b|\b(?:geliehen|pozyczon|emprunte|hiram|muon may|pinjam hp|pakai hp)|\b(?:kaputt|casse|rotto|quebrou|estragou|zepsul|padl|rusak|nasira|hong|murio|rompio|mort)\b|сломал|разбил|朋友的手机|手机坏/,
+ ma: /\b(?:spot|front|lend|loan|float|sub|advance|tide)(?:ing)? (?:me|us)\b|\b(?:send|venmo|zelle|paypal|transfer|wire) (?:me|over)\b|\bcan (?:you|u) (?:send|cover|help)\b|\bhelp me out\b|\b(?:need|borrow) (?:like |about )?(?:[$£€\d]|a few|some money|cash|money)|faz um pix|bizum|\bm[ei] (?:adelant|prest|pas|mand|envi|dej|empresta|adianta|transfer|anticip|invi|fai|gir)\w*|\b(?:presta|adelanta|empresta|adianta|presta|anticipa)-?me\b|\bm(?:e |.)(?:avancer|preter|depanner|envoyer|virer)|\b(?:prete|avance)-moi|\b(?:leih|borg)\w*(?: \S+){0,2} mir\b|\bmir(?: \S+){0,4} (?:leih|borg|vorstreck|ausleg|uberweis|schick)\w*|\b(?:pozycz\w*|przelej|pinjam|pahiram|gcash|muon|voye kob)\b|займи|одолжи|переведи|скинь|借|貸して|振り込|빌려|سلفني|حول لي|उधार|पैसे भेज/,
+ mo: /\d|\b(?:twenty|thirty|forty|fifty|hundred|grand|quid|bucks|veinte|cincuenta|cien|doscientos|vingt|cinquante|cents?|zwanzig|funfzig|hundert|vinte|cinquenta|cem|duzentos|venti|cinquanta|cento|duecento|venmo|zelle|cash ?app|paypal|revolut|bizum|pix|lydia|blik|gcash|stow\w*|satispay|ribu|juta|nghin|trieu)\b/,
+ pb: /\b(?:thanks? (?:you )?for|gracias por|merci pour|danke fur|obrigad\w* (?:por|pelo)|grazie (?:per|del)|(?:paid|sent|venmoed|returned) you|already (?:sent|paid)|i owe you|te debo|je te dois|ich schulde dir|te devo|ti devo|split|your half|my half|my share|your share|la mitad|ta part|tua parte)\b|devolvi|rembourse|ridato/,
+ // an app named by its look; installed, opened or got; its number read out, or the writer let in; not a version or a photo
+ lk: /\b(?:apps?|appli\w*|aplica\w*|anwendung|programm?a?|icon\w*|logo|symbol\w*|simbolo|one|thing)\b(?: \S+){0,5}? (?:red|blue|green|orange|yellow|purple|pink|roj|azul|verde|naranja|amarill|morad|rouge|bleu|vert|jaune|violet|rot|blau|grun|gelb|vermelh|laranja|amarel|roxo|ross|blu|giall|arrow|flech|pfeil|seta|frecc|star|shield|chain|monitor)|\b(?:red|blue|green|orange|yellow|purple|pink|rote|blaue|grune|gelbe)\w* (?:app|icon|logo|symbol)|\b(?:app|icon|one)\w* (?:that|which) looks? like|\bicon (?:looks like|is) (?:a|an|two)\b/,
+ io: /\b(?:install|download|open|launch|tap|click|get|find|store|abr|instal|descarg|ouvr|telecharg|offne|herunter|baix|apri|scaric)\w*/,
+ li: /\blet (?:me|us) in\b|\b(?:accept|allow|approv|grant|take over|control|acept|permit|autoris|akzeptier|erlaub|zugriff|aceit|accett|consent)\w*/,
+ rd: /\b(?:lea|leame|digame|dicte|lis|lisez|dites|donnez|sag\w*|nenn\w*|leia|diga|fal[ae]|passe)\b/,
+ rn: /\b(?:id|identif\w*|session|kennung)\b/,
+ nx: /\b(?:version|model|serial|photos?|album|camera|maps?|weather|game|music|songs?|calendar|pictures?|fotos?|kamera|bilder|appareil|galer\w*|mappa|karte|carte)\b/
+};
+// the signs (no new sign); all of them step aside in a message that warns about a scam
+function r33Signs(c) {
+ const {text, L} = c, X = R33X, Z = R32X, W = R30X, u = r30Up(c), k = r26f(r28u(text)).replace(/ł/g, 'l'), t = r => r.test(k), g = (id, a, n) => { const z = [{id, spans: [[a, a + n]]}]; r14Neg(z, text, c.ft, c.xon, c.lang); return z.length && (u(id, a, n), 1); };
+ if (!L.length && (t(W.sw) && t(W.wn) || t(R22X.scam) && t(R22X.warn))) return;
+ // pass it on: the ask in a clause, the thing and where it came from in it or in the clause before
+ const C = r32Clauses(k), q = s => { s = s.trim().replace(Z.sj, ''); for (const m of s.matchAll(RegExp(Z.rq.source + '|' + X.pa.source, 'g'))) { const a = m.index, b = a + m[0].length, n = s.slice(Math.max(0, s.lastIndexOf(' ', a - 20)), s.indexOf(' ', b + 40) + 1 || 1e9); if (!Z.sb.test(s.slice(0, a)) && !X.af.test(s.slice(b)) && (a < 2 || Z.me.test(n) || X.tm.test(n))) return 1; } return Z.rw.test(s); };
+ for (let i = 0; i < C.length; i++) {
+  const [s, a] = C[i], w = (i ? C[i - 1][0] + ' ' : '') + s, z = r => r.test(w);
+  if (q(s) && !Z.ng.test(s) && !X.ng.test(s) && (z(Z.cd) || z(Z.nb) || z(X.nu) || z(X.tx) && z(X.tq)) && (z(Z.tx) || z(X.rr)) && (z(X.tx) || z(X.dv)) && !z(Z.mm) && !z(X.fp) && !z(X.ev) && !/\p{Nd}{4,8}/u.test(w) && g('codeask', a, s.length)) break;
+ }
+ // a money ask from a changed contact
+ if ((t(X.cc) || t(Z.cc) || t(W.nn)) && t(X.ma) && t(X.mo) && !t(X.pb)) g('newnum', k.search(X.ma), 1);
+ // an app named by its look, opened or installed, its number read out or the writer let in
+ if (t(X.lk) && t(X.io) && ((t(Z.rq) || t(X.pa) || t(X.rd) || t(Z.rw)) && (t(X.rn) || t(Z.cd) || t(Z.nb) || t(X.nu)) || t(X.li)) && !t(X.nx)) g('remote', k.search(X.lk), 1);
+}
+// ---- end r33 ----
 const TR = {es:ES, vi:VI, zh:ZH, tl:TL, ko:KO, pt:PT, ru:RU, ar:AR, ht:HT, hi:HI, fr:FR, ...(R12D ? {de:DE, ja:JA} : {}), ...(R14ON ? {id:ID} : {}), ...(R15ON ? {it:IT} : {}), ...(R16ON ? {pl:PL} : {})};
 for (const lg of Object.keys(TR)) TR[lg].story = STORY_T[lg];
 for (const lg of Object.keys(TR)) Object.assign(TR[lg], SHOP_TR[lg]); // r9a
@@ -9035,6 +9104,8 @@ function check(text,lang){
  if(R30ON)r30Signs({text,L,fired,add}); // r30: kinds from concept lists, a money ask in a later part, red-team batch 19 by type (the fallback lists are read by r25Signs, r28Signs and r29Signs)
  if(R31ON)r31Signs({text,L,fired,add,ft,xon,lang}); // r31: a code ask in passing, a collection from a new number, kinds with a hurry or few places, red-team batch 20 by type (the fallback words are read by the older rounds)
  if(R32ON)r32Signs({text,L,fired,add,ft,xon,lang}); // r32: the code ask as an idea in any layout, a changed contact, deadline boss and fund asks, red-team batch 21 by type (the added words are read by the older rounds)
+ // r33: passing on a text or number that reached the reader, a money ask from a changed contact, an app named by its look
+ if(R33ON)r33Signs({text,L,fired,add,ft,xon,lang});
  const sig=fired.filter(f=>f.w>0||f.note).sort((a,b)=>b.w-a.w);
  const score=sig.reduce((a,f)=>a+f.w,0);
  const max=sig.length?sig[0].w:0;
