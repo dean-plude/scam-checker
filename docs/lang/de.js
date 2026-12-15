@@ -1,5 +1,5 @@
 // Is this a scam? phone app: the page text in de. Made by apps/build-apps.js from page.html; do not edit.
-SCLANG("de","5d38bb9abe",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,UNREAD,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,V26,XL,ES_HTML,ARI){
+SCLANG("de","3ccfd230fc",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,UNREAD,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,V26,R35,XL,ES_HTML,ARI){
 XL.de={
 EX:[
  ["Maut-SMS","EZDriveMA: Für Ihr Fahrzeug ist eine Mautgebühr von 6,99 $ offen. Zahlen Sie innerhalb von 12 Stunden, um eine Säumnisgebühr von 50 $ zu vermeiden: https://ezdrivema-tolls.top/pay"],
@@ -89,15 +89,15 @@ UI:{paste:'Einfügen',pasteFail:'Tippen Sie lange in das Feld und wählen Sie da
  shotdone:'Der Text aus Ihrem Bild wurde gelesen. Prüfen Sie ihn unten: Die Erkennung kann kleine Fehler machen.',
  title:'Ist das Betrug?',langLabel:'Sprache',placeholder:'Tippen Sie lange in dieses Feld oder klicken Sie mit der rechten Maustaste und wählen Sie „Einfügen“ (Paste).',giveaway:'Woran man es erkennt:',
  emptyH:'Das Ergebnis erscheint hier',emptyP:'Fügen Sie eine Nachricht in das Feld ein oder probieren Sie ein Beispiel aus, und tippen Sie dann auf <b>Nachricht prüfen</b>.',
- scale:['Keine','Wenige','Einige','Deutliche'],slipcap:'Die markierten Wörter gehören zu den nummerierten Zeichen unten.',sign:'Zeichen',
+ scale:['Keine','Wenige','Einige','Deutliche'],slipcap:'Ihre Nachricht, die Warnwörter sind markiert:',sign:'Zeichen',
  none:'Wir haben gesucht nach: Bitten um Geld, Geschenkkarten, Kryptowährung, Codes oder Passwörtern, Drohungen, Eile, Gewinnen, Jobangeboten, Angehörigen in Not, falschen Strafzetteln und Mautrechnungen, falschen Firmennamen, falschen Absenderadressen und irreführenden Links.',
  say:'Ergebnis vorlesen',stop:'Vorlesen beenden',signWord:'Zeichen',copy:'Dieses Ergebnis für die Familie kopieren',copied:'Kopiert.',copyFail:'Kopieren geht hier nicht. Markieren Sie den Text und kopieren Sie ihn.',
  sumHead:'Betrugsprüfung: ',sumNone:'Keine üblichen Warnzeichen gefunden.',sumFoot:'Das ist eine Hilfe, kein Urteil. Fragen Sie auf einem anderen Weg beim Absender nach, bevor Sie etwas tun.',voice:'de-DE'},
 HTML:{
  skip:'Zur Prüfung springen',
  h1:'Ist das Betrug?',
- lede:'Fügen Sie eine SMS, E-Mail oder Nachricht aus sozialen Medien ein, die Ihnen seltsam vorkommt. Diese Seite zeigt Ihnen in einfachen Worten die üblichen Warnzeichen und was Sie als Nächstes tun können.',
- private:'<b>Privat.</b> Ihre Nachricht wird hier auf Ihrem Gerät geprüft. Nichts, was Sie einfügen, wird verschickt oder gespeichert.',
+ lede:'Unsicher bei einer SMS, E-Mail oder Nachricht? Prüfen wir sie gemeinsam.',how:'<li>Nachricht kopieren</li><li>Hier einfügen</li><li>„Prüfen“ drücken</li>',
+ private:'<b>Privat.</b> Geprüft auf Ihrem Gerät. Nichts wird gesendet oder gespeichert.',
  label:'Nachricht hier einfügen',
  check:'Nachricht prüfen',
  paste:'Einfügen',
@@ -232,7 +232,8 @@ R13GT.de={h:'Betrug in Spielen: kurzer Leitfaden für Kinder und Eltern',note:'B
  ['Gefälschte Geschenkkarten und Codes','Ein Geschenkkarten-Code von einem Fremden oder eine Seite, die anbietet, deine Karte zu „prüfen“, ist eine Falle. Gib nie die Nummer einer Geschenkkarte auf einer Seite ein, die dir jemand geschickt hat.'],
  ['Gib nie deine Zugangsdaten oder deinen Bestätigungscode weiter','Dein Passwort und der Code, den das Spiel dir per SMS oder E-Mail schickt, sind nur für dich. Wer danach fragt, auch ein Freund, will dein Konto stehlen.'],
  ['Was du tun kannst','Hör auf und erzähl es deinen Eltern oder einem Erwachsenen, dem du vertraust. Blockiere und melde den Spieler im Spiel. Wenn du ein Passwort weitergegeben hast, ändere es und schalte die Zwei-Schritt-Anmeldung ein.']]};
-V26.de='Weitere Werkzeuge und Hilfe';
+V26.de='Weitere Wege, sich zu schützen';
+R35.de='Andere Nachricht prüfen';
 },
 // the engine's sign texts in this language
 function(AI,AN,AR,Cap,DE,DEN,ES,FR,FRN,HI,HIN,HN,HT,ID,IDN,IT,ITN,JA,JAN,KIN_TR,KN,KO,PL,PLN,PN,PT,R11_TR,R12C_TR,R12D,R12E_TR,R12_TR,R13B_TR,R14ON,R15ON,R16ON,R16_TR,R17_TR,RN,RU,SHOP_TR,ST,STORY_T,TL,TN,VI,VN,ZH,ZN,aN,deN,deP,nom,place){

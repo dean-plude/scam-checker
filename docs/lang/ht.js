@@ -1,5 +1,5 @@
 // Is this a scam? phone app: the page text in ht. Made by apps/build-apps.js from page.html; do not edit.
-SCLANG("ht","5d38bb9abe",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,UNREAD,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,V26,XL,ES_HTML,ARI){
+SCLANG("ht","3ccfd230fc",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,UNREAD,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,V26,R35,XL,ES_HTML,ARI){
 XL.ht={
 EX:[
  ["Mesaj peyaj","EZDriveMA: Ou gen yon peyaj ki pa peye sou machin ou ($6.99). Pou evite yon amann reta $50, peye nan 12 èdtan: https://ezdrivema-tolls.top/pay"],
@@ -89,7 +89,7 @@ UI:{paste:'Kole',pasteFail:'Peze lontan anndan bwat la, apre sa chwazi “Kole�
  shotdone:'Nou li tèks la nan foto w la. Tcheke l anba a: pwogram nan ka fè ti erè.',
  title:'Èske se yon eskwokri?',langLabel:'Lang',placeholder:'Peze lontan oswa klike adwat anndan bwat sa a epi chwazi “Kole”.',giveaway:'Sa ki trayi l:',
  emptyH:'Rezilta a ap parèt la a',emptyP:'Kole yon mesaj nan bwat la oswa eseye youn nan egzanp yo, epi peze <b>Tcheke mesaj la</b>.',
- scale:['Okenn','Yon ti kras','Kèk','Klè'],slipcap:'Mo ki make yo koresponn ak siy ki gen nimewo anba yo.',sign:'siy',
+ scale:['Okenn','Yon ti kras','Kèk','Klè'],slipcap:'Mesaj ou a, ak mo danje yo make:',sign:'siy',
  none:'Nou chèche demann lajan, kat kado, kripto, kòd oswa modpas, menas, presyon, pri, òf travay, fanmi nan pwoblèm, fo kontravansyon ak fo bòdwo peyaj, fo non konpayi, fo adrès moun ki voye ak lyen twonpè.',
  say:'Li rezilta a fò',stop:'Sispann li',signWord:'Siy',copy:'Kopye rezilta sa a pou fanmi',copied:'Li kopye.',copyFail:'Nou pa t ka kopye la a. Chwazi tèks la epi kopye l.',
  sumHead:'Tès eskwokri: ',sumNone:'Nou pa jwenn siy danje nou konn wè yo.',sumFoot:'Sa a se yon èd, se pa yon jijman. Verifye ak moun ki voye l la yon lòt jan anvan ou aji.',voice:'ht',
@@ -97,8 +97,8 @@ UI:{paste:'Kole',pasteFail:'Peze lontan anndan bwat la, apre sa chwazi “Kole�
 HTML:{
  skip:'Ale nan tès mesaj la',
  h1:'Èske se yon eskwokri?',
- lede:'Kole yon tèks, yon imèl oswa yon mesaj rezo sosyal ki fè w doute. Paj sa a ap montre w, ak mo senp, siy danje nou konn wè yo ak sa pou w fè apre.',
- private:'<b>Prive.</b> Mesaj ou a tcheke la a, sou aparèy ou. Anyen ou kole pa voye okenn kote ni pa sove.',
+ lede:'Ou pa sèten pou yon tèks, yon imèl oswa yon mesaj? Ann tcheke l ansanm.',how:'<li>Kopye mesaj la</li><li>Kole l isit la</li><li>Peze Tcheke</li>',
+ private:'<b>Prive.</b> Nou tcheke l sou aparèy ou. Anyen pa voye ni sove.',
  label:'Kole mesaj la la a',
  check:'Tcheke mesaj la',
  paste:'Kole',
@@ -233,7 +233,8 @@ R13GT.ht={h:'Eskwokri nan jwèt: yon ti gid pou timoun ak paran',note:'Eskwo yo 
  ['Fo kat kado ak fo kòd','Yon kòd kat kado yon moun ou pa konnen ba ou, oswa yon sit ki ofri pou “verifye” kat ou, se yon pyèj. Pa janm tape nimewo yon kat kado nan yon sit yon moun voye ba ou.'],
  ['Pa janm bay login ou oswa kòd verifikasyon 2 etap ou','Modpas ou ak kòd jwèt la voye ba ou pa tèks oswa imèl se pou ou sèlman. Nenpòt moun ki mande yo, menm yon zanmi, ap eseye pran kont ou.'],
  ['Kisa pou w fè','Kanpe epi di yon paran oswa yon granmoun ou fè konfyans. Bloke epi rapòte jwè a nan jwèt la. Si ou te bay modpas ou, chanje l epi aktive koneksyon 2 etap.']]};
-V26.ht='Plis zouti ak èd';
+V26.ht='Lòt fason pou rete an sekirite';
+R35.ht='Tcheke yon lòt mesaj';
 },
 // the engine's sign texts in this language
 function(AI,AN,AR,Cap,DE,DEN,ES,FR,FRN,HI,HIN,HN,HT,ID,IDN,IT,ITN,JA,JAN,KIN_TR,KN,KO,PL,PLN,PN,PT,R11_TR,R12C_TR,R12D,R12E_TR,R12_TR,R13B_TR,R14ON,R15ON,R16ON,R16_TR,R17_TR,RN,RU,SHOP_TR,ST,STORY_T,TL,TN,VI,VN,ZH,ZN,aN,deN,deP,nom,place){

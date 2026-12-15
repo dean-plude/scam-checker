@@ -1,5 +1,5 @@
 // Is this a scam? phone app: the page text in ko. Made by apps/build-apps.js from page.html; do not edit.
-SCLANG("ko","5d38bb9abe",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,UNREAD,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,V26,XL,ES_HTML,ARI){
+SCLANG("ko","3ccfd230fc",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,UNREAD,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,V26,R35,XL,ES_HTML,ARI){
 XL.ko={
 EX:[
  ['통행료 문자',"Massachusetts EZDriveMA: 고객님 차량에 미납 통행료 $6.99가 있습니다. 연체료 $50를 피하려면 12시간 이내에 결제하세요: https://ezdrivema-tolls.top/pay"],
@@ -75,15 +75,15 @@ UI:{paste:'붙여넣기',pasteFail:'칸 안을 길게 누른 뒤 붙여넣기를
  bigOn:'글자 크게',bigLabel:'글자를 크게 보기',qrFound:'이 QR코드가 여는 곳: ',qrText:'이 QR코드에는 글이 들어 있습니다. 아래에 보여 드립니다.',qrAdvice:' 시, 가게, 회사의 진짜 웹사이트가 확실할 때만 그곳에서 돈을 내거나 로그인하세요. 확실하지 않으면 요금기나 창구, 또는 평소 쓰는 앱에서 내세요.',qrPrefix:'QR코드 링크: ',shotread:'사진을 읽는 중…',shotload:'글자 읽기 도구를 준비하는 중…',shotfail:'여기서는 이 사진을 읽을 수 없습니다. iPhone에서는 사진 앱에서 스크린샷을 열고 글자를 길게 누른 뒤 “모두 선택”, “복사”를 눌러 칸에 붙여넣으세요. Android에서는 Google 포토나 Google 렌즈로 열고 “텍스트” 또는 “텍스트 선택”을 쓰세요.',shotnone:'이 사진에서 글자를 찾지 못했습니다. 더 선명한 스크린샷을 쓰거나, 글을 복사해서 붙여넣으세요.',shotdone:'사진에서 글자를 읽었습니다. 아래에서 확인하세요. 읽기 도구가 조금 틀릴 수 있습니다.',
  title:'사기일까요?',langLabel:'언어',placeholder:'이 칸을 길게 누르거나 마우스 오른쪽 버튼을 누른 뒤 붙여넣기를 고르세요.',
  giveaway:'드러나는 신호:',emptyH:'결과가 여기에 나옵니다',emptyP:'메시지를 칸에 붙여넣거나 예시 하나를 고른 뒤 <b>이 메시지 확인</b>을 누르세요.',
- scale:['없음','조금','여러 개','강함'],slipcap:'표시된 글은 아래 번호가 붙은 신호와 짝을 이룹니다.',sign:'신호',
+ scale:['없음','조금','여러 개','강함'],slipcap:'경고 단어를 표시한 메시지:',sign:'신호',
  none:'다음을 살펴보았습니다: 돈, 기프트카드, 암호화폐, 인증번호, 비밀번호 요구, 협박, 재촉, 당첨, 일자리 제안, 가족의 급한 일, 가짜 벌금과 통행료, 가짜 회사 이름, 가짜 보낸 사람 주소, 속임수 링크.',
  say:'결과 소리 내어 읽기',stop:'읽기 멈추기',signWord:'신호',copy:'가족에게 보낼 수 있게 결과 복사',copied:'복사했습니다.',copyFail:'여기서는 복사가 되지 않습니다. 글을 직접 선택해서 복사하세요.',
  sumHead:'사기 검사: ',sumNone:'흔한 경고 신호가 보이지 않습니다.',sumFoot:'이것은 도우미일 뿐 판정이 아닙니다. 행동하기 전에 다른 방법으로 보낸 사람에게 확인하세요.',voice:'ko-KR'
 },
 HTML:{
  h1:'사기일까요?',
- lede:'확실하지 않은 문자, 이메일, SNS 메시지를 붙여넣으세요. 이 페이지가 흔한 경고 신호를 쉬운 말로 짚어 주고, 다음에 무엇을 하면 되는지 알려 드립니다.',
- private:'<b>개인 정보 보호.</b> 메시지는 바로 이 기기 안에서 확인합니다. 붙여넣은 내용은 어디로도 보내거나 저장하지 않습니다.',
+ lede:'문자, 이메일, 메시지가 미심쩍으신가요? 함께 확인해 봐요.',how:'<li>메시지 복사하기</li><li>여기에 붙여 넣기</li><li>확인 누르기</li>',
+ private:'<b>개인 정보 보호.</b> 기기 안에서만 확인하며, 아무것도 보내거나 저장하지 않습니다.',
  label:'여기에 메시지를 붙여넣으세요',check:'이 메시지 확인',paste:'붙여넣기',clear:'지우기',
  shotbtn:'스크린샷이나 QR코드 확인',
  cambtn:'카메라로 QR코드 스캔하기',camh:'카메라를 QR코드에 비춰 주세요',campriv:'카메라 화면은 이 기기에만 머뭅니다. 아무것도 녹화하거나 저장하지 않습니다.',camcancel:'취소',
@@ -211,7 +211,8 @@ R13GT.ko={h:'게임 사기: 어린이와 부모님을 위한 짧은 안내',note
  ['가짜 기프트카드와 코드','모르는 사람이 주는 기프트카드 코드나, 카드를 “확인”해 주겠다는 사이트는 함정입니다. 누군가 보내 준 사이트에 기프트카드 번호를 절대 입력하지 마세요.'],
  ['로그인 정보와 2단계 인증 코드는 절대 알려 주지 마세요','비밀번호와 게임이 문자나 이메일로 보내는 코드는 여러분만 써야 합니다. 친구라도 그것을 달라고 하면 계정을 빼앗으려는 것입니다.'],
  ['이렇게 하세요','멈추고 부모님이나 믿을 수 있는 어른에게 말하세요. 게임 안에서 그 플레이어를 차단하고 신고하세요. 비밀번호를 알려 줬다면 바로 바꾸고 2단계 인증을 켜세요.']]};
-V26.ko='더 많은 도구와 도움말';
+V26.ko='더 안전해지는 다른 방법';
+R35.ko='다른 메시지 확인하기';
 },
 // the engine's sign texts in this language
 function(AI,AN,AR,Cap,DE,DEN,ES,FR,FRN,HI,HIN,HN,HT,ID,IDN,IT,ITN,JA,JAN,KIN_TR,KN,KO,PL,PLN,PN,PT,R11_TR,R12C_TR,R12D,R12E_TR,R12_TR,R13B_TR,R14ON,R15ON,R16ON,R16_TR,R17_TR,RN,RU,SHOP_TR,ST,STORY_T,TL,TN,VI,VN,ZH,ZN,aN,deN,deP,nom,place){

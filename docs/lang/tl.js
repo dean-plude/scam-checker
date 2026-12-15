@@ -1,5 +1,5 @@
 // Is this a scam? phone app: the page text in tl. Made by apps/build-apps.js from page.html; do not edit.
-SCLANG("tl","5d38bb9abe",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,UNREAD,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,V26,XL,ES_HTML,ARI){
+SCLANG("tl","3ccfd230fc",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,UNREAD,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,V26,R35,XL,ES_HTML,ARI){
 XL.tl={
 EX:[
  ['Text tungkol sa toll',"Massachusetts EZDriveMA: May hindi pa nababayarang toll ang sasakyan ninyo na $6.99. Para maiwasan ang late fee na $50, magbayad sa loob ng 12 oras: https://ezdrivema-tolls.top/pay"],
@@ -75,15 +75,15 @@ UI:{paste:'I-paste',pasteFail:'Pindutin nang matagal sa loob ng kahon, saka pili
  bigOn:'Mas malaking letra',bigLabel:'Palakihin ang letra',qrFound:'Binubuksan ng QR code na ito ang: ',qrText:'May text ang QR code na ito, nasa ibaba.',qrAdvice:' Magbayad o mag-log in lang doon kung iyon talaga ang totoong website ng lungsod, tindahan o kompanya. Kung hindi kayo sigurado, magbayad sa metro o sa counter, o sa app na ginagamit na ninyo.',qrPrefix:'Link ng QR code: ',shotread:'Binabasa ang larawan…',shotload:'Inihahanda ang pambasa ng text…',shotfail:'Hindi mabasa rito ang larawang ito. Sa iPhone, buksan ang screenshot sa Photos, pindutin nang matagal ang mga salita, i-tap ang Select All, saka Copy, at i-paste sa kahon. Sa Android, buksan ito sa Google Photos o Lens at gamitin ang “Text” o “Select text”.',shotnone:'Walang nakitang salita sa larawang ito. Subukan ang mas malinaw na screenshot, o kopyahin at i-paste ang text.',shotdone:'Nabasa na ang text mula sa larawan ninyo. Tingnan ito sa ibaba; puwedeng magkamali nang kaunti ang pambasa.',
  title:'Scam ba ito?',langLabel:'Wika',placeholder:'Pindutin nang matagal o i-right-click ang kahong ito at piliin ang Paste.',
  giveaway:'Ang palatandaan:',emptyH:'Lalabas dito ang resulta',emptyP:'Mag-paste ng mensahe sa kahon, o subukan ang isa sa mga halimbawa, at pindutin ang <b>Suriin ang mensaheng ito</b>.',
- scale:['Wala','Kaunti','Ilan','Malakas'],slipcap:'Ang mga naka-highlight na salita ay tugma sa mga may numerong palatandaan sa ibaba.',sign:'palatandaan',
+ scale:['Wala','Kaunti','Ilan','Malakas'],slipcap:'Ang inyong mensahe, naka-highlight ang mga salitang babala:',sign:'palatandaan',
  none:'Hinanap namin ang paghingi ng pera, gift cards, crypto, code o password, pananakot, pagmamadali, premyo, alok na trabaho, emergency ng pamilya, pekeng ticket at toll, pekeng pangalan ng kompanya, pekeng address ng nagpadala at mapanlinlang na link.',
  say:'Basahin nang malakas ang resulta',stop:'Itigil ang pagbasa',signWord:'Palatandaan',copy:'Kopyahin ang resulta para ipadala sa pamilya',copied:'Nakopya na.',copyFail:'Hindi gumana rito ang pagkopya. Piliin ang text at kopyahin ito.',
  sumHead:'Scam check: ',sumNone:'Walang nakitang karaniwang babala.',sumFoot:'Pantulong lang ito, hindi hatol. Tiyakin muna sa nagpadala sa ibang paraan bago kumilos.',voice:'fil-PH'
 },
 HTML:{
  h1:'Scam ba ito?',
- lede:'Mag-paste ng text, email o mensahe sa social media na hindi kayo sigurado. Ituturo ng page na ito ang mga karaniwang babala sa simpleng salita at sasabihin kung ano ang susunod na gagawin.',
- private:'<b>Pribado.</b> Dito mismo sa device ninyo sinusuri ang mensahe. Walang ipinapadala o sine-save kahit saan sa anumang i-paste ninyo.',
+ lede:'Hindi sigurado sa isang text, email o mensahe? Suriin natin ito nang magkasama.',how:'<li>Kopyahin ang mensahe</li><li>I-paste dito</li><li>Pindutin ang Suriin</li>',
+ private:'<b>Pribado.</b> Sinusuri sa inyong device. Walang ipinapadala o sine-save.',
  label:'I-paste rito ang mensahe',check:'Suriin ang mensaheng ito',paste:'I-paste',clear:'Burahin',
  shotbtn:'Suriin ang screenshot o QR code',
  cambtn:'I-scan ang QR code gamit ang camera',camh:'Itutok ang camera sa QR code',campriv:'Nananatili sa device na ito ang nakikita ng camera. Walang nire-record o sine-save.',camcancel:'Kanselahin',
@@ -206,7 +206,8 @@ R13GT.tl={h:'Mga scam sa games: maikling gabay para sa mga bata at magulang',not
  ['Pekeng gift card at code','Ang gift card code mula sa estranghero, o site na nag-aalok na “i-check” ang card mo, ay panloloko. Huwag kailanman i-type ang numero ng gift card sa site na ipinadala ng iba.'],
  ['Huwag kailanman ibigay ang login o 2-step code mo','Para sa iyo lang ang password mo at ang code na ipinapadala ng game sa text o email. Sinumang humingi nito, kahit kaibigan, ay gustong agawin ang account mo.'],
  ['Ano ang gagawin','Huminto at sabihin sa magulang o sa isang nakatatandang pinagkakatiwalaan mo. I-block at i-report ang player sa loob ng game. Kung naibigay mo ang password, palitan ito at i-on ang 2-step verification.']]};
-V26.tl='Iba pang gamit at tulong';
+V26.tl='Iba pang paraan para maging ligtas';
+R35.tl='Suriin ang ibang mensahe';
 },
 // the engine's sign texts in this language
 function(AI,AN,AR,Cap,DE,DEN,ES,FR,FRN,HI,HIN,HN,HT,ID,IDN,IT,ITN,JA,JAN,KIN_TR,KN,KO,PL,PLN,PN,PT,R11_TR,R12C_TR,R12D,R12E_TR,R12_TR,R13B_TR,R14ON,R15ON,R16ON,R16_TR,R17_TR,RN,RU,SHOP_TR,ST,STORY_T,TL,TN,VI,VN,ZH,ZN,aN,deN,deP,nom,place){

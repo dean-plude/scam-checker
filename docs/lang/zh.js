@@ -1,5 +1,5 @@
 // Is this a scam? phone app: the page text in zh. Made by apps/build-apps.js from page.html; do not edit.
-SCLANG("zh","5d38bb9abe",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,UNREAD,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,V26,XL,ES_HTML,ARI){
+SCLANG("zh","3ccfd230fc",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,UNREAD,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,V26,R35,XL,ES_HTML,ARI){
 XL.zh={
 EX:[
  ['过路费短信',"Massachusetts EZDriveMA：您的车辆有$6.99的过路费未付。为避免$50滞纳金，请在12小时内付款：https://ezdrivema-tolls.top/pay"],
@@ -75,15 +75,15 @@ UI:{paste:'粘贴',pasteFail:'在框里长按，然后选择“粘贴”。',ask
  bigOn:'放大字体',bigLabel:'把字放大',qrFound:'这个二维码会打开：',qrText:'这个二维码里是文字，显示在下面。',qrAdvice:'只有确定这是市政府、商店或公司的真正网站，才在那里付款或登录。如果不确定，请在缴费机、柜台或您平常用的App里付款。',qrPrefix:'二维码链接：',shotread:'正在读取图片…',shotload:'正在准备文字识别工具…',shotfail:'这里读不出这张图片。在iPhone上，用“照片”打开截图，长按文字，点“全选”，再点“拷贝”，然后粘贴到框里。在Android上，用Google相册或Google智能镜头打开，使用“文字”或“选择文字”。',shotnone:'这张图片里没有找到文字。请换一张更清楚的截图，或直接复制粘贴文字。',shotdone:'已从您的图片中读出文字。请在下面核对一下，识别工具可能会有小错误。',
  title:'这是诈骗吗？',langLabel:'语言',placeholder:'在框里长按或点击右键，然后选择“粘贴”。',
  giveaway:'破绽：',emptyH:'结果会显示在这里',emptyP:'把消息粘贴到框里，或试一个例子，然后按<b>检查这条消息</b>。',
- scale:['没有','一点','几个','明显'],slipcap:'高亮的文字对应下面编号的迹象。',sign:'迹象',
+ scale:['没有','一点','几个','明显'],slipcap:'您的消息，警示词语已标出：',sign:'迹象',
  none:'我们检查了：索要钱财、礼品卡、加密货币、验证码或密码，威胁，催促，中奖，招聘，家人出事，假罚单和假过路费，假公司名称，假的发件地址和骗人的链接。',
  say:'朗读结果',stop:'停止朗读',signWord:'迹象',copy:'复制结果发给家人',copied:'已复制。',copyFail:'这里无法复制。请自己选中文字再复制。',
  sumHead:'诈骗检查：',sumNone:'没有发现常见的警示迹象。',sumFoot:'这只是辅助工具，不是最终结论。行动之前请用别的方式向发信人核实。',voice:'zh-CN'
 },
 HTML:{
  h1:'这是诈骗吗？',
- lede:'把您拿不准的短信、邮件或社交媒体消息粘贴到这里。这个网页会用简单的话指出常见的警示迹象，并告诉您接下来该怎么做。',
- private:'<b>保护隐私。</b>您的消息就在您自己的设备上检查。您粘贴的内容不会被发送或保存到任何地方。',
+ lede:'对短信、邮件或消息拿不准？我们一起来检查。',how:'<li>复制消息</li><li>粘贴到这里</li><li>点“检查”</li>',
+ private:'<b>保护隐私。</b>在您的设备上检查，不会发送或保存任何内容。',
  label:'把消息粘贴到这里',check:'检查这条消息',paste:'粘贴',clear:'清除',
  shotbtn:'检查截图或二维码',
  cambtn:'用摄像头扫描二维码',camh:'把摄像头对准二维码',campriv:'摄像头的画面只留在这台设备上，不会录下或保存任何东西。',camcancel:'取消',
@@ -206,7 +206,8 @@ R13GT.zh={h:'游戏诈骗：给孩子和家长的简短指南',note:'骗子会�
  ['假礼品卡和兑换码','陌生人给的礼品卡码，或者说要帮你“查一下”卡的网站，都是陷阱。永远不要把礼品卡号码输入别人发给你的网站。'],
  ['绝不分享你的登录信息或两步验证码','你的密码，以及游戏通过短信或邮件发给你的验证码，只属于你。任何人向你要这些，哪怕是朋友，都是想盗走你的账号。'],
  ['该怎么办','停下来，告诉父母或你信任的大人。在游戏里屏蔽并举报这个玩家。如果你已经给出了密码，马上修改，并开启两步验证。']]};
-V26.zh='更多工具和帮助';
+V26.zh='更多保护自己的方法';
+R35.zh='检查另一条消息';
 },
 // the engine's sign texts in this language
 function(AI,AN,AR,Cap,DE,DEN,ES,FR,FRN,HI,HIN,HN,HT,ID,IDN,IT,ITN,JA,JAN,KIN_TR,KN,KO,PL,PLN,PN,PT,R11_TR,R12C_TR,R12D,R12E_TR,R12_TR,R13B_TR,R14ON,R15ON,R16ON,R16_TR,R17_TR,RN,RU,SHOP_TR,ST,STORY_T,TL,TN,VI,VN,ZH,ZN,aN,deN,deP,nom,place){

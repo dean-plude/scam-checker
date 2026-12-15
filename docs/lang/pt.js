@@ -1,5 +1,5 @@
 // Is this a scam? phone app: the page text in pt. Made by apps/build-apps.js from page.html; do not edit.
-SCLANG("pt","5d38bb9abe",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,UNREAD,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,V26,XL,ES_HTML,ARI){
+SCLANG("pt","3ccfd230fc",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,UNREAD,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,V26,R35,XL,ES_HTML,ARI){
 XL.pt={
 EX:[
  ['Mensagem de pedágio',"Aviso de pedágio EZDriveMA: Seu veículo tem um pedágio pendente de $6.99. Para evitar uma multa de $50, pague em até 12 horas: https://ezdrivema-tolls.top/pay"],
@@ -89,15 +89,15 @@ UI:{paste:'Colar',pasteFail:'Toque e segure dentro da caixa e escolha Colar.',as
  shotdone:'Texto lido da sua imagem. Confira abaixo; o leitor pode errar um pouco.',
  title:'Isso é golpe?',langLabel:'Idioma',placeholder:'Toque e segure ou clique com o botão direito nesta caixa e escolha Colar.',giveaway:'O que entrega:',
  emptyH:'O resultado vai aparecer aqui',emptyP:'Cole uma mensagem à esquerda, ou experimente um dos exemplos, e aperte <b>Verificar esta mensagem</b>.',
- scale:['Nenhum','Pouco','Vários','Fortes'],slipcap:'As palavras destacadas correspondem aos sinais numerados abaixo.',sign:'sinal',
+ scale:['Nenhum','Pouco','Vários','Fortes'],slipcap:'Sua mensagem, com as palavras de alerta destacadas:',sign:'sinal',
  none:'Procuramos pedidos de dinheiro, cartões-presente, criptomoeda, códigos ou senhas, ameaças, pressa, prêmios, ofertas de emprego, emergências de família, multas e pedágios falsos, nomes de empresas falsos, endereços de remetente falsos e links enganosos.',
  say:'Ler o resultado em voz alta',stop:'Parar a leitura',signWord:'Sinal',copy:'Copiar este resultado para mandar à família',copied:'Copiado.',copyFail:'Não deu para copiar aqui. Selecione o texto e copie.',
  sumHead:'Verificação de golpe: ',sumNone:'Nenhum sinal de alerta comum encontrado.',sumFoot:'Isto é uma ajuda, não um veredito. Confirme com quem mandou por outro meio antes de agir.',voice:'pt-BR'},
 HTML:{
  skip:'Ir para o verificador de mensagens',
  h1:'Isso é golpe?',
- lede:'Cole uma mensagem de texto, um e-mail ou uma mensagem de rede social que deixou você em dúvida. Esta página mostra os sinais de alerta comuns em palavras simples e diz o que fazer em seguida.',
- private:'<b>Privado.</b> Sua mensagem é verificada aqui mesmo, no seu aparelho. Nada do que você cola é enviado ou guardado em lugar nenhum.',
+ lede:'Em dúvida sobre uma mensagem, um e-mail ou um SMS? Vamos verificar juntos.',how:'<li>Copie a mensagem</li><li>Cole aqui</li><li>Toque em Verificar</li>',
+ private:'<b>Privado.</b> Verificado no seu aparelho. Nada é enviado nem salvo.',
  label:'Cole a mensagem aqui',
  check:'Verificar esta mensagem',
  paste:'Colar',
@@ -232,7 +232,8 @@ R13GT.pt={h:'Golpes em jogos: guia rápido para crianças e pais',note:'Golpista
  ['Cartões-presente e códigos falsos','Um código de cartão-presente de um desconhecido, ou um site que oferece “verificar” seu cartão, é uma armadilha. Nunca digite o número de um cartão-presente num site que alguém mandou para você.'],
  ['Nunca compartilhe seu login nem o código de verificação em duas etapas','Sua senha e o código que o jogo manda por SMS ou e-mail são só seus. Quem pedir isso, mesmo um amigo, está tentando roubar sua conta.'],
  ['O que fazer','Pare e conte para seu pai, sua mãe ou um adulto de confiança. Bloqueie e denuncie o jogador no jogo. Se você passou a senha, troque-a e ative a verificação em duas etapas.']]};
-V26.pt='Mais ferramentas e ajuda';
+V26.pt='Mais formas de se proteger';
+R35.pt='Verificar outra mensagem';
 },
 // the engine's sign texts in this language
 function(AI,AN,AR,Cap,DE,DEN,ES,FR,FRN,HI,HIN,HN,HT,ID,IDN,IT,ITN,JA,JAN,KIN_TR,KN,KO,PL,PLN,PN,PT,R11_TR,R12C_TR,R12D,R12E_TR,R12_TR,R13B_TR,R14ON,R15ON,R16ON,R16_TR,R17_TR,RN,RU,SHOP_TR,ST,STORY_T,TL,TN,VI,VN,ZH,ZN,aN,deN,deP,nom,place){

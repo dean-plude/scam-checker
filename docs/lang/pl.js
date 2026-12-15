@@ -1,5 +1,5 @@
 // Is this a scam? phone app: the page text in pl. Made by apps/build-apps.js from page.html; do not edit.
-SCLANG("pl","5d38bb9abe",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,UNREAD,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,V26,XL,ES_HTML,ARI){
+SCLANG("pl","3ccfd230fc",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,UNREAD,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,V26,R35,XL,ES_HTML,ARI){
 XL.pl={
 EX:[
  ["SMS o opłacie drogowej","EZDriveMA: masz nieopłacony przejazd na kwotę 6,99 $ za Twój pojazd. Zapłać w ciągu 12 godzin, aby uniknąć kary 50 $: https://ezdrivema-tolls.top/pay"],
@@ -89,15 +89,15 @@ UI:{paste:'Wklej',pasteFail:'Przytrzymaj palec w polu, a potem wybierz „Wklej�
  shotdone:'Tekst z obrazu został odczytany. Sprawdź go poniżej: odczyt może zawierać drobne błędy.',
  title:'Czy to oszustwo?',langLabel:'Język',placeholder:'Przytrzymaj palec w tym polu albo użyj prawego przycisku myszy, a potem wybierz „Wklej”.',giveaway:'Jak to rozpoznać:',
  emptyH:'Tutaj pojawi się wynik',emptyP:'Wklej wiadomość w pole albo wypróbuj przykład, a potem dotknij <b>Sprawdź wiadomość</b>.',
- scale:['Brak','Kilka drobnych','Kilka','Wyraźne'],slipcap:'Zaznaczone słowa odpowiadają ponumerowanym sygnałom poniżej.',sign:'Sygnał',
+ scale:['Brak','Kilka drobnych','Kilka','Wyraźne'],slipcap:'Twoja wiadomość z zaznaczonymi słowami ostrzegawczymi:',sign:'Sygnał',
  none:'Szukaliśmy: próśb o pieniądze, kart podarunkowych, kryptowalut, kodów lub haseł, gróźb, pośpiechu, nagród, ofert pracy, rodziny w kłopotach, fałszywych mandatów i opłat drogowych, fałszywych nazw firm, fałszywych adresów nadawców i mylących linków.',
  say:'Przeczytaj na głos',stop:'Przestań czytać',signWord:'Sygnał',copy:'Skopiuj wynik dla kogoś z rodziny',copied:'Skopiowano.',copyFail:'Nie można tu skopiować. Zaznacz tekst i skopiuj go.',
  sumHead:'Sprawdzanie oszustw: ',sumNone:'Brak typowych sygnałów ostrzegawczych.',sumFoot:'To pomoc, nie wyrok. Zapytaj nadawcę w inny sposób, zanim cokolwiek zrobisz.',voice:'pl-PL'},
 HTML:{
  skip:'Przejdź do sprawdzania',
  h1:'Czy to oszustwo?',
- lede:'Wklej SMS, e-mail lub wiadomość z mediów społecznościowych, która wydaje Ci się dziwna. Ta strona prostymi słowami pokazuje najczęstsze sygnały ostrzegawcze i co możesz zrobić dalej.',
- private:'<b>Prywatnie.</b> Wiadomość jest sprawdzana tutaj, na Twoim urządzeniu. To, co wklejasz, nie jest nigdzie wysyłane ani zapisywane.',
+ lede:'Masz wątpliwości co do SMS-a, e-maila lub wiadomości? Sprawdźmy to razem.',how:'<li>Skopiuj wiadomość</li><li>Wklej ją tutaj</li><li>Naciśnij Sprawdź</li>',
+ private:'<b>Prywatnie.</b> Sprawdzane na Twoim urządzeniu. Nic nie jest wysyłane ani zapisywane.',
  label:'Wklej tutaj wiadomość',
  check:'Sprawdź wiadomość',
  paste:'Wklej',
@@ -232,7 +232,8 @@ R13GT.pl={h:'Oszustwa w grach: krótki poradnik dla dzieci i rodziców',note:'Os
  ['Fałszywe karty podarunkowe i kody','Kody kart podarunkowych od nieznajomych albo strony, które proponują „sprawdzenie” Twojej karty, to pułapki. Nigdy nie wpisuj numeru karty podarunkowej na stronie, którą ktoś Ci przysłał.'],
  ['Nigdy nie podawaj danych logowania ani kodu weryfikacyjnego','Twoje hasło i kod, który gra wysyła SMS-em lub e-mailem, są tylko dla Ciebie. Każdy, kto o nie prosi, nawet znajomy, chce ukraść Ci konto.'],
  ['Co możesz zrobić','Zatrzymaj się i powiedz o tym rodzicom lub dorosłemu, któremu ufasz. Zablokuj i zgłoś gracza w grze. Jeśli już podałeś hasło, zmień je i włącz logowanie dwuetapowe.']]};
-V26.pl='Więcej narzędzi i pomocy';
+V26.pl='Więcej sposobów, by być bezpiecznym';
+R35.pl='Sprawdź inną wiadomość';
 },
 // the engine's sign texts in this language
 function(AI,AN,AR,Cap,DE,DEN,ES,FR,FRN,HI,HIN,HN,HT,ID,IDN,IT,ITN,JA,JAN,KIN_TR,KN,KO,PL,PLN,PN,PT,R11_TR,R12C_TR,R12D,R12E_TR,R12_TR,R13B_TR,R14ON,R15ON,R16ON,R16_TR,R17_TR,RN,RU,SHOP_TR,ST,STORY_T,TL,TN,VI,VN,ZH,ZN,aN,deN,deP,nom,place){

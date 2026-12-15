@@ -1,5 +1,5 @@
 // Is this a scam? phone app: the page text in ja. Made by apps/build-apps.js from page.html; do not edit.
-SCLANG("ja","5d38bb9abe",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,UNREAD,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,V26,XL,ES_HTML,ARI){
+SCLANG("ja","3ccfd230fc",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,UNREAD,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,V26,R35,XL,ES_HTML,ARI){
 XL.ja={
 EX:[
  ["通行料金のSMS","EZDriveMA：お客様の車両に未払いの通行料金6.99ドルがあります。延滞料50ドルを避けるため、12時間以内にお支払いください：https://ezdrivema-tolls.top/pay"],
@@ -89,15 +89,15 @@ UI:{paste:'貼り付け',pasteFail:'枠の中を長押しして、「ペース�
  shotdone:'画像の文字を読み取りました。読み取りには小さなまちがいがあるかもしれないので、下で確認してください。',
  title:'これは詐欺？',langLabel:'言語',placeholder:'この枠を長押しするか右クリックして、「ペースト」（Paste）を選んでください。',giveaway:'見分けるポイント：',
  emptyH:'ここに結果が出ます',emptyP:'枠にメッセージを貼り付けるか例を試してから、<b>メッセージをチェック</b>を押してください。',
- scale:['なし','少し','いくつか','はっきり'],slipcap:'色のついた言葉は、下の番号のサインに対応しています。',sign:'サイン',
+ scale:['なし','少し','いくつか','はっきり'],slipcap:'あなたのメッセージ（危険な言葉に印をつけています）：',sign:'サイン',
  none:'お金の要求、ギフトカード、暗号資産、コードやパスワード、脅し、急がせる言葉、当選、仕事の誘い、困っている家族、にせの反則金や通行料金の請求、にせの会社名、にせの送信元アドレス、まぎらわしいリンクを探しました。',
  say:'結果を読み上げる',stop:'読み上げを止める',signWord:'サイン',copy:'この結果を家族用にコピー',copied:'コピーしました。',copyFail:'ここではコピーできません。文字を選んでコピーしてください。',
  sumHead:'詐欺チェック：',sumNone:'よくある危険信号は見つかりませんでした。',sumFoot:'これは手助けで、判定ではありません。行動する前に、別の方法で送り主に確認してください。',dot:'。',voice:'ja-JP'},
 HTML:{
  skip:'チェックへ移動',
  h1:'これは詐欺？',
- lede:'あやしいと思うSMS、メール、SNSのメッセージを貼り付けてください。このページが、よくある危険信号と次にすることを分かりやすい言葉でお伝えします。',
- private:'<b>プライバシー。</b> メッセージはここで、あなたの端末の中でチェックされます。貼り付けた内容が送られたり保存されたりすることはありません。',
+ lede:'あやしいSMSやメール、メッセージはありませんか？いっしょに確かめましょう。',how:'<li>メッセージをコピー</li><li>ここに貼り付け</li><li>「チェック」を押す</li>',
+ private:'<b>プライバシー。</b> お使いの端末の中で確認します。何も送信・保存されません。',
  label:'ここにメッセージを貼り付け',
  check:'メッセージをチェック',
  paste:'貼り付け',
@@ -232,7 +232,8 @@ R13GT.ja={h:'ゲームの詐欺：子どもと保護者のための短いガイ�
  ['にせのギフトカードやコード','知らない人がくれるギフトカードのコードや、カードを「確認」してあげると言うサイトは、わなです。人から送られたサイトに、ギフトカードの番号を絶対に入力しないでください。'],
  ['ログイン情報や2段階認証のコードは絶対に教えない','パスワードと、ゲームからSMSやメールで届くコードは、あなただけのものです。友だちでも、それを聞いてくる人はアカウントを乗っ取ろうとしています。'],
  ['どうすればいい？','いったん止まって、保護者や信頼できる大人に話しましょう。ゲームの中でそのプレイヤーをブロックして通報しましょう。パスワードを教えてしまったら、すぐに変えて、2段階認証をオンにしましょう。']]};
-V26.ja='その他のツールとヘルプ';
+V26.ja='ほかの身を守る方法';
+R35.ja='別のメッセージを確認';
 },
 // the engine's sign texts in this language
 function(AI,AN,AR,Cap,DE,DEN,ES,FR,FRN,HI,HIN,HN,HT,ID,IDN,IT,ITN,JA,JAN,KIN_TR,KN,KO,PL,PLN,PN,PT,R11_TR,R12C_TR,R12D,R12E_TR,R12_TR,R13B_TR,R14ON,R15ON,R16ON,R16_TR,R17_TR,RN,RU,SHOP_TR,ST,STORY_T,TL,TN,VI,VN,ZH,ZN,aN,deN,deP,nom,place){

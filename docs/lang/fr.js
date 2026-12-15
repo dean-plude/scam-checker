@@ -1,5 +1,5 @@
 // Is this a scam? phone app: the page text in fr. Made by apps/build-apps.js from page.html; do not edit.
-SCLANG("fr","5d38bb9abe",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,UNREAD,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,V26,XL,ES_HTML,ARI){
+SCLANG("fr","3ccfd230fc",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,UNREAD,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,V26,R35,XL,ES_HTML,ARI){
 XL.fr={
 EX:[
  ["Message de péage","EZDriveMA : vous avez un péage impayé de 6,99 $ pour votre véhicule. Payez dans les 12 heures pour éviter des frais de retard de 50 $ : https://ezdrivema-tolls.top/pay"],
@@ -89,15 +89,15 @@ UI:{paste:'Coller',pasteFail:'Appuyez longuement dans la case, puis choisissez �
  shotdone:'Le texte de votre image a été lu. Vérifiez-le ci-dessous : le lecteur peut faire de petites erreurs.',
  title:'Est-ce une arnaque ?',langLabel:'Langue',placeholder:'Appuyez longuement ou faites un clic droit dans cette case et choisissez « Coller » (Paste).',giveaway:'Ce qui la trahit :',
  emptyH:'Le résultat s’affichera ici',emptyP:'Collez un message dans la case ou essayez un exemple, puis appuyez sur <b>Vérifier le message</b>.',
- scale:['Aucun','Peu','Quelques-uns','Nets'],slipcap:'Les mots surlignés correspondent aux signes numérotés ci-dessous.',sign:'signe',
+ scale:['Aucun','Peu','Quelques-uns','Nets'],slipcap:'Votre message, avec les mots d’alerte surlignés :',sign:'signe',
  none:'Nous avons cherché des demandes d’argent, des cartes-cadeaux, des cryptomonnaies, des codes ou mots de passe, des menaces, de l’urgence, des prix, des offres d’emploi, des proches en difficulté, de fausses contraventions et factures de péage, de faux noms d’entreprise, de fausses adresses d’expéditeur et des liens trompeurs.',
  say:'Lire le résultat à voix haute',stop:'Arrêter la lecture',signWord:'Signe',copy:'Copier ce résultat pour la famille',copied:'Copié.',copyFail:'Impossible de copier ici. Sélectionnez le texte et copiez-le.',
  sumHead:'Vérification d’arnaque : ',sumNone:'Aucun signe d’alerte courant trouvé.',sumFoot:'C’est une aide, pas un verdict. Vérifiez auprès de l’expéditeur par un autre moyen avant d’agir.',voice:'fr-FR'},
 HTML:{
  skip:'Aller à la vérification',
  h1:'Est-ce une arnaque ?',
- lede:'Collez un texto, un courriel ou un message de réseau social qui vous semble louche. Cette page vous montre, en mots simples, les signes d’alerte courants et quoi faire ensuite.',
- private:'<b>Privé.</b> Votre message est vérifié ici, sur votre appareil. Rien de ce que vous collez n’est envoyé ni enregistré.',
+ lede:'Un texto, un courriel ou un message vous semble louche ? Vérifions-le ensemble.',how:'<li>Copiez le message</li><li>Collez-le ici</li><li>Appuyez sur Vérifier</li>',
+ private:'<b>Privé.</b> Vérifié sur votre appareil. Rien n’est envoyé ni enregistré.',
  label:'Collez le message ici',
  check:'Vérifier le message',
  paste:'Coller',
@@ -232,7 +232,8 @@ R13GT.fr={h:'Arnaques dans les jeux vidéo : petit guide pour les enfants et les
  ['Fausses cartes cadeaux et faux codes','Un code de carte cadeau donné par un inconnu, ou un site qui propose de « vérifier » ta carte, c’est un piège. Ne tape jamais le numéro d’une carte cadeau sur un site que quelqu’un t’a envoyé.'],
  ['Ne donne jamais ton identifiant ni ton code de validation en deux étapes','Ton mot de passe et le code que le jeu t’envoie par SMS ou e-mail sont pour toi seul. Quiconque te les demande, même un ami, veut voler ton compte.'],
  ['Que faire','Arrête-toi et parles-en à un parent ou à un adulte de confiance. Bloque et signale le joueur dans le jeu. Si tu as donné ton mot de passe, change-le et active la connexion en deux étapes.']]};
-V26.fr='Autres outils et aide';
+V26.fr='D’autres façons de vous protéger';
+R35.fr='Vérifier un autre message';
 },
 // the engine's sign texts in this language
 function(AI,AN,AR,Cap,DE,DEN,ES,FR,FRN,HI,HIN,HN,HT,ID,IDN,IT,ITN,JA,JAN,KIN_TR,KN,KO,PL,PLN,PN,PT,R11_TR,R12C_TR,R12D,R12E_TR,R12_TR,R13B_TR,R14ON,R15ON,R16ON,R16_TR,R17_TR,RN,RU,SHOP_TR,ST,STORY_T,TL,TN,VI,VN,ZH,ZN,aN,deN,deP,nom,place){

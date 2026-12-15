@@ -24,9 +24,9 @@ p{margin:0 0 12px}
 .head h1{margin-bottom:0}
 .lang{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:16px;padding:4px 14px}
 .lang svg{flex:none}
-.lede{margin-top:14px;font-size:19px;color:var(--soft);max-width:44em;margin-bottom:6px}
-.private{display:flex;gap:10px;align-items:flex-start;font-size:16px;margin-top:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;max-width:46em}
-.private svg{flex:none;margin-top:2px}
+.lede{margin:14px 0 0;font-size:20px;font-weight:700;max-width:44em}
+.private{display:flex;gap:8px;align-items:center;font-size:15px;color:var(--soft);margin:12px 4px 0}
+.private svg{flex:none}
 .top{display:grid;gap:28px;margin-top:30px}
 @media(min-width:880px){.top{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:start}.result{position:sticky;top:16px}}
 label.big{display:block;font-weight:700;font-size:20px;margin-bottom:8px}
@@ -38,8 +38,6 @@ button{font:inherit;cursor:pointer;border-radius:10px;min-height:48px}
 .go:hover{opacity:.88}
 .plain{background:transparent;color:var(--ink);border:2px solid var(--ctl);padding:8px 18px}
 .plain:hover,.chip:hover,.callbtn:hover{border-color:var(--ink)}
-.ex{margin-top:26px}
-#tryex{font-weight:700;margin-bottom:8px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{background:var(--bg);color:var(--ink);border:1px solid var(--ctl);padding:6px 14px;min-height:44px;font-size:16px}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -57,13 +55,13 @@ button{font:inherit;cursor:pointer;border-radius:10px;min-height:48px}
 .slip mark{background:var(--hi);color:var(--hiink);border-radius:3px;padding:0 2px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 .slip sup,.signs .n{font-weight:700;color:#fff;background:var(--red);border-radius:999px;display:inline-grid;place-items:center;font-size:13px;line-height:1;min-width:22px;height:22px;padding:0 5px;vertical-align:super;margin-inline-start:2px}
 :root .slip sup,:root .signs .n{color:light-dark(#fff,#141414)}
-.slipcap{font-size:15px;color:var(--soft);margin-top:8px}
+.slipcap{font-size:16px;color:var(--soft);margin:18px 0 -10px}
 .signs{list-style:none;padding:0;margin:20px 0 0;display:grid;gap:10px}
-.signs li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.signs li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start;background:var(--bg);border-radius:12px;padding:12px 14px}
 .signs .n{vertical-align:baseline;margin:2px 0 0;min-width:28px;height:28px;font-size:15px}
 .signs p{margin:0;color:var(--soft)}
 .copy{margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}.copy .plain{flex:1 1 13em}.is-empty{background:none;border:2px dashed var(--ctl)}#clear{border-color:transparent;text-decoration:underline}
-.more{margin-top:20px}.jump{list-style:none;margin:14px 0 0;padding:6px 0 0;border-top:1px solid var(--line)}.jump a{display:block;padding:10px 0}
+.jump{list-style:none;margin:0;padding:0}.jump a{display:block;padding:10px 0}
 .note{font-size:15px;color:var(--soft);margin-top:10px}
 .empty{color:var(--soft);font-size:18px}
 .todo{background:var(--panel);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
@@ -99,7 +97,7 @@ a{color:var(--ink);text-underline-offset:3px}
 :root[data-big] main,:root[data-big] footer{zoom:1.22}
 .paid .card a,.todo a{color:inherit}
 .quiz .slip{margin-top:10px}.quiz .row .go,.quiz .row .plain{min-height:48px}.qres{margin-top:12px;padding:12px 16px;border-radius:10px;border:2px solid var(--line)}.qres.right{border-color:var(--green)}.qres.wrong{border-color:var(--red)}.qres b{display:block;font-size:20px}.qprog{color:var(--soft);font-size:16px}
-.rsteps{margin-top:14px}.rsteps ol{display:grid;gap:8px;padding-inline-start:1.2em}.chips[role=group] .chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.rsteps{margin-top:14px}.rsteps ol{display:grid;gap:8px;padding-inline-start:1.2em}
 .qrhost{font-weight:700;overflow-wrap:anywhere}
 .shot{margin-top:14px}.shot button{display:flex;width:100%;gap:8px;align-items:center;margin-top:10px;text-align:start}.shot .note{margin-top:6px}
 #callcheck .pform,#helper .pform{max-width:34em;margin-top:14px}.pform input{width:100%;font:inherit;color:var(--ink);background:var(--paper);border:2px solid var(--ink);border-radius:10px;padding:10px 14px}#callcheck input[type=tel]{max-width:16em;font-size:22px;letter-spacing:.02em;min-height:52px}
@@ -119,7 +117,6 @@ a{color:var(--ink);text-underline-offset:3px}
 #linkcheck,#helper,#voiceclone{border-top:1px solid var(--line)}#linkcheck .pform{max-width:40em;margin-top:14px}#linkcheck input[type=url]{max-width:28em;font-size:20px;min-height:52px}#linkcheck .row{margin-top:0}.pres.k-l2{border-inline-start-color:var(--orange)}.pres.k-l0{border-inline-start-color:var(--green)}.pres .lsite{font-size:20px;margin:12px 0 6px}.pres .lsite b{overflow-wrap:anywhere}.pres ul.lsigns b{display:block}.pres .note{margin-top:4px}
 footer.band{font-size:16px;color:var(--soft);border-top:1px solid var(--line)}
 footer p{max-width:56em}
-@media(max-width:600px){body{font-size:17px}.lede{font-size:18px}.verdict svg{width:44px;height:44px}.go{width:100%}.headbtns{margin-inline-start:0}.verdict{padding:12px}.signs li{padding:10px 12px}}
 @media(prefers-reduced-motion:no-preference){.result.flash{animation:f .5s ease}@keyframes f{from{transform:translateY(4px);opacity:.6}to{transform:none;opacity:1}}}
 /* r6b: screen-reader-only text, skip link, hidden-details help, mild signs, one-page family guide, reduced motion */
 .sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}
@@ -141,26 +138,31 @@ textarea::placeholder,input::placeholder{color:var(--soft);opacity:1}
  .pguide .trust{border:2pt solid #000;border-radius:8pt;padding:6pt 12pt;margin-top:10pt;break-inside:avoid}.pguide .trust p{margin:8pt 0}.pguide .blank{display:inline-block;width:72%;border-bottom:1.5pt solid #000;height:1.1em;vertical-align:bottom}.pguide .site{margin-top:10pt;font-size:13pt}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 /* r9a: "On a suspicious call right now?" helper: big type, one screen, yes/no taps; shop tips in the link check */
-.callrow{margin-top:16px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px}
-.callbtn{display:inline-flex;align-items:center;gap:12px;background:none;color:var(--ink);border:2px solid var(--ctl);font-weight:700;font-size:18px;padding:8px 18px;min-height:52px;text-align:start}
+.callbtn{display:flex;width:100%;align-items:center;gap:12px;background:none;color:var(--ink);border:0;font-weight:700;font-size:18px;padding:10px 16px;min-height:56px;text-align:start}
 .callbtn svg{flex:none;color:var(--red)}
-.callrow .note{margin:0;font-size:16px}
-/*v27c{*/
-/* v27c: a warmer first screen: a soft tinted welcome band with a shield picture by the title, the paste box in a white
-   card with a friendly coloured Check button, the privacy line right under it, then the phone-call button. */
-:root{--brand:light-dark(#0a6b5f,#63d6c4);--brandink:light-dark(#ffffff,#0b1a18);--hero:light-dark(#ecf7f2,#11302b);--hero2:light-dark(#fff6e6,#141618)}
-main>.band:first-child{background:linear-gradient(180deg,var(--hero),var(--hero2) 560px,var(--bg) 980px)}
-.head{flex-wrap:wrap}
-.head h1{display:flex;align-items:center;gap:14px}
-.head h1::before{content:"";flex:none;width:clamp(54px,7vw,72px);height:clamp(54px,7vw,72px);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 4 8 13v17c0 15 10 26 24 30 14-4 24-15 24-30V13z' fill='%2314a38b'/%3E%3Cpath d='M32 9 13 16v14c0 12 8 21 19 25z' fill='%2329c4a9'/%3E%3Ccircle cx='29' cy='29' r='12' fill='%23fff'/%3E%3Cpath d='m23.5 29 4 4 7.5-8' fill='none' stroke='%230f8a75' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='m38 38 8 8' stroke='%23fff' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat}
+.callrow .note{margin:-4px 16px 0;padding-bottom:12px}
+/*r35{*/
+/* r35: the first screen and the result made simpler and warmer (this replaces v27c's block, which r35-off.js puts back).
+   Phone: the controls in one row over the title, a one-line welcome, three tiny steps, the box with its big Check button,
+   the privacy line, then the result, then the other tools as one calm list of rows. Laptop: box left, result right. */
+:root{--brand:light-dark(#0a6b5f,#63d6c4);--brandink:light-dark(#fff,#0b1a18);--hero:light-dark(#ecf7f2,#11302b);--hero2:light-dark(#fff6e6,#141618)}
+main>.band:first-child{background:linear-gradient(var(--hero),var(--hero2) 560px,var(--bg) 980px);padding-top:calc(24px + env(safe-area-inset-top,0px))}
+body{padding-bottom:env(safe-area-inset-bottom)}
+.head h1{display:flex;align-items:center;gap:12px}
+.head h1::before{content:"";flex:none;width:clamp(44px,7vw,72px);aspect-ratio:1;background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><path d='M32 4 8 13v17c0 15 10 26 24 30 14-4 24-15 24-30V13z' fill='%2314a38b'/><circle cx='29' cy='29' r='12' fill='%23fff'/><path d='m23.5 29 4 4 7.5-8' fill='none' stroke='%230f8a75' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/><path d='m38 38 8 8' stroke='%23fff' stroke-width='5' stroke-linecap='round'/></svg>") center/contain no-repeat}
 .headbtns .lang{border-radius:999px;background:var(--bg)}
-#f{background:var(--bg);border:1px solid var(--line);border-radius:20px;padding:clamp(16px,2.4vw,26px);box-shadow:0 12px 32px -14px rgba(8,60,50,.35)}
+.how{list-style:none;counter-reset:h;display:flex;flex-wrap:wrap;gap:4px 18px;margin:10px 0 0;padding:0;color:var(--soft)}
+.how li::before{counter-increment:h;content:counter(h)". ";color:var(--brand);font-weight:700}
+#f{background:var(--bg);border-radius:20px;padding:clamp(14px,2.4vw,26px);box-shadow:0 12px 32px -14px rgba(8,60,50,.35)}
 #f textarea{border-color:var(--ctl);border-radius:14px}
 #f .go{background:var(--brand);border-color:var(--brand);color:var(--brandink);border-radius:14px}
-.top .private{background:none;border:0;padding:0 4px;margin-top:12px;font-size:15px;color:var(--soft)}
-.top .callrow{margin-top:20px}
-@media(max-width:600px){.headbtns{gap:6px}.headbtns .lang{font-size:15px;padding:2px 12px;gap:6px}.lede{font-size:17px;margin-top:10px}.top{margin-top:18px}#f{padding:14px;border-radius:16px}}
-/*}v27c*/
+.callrow,.more,.ex{margin-top:12px;background:var(--paper);border:0;border-radius:14px}
+.more>summary,.ex>summary{min-height:56px;padding:14px 16px;font-size:18px;font-weight:700;cursor:pointer}
+.ex>:not(summary){margin:0 16px 14px}
+.verdict .nx{margin-top:10px}.nx b{display:block}.again{width:100%;margin-top:16px;font-weight:700}.v0{border-inline-start-width:2px}
+@media(max-width:879px){.top{display:flex;flex-flow:column;gap:0}.top>div{display:contents}.result{margin-top:16px}.top>div>:nth-child(n+3){order:1}.is-empty{display:none}}
+@media(max-width:600px){body{font-size:17px}.headbtns{width:100%;flex-wrap:nowrap}.headbtns>*{flex:1 1 0;justify-content:center;text-align:center;font-size:15px;line-height:1.15;padding:4px 6px;overflow-wrap:anywhere}#langsel{font-size:16px;padding-inline:0}.go{width:100%}#paste{flex:1}.verdict svg{width:44px;height:44px}.verdict{padding:12px}.signs li{padding:10px 12px}}
+/*}r35*/
 :root.calllock body{overflow:hidden}
 .callhelp{position:fixed;inset:0;z-index:20;overflow:auto;background:var(--bg);color:var(--ink);font-size:22px;line-height:1.45;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 24px max(16px,env(safe-area-inset-left,0px))}
 .chwrap{max-width:40em;margin:0 auto;padding-top:8px}
@@ -270,7 +272,8 @@ main>.band:first-child{background:linear-gradient(180deg,var(--hero),var(--hero2
     <div class="smpl-res" id="smpl-res" aria-live="polite"></div>
     <p class="smpl-more"><button type="button" id="smpl-all">Show everything</button></p>
   </section>
-  <p class="lede" data-t="lede">Paste a text message, email or social media message you aren’t sure about. This page points out common warning signs in plain words and tells you what to do next.</p>
+  <p class="lede" data-t="lede">Not sure about a text, email or message? Let’s check it together.</p>
+  <ol class="how" data-t="how"><li>Copy the message</li><li>Paste it here</li><li>Press Check</li></ol>
 
   <div class="top">
     <div>
@@ -283,9 +286,9 @@ main>.band:first-child{background:linear-gradient(180deg,var(--hero),var(--hero2
           <button class="plain" type="button" id="clear" data-t="clear">Clear</button>
         </div>
       </form>
-      <p class="private"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" class="i"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><span data-t="private"><b>Private.</b> Your message is checked right here on your device. Nothing you paste is sent or saved anywhere.</span></p>
+      <p class="private"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" class="i"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><span data-t="private"><b>Private.</b> Checked on your device. Nothing is sent or saved.</span></p>
       <div class="callrow" id="callrow"><button type="button" class="callbtn" id="callbtn" aria-haspopup="dialog" aria-controls="callhelp" aria-expanded="false"><svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" class="i"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2"/></svg><span id="callbtntxt">On a suspicious call right now?</span></button><p class="note" id="callnote">Answer five quick yes-or-no questions while you’re on the phone.</p></div>
-      <details class="fhelp more" id="more"><summary id="more-s">More tools and help</summary><div class="hbody">
+      <details class="fhelp more" id="more"><summary id="more-s">More ways to stay safe</summary><div class="hbody">
       <div class="shot">
         <button class="plain" type="button" id="shotbtn"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" class="i"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3.2"/><path d="M8 5l1.5-2h5L16 5"/></svg> <span data-t="shotbtn">Check a screenshot or QR code</span></button>
         <button class="plain" type="button" id="cambtn" aria-controls="campanel" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" class="i"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M8 8h3v3H8zM13 13h3v3h-3zM13 8h3M8 13v3"/></svg> <span data-t="cambtn">Scan a QR code with the camera</span></button>
@@ -303,11 +306,11 @@ main>.band:first-child{background:linear-gradient(180deg,var(--hero),var(--hero2
       <details class="hhelp" data-t="hdrhelp"><summary>How do I get the hidden details?</summary><div class="hbody"><p>An email has hidden details that show where it really came from. On a computer, copy them and paste them in the box above. The checker then also looks at whether the email passed the sender checks, whether replies would go somewhere else, and whether the sender’s name matches the address.</p><ul><li><b>Gmail:</b> open the email, click the three dots (More) next to Reply, and choose <b>Show original</b>. Then click <b>Copy to clipboard</b>.</li><li><b>Outlook:</b> open the email, click the three dots (More actions), then <b>View</b>, then <b>View message details</b>. Some versions call it <b>View message source</b>.</li><li><b>Apple Mail:</b> open the email, then in the menu bar choose <b>View</b> › <b>Message</b> › <b>All Headers</b>. Select all of the email and copy it.</li></ul><p class="note">The details stay on your device, like everything else you paste here.</p></div></details>
       <ul class="jump" id="jump"></ul>
       </div></details>
-      <div class="ex">
-        <p data-t="tryex" id="tryex">Or try an example</p>
+      <details class="ex">
+        <summary data-t="tryex" id="tryex">Or try an example</summary>
         <div class="chips" id="chips" role="group" aria-labelledby="tryex"></div>
         <p class="note" data-t="exnote">Examples are made up. Their links and phone numbers are fake.</p>
-      </div>
+      </details>
     </div>
 
     <section class="result" id="result"></section>
@@ -640,7 +643,7 @@ const UI={en:{paste:'Paste',pasteFail:'Press and hold in the box, then choose Pa
 
  title:'Is This a Scam?',langLabel:'Language',placeholder:'Long-press or right-click in this box and choose Paste.',
  giveaway:'The giveaway:',emptyH:'Your result will appear here',emptyP:'Paste a message on the left, or try one of the examples, and press <b>Check this message</b>.',
- scale:['None','A little','Several','Strong'],slipcap:'Highlighted words match the numbered signs below.',sign:'sign',
+ scale:['None','A little','Several','Strong'],slipcap:'Your message, with the warning words highlighted:',sign:'sign',
  none:'We looked for requests for money, gift cards, crypto, codes or passwords, threats, rushing, prizes, job offers, family emergencies, fake tickets and tolls, fake company names, fake sender addresses and tricky links.',
  say:'Read the result out loud',stop:'Stop reading',signWord:'Sign',copy:'Copy this result to send to family',copied:'Copied.',copyFail:'Copy didn’t work here. Select the text and copy it instead.',
  sumHead:'Scam check: ',sumNone:'No common warning signs found.',sumFoot:'This is a helper, not a verdict. Check with the sender another way before you act.',voice:'en-US'
@@ -658,7 +661,7 @@ const UI={en:{paste:'Paste',pasteFail:'Press and hold in the box, then choose Pa
 
  title:'¿Es una estafa?',langLabel:'Idioma',placeholder:'Mantenga el dedo presionado o haga clic derecho en este cuadro y elija Pegar.',
  giveaway:'La señal clave:',emptyH:'Su resultado aparecerá aquí',emptyP:'Pegue un mensaje en el cuadro, o pruebe uno de los ejemplos, y presione <b>Revisar este mensaje</b>.',
- scale:['Ninguna','Pocas','Varias','Fuertes'],slipcap:'Las palabras resaltadas corresponden a las señales numeradas de abajo.',sign:'señal',
+ scale:['Ninguna','Pocas','Varias','Fuertes'],slipcap:'Su mensaje, con las palabras de alerta resaltadas:',sign:'señal',
  none:'Buscamos pedidos de dinero, tarjetas de regalo, criptomonedas, códigos o contraseñas, amenazas, prisas, premios, ofertas de trabajo, emergencias familiares, multas y peajes falsos, nombres de compañías falsos, direcciones de correo falsas y enlaces engañosos.',
  say:'Leer el resultado en voz alta',stop:'Dejar de leer',signWord:'Señal',copy:'Copiar este resultado para mandarlo a la familia',copied:'Copiado.',copyFail:'No se pudo copiar aquí. Seleccione el texto y cópielo usted.',
  sumHead:'Revisión de estafa: ',sumNone:'No se encontraron señales de alerta comunes.',sumFoot:'Esto es una ayuda, no un veredicto. Confirme con quien lo envió por otro medio antes de actuar.',voice:'es-US'
@@ -677,8 +680,8 @@ const ES_HTML={paste:'Pegar',quizh:'Práctica: ¿estafa o no?',quizfact:'Diez me
 
 
  h1:'¿Es esto una estafa?',
- lede:'Pegue aquí un mensaje de texto, un correo o un mensaje de redes sociales que le haga dudar. Esta página le señala, en palabras sencillas, las señales de alerta más comunes y le dice qué hacer después.',
- private:'<b>Privado.</b> Su mensaje se revisa aquí mismo, en su aparato. Nada de lo que pegue se envía ni se guarda en ningún lugar.',
+ lede:'¿Tiene dudas sobre un mensaje, un correo o un texto? Revisémoslo juntos.',how:'<li>Copie el mensaje</li><li>Péguelo aquí</li><li>Presione Revisar</li>',
+ private:'<b>Privado.</b> Se revisa en su aparato. Nada se envía ni se guarda.',
  label:'Pegue el mensaje aquí',check:'Revisar este mensaje',clear:'Borrar',tryex:'O pruebe con un ejemplo',
  exnote:'Los ejemplos son inventados. Sus enlaces y números de teléfono son falsos.',
  todo:'Qué hacer ahora',
@@ -775,15 +778,15 @@ UI:{paste:'Dán',pasteFail:'Nhấn giữ trong ô, rồi chọn Dán.',ask:'Hỏ
  bigOn:'Chữ to hơn',bigLabel:'Phóng to chữ',qrFound:'Mã QR này mở trang: ',qrText:'Mã QR này chứa chữ, xem bên dưới.',qrAdvice:' Chỉ trả tiền hoặc đăng nhập ở đó nếu đó đúng là trang web thật của thành phố, cửa hàng hay công ty. Nếu không chắc, hãy trả ở máy thu tiền, tại quầy, hoặc trong ứng dụng quý vị đã dùng.',qrPrefix:'Link trong mã QR: ',shotread:'Đang đọc hình…',shotload:'Đang chuẩn bị công cụ đọc chữ…',shotfail:'Không đọc được hình này ở đây. Trên iPhone, mở ảnh chụp màn hình trong ứng dụng Ảnh, nhấn giữ lên chữ, chọn Chọn tất cả, rồi Sao chép, và dán vào ô. Trên Android, mở ảnh trong Google Photos hoặc Lens và dùng “Văn bản” hoặc “Chọn văn bản”.',shotnone:'Không tìm thấy chữ trong hình này. Hãy thử ảnh chụp màn hình rõ hơn, hoặc chép và dán chữ vào.',shotdone:'Đã đọc chữ từ hình của quý vị. Hãy xem lại bên dưới; công cụ đọc có thể sai chút ít.',
  title:'Có phải lừa đảo không?',langLabel:'Ngôn ngữ',placeholder:'Nhấn giữ hoặc bấm chuột phải vào ô này và chọn Dán.',
  giveaway:'Dấu hiệu nhận biết:',emptyH:'Kết quả sẽ hiện ở đây',emptyP:'Dán tin nhắn vào ô, hoặc thử một ví dụ, rồi bấm <b>Kiểm tra tin nhắn này</b>.',
- scale:['Không có','Một chút','Vài dấu hiệu','Rõ ràng'],slipcap:'Những chữ được tô màu ứng với các dấu hiệu đánh số bên dưới.',sign:'dấu hiệu',
+ scale:['Không có','Một chút','Vài dấu hiệu','Rõ ràng'],slipcap:'Tin nhắn của quý vị, với các chữ đáng ngờ được tô màu:',sign:'dấu hiệu',
  none:'Chúng tôi đã tìm: đòi tiền, thẻ quà tặng, tiền mã hóa, mã số hay mật khẩu, đe dọa, hối thúc, giải thưởng, mời làm việc, người thân gặp nạn, giấy phạt và phí cầu đường giả, tên công ty giả, địa chỉ người gửi giả và link đánh lừa.',
  say:'Đọc kết quả thành tiếng',stop:'Ngừng đọc',signWord:'Dấu hiệu',copy:'Chép kết quả này để gửi người nhà',copied:'Đã chép.',copyFail:'Không chép được ở đây. Hãy tự chọn chữ và chép.',
  sumHead:'Kiểm tra lừa đảo: ',sumNone:'Không thấy dấu hiệu cảnh báo thường gặp.',sumFoot:'Đây là công cụ hỗ trợ, không phải kết luận. Hãy hỏi lại người gửi bằng cách khác trước khi làm gì.',voice:'vi-VN'
 },
 HTML:{
  h1:'Đây có phải lừa đảo không?',
- lede:'Hãy dán vào đây một tin nhắn điện thoại, email hay tin nhắn mạng xã hội mà quý vị còn nghi ngờ. Trang này chỉ ra những dấu hiệu cảnh báo thường gặp bằng lời lẽ dễ hiểu, và cho biết nên làm gì tiếp theo.',
- private:'<b>Riêng tư.</b> Tin nhắn được kiểm tra ngay trên máy của quý vị. Những gì quý vị dán vào không được gửi đi hay lưu lại ở đâu cả.',
+ lede:'Quý vị nghi ngờ một tin nhắn hay email? Hãy cùng kiểm tra nhé.',how:'<li>Sao chép tin nhắn</li><li>Dán vào đây</li><li>Bấm Kiểm tra</li>',
+ private:'<b>Riêng tư.</b> Kiểm tra ngay trên máy của quý vị. Không gửi đi, không lưu lại.',
  label:'Dán tin nhắn vào đây',check:'Kiểm tra tin nhắn này',paste:'Dán',clear:'Xóa',
  shotbtn:'Kiểm tra ảnh chụp màn hình hoặc mã QR',
  cambtn:'Quét mã QR bằng camera',camh:'Hướng camera vào mã QR',campriv:'Hình ảnh từ camera chỉ ở trên máy này. Không có gì được ghi lại hay lưu lại.',camcancel:'Hủy',
@@ -892,15 +895,15 @@ UI:{paste:'粘贴',pasteFail:'在框里长按，然后选择“粘贴”。',ask
  bigOn:'放大字体',bigLabel:'把字放大',qrFound:'这个二维码会打开：',qrText:'这个二维码里是文字，显示在下面。',qrAdvice:'只有确定这是市政府、商店或公司的真正网站，才在那里付款或登录。如果不确定，请在缴费机、柜台或您平常用的App里付款。',qrPrefix:'二维码链接：',shotread:'正在读取图片…',shotload:'正在准备文字识别工具…',shotfail:'这里读不出这张图片。在iPhone上，用“照片”打开截图，长按文字，点“全选”，再点“拷贝”，然后粘贴到框里。在Android上，用Google相册或Google智能镜头打开，使用“文字”或“选择文字”。',shotnone:'这张图片里没有找到文字。请换一张更清楚的截图，或直接复制粘贴文字。',shotdone:'已从您的图片中读出文字。请在下面核对一下，识别工具可能会有小错误。',
  title:'这是诈骗吗？',langLabel:'语言',placeholder:'在框里长按或点击右键，然后选择“粘贴”。',
  giveaway:'破绽：',emptyH:'结果会显示在这里',emptyP:'把消息粘贴到框里，或试一个例子，然后按<b>检查这条消息</b>。',
- scale:['没有','一点','几个','明显'],slipcap:'高亮的文字对应下面编号的迹象。',sign:'迹象',
+ scale:['没有','一点','几个','明显'],slipcap:'您的消息，警示词语已标出：',sign:'迹象',
  none:'我们检查了：索要钱财、礼品卡、加密货币、验证码或密码，威胁，催促，中奖，招聘，家人出事，假罚单和假过路费，假公司名称，假的发件地址和骗人的链接。',
  say:'朗读结果',stop:'停止朗读',signWord:'迹象',copy:'复制结果发给家人',copied:'已复制。',copyFail:'这里无法复制。请自己选中文字再复制。',
  sumHead:'诈骗检查：',sumNone:'没有发现常见的警示迹象。',sumFoot:'这只是辅助工具，不是最终结论。行动之前请用别的方式向发信人核实。',voice:'zh-CN'
 },
 HTML:{
  h1:'这是诈骗吗？',
- lede:'把您拿不准的短信、邮件或社交媒体消息粘贴到这里。这个网页会用简单的话指出常见的警示迹象，并告诉您接下来该怎么做。',
- private:'<b>保护隐私。</b>您的消息就在您自己的设备上检查。您粘贴的内容不会被发送或保存到任何地方。',
+ lede:'对短信、邮件或消息拿不准？我们一起来检查。',how:'<li>复制消息</li><li>粘贴到这里</li><li>点“检查”</li>',
+ private:'<b>保护隐私。</b>在您的设备上检查，不会发送或保存任何内容。',
  label:'把消息粘贴到这里',check:'检查这条消息',paste:'粘贴',clear:'清除',
  shotbtn:'检查截图或二维码',
  cambtn:'用摄像头扫描二维码',camh:'把摄像头对准二维码',campriv:'摄像头的画面只留在这台设备上，不会录下或保存任何东西。',camcancel:'取消',
@@ -1009,15 +1012,15 @@ UI:{paste:'I-paste',pasteFail:'Pindutin nang matagal sa loob ng kahon, saka pili
  bigOn:'Mas malaking letra',bigLabel:'Palakihin ang letra',qrFound:'Binubuksan ng QR code na ito ang: ',qrText:'May text ang QR code na ito, nasa ibaba.',qrAdvice:' Magbayad o mag-log in lang doon kung iyon talaga ang totoong website ng lungsod, tindahan o kompanya. Kung hindi kayo sigurado, magbayad sa metro o sa counter, o sa app na ginagamit na ninyo.',qrPrefix:'Link ng QR code: ',shotread:'Binabasa ang larawan…',shotload:'Inihahanda ang pambasa ng text…',shotfail:'Hindi mabasa rito ang larawang ito. Sa iPhone, buksan ang screenshot sa Photos, pindutin nang matagal ang mga salita, i-tap ang Select All, saka Copy, at i-paste sa kahon. Sa Android, buksan ito sa Google Photos o Lens at gamitin ang “Text” o “Select text”.',shotnone:'Walang nakitang salita sa larawang ito. Subukan ang mas malinaw na screenshot, o kopyahin at i-paste ang text.',shotdone:'Nabasa na ang text mula sa larawan ninyo. Tingnan ito sa ibaba; puwedeng magkamali nang kaunti ang pambasa.',
  title:'Scam ba ito?',langLabel:'Wika',placeholder:'Pindutin nang matagal o i-right-click ang kahong ito at piliin ang Paste.',
  giveaway:'Ang palatandaan:',emptyH:'Lalabas dito ang resulta',emptyP:'Mag-paste ng mensahe sa kahon, o subukan ang isa sa mga halimbawa, at pindutin ang <b>Suriin ang mensaheng ito</b>.',
- scale:['Wala','Kaunti','Ilan','Malakas'],slipcap:'Ang mga naka-highlight na salita ay tugma sa mga may numerong palatandaan sa ibaba.',sign:'palatandaan',
+ scale:['Wala','Kaunti','Ilan','Malakas'],slipcap:'Ang inyong mensahe, naka-highlight ang mga salitang babala:',sign:'palatandaan',
  none:'Hinanap namin ang paghingi ng pera, gift cards, crypto, code o password, pananakot, pagmamadali, premyo, alok na trabaho, emergency ng pamilya, pekeng ticket at toll, pekeng pangalan ng kompanya, pekeng address ng nagpadala at mapanlinlang na link.',
  say:'Basahin nang malakas ang resulta',stop:'Itigil ang pagbasa',signWord:'Palatandaan',copy:'Kopyahin ang resulta para ipadala sa pamilya',copied:'Nakopya na.',copyFail:'Hindi gumana rito ang pagkopya. Piliin ang text at kopyahin ito.',
  sumHead:'Scam check: ',sumNone:'Walang nakitang karaniwang babala.',sumFoot:'Pantulong lang ito, hindi hatol. Tiyakin muna sa nagpadala sa ibang paraan bago kumilos.',voice:'fil-PH'
 },
 HTML:{
  h1:'Scam ba ito?',
- lede:'Mag-paste ng text, email o mensahe sa social media na hindi kayo sigurado. Ituturo ng page na ito ang mga karaniwang babala sa simpleng salita at sasabihin kung ano ang susunod na gagawin.',
- private:'<b>Pribado.</b> Dito mismo sa device ninyo sinusuri ang mensahe. Walang ipinapadala o sine-save kahit saan sa anumang i-paste ninyo.',
+ lede:'Hindi sigurado sa isang text, email o mensahe? Suriin natin ito nang magkasama.',how:'<li>Kopyahin ang mensahe</li><li>I-paste dito</li><li>Pindutin ang Suriin</li>',
+ private:'<b>Pribado.</b> Sinusuri sa inyong device. Walang ipinapadala o sine-save.',
  label:'I-paste rito ang mensahe',check:'Suriin ang mensaheng ito',paste:'I-paste',clear:'Burahin',
  shotbtn:'Suriin ang screenshot o QR code',
  cambtn:'I-scan ang QR code gamit ang camera',camh:'Itutok ang camera sa QR code',campriv:'Nananatili sa device na ito ang nakikita ng camera. Walang nire-record o sine-save.',camcancel:'Kanselahin',
@@ -1131,15 +1134,15 @@ UI:{paste:'붙여넣기',pasteFail:'칸 안을 길게 누른 뒤 붙여넣기를
  bigOn:'글자 크게',bigLabel:'글자를 크게 보기',qrFound:'이 QR코드가 여는 곳: ',qrText:'이 QR코드에는 글이 들어 있습니다. 아래에 보여 드립니다.',qrAdvice:' 시, 가게, 회사의 진짜 웹사이트가 확실할 때만 그곳에서 돈을 내거나 로그인하세요. 확실하지 않으면 요금기나 창구, 또는 평소 쓰는 앱에서 내세요.',qrPrefix:'QR코드 링크: ',shotread:'사진을 읽는 중…',shotload:'글자 읽기 도구를 준비하는 중…',shotfail:'여기서는 이 사진을 읽을 수 없습니다. iPhone에서는 사진 앱에서 스크린샷을 열고 글자를 길게 누른 뒤 “모두 선택”, “복사”를 눌러 칸에 붙여넣으세요. Android에서는 Google 포토나 Google 렌즈로 열고 “텍스트” 또는 “텍스트 선택”을 쓰세요.',shotnone:'이 사진에서 글자를 찾지 못했습니다. 더 선명한 스크린샷을 쓰거나, 글을 복사해서 붙여넣으세요.',shotdone:'사진에서 글자를 읽었습니다. 아래에서 확인하세요. 읽기 도구가 조금 틀릴 수 있습니다.',
  title:'사기일까요?',langLabel:'언어',placeholder:'이 칸을 길게 누르거나 마우스 오른쪽 버튼을 누른 뒤 붙여넣기를 고르세요.',
  giveaway:'드러나는 신호:',emptyH:'결과가 여기에 나옵니다',emptyP:'메시지를 칸에 붙여넣거나 예시 하나를 고른 뒤 <b>이 메시지 확인</b>을 누르세요.',
- scale:['없음','조금','여러 개','강함'],slipcap:'표시된 글은 아래 번호가 붙은 신호와 짝을 이룹니다.',sign:'신호',
+ scale:['없음','조금','여러 개','강함'],slipcap:'경고 단어를 표시한 메시지:',sign:'신호',
  none:'다음을 살펴보았습니다: 돈, 기프트카드, 암호화폐, 인증번호, 비밀번호 요구, 협박, 재촉, 당첨, 일자리 제안, 가족의 급한 일, 가짜 벌금과 통행료, 가짜 회사 이름, 가짜 보낸 사람 주소, 속임수 링크.',
  say:'결과 소리 내어 읽기',stop:'읽기 멈추기',signWord:'신호',copy:'가족에게 보낼 수 있게 결과 복사',copied:'복사했습니다.',copyFail:'여기서는 복사가 되지 않습니다. 글을 직접 선택해서 복사하세요.',
  sumHead:'사기 검사: ',sumNone:'흔한 경고 신호가 보이지 않습니다.',sumFoot:'이것은 도우미일 뿐 판정이 아닙니다. 행동하기 전에 다른 방법으로 보낸 사람에게 확인하세요.',voice:'ko-KR'
 },
 HTML:{
  h1:'사기일까요?',
- lede:'확실하지 않은 문자, 이메일, SNS 메시지를 붙여넣으세요. 이 페이지가 흔한 경고 신호를 쉬운 말로 짚어 주고, 다음에 무엇을 하면 되는지 알려 드립니다.',
- private:'<b>개인 정보 보호.</b> 메시지는 바로 이 기기 안에서 확인합니다. 붙여넣은 내용은 어디로도 보내거나 저장하지 않습니다.',
+ lede:'문자, 이메일, 메시지가 미심쩍으신가요? 함께 확인해 봐요.',how:'<li>메시지 복사하기</li><li>여기에 붙여 넣기</li><li>확인 누르기</li>',
+ private:'<b>개인 정보 보호.</b> 기기 안에서만 확인하며, 아무것도 보내거나 저장하지 않습니다.',
  label:'여기에 메시지를 붙여넣으세요',check:'이 메시지 확인',paste:'붙여넣기',clear:'지우기',
  shotbtn:'스크린샷이나 QR코드 확인',
  cambtn:'카메라로 QR코드 스캔하기',camh:'카메라를 QR코드에 비춰 주세요',campriv:'카메라 화면은 이 기기에만 머뭅니다. 아무것도 녹화하거나 저장하지 않습니다.',camcancel:'취소',
@@ -1274,15 +1277,15 @@ UI:{paste:'Colar',pasteFail:'Toque e segure dentro da caixa e escolha Colar.',as
  shotdone:'Texto lido da sua imagem. Confira abaixo; o leitor pode errar um pouco.',
  title:'Isso é golpe?',langLabel:'Idioma',placeholder:'Toque e segure ou clique com o botão direito nesta caixa e escolha Colar.',giveaway:'O que entrega:',
  emptyH:'O resultado vai aparecer aqui',emptyP:'Cole uma mensagem à esquerda, ou experimente um dos exemplos, e aperte <b>Verificar esta mensagem</b>.',
- scale:['Nenhum','Pouco','Vários','Fortes'],slipcap:'As palavras destacadas correspondem aos sinais numerados abaixo.',sign:'sinal',
+ scale:['Nenhum','Pouco','Vários','Fortes'],slipcap:'Sua mensagem, com as palavras de alerta destacadas:',sign:'sinal',
  none:'Procuramos pedidos de dinheiro, cartões-presente, criptomoeda, códigos ou senhas, ameaças, pressa, prêmios, ofertas de emprego, emergências de família, multas e pedágios falsos, nomes de empresas falsos, endereços de remetente falsos e links enganosos.',
  say:'Ler o resultado em voz alta',stop:'Parar a leitura',signWord:'Sinal',copy:'Copiar este resultado para mandar à família',copied:'Copiado.',copyFail:'Não deu para copiar aqui. Selecione o texto e copie.',
  sumHead:'Verificação de golpe: ',sumNone:'Nenhum sinal de alerta comum encontrado.',sumFoot:'Isto é uma ajuda, não um veredito. Confirme com quem mandou por outro meio antes de agir.',voice:'pt-BR'},
 HTML:{
  skip:'Ir para o verificador de mensagens',
  h1:'Isso é golpe?',
- lede:'Cole uma mensagem de texto, um e-mail ou uma mensagem de rede social que deixou você em dúvida. Esta página mostra os sinais de alerta comuns em palavras simples e diz o que fazer em seguida.',
- private:'<b>Privado.</b> Sua mensagem é verificada aqui mesmo, no seu aparelho. Nada do que você cola é enviado ou guardado em lugar nenhum.',
+ lede:'Em dúvida sobre uma mensagem, um e-mail ou um SMS? Vamos verificar juntos.',how:'<li>Copie a mensagem</li><li>Cole aqui</li><li>Toque em Verificar</li>',
+ private:'<b>Privado.</b> Verificado no seu aparelho. Nada é enviado nem salvo.',
  label:'Cole a mensagem aqui',
  check:'Verificar esta mensagem',
  paste:'Colar',
@@ -1418,15 +1421,15 @@ UI:{paste:'Вставить',pasteFail:'Нажмите и удерживайте
  shotdone:'Текст прочитан с вашей картинки. Проверьте его ниже: программа может немного ошибаться.',
  title:'Это мошенничество?',langLabel:'Язык',placeholder:'Нажмите и удерживайте или щёлкните правой кнопкой мыши в этом поле и выберите «Вставить».',giveaway:'Что выдаёт:',
  emptyH:'Здесь появится результат',emptyP:'Вставьте сообщение слева или попробуйте один из примеров и нажмите <b>Проверить сообщение</b>.',
- scale:['Нет','Немного','Несколько','Явные'],slipcap:'Выделенные слова соответствуют пронумерованным признакам ниже.',sign:'признак',
+ scale:['Нет','Немного','Несколько','Явные'],slipcap:'Ваше сообщение, тревожные слова выделены:',sign:'признак',
  none:'Мы искали просьбы о деньгах, подарочные карты, криптовалюту, коды или пароли, угрозы, спешку, призы, предложения работы, беды с родственниками, поддельные штрафы и счета за проезд, поддельные названия компаний, поддельные адреса отправителя и обманные ссылки.',
  say:'Прочитать результат вслух',stop:'Остановить чтение',signWord:'Признак',copy:'Скопировать этот результат для родных',copied:'Скопировано.',copyFail:'Здесь не получилось скопировать. Выделите текст и скопируйте его.',
  sumHead:'Проверка на мошенничество: ',sumNone:'Обычных тревожных признаков не найдено.',sumFoot:'Это подсказка, а не окончательный вывод. Прежде чем что-то делать, проверьте у отправителя другим способом.',voice:'ru-RU'},
 HTML:{
  skip:'Перейти к проверке сообщения',
  h1:'Это мошенничество?',
- lede:'Вставьте SMS, письмо или сообщение из соцсети, которое вызвало у вас сомнения. Эта страница простыми словами покажет обычные тревожные признаки и подскажет, что делать дальше.',
- private:'<b>Конфиденциально.</b> Ваше сообщение проверяется прямо здесь, на вашем устройстве. Ничего из того, что вы вставляете, никуда не отправляется и не сохраняется.',
+ lede:'Сомневаетесь в SMS, письме или сообщении? Давайте проверим вместе.',how:'<li>Скопируйте сообщение</li><li>Вставьте сюда</li><li>Нажмите «Проверить»</li>',
+ private:'<b>Конфиденциально.</b> Проверка идёт на вашем устройстве. Ничего не отправляется и не сохраняется.',
  label:'Вставьте сообщение сюда',
  check:'Проверить сообщение',
  paste:'Вставить',
@@ -1566,15 +1569,15 @@ UI:{paste:'لصق',pasteFail:'اضغط مطولاً داخل المربع، ثم
  shotdone:'تمت قراءة النص من صورتك. راجعه في الأسفل: البرنامج قد يخطئ قليلاً.',
  title:'هل هذا احتيال؟',langLabel:'اللغة',placeholder:'اضغط مطولاً أو انقر بزر الفأرة الأيمن داخل هذا المربع واختر «لصق».',giveaway:'ما يكشفه:',
  emptyH:'ستظهر النتيجة هنا',emptyP:'الصق رسالة في المربع أو جرّب أحد الأمثلة، ثم اضغط <b>افحص الرسالة</b>.',
- scale:['لا شيء','قليل','بعض','واضحة'],slipcap:'الكلمات المظللة تطابق العلامات المرقمة في الأسفل.',sign:'علامة',
+ scale:['لا شيء','قليل','بعض','واضحة'],slipcap:'رسالتك، مع تظليل كلمات التحذير:',sign:'علامة',
  none:'بحثنا عن طلبات المال وبطاقات الهدايا والعملات الرقمية والرموز وكلمات المرور والتهديدات والاستعجال والجوائز وعروض العمل ومشاكل الأقارب والمخالفات وفواتير رسوم الطرق المزيفة وأسماء الشركات المزيفة وعناوين المرسلين المزيفة والروابط المضللة.',
  say:'اقرأ النتيجة بصوت عالٍ',stop:'أوقف القراءة',signWord:'علامة',copy:'انسخ هذه النتيجة للعائلة',copied:'تم النسخ.',copyFail:'تعذّر النسخ هنا. حدد النص وانسخه.',
  sumHead:'فحص الاحتيال: ',sumNone:'لم نجد علامات تحذير شائعة.',sumFoot:'هذه مساعدة وليست حكماً نهائياً. تأكد من المرسل بطريقة أخرى قبل أن تفعل أي شيء.',voice:'ar-SA'},
 HTML:{
  skip:'انتقل إلى فحص الرسالة',
  h1:'هل هذا احتيال؟',
- lede:'الصق رسالة نصية أو بريداً إلكترونياً أو رسالة من مواقع التواصل أثارت شكّك. ستعرض لك هذه الصفحة بكلمات بسيطة علامات التحذير الشائعة وما يجب أن تفعله بعد ذلك.',
- private:'<b>خاص.</b> تُفحص رسالتك هنا على جهازك. لا شيء مما تلصقه يُرسل إلى أي مكان أو يُحفظ.',
+ lede:'لست متأكداً من رسالة أو بريد إلكتروني؟ لنفحصها معاً.',how:'<li>انسخ الرسالة</li><li>الصقها هنا</li><li>اضغط «افحص»</li>',
+ private:'<b>خاص.</b> يُفحص على جهازك. لا يُرسل شيء ولا يُحفظ.',
  label:'الصق الرسالة هنا',
  check:'افحص الرسالة',
  paste:'لصق',
@@ -1715,7 +1718,7 @@ UI:{paste:'Kole',pasteFail:'Peze lontan anndan bwat la, apre sa chwazi “Kole�
  shotdone:'Nou li tèks la nan foto w la. Tcheke l anba a: pwogram nan ka fè ti erè.',
  title:'Èske se yon eskwokri?',langLabel:'Lang',placeholder:'Peze lontan oswa klike adwat anndan bwat sa a epi chwazi “Kole”.',giveaway:'Sa ki trayi l:',
  emptyH:'Rezilta a ap parèt la a',emptyP:'Kole yon mesaj nan bwat la oswa eseye youn nan egzanp yo, epi peze <b>Tcheke mesaj la</b>.',
- scale:['Okenn','Yon ti kras','Kèk','Klè'],slipcap:'Mo ki make yo koresponn ak siy ki gen nimewo anba yo.',sign:'siy',
+ scale:['Okenn','Yon ti kras','Kèk','Klè'],slipcap:'Mesaj ou a, ak mo danje yo make:',sign:'siy',
  none:'Nou chèche demann lajan, kat kado, kripto, kòd oswa modpas, menas, presyon, pri, òf travay, fanmi nan pwoblèm, fo kontravansyon ak fo bòdwo peyaj, fo non konpayi, fo adrès moun ki voye ak lyen twonpè.',
  say:'Li rezilta a fò',stop:'Sispann li',signWord:'Siy',copy:'Kopye rezilta sa a pou fanmi',copied:'Li kopye.',copyFail:'Nou pa t ka kopye la a. Chwazi tèks la epi kopye l.',
  sumHead:'Tès eskwokri: ',sumNone:'Nou pa jwenn siy danje nou konn wè yo.',sumFoot:'Sa a se yon èd, se pa yon jijman. Verifye ak moun ki voye l la yon lòt jan anvan ou aji.',voice:'ht',
@@ -1723,8 +1726,8 @@ UI:{paste:'Kole',pasteFail:'Peze lontan anndan bwat la, apre sa chwazi “Kole�
 HTML:{
  skip:'Ale nan tès mesaj la',
  h1:'Èske se yon eskwokri?',
- lede:'Kole yon tèks, yon imèl oswa yon mesaj rezo sosyal ki fè w doute. Paj sa a ap montre w, ak mo senp, siy danje nou konn wè yo ak sa pou w fè apre.',
- private:'<b>Prive.</b> Mesaj ou a tcheke la a, sou aparèy ou. Anyen ou kole pa voye okenn kote ni pa sove.',
+ lede:'Ou pa sèten pou yon tèks, yon imèl oswa yon mesaj? Ann tcheke l ansanm.',how:'<li>Kopye mesaj la</li><li>Kole l isit la</li><li>Peze Tcheke</li>',
+ private:'<b>Prive.</b> Nou tcheke l sou aparèy ou. Anyen pa voye ni sove.',
  label:'Kole mesaj la la a',
  check:'Tcheke mesaj la',
  paste:'Kole',
@@ -1860,15 +1863,15 @@ UI:{paste:'चिपकाएँ',pasteFail:'बॉक्स के अंदर
  shotdone:'आपकी फ़ोटो से टेक्स्ट पढ़ लिया गया। नीचे जाँच लें: प्रोग्राम से छोटी गलतियाँ हो सकती हैं।',
  title:'क्या यह धोखा है?',langLabel:'भाषा',placeholder:'इस बॉक्स के अंदर देर तक दबाएँ या राइट-क्लिक करें और “Paste” (चिपकाएँ) चुनें।',giveaway:'पहचान का संकेत:',
  emptyH:'नतीजा यहाँ दिखेगा',emptyP:'बॉक्स में कोई मैसेज चिपकाएँ या कोई उदाहरण आज़माएँ, फिर <b>मैसेज जाँचें</b> दबाएँ।',
- scale:['कोई नहीं','थोड़े','कुछ','साफ़'],slipcap:'निशान लगे शब्द नीचे दिए नंबर वाले संकेतों से मेल खाते हैं।',sign:'संकेत',
+ scale:['कोई नहीं','थोड़े','कुछ','साफ़'],slipcap:'आपका मैसेज, चेतावनी वाले शब्द हाइलाइट किए गए:',sign:'संकेत',
  none:'हमने पैसे की माँग, गिफ़्ट कार्ड, क्रिप्टो, कोड या पासवर्ड, धमकियाँ, जल्दबाज़ी, इनाम, नौकरी के ऑफ़र, मुसीबत में रिश्तेदार, नकली चालान और टोल बिल, नकली कंपनी नाम, नकली भेजने वाले पते और धोखा देने वाले लिंक ढूँढे।',
  say:'नतीजा पढ़कर सुनाएँ',stop:'पढ़ना रोकें',signWord:'संकेत',copy:'परिवार के लिए यह नतीजा कॉपी करें',copied:'कॉपी हो गया।',copyFail:'यहाँ कॉपी नहीं हो सका। टेक्स्ट चुनें और कॉपी करें।',
  sumHead:'धोखा जाँच: ',sumNone:'कोई आम चेतावनी संकेत नहीं मिला।',sumFoot:'यह एक मदद है, फ़ैसला नहीं। कुछ भी करने से पहले भेजने वाले से किसी दूसरे तरीके से पक्का करें।',dot:'।',voice:'hi-IN'},
 HTML:{
  skip:'मैसेज जाँच पर जाएँ',
  h1:'क्या यह धोखा है?',
- lede:'कोई SMS, ईमेल या सोशल मीडिया मैसेज चिपकाएँ जिस पर आपको शक हो। यह पेज आसान शब्दों में आम चेतावनी संकेत और आगे क्या करना है, दिखाएगा।',
- private:'<b>निजी।</b> आपका मैसेज यहीं, आपके डिवाइस पर जाँचा जाता है। आप जो भी चिपकाते हैं, वह कहीं भेजा या सहेजा नहीं जाता।',
+ lede:'किसी SMS, ईमेल या मैसेज पर शक है? आइए साथ मिलकर जाँचें।',how:'<li>संदेश कॉपी करें</li><li>यहाँ चिपकाएँ</li><li>“जाँचें” दबाएँ</li>',
+ private:'<b>निजी।</b> आपके डिवाइस पर ही जाँच होती है। कुछ भी भेजा या सहेजा नहीं जाता।',
  label:'मैसेज यहाँ चिपकाएँ',
  check:'मैसेज जाँचें',
  paste:'चिपकाएँ',
@@ -2004,15 +2007,15 @@ UI:{paste:'Coller',pasteFail:'Appuyez longuement dans la case, puis choisissez �
  shotdone:'Le texte de votre image a été lu. Vérifiez-le ci-dessous : le lecteur peut faire de petites erreurs.',
  title:'Est-ce une arnaque ?',langLabel:'Langue',placeholder:'Appuyez longuement ou faites un clic droit dans cette case et choisissez « Coller » (Paste).',giveaway:'Ce qui la trahit :',
  emptyH:'Le résultat s’affichera ici',emptyP:'Collez un message dans la case ou essayez un exemple, puis appuyez sur <b>Vérifier le message</b>.',
- scale:['Aucun','Peu','Quelques-uns','Nets'],slipcap:'Les mots surlignés correspondent aux signes numérotés ci-dessous.',sign:'signe',
+ scale:['Aucun','Peu','Quelques-uns','Nets'],slipcap:'Votre message, avec les mots d’alerte surlignés :',sign:'signe',
  none:'Nous avons cherché des demandes d’argent, des cartes-cadeaux, des cryptomonnaies, des codes ou mots de passe, des menaces, de l’urgence, des prix, des offres d’emploi, des proches en difficulté, de fausses contraventions et factures de péage, de faux noms d’entreprise, de fausses adresses d’expéditeur et des liens trompeurs.',
  say:'Lire le résultat à voix haute',stop:'Arrêter la lecture',signWord:'Signe',copy:'Copier ce résultat pour la famille',copied:'Copié.',copyFail:'Impossible de copier ici. Sélectionnez le texte et copiez-le.',
  sumHead:'Vérification d’arnaque : ',sumNone:'Aucun signe d’alerte courant trouvé.',sumFoot:'C’est une aide, pas un verdict. Vérifiez auprès de l’expéditeur par un autre moyen avant d’agir.',voice:'fr-FR'},
 HTML:{
  skip:'Aller à la vérification',
  h1:'Est-ce une arnaque ?',
- lede:'Collez un texto, un courriel ou un message de réseau social qui vous semble louche. Cette page vous montre, en mots simples, les signes d’alerte courants et quoi faire ensuite.',
- private:'<b>Privé.</b> Votre message est vérifié ici, sur votre appareil. Rien de ce que vous collez n’est envoyé ni enregistré.',
+ lede:'Un texto, un courriel ou un message vous semble louche ? Vérifions-le ensemble.',how:'<li>Copiez le message</li><li>Collez-le ici</li><li>Appuyez sur Vérifier</li>',
+ private:'<b>Privé.</b> Vérifié sur votre appareil. Rien n’est envoyé ni enregistré.',
  label:'Collez le message ici',
  check:'Vérifier le message',
  paste:'Coller',
@@ -2149,15 +2152,15 @@ UI:{paste:'Einfügen',pasteFail:'Tippen Sie lange in das Feld und wählen Sie da
  shotdone:'Der Text aus Ihrem Bild wurde gelesen. Prüfen Sie ihn unten: Die Erkennung kann kleine Fehler machen.',
  title:'Ist das Betrug?',langLabel:'Sprache',placeholder:'Tippen Sie lange in dieses Feld oder klicken Sie mit der rechten Maustaste und wählen Sie „Einfügen“ (Paste).',giveaway:'Woran man es erkennt:',
  emptyH:'Das Ergebnis erscheint hier',emptyP:'Fügen Sie eine Nachricht in das Feld ein oder probieren Sie ein Beispiel aus, und tippen Sie dann auf <b>Nachricht prüfen</b>.',
- scale:['Keine','Wenige','Einige','Deutliche'],slipcap:'Die markierten Wörter gehören zu den nummerierten Zeichen unten.',sign:'Zeichen',
+ scale:['Keine','Wenige','Einige','Deutliche'],slipcap:'Ihre Nachricht, die Warnwörter sind markiert:',sign:'Zeichen',
  none:'Wir haben gesucht nach: Bitten um Geld, Geschenkkarten, Kryptowährung, Codes oder Passwörtern, Drohungen, Eile, Gewinnen, Jobangeboten, Angehörigen in Not, falschen Strafzetteln und Mautrechnungen, falschen Firmennamen, falschen Absenderadressen und irreführenden Links.',
  say:'Ergebnis vorlesen',stop:'Vorlesen beenden',signWord:'Zeichen',copy:'Dieses Ergebnis für die Familie kopieren',copied:'Kopiert.',copyFail:'Kopieren geht hier nicht. Markieren Sie den Text und kopieren Sie ihn.',
  sumHead:'Betrugsprüfung: ',sumNone:'Keine üblichen Warnzeichen gefunden.',sumFoot:'Das ist eine Hilfe, kein Urteil. Fragen Sie auf einem anderen Weg beim Absender nach, bevor Sie etwas tun.',voice:'de-DE'},
 HTML:{
  skip:'Zur Prüfung springen',
  h1:'Ist das Betrug?',
- lede:'Fügen Sie eine SMS, E-Mail oder Nachricht aus sozialen Medien ein, die Ihnen seltsam vorkommt. Diese Seite zeigt Ihnen in einfachen Worten die üblichen Warnzeichen und was Sie als Nächstes tun können.',
- private:'<b>Privat.</b> Ihre Nachricht wird hier auf Ihrem Gerät geprüft. Nichts, was Sie einfügen, wird verschickt oder gespeichert.',
+ lede:'Unsicher bei einer SMS, E-Mail oder Nachricht? Prüfen wir sie gemeinsam.',how:'<li>Nachricht kopieren</li><li>Hier einfügen</li><li>„Prüfen“ drücken</li>',
+ private:'<b>Privat.</b> Geprüft auf Ihrem Gerät. Nichts wird gesendet oder gespeichert.',
  label:'Nachricht hier einfügen',
  check:'Nachricht prüfen',
  paste:'Einfügen',
@@ -2293,15 +2296,15 @@ UI:{paste:'貼り付け',pasteFail:'枠の中を長押しして、「ペース�
  shotdone:'画像の文字を読み取りました。読み取りには小さなまちがいがあるかもしれないので、下で確認してください。',
  title:'これは詐欺？',langLabel:'言語',placeholder:'この枠を長押しするか右クリックして、「ペースト」（Paste）を選んでください。',giveaway:'見分けるポイント：',
  emptyH:'ここに結果が出ます',emptyP:'枠にメッセージを貼り付けるか例を試してから、<b>メッセージをチェック</b>を押してください。',
- scale:['なし','少し','いくつか','はっきり'],slipcap:'色のついた言葉は、下の番号のサインに対応しています。',sign:'サイン',
+ scale:['なし','少し','いくつか','はっきり'],slipcap:'あなたのメッセージ（危険な言葉に印をつけています）：',sign:'サイン',
  none:'お金の要求、ギフトカード、暗号資産、コードやパスワード、脅し、急がせる言葉、当選、仕事の誘い、困っている家族、にせの反則金や通行料金の請求、にせの会社名、にせの送信元アドレス、まぎらわしいリンクを探しました。',
  say:'結果を読み上げる',stop:'読み上げを止める',signWord:'サイン',copy:'この結果を家族用にコピー',copied:'コピーしました。',copyFail:'ここではコピーできません。文字を選んでコピーしてください。',
  sumHead:'詐欺チェック：',sumNone:'よくある危険信号は見つかりませんでした。',sumFoot:'これは手助けで、判定ではありません。行動する前に、別の方法で送り主に確認してください。',dot:'。',voice:'ja-JP'},
 HTML:{
  skip:'チェックへ移動',
  h1:'これは詐欺？',
- lede:'あやしいと思うSMS、メール、SNSのメッセージを貼り付けてください。このページが、よくある危険信号と次にすることを分かりやすい言葉でお伝えします。',
- private:'<b>プライバシー。</b> メッセージはここで、あなたの端末の中でチェックされます。貼り付けた内容が送られたり保存されたりすることはありません。',
+ lede:'あやしいSMSやメール、メッセージはありませんか？いっしょに確かめましょう。',how:'<li>メッセージをコピー</li><li>ここに貼り付け</li><li>「チェック」を押す</li>',
+ private:'<b>プライバシー。</b> お使いの端末の中で確認します。何も送信・保存されません。',
  label:'ここにメッセージを貼り付け',
  check:'メッセージをチェック',
  paste:'貼り付け',
@@ -2438,15 +2441,15 @@ UI:{paste:'Tempel',pasteFail:'Tekan lama di dalam kotak, lalu pilih “Tempel”
  shotdone:'Teks dari gambar Anda sudah dibaca. Periksa di bawah: pembacaan bisa sedikit keliru.',
  title:'Apakah ini penipuan?',langLabel:'Bahasa',placeholder:'Tekan lama di kotak ini atau klik kanan, lalu pilih “Tempel” (Paste).',giveaway:'Cara mengenalinya:',
  emptyH:'Hasilnya akan muncul di sini',emptyP:'Tempelkan sebuah pesan ke kotak atau coba sebuah contoh, lalu ketuk <b>Periksa pesan</b>.',
- scale:['Tidak ada','Sedikit','Beberapa','Jelas'],slipcap:'Kata-kata yang ditandai sesuai dengan tanda bernomor di bawah.',sign:'Tanda',
+ scale:['Tidak ada','Sedikit','Beberapa','Jelas'],slipcap:'Pesan Anda, dengan kata-kata bahaya ditandai:',sign:'Tanda',
  none:'Kami sudah mencari: permintaan uang, kartu hadiah, kripto, kode atau kata sandi, ancaman, desakan, hadiah, tawaran kerja, keluarga dalam kesulitan, tilang dan tagihan tol palsu, nama perusahaan palsu, alamat pengirim palsu, dan link yang menyesatkan.',
  say:'Bacakan hasil',stop:'Berhenti membacakan',signWord:'Tanda',copy:'Salin hasil ini untuk keluarga',copied:'Sudah disalin.',copyFail:'Penyalinan tidak bisa dilakukan di sini. Tandai teksnya lalu salin.',
  sumHead:'Pemeriksaan penipuan: ',sumNone:'Tidak ditemukan tanda bahaya yang umum.',sumFoot:'Ini alat bantu, bukan keputusan. Tanyakan kepada pengirimnya dengan cara lain sebelum melakukan apa pun.',voice:'id-ID'},
 HTML:{
  skip:'Langsung ke pemeriksaan',
  h1:'Apakah ini penipuan?',
- lede:'Tempelkan SMS, email, atau pesan media sosial yang terasa aneh. Halaman ini menunjukkan tanda bahaya yang umum dengan kata-kata sederhana, dan apa yang bisa Anda lakukan selanjutnya.',
- private:'<b>Pribadi.</b> Pesan Anda diperiksa di sini, di perangkat Anda. Apa pun yang Anda tempelkan tidak dikirim atau disimpan.',
+ lede:'Ragu dengan SMS, email, atau pesan? Mari kita periksa bersama.',how:'<li>Salin pesannya</li><li>Tempel di sini</li><li>Tekan Periksa</li>',
+ private:'<b>Pribadi.</b> Diperiksa di perangkat Anda. Tidak ada yang dikirim atau disimpan.',
  label:'Tempelkan pesan di sini',
  check:'Periksa pesan',
  paste:'Tempel',
@@ -2583,15 +2586,15 @@ UI:{paste:'Incolla',pasteFail:'Tenga premuto dentro la casella, poi scelga “In
  shotdone:'Il testo della sua immagine è stato letto. Lo controlli qui sotto: la lettura può contenere piccoli errori.',
  title:'È una truffa?',langLabel:'Lingua',placeholder:'Tenga premuto in questa casella o usi il tasto destro, poi scelga “Incolla”.',giveaway:'Come riconoscerla:',
  emptyH:'Il risultato comparirà qui',emptyP:'Incolli un messaggio nella casella o provi un esempio, poi tocchi <b>Controlla il messaggio</b>.',
- scale:['Nessuno','Pochi','Alcuni','Chiari'],slipcap:'Le parole evidenziate corrispondono ai segnali numerati qui sotto.',sign:'Segnale',
+ scale:['Nessuno','Pochi','Alcuni','Chiari'],slipcap:'Il suo messaggio, con le parole sospette evidenziate:',sign:'Segnale',
  none:'Abbiamo cercato: richieste di soldi, carte regalo, cripto, codici o password, minacce, fretta, premi, offerte di lavoro, familiari nei guai, false multe e falsi pedaggi, nomi di aziende falsi, indirizzi di mittenti falsi e link ingannevoli.',
  say:'Leggi ad alta voce',stop:'Smetti di leggere',signWord:'Segnale',copy:'Copia il risultato per un familiare',copied:'Copiato.',copyFail:'Qui non si può copiare. Selezioni il testo e lo copi.',
  sumHead:'Controllo truffe: ',sumNone:'Nessun segnale di pericolo comune.',sumFoot:'È un aiuto, non un verdetto. Chieda al mittente in un altro modo prima di fare qualsiasi cosa.',voice:'it-IT'},
 HTML:{
  skip:'Vai al controllo',
  h1:'È una truffa?',
- lede:'Incolli un SMS, un’email o un messaggio dei social che le sembra strano. Questa pagina mostra con parole semplici i segnali di pericolo più comuni, e cosa può fare dopo.',
- private:'<b>Privato.</b> Il messaggio viene controllato qui, sul suo dispositivo. Quello che incolla non viene inviato né salvato.',
+ lede:'Ha dubbi su un SMS, un’email o un messaggio? Controlliamolo insieme.',how:'<li>Copi il messaggio</li><li>Lo incolli qui</li><li>Prema Controlla</li>',
+ private:'<b>Privato.</b> Controllato sul suo dispositivo. Niente viene inviato o salvato.',
  label:'Incolli qui il messaggio',
  check:'Controlla il messaggio',
  paste:'Incolla',
@@ -2728,15 +2731,15 @@ UI:{paste:'Wklej',pasteFail:'Przytrzymaj palec w polu, a potem wybierz „Wklej�
  shotdone:'Tekst z obrazu został odczytany. Sprawdź go poniżej: odczyt może zawierać drobne błędy.',
  title:'Czy to oszustwo?',langLabel:'Język',placeholder:'Przytrzymaj palec w tym polu albo użyj prawego przycisku myszy, a potem wybierz „Wklej”.',giveaway:'Jak to rozpoznać:',
  emptyH:'Tutaj pojawi się wynik',emptyP:'Wklej wiadomość w pole albo wypróbuj przykład, a potem dotknij <b>Sprawdź wiadomość</b>.',
- scale:['Brak','Kilka drobnych','Kilka','Wyraźne'],slipcap:'Zaznaczone słowa odpowiadają ponumerowanym sygnałom poniżej.',sign:'Sygnał',
+ scale:['Brak','Kilka drobnych','Kilka','Wyraźne'],slipcap:'Twoja wiadomość z zaznaczonymi słowami ostrzegawczymi:',sign:'Sygnał',
  none:'Szukaliśmy: próśb o pieniądze, kart podarunkowych, kryptowalut, kodów lub haseł, gróźb, pośpiechu, nagród, ofert pracy, rodziny w kłopotach, fałszywych mandatów i opłat drogowych, fałszywych nazw firm, fałszywych adresów nadawców i mylących linków.',
  say:'Przeczytaj na głos',stop:'Przestań czytać',signWord:'Sygnał',copy:'Skopiuj wynik dla kogoś z rodziny',copied:'Skopiowano.',copyFail:'Nie można tu skopiować. Zaznacz tekst i skopiuj go.',
  sumHead:'Sprawdzanie oszustw: ',sumNone:'Brak typowych sygnałów ostrzegawczych.',sumFoot:'To pomoc, nie wyrok. Zapytaj nadawcę w inny sposób, zanim cokolwiek zrobisz.',voice:'pl-PL'},
 HTML:{
  skip:'Przejdź do sprawdzania',
  h1:'Czy to oszustwo?',
- lede:'Wklej SMS, e-mail lub wiadomość z mediów społecznościowych, która wydaje Ci się dziwna. Ta strona prostymi słowami pokazuje najczęstsze sygnały ostrzegawcze i co możesz zrobić dalej.',
- private:'<b>Prywatnie.</b> Wiadomość jest sprawdzana tutaj, na Twoim urządzeniu. To, co wklejasz, nie jest nigdzie wysyłane ani zapisywane.',
+ lede:'Masz wątpliwości co do SMS-a, e-maila lub wiadomości? Sprawdźmy to razem.',how:'<li>Skopiuj wiadomość</li><li>Wklej ją tutaj</li><li>Naciśnij Sprawdź</li>',
+ private:'<b>Prywatnie.</b> Sprawdzane na Twoim urządzeniu. Nic nie jest wysyłane ani zapisywane.',
  label:'Wklej tutaj wiadomość',
  check:'Sprawdź wiadomość',
  paste:'Wklej',
@@ -2839,16 +2842,17 @@ function render(){
  box.classList.toggle('is-empty',r.level<0);
  if(r.level<0){HS.lvl=-1;box.innerHTML='<h2>'+U.emptyH+'</h2><p class="empty">'+U.emptyP+'</p>';$('#extra').innerHTML='';if(sr)sr.textContent='';return;}
  const L=/*r27{*/r.unread?Object.assign({},LEVELS[lang][r.level],UNREAD[lang]||UNREAD.en,{c:'var(--soft)'}):/*}r27*/LEVELS[lang][r.level];
- let h='<div class="verdict" style="--c:'+L.c+'">'+/*r27{*/(r.unread?UNICON:/*}r27*/ICON[r.level]/*r27{*/)/*}r27*/+'<div><h2>'+L.h+'</h2><p>'+L.p+'</p></div></div>';
+ const tips=r.level>0?r.signs.map(s=>TIPS[lang][s.id]).filter(Boolean):[],nx=tips[0]||(r.level>0?$('[data-t=steps] b').textContent:'');
+ let h='<div class="verdict v'+r.level+'" style="--c:'+L.c+'">'+/*r27{*/(r.unread?UNICON:/*}r27*/ICON[r.level]/*r27{*/)/*}r27*/+'<div><h2 tabindex="-1">'+L.h+'</h2><p>'+L.p+'</p>'+(nx?'<p class="nx"><b>'+$('[data-t=todo]').innerHTML+'</b> '+esc(nx)+'</p>':'')+'</div></div>';
  h+='<div class="scale l'+r.level+'" style="--c:'+L.c+'" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="scalelab" aria-hidden="true">'+U.scale.map(x=>'<span>'+x+'</span>').join('')+'</div>';
- if(r.decoded)h+='<p class="note">'+esc(MIMEN[lang]||MIMEN.en)+'</p>';
- h+='<div class="slip" dir="auto">'+marked(r.text!=null?r.text:text,r.signs)+'</div>';
  if(r.signs.length){
-  h+='<p class="slipcap">'+U.slipcap+'</p><ol class="signs">'+r.signs.map((s,i)=>'<li'+(s.note?' class="mild"':'')+'><span class="n">'+(i+1)+'</span><div><h3>'+esc(s.t)+'</h3><p>'+esc(s.y)+'</p></div></li>').join('')+'</ol>';
+  h+='<ol class="signs">'+r.signs.map((s,i)=>'<li'+(s.note?' class="mild"':'')+'><span class="n">'+(i+1)+'</span><div><h3>'+esc(s.t)+'</h3><p>'+esc(s.y)+'</p></div></li>').join('')+'</ol><p class="slipcap">'+U.slipcap+'</p>';
  }else/*r27{*/ if(!r.unread)/*}r27*/{
   h+='<p class="note">'+U.none+'</p>';
  }
- h+='<div class="row copy">'+(U.noVoice?'<p class="note novoice" id="novoice">'+U.noVoice+'</p>':'speechSynthesis' in window?'<button type="button" class="plain" id="say">'+U.say+'</button>':'')+(navigator.share?'<button type="button" class="plain" id="ask">'+U.ask+'</button>':'')+'<button type="button" class="plain" id="copy">'+U.copy+'</button><span id="copied" class="note" role="status"></span></div>';
+ if(r.decoded)h+='<p class="note">'+esc(MIMEN[lang]||MIMEN.en)+'</p>';
+ h+='<div class="slip" dir="auto">'+marked(r.text!=null?r.text:text,r.signs)+'</div>';
+ h+='<div class="row copy">'+(U.noVoice?'<p class="note novoice" id="novoice">'+U.noVoice+'</p>':'speechSynthesis' in window?'<button type="button" class="plain" id="say">'+U.say+'</button>':'')+(navigator.share?'<button type="button" class="plain" id="ask">'+U.ask+'</button>':'')+'<button type="button" class="plain" id="copy">'+U.copy+'</button><span id="copied" class="note" role="status"></span></div><button type="button" class="plain again" id="again">'+R35[lang]+'</button>';
  try{if('speechSynthesis' in window&&speechSynthesis.speaking)speechSynthesis.cancel()}catch(e){}
  box.innerHTML=h;
  // r8a: "How this conversation is going": each step found in a long conversation, with the words that show it
@@ -2864,13 +2868,13 @@ function render(){
  // one short spoken summary in a status region; the result box itself is not a live region, so nothing is read twice
  if(sr&&announce)sr.textContent=L.h+(U.dot||'.')+' '+L.p;
  if(text!==last){box.classList.remove('flash');void box.offsetWidth;box.classList.add('flash');last=text;}
- const tips=r.level>0?r.signs.map(s=>TIPS[lang][s.id]).filter(Boolean):[];
  $('#extra').innerHTML=tips.slice(0,3).map(t=>'<p class="extra">'+esc(t)+'</p>').join('');
  const sb=$('#say');if(sb)sb.onclick=()=>{try{const ss=speechSynthesis;if(ss.speaking){ss.cancel();sb.textContent=U.say;return}const u=new SpeechSynthesisUtterance(L.h+'. '+L.p+' '+r.signs.map((s,i)=>U.signWord+' '+(i+1)+'. '+s.t+'. '+s.y).join(' ')+(r.story&&r.story.length?' '+U.storyH+'. '+r.story.map(s=>s.t).join('. ')+'.':''));u.lang=U.voice;arVoice(u);u.rate=.92;u.onend=()=>{sb.textContent=U.say};ss.speak(u);sb.textContent=U.stop}catch(e){sb.hidden=true}};
  const ab=$('#ask');if(ab)ab.onclick=async()=>{
   const sum=U.askHead+L.h+(U.dot||'.')+'\n'+(r.signs.length?r.signs.map((s,i)=>(i+1)+'. '+s.t).join('\n')+'\n':'')+(steps?steps.slice(1)+'\n':'')+'\n'+U.askMsg+'\n'+text;
   try{await navigator.share({text:sum})}catch(e){if(e&&e.name==='AbortError')return;try{await navigator.clipboard.writeText(sum);$('#copied').textContent=U.askCopied}catch(e2){$('#copied').textContent=U.copyFail}}
  };
+ $('#again').onclick=()=>$('#clear').click();
  $('#copy').onclick=async()=>{
   const sum=U.sumHead+L.h+(U.dot||'.')+'\n'+(r.signs.length?r.signs.map((s,i)=>(i+1)+'. '+s.t).join('\n'):U.sumNone)+steps+'\n'+U.sumFoot;
   try{await navigator.clipboard.writeText(sum);$('#copied').textContent=U.copied}catch(e){$('#copied').textContent=U.copyFail}
@@ -3753,9 +3757,9 @@ $('#msg').addEventListener('input',()=>{clearTimeout(t);t=setTimeout(render,350)
 })();
 $('#ph-f').addEventListener('submit',e=>{e.preventDefault();phLast=$('#ph-num').value;phoneRender();});
 $('#lk-f').addEventListener('submit',e=>{e.preventDefault();lkLast=$('#lk-url').value;linkRender();});
-$('#f').addEventListener('submit',e=>{e.preventDefault();render();if(innerWidth<880)$('#result').scrollIntoView({behavior:matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});});
+$('#f').addEventListener('submit',e=>{e.preventDefault();render();r35S(!e.submitter)});
 $('#clear').addEventListener('click',()=>{$('#msg').value='';pressed=-1;document.querySelectorAll('#chips .chip').forEach(c=>c.setAttribute('aria-pressed','false'));render();$('#msg').focus();});
-$('#chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;pressed=+b.dataset.i;$('#msg').value=EX[lang][pressed][1];document.querySelectorAll('#chips .chip').forEach(c=>c.setAttribute('aria-pressed',String(c===b)));render();});
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;pressed=+b.dataset.i;$('#msg').value=EX[lang][pressed][1];document.querySelectorAll('#chips .chip').forEach(c=>c.setAttribute('aria-pressed',String(c===b)));render();r35S()});
 $('#langsel').addEventListener('change',e=>{
  const old=lang,nl=e.target.value;if(LANGS.indexOf(nl)<0||nl===old)return;lang=nl;
  try{localStorage.setItem('scamcheck-lang',lang)}catch(e){}
@@ -4481,7 +4485,7 @@ function hlpBar(where){
 function hlpRes(level){
  HS.lvl=level;const box=$('#result');if(!box)return;
  box.querySelectorAll('.hlpbar').forEach(e=>e.remove());
- const c=box.querySelector('.row.copy');if(HS.n&&level>=2&&c)box.insertBefore(hlpBar('res'),c);
+ const c=box.querySelector('.verdict>div');if(HS.n&&level>=2&&c)c.append(hlpBar('res'));
 }
 function hlpPaid(){
  const pd=$('#paid');if(!pd)return;pd.querySelectorAll('.hlpbar').forEach(e=>e.remove());
@@ -4926,13 +4930,13 @@ const R12BCSS='.r12b-offer.on{margin:16px 0 0;padding:12px 16px;border:2px solid
  '.r12b-obtns{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}.r12b-obtns[hidden]{display:none}'+
  '.r12b-obtns button{min-height:48px;padding:8px 18px;font-weight:700;border-radius:10px;overflow-wrap:anywhere;max-width:100%}'+
  '#r12b-yes{background:var(--btn);color:var(--btnink);border:2px solid var(--btn)}#r12b-no{background:var(--bg);color:var(--ink);border:2px solid var(--ctl)}'+
- '.r12b-now{margin-top:18px;border:2px solid var(--line);border-radius:12px;background:var(--panel);max-width:40em}'+
- '.r12b-now summary{cursor:pointer;padding:12px 16px;font-weight:700;min-height:48px;box-sizing:border-box;overflow-wrap:anywhere}'+
+ '.r12b-now{margin-top:12px;border-radius:14px;background:var(--paper)}'+
+ '.r12b-now summary{cursor:pointer;padding:14px 16px;font-size:18px;font-weight:700;min-height:56px;overflow-wrap:anywhere}'+
  '.r12b-body{padding:0 16px 14px}.r12b-body .note{margin:0 0 10px;overflow-wrap:anywhere}'+
  '.r12b-list{list-style:none;margin:0;padding:0;display:grid;gap:12px}.r12b-list li{border-top:1px solid var(--line);padding-top:10px}'+
  '.r12b-list b{display:block;overflow-wrap:anywhere}.r12b-list p{margin:4px 0 8px;overflow-wrap:anywhere}'+
  '.r12b-list button{min-height:44px;max-width:100%;overflow-wrap:anywhere;text-align:start}.r12b-date{margin:12px 0 0!important}'+
- '#simple .r12b-now{margin-top:24px;border-width:3px;border-color:var(--ink);background:var(--bg)}#simple .r12b-now summary{min-height:64px;font-size:clamp(22px,6.5vw,26px)}'+
+ '#simple .r12b-now{margin-top:24px;border:3px solid var(--ink);background:var(--bg)}#simple .r12b-now summary{min-height:64px;font-size:clamp(22px,6.5vw,26px)}'+
  '#simple .r12b-body,#simple .r12b-body .note{font-size:clamp(20px,6vw,24px);line-height:1.35}#simple .r12b-list button{min-height:60px;font-weight:700;font-size:clamp(20px,6vw,24px);border:3px solid var(--ink)}'+
  '@media print{.r12b-offer,.r12b-now{display:none!important}}';
 const RB={offered:false,hand:false,empty:0};
@@ -5155,7 +5159,7 @@ pl:{h:'Oszustwa w grach: krótki poradnik dla dzieci i rodziców',note:'Oszuści
  ['Co możesz zrobić','Zatrzymaj się i powiedz o tym rodzicom lub dorosłemu, któremu ufasz. Zablokuj i zgłoś gracza w grze. Jeśli już podałeś hasło, zmień je i włącz logowanie dwuetapowe.']]}/*}r16*/
 };
 const R13GCSS='.r13g{margin-top:18px;border:2px solid var(--line);border-radius:12px;background:var(--panel);max-width:40em}'+
- '.r13g summary{cursor:pointer;padding:12px 16px;font-weight:700;min-height:48px;box-sizing:border-box;overflow-wrap:anywhere}'+
+ '.r13g summary{cursor:pointer;padding:12px 16px;font-weight:700;min-height:48px;overflow-wrap:anywhere}'+
  '.r13g-body{padding:0 16px 14px}.r13g-body .note{margin:0 0 10px;overflow-wrap:anywhere}'+
  '.r13g-list{list-style:none;margin:0;padding:0;display:grid;gap:12px}.r13g-list li{border-top:1px solid var(--line);padding-top:10px}'+
  '.r13g-list b{display:block;overflow-wrap:anywhere}.r13g-list p{margin:4px 0 0;overflow-wrap:anywhere}'+
@@ -5184,11 +5188,15 @@ function r13gLang(){if(!R13G||!$('#r13g'))return;r13gFill('');r13gFill('-s');}
 }
 /*}r13*/// end r12b
 /*v26{*/// v26: "More tools and help" near the top: its title, and links to the tools further down, named by their own headings
-const V26={en:'More tools and help',es:'Más herramientas y ayuda',vi:'Thêm công cụ và trợ giúp',zh:'更多工具和帮助',tl:'Iba pang gamit at tulong',ko:'더 많은 도구와 도움말',pt:'Mais ferramentas e ajuda',ru:'Другие проверки и помощь',ar:'أدوات ومساعدة أخرى',ht:'Plis zouti ak èd',hi:'और टूल और मदद',fr:'Autres outils et aide',de:'Weitere Werkzeuge und Hilfe',ja:'その他のツールとヘルプ',id:'Alat dan bantuan lainnya',it:'Altri strumenti e aiuto',pl:'Więcej narzędzi i pomocy'};
+const V26={en:'More ways to stay safe',es:'Más formas de protegerse',vi:'Thêm cách để giữ an toàn',zh:'更多保护自己的方法',tl:'Iba pang paraan para maging ligtas',ko:'더 안전해지는 다른 방법',pt:'Mais formas de se proteger',ru:'Другие способы защититься',ar:'طرق أخرى لتبقى آمناً',ht:'Lòt fason pou rete an sekirite',hi:'सुरक्षित रहने के और तरीके',fr:'D’autres façons de vous protéger',de:'Weitere Wege, sich zu schützen',ja:'ほかの身を守る方法',id:'Cara lain untuk tetap aman',it:'Altri modi per proteggersi',pl:'Więcej sposobów, by być bezpiecznym'};
 function v26Lang(){$('#more-s').textContent=V26[lang];$('#jump').innerHTML=['callcheck #ph-h','linkcheck #lk-h','paid h2','voiceclone h2','practice h2','report h2','helper #hl-k','filters h2'].map(x=>{const [i,q]=x.split(' ');return '<li><a href="#'+i+'">'+esc($('#'+i+' '+q).textContent)+'</a></li>'}).join('')}
 /*}v26*/
+// r35: the words of the "Check another message" button; after Check is pressed or an example is picked the verdict gets the focus (a check started by Paste, a picture
+// or the camera leaves it where it was) and, on a phone, is
+// scrolled into view (smoothly unless reduced motion is asked for). The box starts empty.
+const R35={en:'Check another message',es:'Revisar otro mensaje',vi:'Kiểm tra tin nhắn khác',zh:'检查另一条消息',tl:'Suriin ang ibang mensahe',ko:'다른 메시지 확인하기',pt:'Verificar outra mensagem',ru:'Проверить другое сообщение',ar:'افحص رسالة أخرى',ht:'Tcheke yon lòt mesaj',hi:'दूसरा संदेश जाँचें',fr:'Vérifier un autre message',de:'Andere Nachricht prüfen',ja:'別のメッセージを確認',id:'Periksa pesan lain',it:'Controlla un altro messaggio',pl:'Sprawdź inną wiadomość'};
+function r35S(k){if(SM.on)return;const h=$('#result h2[tabindex]');if(!h)return k||$('#msg').focus();k||h.focus({preventScroll:true});if(innerWidth<880)$('#result').scrollIntoView({behavior:matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}
 applyLang();
-$('#msg').value=EX[lang][0][1];pressed=0;document.querySelector('#chips .chip').setAttribute('aria-pressed','true');
 render();announce=true;
 }
 // "Print a one-page guide": prints the family guide in the chosen language instead of the fridge card.

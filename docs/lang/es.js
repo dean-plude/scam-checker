@@ -1,5 +1,5 @@
 // Is this a scam? phone app: the page text in es. Made by apps/build-apps.js from page.html; do not edit.
-SCLANG("es","5d38bb9abe",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,UNREAD,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,V26,XL,ES_HTML,ARI){
+SCLANG("es","3ccfd230fc",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,UNREAD,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,V26,R35,XL,ES_HTML,ARI){
 EX.es=[
  ['Mensaje de peaje',"Aviso de peaje: Su vehículo tiene un saldo de peaje pendiente de $6.99. Para evitar un recargo de $50, pague en las próximas 12 horas: https://peaje-txtag.top/pagar"],
  ['Mensaje de paquete',"USPS: Su paquete está retenido por una dirección incompleta. Actualice su dirección en las próximas 24 horas o será devuelto: https://usps-entrega.info/rastreo"],
@@ -74,7 +74,7 @@ UI.es={paste:'Pegar',pasteFail:'Mantenga presionado dentro del cuadro y elija Pe
 
  title:'¿Es una estafa?',langLabel:'Idioma',placeholder:'Mantenga el dedo presionado o haga clic derecho en este cuadro y elija Pegar.',
  giveaway:'La señal clave:',emptyH:'Su resultado aparecerá aquí',emptyP:'Pegue un mensaje en el cuadro, o pruebe uno de los ejemplos, y presione <b>Revisar este mensaje</b>.',
- scale:['Ninguna','Pocas','Varias','Fuertes'],slipcap:'Las palabras resaltadas corresponden a las señales numeradas de abajo.',sign:'señal',
+ scale:['Ninguna','Pocas','Varias','Fuertes'],slipcap:'Su mensaje, con las palabras de alerta resaltadas:',sign:'señal',
  none:'Buscamos pedidos de dinero, tarjetas de regalo, criptomonedas, códigos o contraseñas, amenazas, prisas, premios, ofertas de trabajo, emergencias familiares, multas y peajes falsos, nombres de compañías falsos, direcciones de correo falsas y enlaces engañosos.',
  say:'Leer el resultado en voz alta',stop:'Dejar de leer',signWord:'Señal',copy:'Copiar este resultado para mandarlo a la familia',copied:'Copiado.',copyFail:'No se pudo copiar aquí. Seleccione el texto y cópielo usted.',
  sumHead:'Revisión de estafa: ',sumNone:'No se encontraron señales de alerta comunes.',sumFoot:'Esto es una ayuda, no un veredicto. Confirme con quien lo envió por otro medio antes de actuar.',voice:'es-US'
@@ -93,8 +93,8 @@ Object.assign(ES_HTML,{paste:'Pegar',quizh:'Práctica: ¿estafa o no?',quizfact:
 
 
  h1:'¿Es esto una estafa?',
- lede:'Pegue aquí un mensaje de texto, un correo o un mensaje de redes sociales que le haga dudar. Esta página le señala, en palabras sencillas, las señales de alerta más comunes y le dice qué hacer después.',
- private:'<b>Privado.</b> Su mensaje se revisa aquí mismo, en su aparato. Nada de lo que pegue se envía ni se guarda en ningún lugar.',
+ lede:'¿Tiene dudas sobre un mensaje, un correo o un texto? Revisémoslo juntos.',how:'<li>Copie el mensaje</li><li>Péguelo aquí</li><li>Presione Revisar</li>',
+ private:'<b>Privado.</b> Se revisa en su aparato. Nada se envía ni se guarda.',
  label:'Pegue el mensaje aquí',check:'Revisar este mensaje',clear:'Borrar',tryex:'O pruebe con un ejemplo',
  exnote:'Los ejemplos son inventados. Sus enlaces y números de teléfono son falsos.',
  todo:'Qué hacer ahora',
@@ -202,7 +202,8 @@ R13GT.es={h:'Estafas en videojuegos: guía breve para niños y padres',note:'Los
  ['Tarjetas de regalo y códigos falsos','Un código de tarjeta de regalo de un desconocido, o un sitio que ofrece “revisar” tu tarjeta, es una trampa. Nunca escribas el número de una tarjeta de regalo en un sitio que alguien te envió.'],
  ['Nunca compartas tu usuario ni tu código de verificación','Tu contraseña y el código que el juego te envía por mensaje o correo son solo para ti. Quien te los pida, aunque sea un amigo, quiere quitarte la cuenta.'],
  ['Qué hacer','Para y cuéntaselo a tu mamá, tu papá o un adulto de confianza. Bloquea y denuncia al jugador en el juego. Si compartiste una contraseña, cámbiala y activa la verificación en dos pasos.']]};
-V26.es='Más herramientas y ayuda';
+V26.es='Más formas de protegerse';
+R35.es='Revisar otro mensaje';
 },
 // the engine's sign texts in this language
 function(AI,AN,AR,Cap,DE,DEN,ES,FR,FRN,HI,HIN,HN,HT,ID,IDN,IT,ITN,JA,JAN,KIN_TR,KN,KO,PL,PLN,PN,PT,R11_TR,R12C_TR,R12D,R12E_TR,R12_TR,R13B_TR,R14ON,R15ON,R16ON,R16_TR,R17_TR,RN,RU,SHOP_TR,ST,STORY_T,TL,TN,VI,VN,ZH,ZN,aN,deN,deP,nom,place){

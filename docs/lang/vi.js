@@ -1,5 +1,5 @@
 // Is this a scam? phone app: the page text in vi. Made by apps/build-apps.js from page.html; do not edit.
-SCLANG("vi","5d38bb9abe",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,UNREAD,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,V26,XL,ES_HTML,ARI){
+SCLANG("vi","3ccfd230fc",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,UNREAD,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,V26,R35,XL,ES_HTML,ARI){
 XL.vi={
 EX:[
  ['Tin nhắn phí cầu đường',"Massachusetts EZDriveMA: Xe của quý vị còn nợ phí cầu đường $6.99. Để tránh phí trễ hạn $50, hãy thanh toán trong vòng 12 giờ: https://ezdrivema-tolls.top/pay"],
@@ -75,15 +75,15 @@ UI:{paste:'Dán',pasteFail:'Nhấn giữ trong ô, rồi chọn Dán.',ask:'Hỏ
  bigOn:'Chữ to hơn',bigLabel:'Phóng to chữ',qrFound:'Mã QR này mở trang: ',qrText:'Mã QR này chứa chữ, xem bên dưới.',qrAdvice:' Chỉ trả tiền hoặc đăng nhập ở đó nếu đó đúng là trang web thật của thành phố, cửa hàng hay công ty. Nếu không chắc, hãy trả ở máy thu tiền, tại quầy, hoặc trong ứng dụng quý vị đã dùng.',qrPrefix:'Link trong mã QR: ',shotread:'Đang đọc hình…',shotload:'Đang chuẩn bị công cụ đọc chữ…',shotfail:'Không đọc được hình này ở đây. Trên iPhone, mở ảnh chụp màn hình trong ứng dụng Ảnh, nhấn giữ lên chữ, chọn Chọn tất cả, rồi Sao chép, và dán vào ô. Trên Android, mở ảnh trong Google Photos hoặc Lens và dùng “Văn bản” hoặc “Chọn văn bản”.',shotnone:'Không tìm thấy chữ trong hình này. Hãy thử ảnh chụp màn hình rõ hơn, hoặc chép và dán chữ vào.',shotdone:'Đã đọc chữ từ hình của quý vị. Hãy xem lại bên dưới; công cụ đọc có thể sai chút ít.',
  title:'Có phải lừa đảo không?',langLabel:'Ngôn ngữ',placeholder:'Nhấn giữ hoặc bấm chuột phải vào ô này và chọn Dán.',
  giveaway:'Dấu hiệu nhận biết:',emptyH:'Kết quả sẽ hiện ở đây',emptyP:'Dán tin nhắn vào ô, hoặc thử một ví dụ, rồi bấm <b>Kiểm tra tin nhắn này</b>.',
- scale:['Không có','Một chút','Vài dấu hiệu','Rõ ràng'],slipcap:'Những chữ được tô màu ứng với các dấu hiệu đánh số bên dưới.',sign:'dấu hiệu',
+ scale:['Không có','Một chút','Vài dấu hiệu','Rõ ràng'],slipcap:'Tin nhắn của quý vị, với các chữ đáng ngờ được tô màu:',sign:'dấu hiệu',
  none:'Chúng tôi đã tìm: đòi tiền, thẻ quà tặng, tiền mã hóa, mã số hay mật khẩu, đe dọa, hối thúc, giải thưởng, mời làm việc, người thân gặp nạn, giấy phạt và phí cầu đường giả, tên công ty giả, địa chỉ người gửi giả và link đánh lừa.',
  say:'Đọc kết quả thành tiếng',stop:'Ngừng đọc',signWord:'Dấu hiệu',copy:'Chép kết quả này để gửi người nhà',copied:'Đã chép.',copyFail:'Không chép được ở đây. Hãy tự chọn chữ và chép.',
  sumHead:'Kiểm tra lừa đảo: ',sumNone:'Không thấy dấu hiệu cảnh báo thường gặp.',sumFoot:'Đây là công cụ hỗ trợ, không phải kết luận. Hãy hỏi lại người gửi bằng cách khác trước khi làm gì.',voice:'vi-VN'
 },
 HTML:{
  h1:'Đây có phải lừa đảo không?',
- lede:'Hãy dán vào đây một tin nhắn điện thoại, email hay tin nhắn mạng xã hội mà quý vị còn nghi ngờ. Trang này chỉ ra những dấu hiệu cảnh báo thường gặp bằng lời lẽ dễ hiểu, và cho biết nên làm gì tiếp theo.',
- private:'<b>Riêng tư.</b> Tin nhắn được kiểm tra ngay trên máy của quý vị. Những gì quý vị dán vào không được gửi đi hay lưu lại ở đâu cả.',
+ lede:'Quý vị nghi ngờ một tin nhắn hay email? Hãy cùng kiểm tra nhé.',how:'<li>Sao chép tin nhắn</li><li>Dán vào đây</li><li>Bấm Kiểm tra</li>',
+ private:'<b>Riêng tư.</b> Kiểm tra ngay trên máy của quý vị. Không gửi đi, không lưu lại.',
  label:'Dán tin nhắn vào đây',check:'Kiểm tra tin nhắn này',paste:'Dán',clear:'Xóa',
  shotbtn:'Kiểm tra ảnh chụp màn hình hoặc mã QR',
  cambtn:'Quét mã QR bằng camera',camh:'Hướng camera vào mã QR',campriv:'Hình ảnh từ camera chỉ ở trên máy này. Không có gì được ghi lại hay lưu lại.',camcancel:'Hủy',
@@ -206,7 +206,8 @@ R13GT.vi={h:'Lừa đảo trong game: hướng dẫn ngắn cho trẻ em và cha
  ['Thẻ quà tặng và mã giả','Mã thẻ quà tặng từ người lạ, hoặc trang web đề nghị “kiểm tra” thẻ của bạn, là một cái bẫy. Đừng bao giờ nhập số thẻ quà tặng vào trang web do người khác gửi.'],
  ['Không bao giờ chia sẻ thông tin đăng nhập hay mã xác minh 2 bước','Mật khẩu và mã mà game gửi cho bạn qua tin nhắn hoặc email chỉ dành cho bạn. Ai hỏi những thứ đó, kể cả bạn bè, là đang muốn chiếm tài khoản của bạn.'],
  ['Nên làm gì','Dừng lại và kể với bố mẹ hoặc một người lớn mà bạn tin tưởng. Chặn và báo cáo người chơi đó trong game. Nếu bạn đã đưa mật khẩu, hãy đổi ngay và bật đăng nhập 2 bước.']]};
-V26.vi='Thêm công cụ và trợ giúp';
+V26.vi='Thêm cách để giữ an toàn';
+R35.vi='Kiểm tra tin nhắn khác';
 },
 // the engine's sign texts in this language
 function(AI,AN,AR,Cap,DE,DEN,ES,FR,FRN,HI,HIN,HN,HT,ID,IDN,IT,ITN,JA,JAN,KIN_TR,KN,KO,PL,PLN,PN,PT,R11_TR,R12C_TR,R12D,R12E_TR,R12_TR,R13B_TR,R14ON,R15ON,R16ON,R16_TR,R17_TR,RN,RU,SHOP_TR,ST,STORY_T,TL,TN,VI,VN,ZH,ZN,aN,deN,deP,nom,place){

@@ -1,5 +1,5 @@
 // Is this a scam? phone app: the page text in id. Made by apps/build-apps.js from page.html; do not edit.
-SCLANG("id","5d38bb9abe",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,UNREAD,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,V26,XL,ES_HTML,ARI){
+SCLANG("id","3ccfd230fc",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,UNREAD,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,V26,R35,XL,ES_HTML,ARI){
 XL.id={
 EX:[
  ["SMS tol","EZDriveMA: Ada tagihan tol sebesar $6,99 yang belum dibayar untuk kendaraan Anda. Bayar dalam 12 jam untuk menghindari denda keterlambatan $50: https://ezdrivema-tolls.top/pay"],
@@ -89,15 +89,15 @@ UI:{paste:'Tempel',pasteFail:'Tekan lama di dalam kotak, lalu pilih “Tempel”
  shotdone:'Teks dari gambar Anda sudah dibaca. Periksa di bawah: pembacaan bisa sedikit keliru.',
  title:'Apakah ini penipuan?',langLabel:'Bahasa',placeholder:'Tekan lama di kotak ini atau klik kanan, lalu pilih “Tempel” (Paste).',giveaway:'Cara mengenalinya:',
  emptyH:'Hasilnya akan muncul di sini',emptyP:'Tempelkan sebuah pesan ke kotak atau coba sebuah contoh, lalu ketuk <b>Periksa pesan</b>.',
- scale:['Tidak ada','Sedikit','Beberapa','Jelas'],slipcap:'Kata-kata yang ditandai sesuai dengan tanda bernomor di bawah.',sign:'Tanda',
+ scale:['Tidak ada','Sedikit','Beberapa','Jelas'],slipcap:'Pesan Anda, dengan kata-kata bahaya ditandai:',sign:'Tanda',
  none:'Kami sudah mencari: permintaan uang, kartu hadiah, kripto, kode atau kata sandi, ancaman, desakan, hadiah, tawaran kerja, keluarga dalam kesulitan, tilang dan tagihan tol palsu, nama perusahaan palsu, alamat pengirim palsu, dan link yang menyesatkan.',
  say:'Bacakan hasil',stop:'Berhenti membacakan',signWord:'Tanda',copy:'Salin hasil ini untuk keluarga',copied:'Sudah disalin.',copyFail:'Penyalinan tidak bisa dilakukan di sini. Tandai teksnya lalu salin.',
  sumHead:'Pemeriksaan penipuan: ',sumNone:'Tidak ditemukan tanda bahaya yang umum.',sumFoot:'Ini alat bantu, bukan keputusan. Tanyakan kepada pengirimnya dengan cara lain sebelum melakukan apa pun.',voice:'id-ID'},
 HTML:{
  skip:'Langsung ke pemeriksaan',
  h1:'Apakah ini penipuan?',
- lede:'Tempelkan SMS, email, atau pesan media sosial yang terasa aneh. Halaman ini menunjukkan tanda bahaya yang umum dengan kata-kata sederhana, dan apa yang bisa Anda lakukan selanjutnya.',
- private:'<b>Pribadi.</b> Pesan Anda diperiksa di sini, di perangkat Anda. Apa pun yang Anda tempelkan tidak dikirim atau disimpan.',
+ lede:'Ragu dengan SMS, email, atau pesan? Mari kita periksa bersama.',how:'<li>Salin pesannya</li><li>Tempel di sini</li><li>Tekan Periksa</li>',
+ private:'<b>Pribadi.</b> Diperiksa di perangkat Anda. Tidak ada yang dikirim atau disimpan.',
  label:'Tempelkan pesan di sini',
  check:'Periksa pesan',
  paste:'Tempel',
@@ -232,7 +232,8 @@ R13GT.id={h:'Penipuan di game: panduan singkat untuk anak dan orang tua',note:'P
  ['Kartu hadiah dan kode palsu','Kode kartu hadiah dari orang asing, atau situs yang menawarkan untuk “mengecek” kartumu, adalah jebakan. Jangan pernah memasukkan nomor kartu hadiah di situs yang dikirim seseorang kepadamu.'],
  ['Jangan pernah berikan data masuk atau kode verifikasimu','Kata sandimu dan kode yang dikirim game lewat SMS atau email hanya untukmu. Siapa pun yang memintanya, bahkan teman, ingin mencuri akunmu.'],
  ['Yang bisa kamu lakukan','Berhenti dan ceritakan kepada orang tuamu atau orang dewasa yang kamu percaya. Blokir dan laporkan pemain itu di dalam game. Jika kamu sudah memberikan kata sandi, ganti kata sandinya dan aktifkan masuk dua langkah.']]};
-V26.id='Alat dan bantuan lainnya';
+V26.id='Cara lain untuk tetap aman';
+R35.id='Periksa pesan lain';
 },
 // the engine's sign texts in this language
 function(AI,AN,AR,Cap,DE,DEN,ES,FR,FRN,HI,HIN,HN,HT,ID,IDN,IT,ITN,JA,JAN,KIN_TR,KN,KO,PL,PLN,PN,PT,R11_TR,R12C_TR,R12D,R12E_TR,R12_TR,R13B_TR,R14ON,R15ON,R16ON,R16_TR,R17_TR,RN,RU,SHOP_TR,ST,STORY_T,TL,TN,VI,VN,ZH,ZN,aN,deN,deP,nom,place){

@@ -1,5 +1,5 @@
 // Is this a scam? phone app: the page text in it. Made by apps/build-apps.js from page.html; do not edit.
-SCLANG("it","5d38bb9abe",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,UNREAD,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,V26,XL,ES_HTML,ARI){
+SCLANG("it","3ccfd230fc",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,UNREAD,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,V26,R35,XL,ES_HTML,ARI){
 XL.it={
 EX:[
  ["SMS pedaggio","EZDriveMA: risulta un pedaggio non pagato di 6,99 $ per il suo veicolo. Paghi entro 12 ore per evitare la penale di 50 $: https://ezdrivema-tolls.top/pay"],
@@ -89,15 +89,15 @@ UI:{paste:'Incolla',pasteFail:'Tenga premuto dentro la casella, poi scelga “In
  shotdone:'Il testo della sua immagine è stato letto. Lo controlli qui sotto: la lettura può contenere piccoli errori.',
  title:'È una truffa?',langLabel:'Lingua',placeholder:'Tenga premuto in questa casella o usi il tasto destro, poi scelga “Incolla”.',giveaway:'Come riconoscerla:',
  emptyH:'Il risultato comparirà qui',emptyP:'Incolli un messaggio nella casella o provi un esempio, poi tocchi <b>Controlla il messaggio</b>.',
- scale:['Nessuno','Pochi','Alcuni','Chiari'],slipcap:'Le parole evidenziate corrispondono ai segnali numerati qui sotto.',sign:'Segnale',
+ scale:['Nessuno','Pochi','Alcuni','Chiari'],slipcap:'Il suo messaggio, con le parole sospette evidenziate:',sign:'Segnale',
  none:'Abbiamo cercato: richieste di soldi, carte regalo, cripto, codici o password, minacce, fretta, premi, offerte di lavoro, familiari nei guai, false multe e falsi pedaggi, nomi di aziende falsi, indirizzi di mittenti falsi e link ingannevoli.',
  say:'Leggi ad alta voce',stop:'Smetti di leggere',signWord:'Segnale',copy:'Copia il risultato per un familiare',copied:'Copiato.',copyFail:'Qui non si può copiare. Selezioni il testo e lo copi.',
  sumHead:'Controllo truffe: ',sumNone:'Nessun segnale di pericolo comune.',sumFoot:'È un aiuto, non un verdetto. Chieda al mittente in un altro modo prima di fare qualsiasi cosa.',voice:'it-IT'},
 HTML:{
  skip:'Vai al controllo',
  h1:'È una truffa?',
- lede:'Incolli un SMS, un’email o un messaggio dei social che le sembra strano. Questa pagina mostra con parole semplici i segnali di pericolo più comuni, e cosa può fare dopo.',
- private:'<b>Privato.</b> Il messaggio viene controllato qui, sul suo dispositivo. Quello che incolla non viene inviato né salvato.',
+ lede:'Ha dubbi su un SMS, un’email o un messaggio? Controlliamolo insieme.',how:'<li>Copi il messaggio</li><li>Lo incolli qui</li><li>Prema Controlla</li>',
+ private:'<b>Privato.</b> Controllato sul suo dispositivo. Niente viene inviato o salvato.',
  label:'Incolli qui il messaggio',
  check:'Controlla il messaggio',
  paste:'Incolla',
@@ -232,7 +232,8 @@ R13GT.it={h:'Truffe nei videogiochi: guida veloce per ragazzi e genitori',note:'
  ['Carte regalo e codici falsi','I codici di carte regalo da sconosciuti, o i siti che si offrono di “controllare” la tua carta, sono trappole. Non scrivere mai il numero di una carta regalo su un sito che ti ha mandato qualcuno.'],
  ['Non dare mai i dati di accesso o il codice di verifica','La tua password e il codice che il gioco manda per SMS o email sono solo per te. Chiunque li chieda, anche un amico, vuole rubarti l’account.'],
  ['Cosa puoi fare','Fermati e raccontalo ai tuoi genitori o a un adulto di cui ti fidi. Blocca e segnala il giocatore dentro il gioco. Se hai già dato la password, cambiala e attiva l’accesso in due passaggi.']]};
-V26.it='Altri strumenti e aiuto';
+V26.it='Altri modi per proteggersi';
+R35.it='Controlla un altro messaggio';
 },
 // the engine's sign texts in this language
 function(AI,AN,AR,Cap,DE,DEN,ES,FR,FRN,HI,HIN,HN,HT,ID,IDN,IT,ITN,JA,JAN,KIN_TR,KN,KO,PL,PLN,PN,PT,R11_TR,R12C_TR,R12D,R12E_TR,R12_TR,R13B_TR,R14ON,R15ON,R16ON,R16_TR,R17_TR,RN,RU,SHOP_TR,ST,STORY_T,TL,TN,VI,VN,ZH,ZN,aN,deN,deP,nom,place){
