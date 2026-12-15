@@ -2939,6 +2939,11 @@ const R32ON = R31ON && R32; // r32 builds on r31: with R31 off (or R30, ... R13)
 // its own: apps/engine-split.js reads it as it stands.)
 const R33 = true;
 const R33ON = R32ON && R33;
+// r34: red-team batch 23 by idea: a reference number is not a code, a sign-in to approve or a sign-in mail to pass on, cash
+// into a machine, a small favour from a loose acquaintance, a call back about a device. r34 builds on r33: with R33 off (or
+// R32, ... R13) r34 is off too. (The flag line has no comment of its own: apps/engine-split.js reads it as it stands.)
+const R34 = true;
+const R34ON = R33ON && R34;
 // r12e: fixes for the red team's second batch. Everything r12e adds to the engine is behind the line above (set to false,
 // the engine is exactly engine.pre-r12e.js: same-r12e.js shows it). With it on: four new signs, with their texts in all 14
 // languages (gamescam: free Robux, V-Bucks, Nitro or skins, "I reported your account by mistake", trades that need your
@@ -8925,7 +8930,7 @@ function r33Signs(c) {
  const C = r32Clauses(k), q = s => { s = s.trim().replace(Z.sj, ''); for (const m of s.matchAll(RegExp(Z.rq.source + '|' + X.pa.source, 'g'))) { const a = m.index, b = a + m[0].length, n = s.slice(Math.max(0, s.lastIndexOf(' ', a - 20)), s.indexOf(' ', b + 40) + 1 || 1e9); if (!Z.sb.test(s.slice(0, a)) && !X.af.test(s.slice(b)) && (a < 2 || Z.me.test(n) || X.tm.test(n))) return 1; } return Z.rw.test(s); };
  for (let i = 0; i < C.length; i++) {
   const [s, a] = C[i], w = (i ? C[i - 1][0] + ' ' : '') + s, z = r => r.test(w);
-  if (q(s) && !Z.ng.test(s) && !X.ng.test(s) && (z(Z.cd) || z(Z.nb) || z(X.nu) || z(X.tx) && z(X.tq)) && (z(Z.tx) || z(X.rr)) && (z(X.tx) || z(X.dv)) && !z(Z.mm) && !z(X.fp) && !z(X.ev) && !/\p{Nd}{4,8}/u.test(w) && g('codeask', a, s.length)) break;
+  if (q(s) && !Z.ng.test(s) && !X.ng.test(s) && (z(Z.cd) || z(Z.nb) || z(X.nu) || z(X.tx) && (z(X.tq) || R34ON && z(R34X.tq))) && (z(Z.tx) || z(X.rr)) && (z(X.tx) || z(X.dv)) && !z(Z.mm) && !z(X.fp) && !z(X.ev) && !/\p{Nd}{4,8}/u.test(w) && !(R34ON && r34Ref(w, k)) && g('codeask', a, s.length)) break;
  }
  // a money ask from a changed contact
  if ((t(X.cc) || t(Z.cc) || t(W.nn)) && t(X.ma) && t(X.mo) && !t(X.pb)) g('newnum', k.search(X.ma), 1);
@@ -8933,6 +8938,95 @@ function r33Signs(c) {
  if (t(X.lk) && t(X.io) && ((t(Z.rq) || t(X.pa) || t(X.rd) || t(Z.rw)) && (t(X.rn) || t(Z.cd) || t(Z.nb) || t(X.nu)) || t(X.li)) && !t(X.nx)) g('remote', k.search(X.lk), 1);
 }
 // ---- end r33 ----
+// ---- r34: red-team batch 23 by idea (behind R34) ----
+// r34: no new sign and no new page text. Everything here runs only with R34 on ("const R34ON = R33ON && R34;"); with it off
+// r34Signs is not called and r33's code ask reads as it did. Each step stands aside in a message that warns about a scam
+// (r32's test) and each is read by r14 as a warning or not (r14Neg). What it changes and adds:
+//  - a reference is not a code (r33's codeask narrowed): a booking, reservation, order, tracking, ticket, flight, seat or
+//    gate number (in the page languages), or a confirmation number or code with a trip, a stay, a shop or a delivery
+//    named, asked to be passed on, is not a one-time code, unless the message names a sign-in, a check, a one-time or
+//    security code, a release, an unlock, a PIN or a bank; and a text that came just now or is needed to unlock, in more
+//    words (r33's code ask reads them too);
+//  - a sign-in to approve for someone else (approve): an ask to tap Yes, Approve, Allow or Confirm, or to approve, allow or
+//    confirm a prompt, with a sign-in, a prompt asking if it is you, or "it is me" named, and the writer (or a bank, a
+//    help desk, a support team) behind the sign-in, or the reader's account to be fixed; not when the reader signs in
+//    themselves (when you sign in, only if it is you), not when the writer sits next to the reader;
+//  - a sign-in mail or link to pass on (secret): an ask to forward or send the writer a mail or link to sign in, check or
+//    reset that reached the reader; a number the bank's or the authenticator app shows, to be read out (codeask);
+//  - cash into a machine (crypto): cash or savings to be put into a machine, kiosk, terminal or ATM, with a code, QR or
+//    barcode to scan, details the writer sends, or a reason to keep it safe or settle a fine; not into one's own account;
+//  - a small favour from a loose acquaintance (boss): someone from a church, a parish, a choir, a group or next door with a
+//    tow, repair, vet, locksmith or fare to pay, asking the reader to front, cover or send an amount, with a pay-back;
+//  - a call back about a device (tech): an error, crash, virus or problem report from the reader's computer, router or
+//    account, and a call to a number in the message.
+// The non-English words are machine-written and NOT reviewed by native speakers.
+const R34X = {
+ // a reference, not a code; a confirmation number or code, with a trip, a stay, a shop or a delivery; what still makes it a code
+ rf: /\b(?:booking|reservation|order|tracking|ticket|flight|seat|gate|locker|parcel|shipment|pnr)s? ?(?:numbers?|nos?\b|#|codes?|refs?\b|references?|ids?\b)|\b(?:numero|codigo|code|codice|numer|nomor|kode|nimewo|so|ma)(?: (?:de|da|do|di|del|della|du))? (?:la |le )?(?:reserva|pedido|seguimiento|vuelo|asiento|rastreio|rastreamento|voo|assento|encomenda|reservation|commande|suivi|vol|siege|place|dossier|prenotazione|ordine|spedizione|volo|posto|zamowienia|rezerwacji|przesylki|lotu|miejsca|pesanan|pemesanan|reservasi|resi|penerbangan|kursi|rezevasyon|komand|swivi|đ?at (?:cho|phong|ban)|đ?on hang|van đ?on|chuyen bay|ghe)\b|(?:buchungs|bestell|sendungs|reservierungs|flug|sitzplatz|auftrags)(?:nummer|code)|номер (?:заказа|брони|бронирования|рейса|места|отслеживания)|трек-?номер|预订号|订单号|航班号|座位号|快递单号|予約番号|注文番号|座席番号|追跡番号|예약 ?번호|주문 ?번호|좌석 ?번호|운송장|رقم (?:الحجز|الطلب|التتبع|الرحلة|المقعد)|(?:बुकिंग|ऑर्डर|पीएनआर|ट्रैकिंग|सीट|फ्लाइट|टिकट) ?(?:नंबर|नम्बर|कोड)/,
+ cf: /\b(?:confirmation|confirmacion|confirmacao|conferma|konfirmasi|konfimasyon|potwierdzenia|xac nhan|bestatigungsnummer)\b|подтвержд|确认号|確認番号|확인 ?번호|التأكيد|कन्फर्मेशन/,
+ tr: /\b(?:airlines?|flights?|hotel|trip|travel|check.?in|restaurant|shop|store|order|deliver\w*|courier|parcel|train|theat\w*|cinema|rental|hire|concert|cruise|airport|booking|vuelo|tienda|pedido|voo|loja|boutique|commande|flug|volo|negozio|sklep|penerbangan|toko|chuyen bay|khach san)\b|рейс|отел|магазин|航班|酒店|ホテル|航空|호텔|항공|فندق|رحلة|होटल|फ्लाइट/,
+ se: /\b(?:sign.?in|log.?in|login|logon|verif\w*|one.?time|otp|security|secure|passcode|password|pin|release|unlock|authori[sz]\w*|2fa|mfa|access|acceso|acesso|accesso|connexion|anmeld\w*|seguridad|seguranca|securite|sicherheit|sicurezza|logowani\w*|masuk|acced\w*)\b|đang nhap|вход|登录|ログイン|로그인|الدخول|लॉगिन/,
+ // a text that came just now or is needed to unlock (r33's tq, in more words; read in r33's code ask)
+ tq: /\b(?:viens de|venez de|acabas de|acabou de|hai appena|baru saja|vua|debloqu\w*|desbloque\w*|entsperr\w*|sblocc\w*|odblok\w*|buka blokir)\b/,
+ // approve: the act; a sign-in named or a prompt asking if it is you; the writer (or a bank, a desk) behind it, or the reader's
+ // account to fix; the reader's own sign-in; the writer next to the reader
+ ap: /\b(?:tap|press|hit|click|select|choose|pick|push|touch)(?: \S+){0,3}? ["'“‘]?(?:yes|approve|allow|accept|confirm|ok|it.?s me|it was me)\b|\b(?:tap|press|hit|click|say|answer|reply|respond)(?: on| with)? ["'“‘]?(?:yes|ok|it|it.?s me|it was me)\b|\b(?:reponds|repondez|rispondi|risponda|responde|responda|antworte|antworten sie|odpowiedz|jawab)(?: \S+){0,2} ["'“‘«„]?(?:oui|si|sim|ja|tak|ya)\b|\b(?:approve|allow|accept|confirm|authori[sz]e) (?:it|that|this|the|my|a|any|request|prompt|pop.?up|notice|notification|login|sign.?in|device|access)\b|\b(?:dale|pulsa|toca|toque|presiona|pincha|oprime|aperte|aperta|clique|clica|appuie|appuyez|cliquez|tape|tapez|touche|touchez|tipp\w*|druck\w*|klick\w*|premi|tocca|clicca|kliknij|nacisnij|dotknij|tekan|klik|ketuk|bam|nhan|pindutin|i-?tap|peze|klike)(?: \S+){0,4}? (?:en |em |no |sur |auf |su |sa |sou |ang )?["'“‘«„]?(?:si|sim|oui|ja|tak|ya|wi|yes|aprobar|aprovar|approve|permitir|aceptar|aceitar|confirmar|autorizar|autoriser|approuver|accepter|confirmer|valider|bestatigen|genehmigen|zulassen|erlauben|consenti|approva|accetta|conferma|zatwierdz|potwierdz|zezwol|setujui|izinkan|cho phep|đong y|xac nhan|chap nhan|allow|apwouve|aksepte|soy yo|sou eu|c.est moi|sono io)\b|\b(?:aprueba|aprove|aprova|confirma\w*|confirme\w*|bestatigen sie|genehmigen sie|freigeben|valide|validez|autorise|autorisez|approuve|approuvez|bestatige|genehmige|approva|consenti|zatwierdz|setujui|izinkan|i-?approve|i-?allow|apwouve)\b|нажм\S* (?:\S+ )?(?:подтверд|да|разреш)|подтвердите|разрешите|[点按](?:一下)?(?:“|「)?(?:允许|同意|是|确认|批准)|(?:はい|承認|許可)」?を(?:押|タップ)|(?:승인|허용|예)(?:을|를)? ?눌러|اضغط (?:على )?(?:موافقة|نعم|السماح)|(?:अनुमति दें|हाँ|हां) ?दबा/,
+ sc: /\b(?:sign.?in|signing|log.?in|login|logging|log on|getting (?:in|into)|get in|authenticat\w*|2fa|mfa|is (?:this|it) you|it.is.you|is that you|are you (?:\S+ )?(?:sign|log)\w*|access request|login attempt|approval request|(?:get|need|be) (?:in|into) (?:the|your|my|our|this) (?:\S+ )?account|if (?:it.?s|its|it is|this is|you.?re) (?:you|really you)|inicio de sesion|inici\w* sesion|si eres tu|acceso|acesso|se e voce|connexion|connect\w*|si c.est (?:bien )?(?:toi|vous)|anmeld\w*|freigabe|ob (?:du|sie) (?:es|das) (?:bist|sind)|accesso|se sei tu|logowani\w*|zalogow\w*|loguj\w*|czy to ty|masuk|nagla-?login|ikaw ang|koneksyon|konekte|(?:device|security|approval|access) (?:prompt|request|notification|pop.?up))\b|đang nhap|вход|登录|ログイン|로그인|تسجيل (?:ال)?دخول|लॉगिन|लॉग इन|साइन इन/,
+ fw: /\b(?:it.?s|its|it is|that.?s) (?:me|us|just me)\b|\bi.?m (?:\S+ )?(?:logging|signing|getting|trying|setting|fixing|sorting)|\bi am (?:\S+ )?(?:logging|signing|getting|trying|setting|fixing|sorting)|\bso (?:i|we) can\b|\bfor me\b|\bi need (?:\S+ )?(?:in|into|access)\b|\b(?:our|the) (?:team|engineer|agent|adviser|advisor|technician)|engineer|help ?desk|support|security team|fraud|technician|blocked|suspended|your (?:account|card|pension|savings|refund|balance)|frozen|locked|\b(?:soy yo|das bin ich|bin ich|gesperrt|bloquead\w*|bloque\w*|bloccat\w*|zablokowan\w*|diblokir|oficina|soporte|suporte|assistenza|conseiller|berater|tecnico|teknisi|(?:arreglando|configurando|entrando en) tu|tu cuenta|sou eu|(?:sua|tua) conta|c.est moi|(?:ton|votre) (?:compte|dossier)|ich (?:bin das|richte|repariere)|(?:dein|ihr)\w* konto|sono io|(?:tuo|il) conto|to ja|twoje konto|ini aku|akunmu|tai khoan (?:cho|cua) ban|ako (?:yung|ang)|account mo|se mwen|kont ou)\b|minh đang|это я|ваш (?:сч|акк)|是我|账户|私が|口座|제가|계좌|أنا من|حسابك|खाता/,
+ ow: /\b(?:when|once|after|if|whenever|each time|every time) you (?:\S+ )?(?:sign|log)|\byou (?:started|began|initiated)\b|\byour own\b|\bonly (?:if|when|approve)\b|\bwas yours\b|\bis yours\b|\bsolo si\b|\bsolo se\b|\bseulement si\b|\bnur,? wenn\b|\btylko (?:jesli|gdy)\b|\bhanya jika\b|\bchi khi\b|\bselman\b/,
+ nx: /\bnext to (?:you|u)\b|\bbeside (?:you|u)\b|\b(?:sitting|right) (?:here|beside|next)|\bsame room\b|\bat the table\b|\bkitchen\b|\bliving room\b|\blounge\b|\ba tu lado\b|\b(?:do|ao) teu lado\b|\ba cote de toi\b|\bneben dir\b|\baccanto a te\b|\bobok ciebie\b|\bben canh\b|\bdi sebelah\b/,
+ // a mail or link to sign in, check or reset; it reached the reader; a number an app shows (the bank's, an authenticator)
+ em: /(?:e-?mail|mail|link|lien)s?\b|\b(?:correo|enlace|courriel)\b/,
+ fd: /\b(?:reenvia\w*|reenvie\w*|renvoie-moi|transfere-(?:moi|me)|encaminh\w*|weiterleit\w*|leite\w* (?:\S+ ){0,3}weiter|inoltra\w*|przeslij mi|przekaz\w* mi|teruskan|chuyen tiep|i-?forward)\b/,
+ ac: /\b(?:account|plan|subscription|profile|update|kummer\w*|cuido|cuenta|compte|konto|conta|conto|akun|tai khoan|kont|refund|reembols\w*|rembours\w*|erledig\w*|resolv\w*|termin\w*|m.occupe|sistem\w*|from here|my (?:side|end)|daqui|desde aqui)\b/,
+ sh: /\b(?:show\w*|display\w*|says|reads|on it|on (?:the|your) (?:screen|app|phone|display)|muestr\w*|sale\w*|aparec\w*|affich\w*|anzeig\w*|zeig\w*|mostr\w*|wyswietl\w*|pokazuj\w*|tampil\w*|hien)\b/,
+ au: /\b(?:authenticat\w*|token|generat\w*|generad\w*|card reader|banking|security|seguridad|seguranca|securite|sicherheit|sicurezza|bezpieczen\w*|keamanan|bao mat)\b/,
+ aq: /\blet (?:me|us) (?:know (?:what|which)|have|see|get)\b|\b(?:leeme|leia|leggimi|baca\w*|doc cho)\b|\btell (?:me|us) what|\bdime\b|\bdi(?:s|tes)-moi\b|\bsag (?:mir|uns)\b|\bdimmi\b|\bpowiedz\b|\bbilang\b/,
+ // cash into a machine; a code to scan, details sent, a reason to keep it safe or settle a fine; one's own account
+ ca: /\b\d{1,3}(?:,\d{3})+\b|\b(?:cash|money|savings|bills|notes|billets|scheine|notas|banconote|banknoty|efectivo|dinero|ahorros|billetes|especes|argent|liquide|bargeld|geld|dinheiro|contanti|soldi|gotowk\w*|pieniadze|tunai|tien mat|pera)\b|\blajan\b/,
+ mc: /\b(?:machine|kiosk|atm|terminal|cajero|maquina|borne|automat\w*|einzahlungsautomat|macchinetta|distribut\w*|sportello|wplatoma\w*|bankomat\w*|mesin|cay)\b|\bmachin\b/,
+ qs: /\b(?:scan\w*|qr|barcode|escane\w*|scann\w*|gescannt|scansion\w*|skanuj\w*|(?:my|mi|mon|meinen|meu|mio|moj) (?:\S+ )?(?:code|codigo|codice|kod)|(?:i.?ll|i will|i.?m going to) (?:send|text|give)(?: you)? (?:the |my )?(?:details|code|qr|barcode|instructions)|do not tell|don.?t tell|pindai|quet|i-?scan|eskane)\b|(?:code|codigo|code|codice|kod|kode)(?: \S+){0,4} (?:i.?ll|i will|i am|i.?m|que te|que le|que je|den ich|che ti|ktory|yang|na) |(?:details|instructions) (?:i.?ll|i will)|(?:protect|keep (?:\S+ ){0,2}safe|fine|penalt\w*|under review|proteger|protege\w*|schutz|proteggere|melindungi|bao ve)\b/,
+ oa: /\b(?:own account|your own|propia cuenta|eigene konto|propre compte|propria conta|proprio conto|wlasne konto|cardless|without (?:a |your )?card|sin tarjeta|sans carte|ohne karte|sem cartao|senza carta|bez karty|tanpa kartu)\b/,
+ // a church, a parish, a choir, a group or next door; a tow, a repair, a vet, a fare; front, cover or send it; a pay-back
+ cm: /\b(?:from (?:the |our |my )?(?:\S+ ){0,2}(?:group|club|circle|choir|class)|club|groupe|gruppo|grupo|grupa|verein|kelompok|kirche\w*|\w*chor|parrocchi\w*|parroqui\w*|paroiss\w*|oracao|orazione|preghiera|modlitw\w*|culto|messe|gottesdienst|chorale|church|parish|choir|bible|prayer|congregation|pastor|usher|mosque|temple|synagogue|neighbou?r|running group|book club|iglesia|parroquia|oracion|vecin\w*|coro|igreja|paroisse|eglise|voisin\w*|gemeinde|kirche|nachbar\w*|chor|parrocchia|chiesa|vicin\w*|kosciol\w*|parafi\w*|sasiad\w*|gereja|persekutuan|tetangga|nha tho|hang xom|simbahan|kapitbahay|legliz|vwazen)\b|from (?:number|no\.?|#) ?\d|taga-?simbahan/,
+ fv: /\b(?:prest[aiou]\w*|empresta\w*|front|cover|lend|spot|advance|pay (?:it|for it|him|her|them|the)|send (?:it|him|her|them)|adelant\w*|presta\w*|paga\w*|manda\w*|adianta\w*|avancer|preter|vorstreck\w*|leih\w*|ausleg\w*|anticip\w*|prestare|pagare|abonohan|talangin|pinjam\w*|avanse)\b/,
+ st: /\b(?:tow\w*|mechanic|locksmith|clinic|pharmacy|prescription|serrurier|schlusseldienst|cerrajer\w*|chaveiro|fabbro|slusarz|tukang kunci|vet|stranded|stuck|broke down|breakdown|flat|garage|repair\w*|impound\w*|bus|fare|ticket home|wallet|veterin\w*|tierarzt\w*|weteryn\w*|dokter hewan|grua|mecanico|averi\w*|varad\w*|tirad\w*|guincho|quebrou|depann\w*|panne|abschlepp\w*|werkstatt|liegen geblieben|carro attrezzi|meccanic\w*|laweta|mechanik\w*|derek|mogok|bengkel|nasiraan|remok)\b/,
+ px: /\b(?:mom|dad|grandma|grandpa|uncle|aunt|cousins?|abuel[ao]|ti[ao]|thanks? (?:you )?for|gracias por|merci pour|danke fur|obrigad\w* (?:por|pelo)|grazie (?:per|del)|already (?:sent|paid)|split)\b/,
+ pb: /\b(?:back to you|square up|repay|will repay|pay you back|te (?:lo |los |la |las )?(?:devuelvo|pago|doy)|devolvo|rembourse|te (?:les |le |la )?rends|restituisco|zuruck|wieder|rido|babayaran|ganti|oddam|tra lai|remet)\b/,
+ // a device report; a call to a number
+ dv: /\b(?:computers?|pc|laptop|device|router|windows|mac|icloud|cloud|backup|mailbox|antivirus|(?:su|tu|seu|votre|ihr) (?:equipo|appareil|gerat|aparelho)|ordenador|computadora|ordinateur|ordi|rechners?|gerat|computador|komputer|may tinh|odinate)\b/,
+ pr: /\b(?:error|crash\w*|virus|malware|infect\w*|problem|issue|failure|failed|fault|fallo|falla|falha|plantage|absturz\w*|guasto|awari\w*|gagal|malveillant|schadsoftware|suspicious activity|actividad sospechosa|atividade suspeita|activite suspecte|attivita sospett\w*|hack\w*|breach|fehler\w*|virus\w*|problema|erreur|errore|blad\w*|bledu|loi|viris|ere)\b/,
+ rp: /\w*meldung|\w*bericht|\b(?:report\w*|logs?|erhalten|recebemos|recibido|codes?|sent (?:us|to us|to our)|detect\w*|flagged|informe|rapport|bericht\w*|meldung|relatorio|segnalazione|raport|laporan|bao cao|rapo|envio|envoye|gesendet|inviato|wyslal|enviou|gui)\b/,
+ cl: /\b(?:call|phone|ring|dial|contact|llam\w*|appel\w*|ruf\w*|anruf\w*|ligu\w*|chiam\w*|zadzwon\w*|hubungi|goi|tawag\w*|rele)\b/
+};
+// the r33 code ask, narrowed: a reference, not a code
+function r34Ref(w, k) {
+ const X = R34X;
+ return (X.rf.test(w) || X.cf.test(w) && X.tr.test(k)) && !X.se.test(k) && !R32X.bk.test(k);
+}
+// the signs (no new sign); all of them step aside in a message that warns about a scam
+function r34Signs(c) {
+ const {text, L} = c, X = R34X, Z = R32X, V = R33X, W = R30X, u = r30Up(c), k = r26f(r28u(text)).replace(/ł/g, 'l'), t = r => r.test(k), g = (id, r) => { const m = r.exec(k) || {index: 0, 0: 1}, z = [{id, spans: [[m.index, m.index + m[0].length]]}]; r14Neg(z, text, c.ft, c.xon, c.lang); if (!z.length) return 0; const a = c.fired.find(f => f.id === id), o = R17_EN[id]; if (o && !a) c.add(id, 3, o.t, o.y, [[m.index, m.index + m[0].length]]); else u(id, m.index, m[0].length); return 1; };
+ if (!L.length && (t(W.sw) && t(W.wn) || t(R22X.scam) && t(R22X.warn))) return;
+ const C = r32Clauses(k), ng = s => Z.ng.test(s.replace(/अनुमति/g, '')) || V.ng.test(s);
+ // a sign-in to approve for someone else
+ if (t(X.sc) && t(X.fw) && !t(X.ow) && !t(X.nx) && C.some(([s]) => X.ap.test(s) && !ng(s))) g('approve', X.ap);
+ // a sign-in mail or link to pass on; a number the bank's or the authenticator app shows, to be read out
+ for (let i = 0; i < C.length; i++) {
+  const [s] = C[i], w = (i ? C[i - 1][0] + ' ' : '') + s, z = r => r.test(w);
+  if (ng(s) || z(V.fp)) continue;
+  const ask = (Z.rq.test(s) || V.pa.test(s)) && (Z.me.test(s) || V.tm.test(s)) && !Z.sb.test(s.slice(0, s.search(Z.rq))) || X.fd.test(s);
+  if (ask && z(X.em) && (z(X.se) || z(/reset|magic|confirm/)) && (z(Z.bk) || z(X.ac)) && (z(Z.tx) || z(V.rr) || /\bsent\b|mailed|mand|envo|schick|kirim|gui/.test(w)) && !z(Z.mm) && g('secret', X.em)) break;
+  if ((ask || X.aq.test(s) || V.rd.test(s) || Z.rw.test(s)) && (z(Z.cd) || z(Z.nb) || z(V.nu) || z(/figure/)) && z(X.sh) && (z(X.au) || z(Z.bk)) && /\bapp|authenticat|token|アプリ|앱|应用|приложени|تطبيق|ऐप/.test(w) && g('codeask', X.sh)) break;
+ }
+ // cash into a machine
+ if (t(X.ca) && t(X.mc) && t(X.qs) && !t(X.oa)) g('crypto', X.mc);
+ // a small favour from a loose acquaintance
+ if (t(X.cm) && (t(X.fv) || t(V.ma)) && t(V.mo) && (t(X.st) || t(X.pb) || t(Z.pb)) && !t(X.px)) g('boss', X.cm);
+ // a call back about a device
+ if (t(X.dv) && t(X.pr) && t(X.rp) && t(X.cl) && /\d[\d ().-]{5,}\d/.test(k)) g('tech', X.pr);
+}
+// ---- end r34 ----
 const TR = {es:ES, vi:VI, zh:ZH, tl:TL, ko:KO, pt:PT, ru:RU, ar:AR, ht:HT, hi:HI, fr:FR, ...(R12D ? {de:DE, ja:JA} : {}), ...(R14ON ? {id:ID} : {}), ...(R15ON ? {it:IT} : {}), ...(R16ON ? {pl:PL} : {})};
 for (const lg of Object.keys(TR)) TR[lg].story = STORY_T[lg];
 for (const lg of Object.keys(TR)) Object.assign(TR[lg], SHOP_TR[lg]); // r9a
@@ -9106,6 +9200,8 @@ function check(text,lang){
  if(R32ON)r32Signs({text,L,fired,add,ft,xon,lang}); // r32: the code ask as an idea in any layout, a changed contact, deadline boss and fund asks, red-team batch 21 by type (the added words are read by the older rounds)
  // r33: passing on a text or number that reached the reader, a money ask from a changed contact, an app named by its look
  if(R33ON)r33Signs({text,L,fired,add,ft,xon,lang});
+ // r34: a sign-in to approve or a sign-in mail to pass on, cash into a machine, a small favour, a call back about a device
+ if(R34ON)r34Signs({text,L,fired,add,ft,xon,lang});
  const sig=fired.filter(f=>f.w>0||f.note).sort((a,b)=>b.w-a.w);
  const score=sig.reduce((a,f)=>a+f.w,0);
  const max=sig.length?sig[0].w:0;
