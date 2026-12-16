@@ -2921,6 +2921,13 @@ const R33ON = R32ON && R33;
 // R32, ... R13) r34 is off too. (The flag line has no comment of its own: apps/engine-split.js reads it as it stands.)
 const R34 = true;
 const R34ON = R33ON && R34;
+// r36: red-team batch 24 by idea: a sign-in to approve worded without "approve", a sign-in mail to pass on and a call back
+// in more words, savings as gold or cash handed over at the door, a small ask by payment app of a neighbour, money sent by
+// mistake to send back, a link on a short made-up name with a too-good promise. r36 builds on r34 (Version 41 has no r35
+// flag): with R34 off (or R33, ... R13) r36 is off too. (The flag line has no comment of its own: apps/engine-split.js reads
+// it as it stands.)
+const R36 = true;
+const R36ON = R34ON && R36;
 // r12e: fixes for the red team's second batch. Everything r12e adds to the engine is behind the line above (set to false,
 // the engine is exactly engine.pre-r12e.js: same-r12e.js shows it). With it on: four new signs, with their texts in all 14
 // languages (gamescam: free Robux, V-Bucks, Nitro or skins, "I reported your account by mistake", trades that need your
@@ -9004,6 +9011,107 @@ function r34Signs(c) {
  if (t(X.dv) && t(X.pr) && t(X.rp) && t(X.cl) && /\d[\d ().-]{5,}\d/.test(k)) g('tech', X.pr);
 }
 // ---- end r34 ----
+// ---- r36: red-team batch 24 by idea (behind R36) ----
+// r36: no new sign and no new page text. Everything here runs only with R36 on ("const R36ON = R34ON && R36;"); with it off
+// r36Signs is not called. Each step stands aside in a message that warns about a scam (r32's test) and each is read by r14
+// as a warning or not (r14Neg). What it adds:
+//  - a sign-in to approve, worded without "approve" or "yes" (approve): an ask to keep tapping, accepting or allowing
+//    prompts until they stop, or to accept every one, with the writer (or a bank, a help desk, "our system") behind it; or
+//    a number to pick in the phone's prompt that the writer reads off their own screen; not when the reader signs in
+//    themselves, not when the writer sits next to the reader;
+//  - r34's sign-in mail to pass on (secret) and call back about a device (tech), in more words (French and the other page
+//    languages: a password reset, "send it on to me", a problem the computer reported, "call us back"), and the call back in
+//    Arabic, Japanese, Korean, Russian and Chinese;
+//  - savings turned into gold, cash or valuables to be handed to a courier, an agent or an "officer" who comes to the door
+//    (safeacct when a reason to keep it safe is given, else wire); not a relative named as the one who collects;
+//  - a small amount asked of a neighbour or a loose acquaintance through a payment app, when stranded, out of gas or locked
+//    out, with a pay-back (p2p); not a split, a thank-you or a relative;
+//  - money the writer says they sent to the reader by mistake, to be sent back (overpay); not when the writer will send it
+//    back themselves;
+//  - a link on a short made-up name (letters mixed with a digit) at a country or cheap ending, with a jumbled path, in a
+//    message that promises a too-good result, sets an unlikely time or only says to tap (odd; with two of these and no
+//    sender named, click too).
+// The non-English words are machine-written and NOT reviewed by native speakers.
+const R36X = {
+ // approve: keep tapping until they stop, accept every one; a prompt; the writer behind it; a number to pick, read off the writer's screen
+ kp: /\b(?:keep|continue|just keep) (?:on )?(?:press|tap|click|hit|accept|allow|approv|confirm|ok)\w*|\b(?:accept|allow|approve|confirm|tap|press|click)\w* (?:\S+ ){0,3}?(?:all|every|each)(?: one| of them)?\b|\buntil (?:they|it|those|these|the \S+) stop|\b(?:sig[au]e?|continu[ae]\w*) (?:\S+ )?(?:pulsando|tocando|aceptando|apretando|apertando|aceitando|clicando|accettando|a (?:premere|toccare|accettare|cliccare))|\bhasta que (?:dejen|paren)|\bate (?:que )?parar|\bjusqu.(?:a ce qu.)?(?:elles|ils) (?:s.arretent|cessent)|\bcontinue[zr]? (?:a |d.)?(?:appuyer|accepter|autoriser|valider|cliquer)|\bimmer wieder\b|\bbis (?:sie|es|die) (?:\S+ )?aufhor|\bfinche (?:non )?smett|\bterus (?:tekan|klik|setujui|izinkan|terima)|\bsampai berhenti|\bklikaj|\bdopoki nie przestan|\btiep tuc (?:bam|nhan|chap nhan)|\bhanggang (?:tumigil|huminto)|\b(?:one|each) (?:by|after) (?:one|the other)|\bune (?:par |apres l.)une|\bun (?:par |apres l.)un\b|\buno (?:por|tras|per) uno|\buna (?:por|tras|per) una|\beine nach der anderen|\buma (?:a|por) uma|\bum (?:a|por) um\b|\bpo kolei|\bsatu per satu|\btung cai mot|\bisa-isa/,
+ pp: /\b(?:prompts?|pop.?ups?|notifications?|requests?|alerts?|push(?:es)?|verification|notificac\w*|solicitud\w*|avisos?|alertas?|demandes?|benachrichtigung\w*|anfrage\w*|meldung\w*|notific\w*|richiest\w*|powiadomie\w*|notifikasi|permintaan|thong bao|yeu cau|abiso|alertes?|nachricht\w*|messages?|mensagens?|messaggi)\b/,
+ wr: /\bour (?:system|server|end|side|team|department|records)|\b(?:we|we.?re|we are|we.?ll) (?:\S+ ){0,2}(?:reset|resync|updat|fix|sync|verif|secur|migrat)\w*|\b(?:reset|resetting|resync\w*|updating|migrating|securing) (?:your|the) (?:security|account|access|profile|device|phone|app)|\b(?:nuestro sistema|notre systeme|unser system|o nosso sistema|il nostro sistema|nasz system|sistem kami|he thong cua chung toi|aming sistema|wir richten|wir (?:setzen|stellen|aktualisieren)|nous (?:mettons a jour|reinitialisons)|estamos (?:actualizando|configurando|restableciendo)|estamos a (?:atualizar|configurar)|stiamo (?:aggiornando|configurando)|kami sedang|(?:customer|client) (?:service|care|support)|atencion al cliente|service client|kunden(?:service|dienst)|atendimento|assistenza clienti|obsluga klienta|layanan pelanggan|cham soc khach hang)\b|(?:security|sicherheits) ?update|mise a jour de securite|actualizacion de seguridad|atualizacao de seguranca|aggiornamento di sicurezza/,
+ nm: /\b(?:pick|choose|select|tap|press|enter|type|hit|click|touch|elig\w*|selecciona\w*|toca|toque|pulsa|escrib\w*|marca|introduc\w*|ingresa|escolh\w*|selecion\w*|digit\w*|apert\w*|choisi\w*|selectionn\w*|tape[zs]?|appuie[zs]?|saisi\w*|wahl\w*|tipp\w*|druck\w*|gib|scegli|selezion\w*|tocca|premi|inserisci|wybierz|kliknij|wpisz|nacisnij|pilih|tekan|ketik|masukkan|chon|bam|nhap|piliin|pindutin)(?: \S+){0,3}? \d{2,3}\b/,
+ ws: /\b(?:my|our|mi|mio|mia|mon|notre|mein\w*|unser\w*|meu|minha|nosso|nossa|nostro|nuestro|nuestra) (?:screen|end|side|system|computer|terminal|monitor|display|pantalla|ecran|bildschirm|tela|schermo|terminale|sistema|systeme)|\b(?:i|we|our \S+|the agent) (?:can )?(?:sees?|has|have|am seeing|are seeing|is seeing)\b|\bestou a ver|\bestoy viendo|\bi (?:can )?(?:see|have|am seeing)\b|\bi.m seeing\b|\b(?:showing|shows|displayed|says) (?:here|on my|on our)|\bhere (?:at|on|in) (?:my|our|the) (?:bank|office|desk|end|screen)|\b(?:mi|nuestra) pantalla|\b(?:mon|notre) ecran|\b(?:meinem|unserem) bildschirm|\b(?:minha|nossa) tela|\b(?:mio|nostro) schermo|\b(?:moim|naszym) ekranie|\blayar (?:saya|kami)|\bman hinh (?:cua )?(?:toi|chung toi)|\bscreen ko\b|\baqui (?:me )?(?:sale|aparece)|\bich sehe\b|\bvejo aqui|\bvedo qui|\bwidze\b|\bsaya lihat|\btoi thay/,
+ ph: /\b(?:phone|app|cell|mobile|telefono|celular|movil|portable|telephone|handy|telefon\w*|telemovel|cellulare|komork\w*|ponsel|hp|đien thoai|dien thoai)\b/,
+ // a sign-in mail to pass on, in more words: "send it on to me"; a password reset
+ fd: /\bleit\w* mir (?:\S+ ){0,8}weiter|\b(?:transferes?|renvoie|envoie|fais)-(?:le|la|les)-moi\b|\bfais-(?:le|la|les)-moi suivre|\breenvi\w*me\w*|\bmanda(?:melo|mela)\b|\binoltramel\w*|\bencaminh\w* (?:\S+ )?(?:pra|para) mim|\bprzeslij (?:go|ja)|\bteruskan ke (?:saya|aku)|\bchuyen (?:no )?(?:cho|qua) (?:minh|toi)|\bipasa mo sa akin/,
+ se: /\b(?:mot de passe|reinitialis\w*|contrasena|restablec\w*|senha|redefin\w*|passwort\w*|zurucksetz\w*|reimposta\w*|haslo|hasla|resetuj\w*|kata sandi|atur ulang|mat khau|đat lai|dat lai)\b/,
+ // a call back about a device, in more words and in five more languages
+ pr: /\b(?:panne|pane|avaria|averia|storing|probleme?s?|problemi|problemy|masalah|su co|van đe)\b|ошибк|вирус|проблем|病毒|错误|问题|ウイルス|エラー|問題|바이러스|오류|문제|فيروس|خطأ|مشكلة/,
+ rp: /\b(?:logged|comunic\w*|alert\w*|signal\w*|segnal\w*|gemeldet|meldet|zglos\w*|melapor\w*|bao loi)\b|сообщ|обнаруж|报告|检测|検出|報告|감지|보고|رصد|أبلغ|تقرير/,
+ cl: /\b(?:joign\w*|joindre|compose[zr]?|rappel\w*|richiam\w*|zuruckruf\w*|oddzwon\w*|retorne|telepon (?:balik|kembali)|goi lai|tumawag)\b|позвон|звоните|致电|拨打|打电话|電話|전화|اتصل/,
+ dv: /компьютер|电脑|计算机|パソコン|コンピュータ|컴퓨터|كمبيوتر|حاسوب|جهاز/,
+ // savings as gold, cash or valuables; handed over or collected; an agent or the reader's door; bought, withdrawn or to keep safe; a relative
+ va: /\b(?:gold\w*|guthaben|bullion|coins|bars|jewel\w*|valuables|cash|savings|oro|lingot\w*|monedas|joyas|efectivo|ahorros|or|bijoux|especes|economies|barren|munzen|schmuck|bargeld|ersparnis\w*|ouro|barras|joias|dinheiro|poupanca|gioielli|contanti|risparmi|zloto|sztab\w*|bizuteri\w*|gotowk\w*|oszczednosc\w*|emas|perhiasan|tabungan|tunai|vang|tien mat|ginto|alahas|ipon)\b|золот|наличн|сбережен|金条|黄金|现金|積蓄|金塊|現金|금괴|현금|ذهب|سبائك|सोना|नकद/,
+ hd: /\bhand (?:it|them|(?:\S+ ){0,2})?(?:over|to)\b|\bgive (?:it|them|(?:\S+ ){1,2})to (?:our|the|my|a|an)\b|\b(?:collect|pick)\w* (?:\S+ ){0,2}(?:from you|at (?:your|the) (?:door|home|house))|\b(?:will|.ll|to) (?:come|stop|drop) by\b|\b(?:entreg\w*|recog\w*|recolher|mensajer\w*|remet\w*|confie[rz]?|coursier|uber(?:geb|gib|reich)\w*|abhol\w*|kurier\w*|bote|portador|mensageiro|consegn\w*|ritir\w*|corriere|przekaz\w*|odbierze|serahkan|diambil|kurir|giao cho|iabot|kukunin)\b|\b(?:viendra|passera) (?:les? |la )?(?:chercher|recuperer|prendre)|\bholt (?:\S+ ){0,8}ab\b|\bđen lay|\b(?:call|come) (?:round|over)\b|\btake (?:it|them)\b|\bto collect\b|\bpicks? (?:it|them) up/,
+ ag: /\w*beamt\w*|\b(?:polizist\w*|polic\w*|police|polizia|carabinier\w*|gendarm\w*|collector|collecteur|cobrador|recaudador|abholer|incaricato|inkasent|penagih|visits? you|come to you|a casa (?:sua|tua)|bei ihnen (?:zu hause|daheim)|zu ihnen nach hause)\b|\b(?:agent|officer|courier|representative|investigator|inspector|detective|official|associate|driver|messenger|guard|agente|oficial|funcionari\w*|emplead\w*|officier|employe|beamt\w*|mitarbeiter\w*|incaricat\w*|funzionari\w*|pracownik\w*|funkcjonariusz\w*|petugas|nhan vien|can bo|tauhan)\b|\b(?:at|to) (?:your|the) (?:door|doorstep|home|house)|\byour (?:door|doorstep|front door)|\ba (?:su|tu|votre|ta|sua|tua|alla sua) (?:puerta|casa|domicilio|porte|porta)|\bchez (?:vous|toi)|\ban (?:ihre|deine|der) tur|\bpod (?:pana|pani|twoje) drzwi|\bke rumah (?:anda|kamu)|\btan nha|\bsa (?:inyong|iyong) bahay/,
+ bx: /\b(?:umwandel\w*|wandeln|prelev\w*|withdraw\w*|take out|buy\w*|purchas\w*|convert\w*|turn (?:\S+ ){0,3}into|retir\w*|sac[ao]\w*|saque\w*|compr\w*|conviert\w*|abheb\w*|kauf\w*|achet\w*|preleve\w*|preleva\w*|acquist\w*|wyplac\w*|kup\w*|tarik\w*|beli|rut|mua|bumili|ilabas)\b/,
+ sf: /\b(?:harm|danger|peligro|gefahr|perigo|pericolo|niebezpiecz\w*|bahaya|nguy hiem|prova|prueba|preuve|beweis\w*|dowod\w*|bukti|bang chung|safe\w*|secur\w*|protect\w*|hack\w*|fraud\w*|investigat\w*|evidence|compromised|seiz\w*|frozen|freeze|reach|segur\w*|proteg\w*|fraude|pirat\w*|sicher\w*|schutz\w*|betrug\w*|ermittl\w*|sicur\w*|truffa|indagin\w*|bezpiecz\w*|oszust\w*|aman|lindungi|penipuan|an toan|bao ve|ligtas)\b/,
+ kn: /\b(?:son|daughter|husband|wife|brother|sister|grandson|granddaughter|nephew|niece|hij[oa]|nieto|nieta|espos[oa]|herman[oa]|fils|fille|mari|femme|frere|soeur|sohn|tochter|mann|frau|bruder|schwester|filh[oa]|marido|mulher|irma[o]?|figli[oa]|marito|moglie|fratello|sorella|syn|corka|maz|zona|brat|siostra|anak|suami|istri|kakak|adik|con trai|con gai|chong|vo|anak ko|asawa)\b/,
+ // a small ask by payment app of a neighbour or a loose acquaintance: who; stranded; the pay-back
+ cm: /\b(?:vizinh\w*|down the (?:street|road|hall)|across the (?:street|hall|road)|(?:apartment|apt|unit|flat) ?#?\d+|upstairs|downstairs|next door|same building|new number|we met|met (?:you )?(?:at|last)|from (?:the )?(?:gym|dog park|park|school|pta|pool|laundr\w*|bus stop|yoga|cafe)|nuevo numero|nouveau numero|neue nummer|numero novo|nuovo numero|nowy numer|nomor baru|so moi|bagong numero)\b/,
+ st: /\b(?:ohne geld|sin dinero|sans argent|sem dinheiro|senza soldi|bez pieniedzy|tanpa uang|khong co tien|walang pera|tankstelle|gas station|gasolinera|station.service|posto de gasolina|benzinaio|stacji benzynowej|pom bensin|cay xang|rimast\w* a piedi|quede a pie|perd\w* (?:a |o |la |el |mon |ma |il |mein\w* )?(?:carteira|cartera|billetera|portefeuille|portemonnaie|geldbeutel|portafoglio|portfel|dompet)|out of (?:gas|fuel|petrol)|ran out|locked (?:myself )?out|lock(?:ed)? out|lost (?:my )?(?:wallet|purse|card|keys)|left (?:my )?(?:wallet|purse|card)|dead battery|gas money|sin (?:gasolina|nafta|bateria)|me quede (?:afuera|fuera|sin \w+)|panne d.essence|plus d.essence|enferme\w* dehors|kein (?:sprit|benzin)|ausgesperrt|sem (?:gasolina|combustivel)|senza benzina|chius\w* fuori|brak paliwa|zatrzasn\w*|bensin habis|kehabisan bensin|terkunci di luar|het xang|bi khoa ngoai|naubusan ng gas)\b/,
+ pb: /\b(?:drop it|leave it (?:in|at|on)|give (?:it )?back|return it|get it (?:back )?to you|pay (?:it|you) back|devolvo|je te (?:le |les )?rends|restituisco|oddam|kembalikan|ibabalik)\b/,
+ ma: /\b(?:cash ?app|paypal|revolut|mb ?way|postepay|bizum|pix|gcash|apple pay|google pay) (?:me|us)\b|\b(?:via|per|por|on|through|by|su|em|w|lewat|qua) (?:the )?(?:app|cash ?app|venmo|zelle|paypal|revolut|bizum|pix|mb ?way|postepay|satispay|blik|gcash|lydia|twint|dana|ovo|gopay|momo)\b/,
+ // money sent by mistake, to be sent back: by mistake; the writer sent it; send it back; the writer will send it back
+ mk: /\b(?:ein fehler|fehler passiert|irrtum\w*|by (?:mistake|accident|error)|accidentally|in error|mistakenly|erroneously|wrong (?:number|person|account|contact|name|recipient)|meant (?:it )?for (?:my|someone|another|a)|por (?:error|equivocacion|equivoco|accidente|engano)|sin querer|equivocadamente|par (?:erreur|megarde|accident)|aus versehen|versehentlich|per (?:errore|sbaglio)|sem querer|przez pomylk\w*|omylkowo|salah (?:kirim|transfer|tf|nomor|orang|rekening)|tidak sengaja|keliru|nham|hindi sinasadya|nagkamali)\b|по ошибке|ошибочно|误转|转错|错转|間違え|誤って|실수로|잘못 (?:보냈|송금|이체)|بالخطأ|गलती से/,
+ sy: /\b(?:le|te) (?:hice|mande|envie|transferi|deposite)\b|\b(?:i (?:made|did)|hice|j.ai fait|ho (?:fatto|effettuato)|fiz|zrobil\w*|saya (?:melakukan|membuat)) (?:a|una?|um|uma) (?:transfer\w*|virement|bonifico|przelew|payment|pagamento|pago|paiement|deposit\w*)|\bi (?:\S+ )?(?:sent|transferred|paid|zelled|venmoed|wired|deposited)\b|\b(?:sent|transferred|paid|went) (?:\S+ ){0,2}(?:to )?(?:you|your|ur)\b|\bte (?:mande|envie|transferi|pase|deposite|hice|mandei|enviei|fiz|passei)\b|\bje (?:t.|vous )ai (?:envoye|vire|fait|transfere)|\bich (?:habe|hab) (?:dir|ihnen)|\bti ho (?:mandato|inviato|fatto|trasferito|bonificato)|\b(?:wyslal|przelal)\w* (?:ci|tobie|panu|pani)|\b(?:saya|aku) (?:\S+ )?(?:kirim|transfer|tf)\w*|\b(?:minh|toi|em|anh) (?:\S+ )?(?:gui|chuyen)|\bnapadalhan (?:kita|ka)|\bnagpadala ako|я (?:\S+ )?(?:перев|отправ)|我\S*(?:转|汇)|送金し|송금|보냈|أرسلت|حولت|भेज/,
+ bk: /\b(?:send|give|pay|transfer|return|refund|zelle|venmo|wire)\w* (?:\S+ ){0,3}?back\b|\breturn (?:it|the|them|that)\b|\brefund (?:it|me|the)\b|\b(?:revers\w*|devuelv\w*|regres\w*|reembols\w*|renvo\w*|rembours\w*|retourne\w*|zuruck\w*|devolv\w*|restitu\w*|rimand\w*|rimbors\w*|zwroc\w*|oddaj\w*|kembalik\w*|tra lai|gui lai|chuyen lai|ibalik|isauli)\b|верн|退回|还给|退还|返して|返金|돌려|반환|أعد|ارجاع|إرجاع|वापस/,
+ wo: /\b(?:i.?ll|i will|i.?m going to|i can|let me|i.?ve|i have|i already|already)\b (?:\S+ ){0,3}(?:send|return|refund|pay|give|transfer)\w* (?:\S+ ){0,3}?back|\balready (?:sent|returned|refunded|paid)|\bte lo (?:devuelvo|regreso)|\bje (?:te |vous )?(?:le |la |les )?(?:rends|renvoie|rembourse)|\bich (?:schick|uberweis|geb)\w* (?:\S+ ){0,3}zuruck|\b(?:te |lhe )?(?:devolvo|devolverei)|\bte (?:lo |la )?(?:restituisco|rimando)|\bzwroce|\boddam|\bsaya kembalikan|\b(?:minh|toi) (?:se )?(?:gui|tra) lai|\bibabalik ko/,
+ // a too-good result; an unlikely time; a bare "tap to see"
+ gd: /\b(?:lose|losing|melt|burn|shed|erase\w*|revers\w*|cure\w*|heal\w*|grow back|regrow|rejuven\w*|wrinkle\w*|belly|fat|weight|kilos?|kg|lbs|pounds|sizes|diabetes|younger|millionaire|miracle|secret|trick|hack|stunned|shock\w*|guarantee\w*|without (?:diet\w*|exercis\w*|effort)|turn \S+ (?:dollars |euros )?into|perde\w*|elimina\w*|grasa|adelgaz\w*|arrugas|truco|secreto|milagro|maigri\w*|graisse|rides|gagne[zr]?|astuce|abnehm\w*|fett|falten\w*|verdien\w*|wunder|emagre\w*|gordura|rugas|ganhe|truque|milagre|dimagri\w*|grasso|rughe|guadagn\w*|trucco|miracolo|schudn\w*|tluszcz\w*|zmarszcz\w*|zarab\w*|cud|turun|lemak|keriput|rahasia|ajaib|trik|giam can|mo bung|bi quyet|pumayat|taba|kumita|sikreto)\b/,
+ tm: /\b(?:in|within|by|en|dans|em|w|dalam|trong|sa loob ng)(?: (?:just|only|solo|seulement|nur|apenas|tylko|hanya|chi))? \d+ (?:days?|hours?|weeks?|nights?|dias?|horas?|semanas?|noches?|jours?|heures?|semaines?|tag(?:en)?|stunden|wochen|giorni|ore|settimane|dni|godzin\w*|tygodni\w*|hari|jam|minggu|ngay|gio|tuan|araw|oras|linggo)\b|\bovernight\b|\b(?:in|en|em|dans) (?:one|a|una|une|uma|einer) (?:week|night|semana|noche|semaine|nuit|woche|nacht|settimana)|\bby next (?:week|weekend)|\b(?:des demain|ab morgen|from tomorrow)|\b(?:a|per) day|\bpar jour|\bpor dia|\bal giorno|\bpro tag\b/,
+ ck: /\b(?:tap|click|watch|see|discover|find out|read|learn|toca|pulsa|descubr\w*|mira|cliquez|decouvr\w*|voir|klick\w*|entdeck\w*|clique|veja|clicca|scopri|guarda|klik\w*|lihat|kliknij|sprawdz|zobacz|xem|alamin|tingnan|i-?click)\b|>>/,
+ // a named sender at the start ("Shop name:")
+ sn: /^[^\s:]+(?: [^\s:]+){0,3}:\s/
+};
+// a link on a short made-up name at a country or cheap ending, with a jumbled path; also one written without https at an
+// ending the link reader does not take
+function r36Odd(l) {
+ const p = l.h.split('.'), n = p.length, t = p[n - 1], b = n > 2 && /^(?:co|com|net|org)$/.test(p[n - 2]) ? p[n - 3] : p[n - 2], q = l.s.replace(/^https?:\/\//i, '').slice(l.h.length).replace(/^\/+/, '');
+ return !!b && b.length > 2 && b.length < 8 && /\d/.test(b) && /[a-z].*[a-z]/.test(b) && (t.length === 2 || TLDS.includes(t)) && /^[A-Za-z0-9]{4,}/.test(q) && (/[a-z]/.test(q) && /[A-Z]/.test(q) || /\d/.test(q) && /[a-zA-Z]/.test(q));
+}
+function r36Links(text, L) {
+ const out = L.slice(), re = /(?<![\w@.\/-])((?:[a-z0-9]{3,7}\.)[a-z]{2})(\/[A-Za-z0-9]{4,}\b)/gi;
+ for (const m of text.matchAll(re)) if (!L.some(l => m.index < l.e && m.index + m[0].length > l.i)) out.push({s: m[0], i: m.index, e: m.index + m[0].length, h: m[1].toLowerCase()});
+ return out;
+}
+function r36Signs(c) {
+ const {text, L} = c, R = R36X, X = R34X, Z = R32X, V = R33X, W = R30X, k = r26f(r28u(text)).replace(/ł/g, 'l'), t = r => r.test(k), has = id => c.fired.some(f => f.id === id), u = r30Up(c), g = (id, r) => { const m = r.exec(k) || {index: 0, 0: 1}, z = [{id, spans: [[m.index, m.index + m[0].length]]}]; r14Neg(z, text, c.ft, c.xon, c.lang); if (!z.length) return 0; const a = c.fired.find(f => f.id === id), o = R17_EN[id]; if (o && !a) c.add(id, 3, o.t, o.y, [[m.index, m.index + m[0].length]]); else u(id, m.index, m[0].length); return 1; };
+ if (!L.length && (t(W.sw) && t(W.wn) || t(R22X.scam) && t(R22X.warn))) return;
+ const C = r32Clauses(k), ng = s => Z.ng.test(s.replace(/अनुमति/g, '')) || V.ng.test(s), cl = r => C.some(([s]) => r.test(s) && !ng(s)), mine = t(X.ow) || t(X.nx), side = t(X.fw) || t(R.wr) || t(Z.bk);
+ // a sign-in to approve, worded without "approve": keep accepting until they stop; a number to pick, from the writer's side
+ if (!mine && (cl(R.kp) && (t(R.pp) || t(X.sc)) && side || cl(R.nm) && (t(R.ws) || side) && (t(R.ph) || t(R.pp) || t(X.sc)))) g('approve', t(R.kp) ? R.kp : R.nm);
+ // a sign-in mail to pass on, in more words ("send it on to me" says it reached the reader)
+ if (!has('secret')) for (let i = 0; i < C.length; i++) {
+  const [s] = C[i], w = (i ? C[i - 1][0] + ' ' : '') + s, z = r => r.test(w), f = R.fd.test(s);
+  if (ng(s) || z(V.fp)) continue;
+  if ((f || (Z.rq.test(s) || V.pa.test(s)) && (Z.me.test(s) || V.tm.test(s))) && z(X.em) && (z(X.se) || z(R.se) || z(/reset|magic|confirm/)) && (z(Z.bk) || z(X.ac)) && (f || z(Z.tx) || z(V.rr)) && !z(Z.mm) && g('secret', X.em)) break;
+ }
+ // a call back about a device, in more words
+ if (!has('tech') && (t(X.dv) || t(R.dv)) && (t(X.pr) || t(R.pr)) && (t(X.rp) || t(R.rp)) && (t(X.cl) || t(R.cl)) && /\d[\d ().-]{5,}\d/.test(k)) g('tech', t(X.pr) ? X.pr : R.pr);
+ // savings as gold, cash or valuables handed to someone at the door
+ if (t(R.va) && cl(R.hd) && t(R.ag) && (t(R.bx) || t(R.sf)) && !t(R.kn)) g(t(R.sf) ? 'safeacct' : 'wire', R.hd);
+ // a small ask by payment app of a neighbour or a loose acquaintance
+ if ((t(X.cm) || t(R.cm)) && (t(V.ma) || t(R.ma)) && t(V.mo) && (t(X.st) || t(R.st) || t(X.pb) || t(Z.pb) || t(R.pb)) && !t(X.px) && !t(R.kn)) g('p2p', t(R.ma) ? R.ma : V.ma);
+ // money sent by mistake, to be sent back
+ if (t(R.mk) && t(R.sy) && cl(R.bk) && !t(R.wo)) g('overpay', R.mk);
+ // a link on a short made-up name, with a too-good result, an unlikely time or only "tap to see"
+ const o = r36Links(text, L).filter(r36Odd);
+ if (o.length && !has('odd')) {
+  const n = [R.gd, R.tm, R.ck].filter(t).length, sp = o.map(l => [l.i, l.e]), m = R.sn.exec(text);
+  if (n) c.add('odd', 2, LK_EN.odd.t, LK_EN.odd.y, sp);
+  if (n > 1 && !(m && !R.gd.test(r26f(m[0].toLowerCase()))) && !has('click')) { const r = RULES.find(x => x.id === 'click'); c.add('click', 1, r.t, r.y, sp); }
+ }
+}
+// ---- end r36 ----
 const TR = {es:ES, vi:VI, zh:ZH, tl:TL, ko:KO, pt:PT, ru:RU, ar:AR, ht:HT, hi:HI, fr:FR, ...(R12D ? {de:DE, ja:JA} : {}), ...(R14ON ? {id:ID} : {}), ...(R15ON ? {it:IT} : {}), ...(R16ON ? {pl:PL} : {})};
 for (const lg of Object.keys(TR)) TR[lg].story = STORY_T[lg];
 for (const lg of Object.keys(TR)) Object.assign(TR[lg], SHOP_TR[lg]); // r9a
@@ -9179,6 +9287,8 @@ function check(text,lang){
  if(R33ON)r33Signs({text,L,fired,add,ft,xon,lang});
  // r34: a sign-in to approve or a sign-in mail to pass on, cash into a machine, a small favour, a call back about a device
  if(R34ON)r34Signs({text,L,fired,add,ft,xon,lang});
+ // r36: a sign-in to approve in other words, more pass-on and call-back words, valuables at the door, a neighbour's app ask, money sent by mistake, made-up link names
+ if(R36ON)r36Signs({text,L,fired,add,ft,xon,lang});
  const sig=fired.filter(f=>f.w>0||f.note).sort((a,b)=>b.w-a.w);
  const score=sig.reduce((a,f)=>a+f.w,0);
  const max=sig.length?sig[0].w:0;
