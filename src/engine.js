@@ -2933,6 +2933,11 @@ const R36ON = R34ON && R36;
 // (The flag line has no comment of its own: apps/engine-split.js reads it as it stands.)
 const R37 = true;
 const R37ON = R36ON && R37;
+// r38: red-team batch 26 by idea: a club's or a group's good news in more languages, a prize with a fee or a call to
+// claim, a prompt to allow in more languages, a throwaway link with more hooks. r38 builds on r37: with R37 off (or R36, ... R13) r38 is off too.
+// (The flag line has no comment of its own: apps/engine-split.js reads it as it stands.)
+const R38 = true;
+const R38ON = R37ON && R38;
 // r12e: fixes for the red team's second batch. Everything r12e adds to the engine is behind the line above (set to false,
 // the engine is exactly engine.pre-r12e.js: same-r12e.js shows it). With it on: four new signs, with their texts in all 14
 // languages (gamescam: free Robux, V-Bucks, Nitro or skins, "I reported your account by mistake", trades that need your
@@ -9188,6 +9193,72 @@ function r37Signs(c) {
  }
 }
 // ---- end r37 ----
+// ---- r38: red-team batch 26 by idea (behind R38) ----
+// r38: no new sign and no new page text. Everything here runs only with R38 on ("const R38ON = R37ON && R38;"); with it off
+// r38Signs is not called. Word lists are short on purpose (the phone app has little room). What it does:
+//  - good news of a group, a club, a team, a parish, a relative or a friend (or a party or a celebration)
+//    that names a prize is not a prize notice (prize weighed 0) in more languages, when prize is the only sign, there is
+//    no link and no phone number, the reader is not said to have won or been drawn, and nothing is asked (a claim, a
+//    fee, a payment, a call, details); nor a raffle the reader won at a club, a church or with kin, with nothing to pay or
+//    call;
+//  - a prize the reader is said to have won or been drawn for, with a fee, a payment, shipping or handling to pay, or a
+//    call to a number to claim it (prize), unless it reads as a shop order, a receipt, an auction or another's win;
+//  - a prompt to allow or confirm with no number to match (approve) in more languages (Russian, Ukrainian, Dutch,
+//    Polish, Tagalog) and "just say yes" to a security check on the phone, still only with a device, the writer
+//    and a reason, and not for a camera, a microphone, a location, a printer, a doorbell or the like;
+//  - a throwaway link with a hook (odd): a first line that ends in "!" or "?" before its colon is not a sender's name,
+//    and more "you" words in more languages (the hooks are the old ones: a bonus credited already reads as one).
+const R38X = {
+ // good news: someone else (a group, a club, a team, a parish, kin); a party or congratulations; the reader as winner
+ gw: /\b(?:unser\w*|verein\w*|mannschaft|chor|onze|ons|vereniging|ploeg|nasz\w*|druzyn\w*|nuestr[oa]s?|equipo|notre|nos|equipe|nostr[oaie]|squadra|noss[oa]|kami|tim|koponan|our|we|church|choir|league|school|club|klub|team|kerk|kirche|eglise|iglesia|chiesa|igreja|gereja|simbahan|pfarr\w*|parafi\w*|parroquia|parrocchi\w*|paroisse|paroquia|parokya)\b|наш|команд|клуб|хор|приход|бабушк|дедушк|тет|дяд|друз|друг|сосед/,
+ cb: /\b(?:feier\w*|fest|party|parties|celebrat\w*|feest\w*|vieren|viering|impreza|swietuj\w*|swietowa\w*|fiesta|celebr\w*|festa|festeggi\w*|fete|feter|comemor\w*|pesta|rayakan|salu\w*|handaan|hooray|yay|hurra|hourra|hura|evviva|cheers|proost)\b|отмеч|праздн|ура/,
+ yw: /\b(?:sie wurden|du wurdest|sie sind|du bist|je bent|u bent|jij bent|je hebt|u hebt|u heeft|jij hebt|zostal\w*|jestes|wygral\w*|vous avez ete|tu as ete|(?:usted|tu) (?:ha|has) sido|has sido|ha sido|sei stat[oa]|e stat[oa]|lei ha|anda|kamu|ikaw)\b(?: \S+){0,4} (?:gezogen|ausgelost|ausgewahlt|gewinner\w*|gewonnen|getrokken|uitgeloot|gekozen|geselecteerd|winnaar|wylosowan\w*|wybran\w*|zwyciezc\w*|nagrod\w*|tire\w*|selectionne\w*|choisi\w*|gagnant\w*|seleccionad\w*|sortead\w*|elegid\w*|ganador\w*|estratt\w*|selezionat\w*|scelt\w*|vint\w*|vincitor\w*|terpilih|menang|pemenang|nanalo|napili)\b|\b(?:your|ihr\w*|dein\w*|twoj\w*|votre|ton|tu|su|tuo|tua|seu|sua)\b (?:\S+ ){0,2}?(?:winnings?|prize|reward|gewinn\w*|preis|nagrod\w*|wygran\w*|gain|lot|prix|premio|premi|vincita|hadiah)\b|\b(?:je|jouw|uw)\b (?:\S+ ){0,2}?(?:prijs|winst|gewonnen)\b|\byou were (?:\S+ )?(?:selected|chosen|picked|drawn)\b|\b(?:hadiah|undian) (?:anda|kamu)\b|\bwylosowano (?:twoj|ciebie|cie)\b|आपका इनाम|आपको इनाम|\b(?:wygrales|wygralas|zostales|zostalas)\b|вы (?:\S+ ){0,2}(?:выиграл|стали|были выбран|победил)|ты (?:\S+ )?(?:выиграл|победил)|ваш (?:\S+ )?(?:приз|выигрыш)/,
+ // a fee or cost to pay; a call to a number to claim; something to claim; a shop order, a receipt, an auction
+ fe: /\b(?:fees?|charges?|handling|shipping|postage|processing|release|customs|clearance|versand\w*|porto|bearbeitung\w*|dispatch|costs?|verzend\w*|administratie\w*|oplat\w*|przesylk\w*|dostaw\w*|frais|livraison|envio|gastos|comision|frete|taxa|tarifa|spese|spedizione|commissione|ongkir|ongkos|biaya|bayad|singil|zahl\w*|zapla[ct]\w*|poplat\w*|avgift\w*|betaa?l\w*|gebyr\w*|maksu\w*|odeme\w*|ucret\w*|fizet\w*|pay\w*|paga\w*|pague|bayar)\b|gebuhr|kosten|доставк|оплат|комисс|пошлин|заплат|शुल्क/,
+ ca: /\b(?:call|ring|phone|dial|rufen|ruf|bel|zadzwon\w*|appelez|appelle|llame|llama|ligue|liga|chiama|chiamate|telefon\w*|hubungi|tawagan|melden|contact\w*|kontakt\w*)\b(?: \S+){0,6} \+?\d[\d ().-]{5,}\d|позвон\w*(?: \S+){0,6} \+?\d[\d ().-]{5,}\d/,
+ cl: /\b(?:claim\w*|collect\w*|redeem\w*|receive|an(?:zu)?fordern|ab(?:zu)?holen|einlosen|ophalen|claimen|ontvangen|odebra\w*|odbier\w*|reclam\w*|resgat\w*|receber|recibir|riscuot\w*|ritir\w*|ricever\w*|recevoir|klaim|tubusin|kunin|zustell\w*|erhalten|otrzyma\w*|krijgen|deliver\w*|arrange)\b|получ/,
+ rf: /\b(?:raffle|rifa|riffa|tombol\w*|loterij|lotteria|loteria|verlosung|undian|bingo)\b|лотере|розыгрыш/,
+ ex: /\b(?:order (?:number|no|#)|your order|bestell\w*|bestelling\w*|zamowien\w*|pedido|commande|ordine|pesanan|subtotal|receipt|quittung|recibo|ricevuta|auction|bid|veiling|subasta|aukcj\w*|enchere\w*|versteiger\w*|leilao|lelang|tracking|purchase\w*|gekauft|gekocht|kupil\w*|compr\w*|achat\w*|acquist\w*)\b|заказ|аукцион|квитанц|купил|покупк/,
+ // allow: more prompt words, more allow presses, a device, the writer, a reason; phone features left alone
+ pq: /\b(?:verzoek|melding|aanvraag|prosb\w*|zapyta\w*|security check|pops? up|tanong|lumabas|asks? (?:whether|if))\b|запит|окно|уведомлен|сповіщ/,
+ ap: /(?:нажм|кликн|тапн|натисн|жми|выбер|оберіт)\S*[\s«\"„“']{1,4}(?:\S+ )?[«\"„“']?(?:разреш|подтверд|да\b|принят|дозвол|підтверд|так)|\b(?:tik|klik|druk|kies)\w* (?:\S+ ){0,3}?[\"'„“«]?(?:toestaan|goedkeuren|bevestigen|ja|akkoord)\b|\b(?:goedkeuren|bevestig|(?:za)?akceptuj|zatwierdz|potwierdz)\b|\b(?:nacisn|klikn|wcisn|wybierz|stuknij|dotknij)\w* (?:\S+ ){0,3}?[\"'„“«]?(?:zezwol|zatwierdz|potwierdz|akceptuj|zaakceptuj|tak|pozwol)\w*|\b(?:pindutin|pindot\w*|i-?tap|i-?click)(?: \S+){0,3}? [\"'“]?(?:allow|approve|yes|oo|accept|confirm|payagan)\b|\b(?:just|simply) (?:say yes|confirm it|approve it|allow it|accept it|(?:tap|hit|press) yes)\b|\bsay yes (?:to|on) (?:it|the|that|this)\b/,
+ ph: /\b(?:telefoon|telepono|smartphone|handset|mobiel|\w*app|apps|aplikac\w*|screen|scherm|ekran)\b|смартфон|приложени|застосун|экран|екран/,
+ we: /\b(?:wij|we|onze|ons|nasz\w*|kami|kita|service|help ?desk|zespol|dzial|afdeling|fraud\w*|konsultant)\b|наш|служб|отдел/,
+ rs: /\b(?:beveilig\w*|bescherm\w*|veilig\w*|terugbetal\w*|tegen\w*|blokker\w*|chroni\w*|zabezpiecz\w*|bezpieczen\w*|napraw\w*|zablok\w*|protekt\w*|ligtas|safe\w*|no one else|nobody else|keep \S+ out|making sure|(?:get|gets|getting) in|revers\w*|recover\w*|restor\w*)\b|защищ|безопасн|захищ|возврат|верн|блок|скасу|поверн|останов/,
+ py: /\b(?:platnosc\w*|przelew\w*|betaling\w*|overboeking\w*|bayad|pera)\b|списан/,
+ pm: /\b(?:red flag|hang up|whoever|reminder|mom|mum|dad|grandma|grandpa|mamo|tato|babciu|oma|opa|lola|lolo|nonna|nonno|abuela|photos?|pictures?|fotos?|gallery|galeri\w*|contacts|[ck]am[ae]ra|fotocamera|microfo\w*|mikrofon|mikropono|microphone|location|locatie|lokalizac\w*|lokasi|lokasyon|posizione|ubicacion|localizacao|standort|printer|drukark\w*|imprimante|stampante|impresora|doorbell|deurbel|bluetooth|video ?call\w*|videollamada|wi-?fi|weather|meteo|weer)\b|камер|микрофон|геолок|местополож|видеозвон|принтер|звонок в дверь|мам|пап|бабул/,
+ // odd: more "you" words
+ yo: /\b(?:je|jij|jouw|uw|twoj\w*|ihnen)\b|вам|тебе|тво|тобі|твій/,
+};
+function r38Signs(c) {
+ const {text, L, fired} = c, R = R38X, V = R37X, X = R34X, S6 = R36X, f = s => r26f(r28u(s)).replace(/ł/g, 'l'), k = f(text), t = r => r.test(k), has = id => fired.some(x => x.id === id && x.w), p = fired.find(x => x.id === 'prize'), n = /\d[\d ().-]{5,}\d/.test(k), yw = t(V.yw) || t(R.yw);
+ // someone else's good news in more languages
+ // (or a raffle the reader won at a club, a church or with kin, with nothing to pay or call)
+ if (p && p.w && fired.every(x => x === p || !x.w) && !L.length && !t(R.fe) && (!yw && !n && !t(V.ak) && !t(R.cl) && (t(R.gw) || t(R.cb)) || !t(R.ca) && !n && !t(V.ak) && t(R.rf) && t(R.gw))) p.w = 0;
+ // a prize the reader won, with a fee or a call to claim
+ if (yw && !t(R.ex) && (t(R.fe) || t(R.ca) && t(R.cl))) {
+  const m = (R.yw.exec(k) || V.yw.exec(k)), sp = [[m.index, m.index + m[0].length]];
+  if (p) { if (p.w < 3) p.w = 3; p.spans.push(...sp); } else { const o = RULES.find(r => r.id === 'prize'); c.add('prize', 3, o.t, o.y, sp); }
+ }
+ const C = r32Clauses(k), cl = r => C.some(([s]) => r.test(s) && !(s = s.replace(/пока (?:\S+ )?не /g, ''), R32X.ng.test(s.replace(/अनुमति/g, '')) || R33X.ng.test(s)));
+ // a prompt to allow or confirm with no number to match, in more words
+ if (!has('approve') && !t(X.ow) && !t(X.nx) && !t(V.pm) && !t(R.pm) && (t(S6.pp) || t(V.pq) || t(R.pq))) {
+  const a = cl(R.ap) ? R.ap : cl(X.ap) && !/^(?:reply|respond|answer|say|text)/.test(X.ap.exec(k)[0]) ? X.ap : cl(V.ac) && V.ac;
+  const sd = t(X.fw) || t(S6.wr) || t(R32X.bk) || t(V.we) || t(R.we), py = t(V.py) || t(R.py);
+  if (a && (t(S6.ph) || t(V.ph) || t(R.ph) || t(X.au) || t(X.sc) || py) && (sd || py) && (t(V.rs) || t(R.rs))) {
+   const m = a.exec(k), z = [{id: 'approve', spans: [[m.index, m.index + m[0].length]]}];
+   r14Neg(z, text, c.ft, c.xon, c.lang); if (z.length) c.add('approve', 3, R17_EN.approve.t, R17_EN.approve.y, z[0].spans);
+  }
+ }
+ // a link on a throwaway-looking name with a hook: a first line ending in "!" or "?" is not a sender's name
+ const o = r36Links(text, L).filter(r37Odd);
+ if (o.length && !fired.some(x => x.id === 'odd')) {
+  let r = text; for (const l of o) r = r.split(l.s).join(' ');
+  const rk = f(r), nm = rk.replace(/[^a-z]/g, ''), sn = S6.sn.exec(text);
+  if (r.trim().split(/\s+/).length < 21 && r.length < 160 && !(sn && !/[!?¡¿]/.test(sn[0])) && !V.op.test(rk) && !V.me.test(rk) && !S6.kn.test(rk) && !o.some(l => (l = l.h.replace(/^www\./, '').split('.')[0]).length > 4 && nm.includes(l)) && (V.yo.test(rk) || R.yo.test(rk)) + (V.hk.test(rk) || S6.ck.test(rk) || S6.gd.test(rk)) + V.mk.test(r) > 1) c.add('odd', 2, LK_EN.odd.t, LK_EN.odd.y, o.map(l => [l.i, l.e]));
+ }
+}
+// ---- end r38 ----
 const TR = {es:ES, vi:VI, zh:ZH, tl:TL, ko:KO, pt:PT, ru:RU, ar:AR, ht:HT, hi:HI, fr:FR, ...(R12D ? {de:DE, ja:JA} : {}), ...(R14ON ? {id:ID} : {}), ...(R15ON ? {it:IT} : {}), ...(R16ON ? {pl:PL} : {})};
 for (const lg of Object.keys(TR)) TR[lg].story = STORY_T[lg];
 for (const lg of Object.keys(TR)) Object.assign(TR[lg], SHOP_TR[lg]); // r9a
@@ -9367,6 +9438,8 @@ function check(text,lang){
  if(R36ON)r36Signs({text,L,fired,add,ft,xon,lang});
  // r37: someone else's good news is not a prize notice, a prompt to allow or accept, a throwaway link with a hook
  if(R37ON)r37Signs({text,L,fired,add,ft,xon,lang});
+ // r38: a group's good news in more languages, a prize with a fee or a call to claim, a prompt to allow in more languages, more link hooks
+ if(R38ON)r38Signs({text,L,fired,add,ft,xon,lang});
  const sig=fired.filter(f=>f.w>0||f.note).sort((a,b)=>b.w-a.w);
  const score=sig.reduce((a,f)=>a+f.w,0);
  const max=sig.length?sig[0].w:0;
