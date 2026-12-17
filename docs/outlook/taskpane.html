@@ -2951,6 +2951,11 @@ const R34ON = R33ON && R34;
 // it as it stands.)
 const R36 = true;
 const R36ON = R34ON && R36;
+// r37: red-team batch 25 by idea: good news about someone else's prize, a prompt to allow or accept with no number to
+// match, a link on a throwaway-looking name with any hook. r37 builds on r36: with R36 off (or R34, ... R13) r37 is off too.
+// (The flag line has no comment of its own: apps/engine-split.js reads it as it stands.)
+const R37 = true;
+const R37ON = R36ON && R37;
 // r12e: fixes for the red team's second batch. Everything r12e adds to the engine is behind the line above (set to false,
 // the engine is exactly engine.pre-r12e.js: same-r12e.js shows it). With it on: four new signs, with their texts in all 14
 // languages (gamescam: free Robux, V-Bucks, Nitro or skins, "I reported your account by mistake", trades that need your
@@ -9135,6 +9140,77 @@ function r36Signs(c) {
  }
 }
 // ---- end r36 ----
+// ---- r37: red-team batch 25 by idea (behind R37) ----
+// r37: no new sign and no new page text. Everything here runs only with R37 on ("const R37ON = R36ON && R37;"); with it off
+// r37Signs is not called. Each word list is short on purpose: the phone app has little room left. What it does:
+//  - good news about someone else that names a prize, a jackpot or a lottery is not a prize notice (prize weighed 0) when
+//    prize is the only sign, there is no link and no phone number, nothing is asked of the reader (a claim, a reply, a fee,
+//    details), the reader is not said to have won or been picked, and
+//    someone else is named (a relative, a friend, a neighbour, a team, a name, or the writer); nor is a prize word in a
+//    message whose every link is on a .gov site, or that has no link and points to "a .gov site" with no number to call
+//    (in the second reading, where the cleaned text has a link's dots taken out, the word gov stands for the link);
+//  - a sign-in, security or access prompt to allow or accept with no number to match (approve): one "Allow" or "Accept"
+//    (not a reply of yes) on a request, pop-up or access prompt, with a phone, a device or a payment named, the writer (a bank, an insurer, a
+//    help desk, "we") or a payment behind it, and a reason such as stopping or taking back a payment, a refund, locking or
+//    checking the account or an update; or accepting each one, all of them or until they stop, with the writer behind it
+//    or such a reason. Not when the reader signs in themselves, the writer sits next to them, the prompt only asks for a
+//    phone feature (notifications, location, camera, Bluetooth) or it comes "every time you print";
+//  - a link on a throwaway-looking name (a short name at a cheap ending, or a short name mixing letters and a digit at a
+//    country ending; a short path or none) in a short message with no sender named and no opt-out line, not about the
+//    writer's own life, with two of: the reader addressed, a hook (a reward, money, a list, a pick, gossip, a look, a
+//    surprise, r36's too-good promise or "tap to see" words), an exclamation, question or emoji (odd); not when the link's
+//    name is spelled out in the message (a shop's or club's own name).
+// The non-English words are machine-written and NOT reviewed by native speakers.
+const R37X = {
+ // good news: the reader as the winner; an ask of the reader; someone else; the writer
+ yw: /\byou(?:.ve| have|.re| are)? (?:just )?(?:won(?![’'`]t)|been (?:selected|chosen|picked|drawn)|a winner)|\byour (?:\S+ ){0,2}(?:was|has been|has|is) (?:selected|chosen|picked|drawn|won)|\bcongratulations?,? (?:you|winner)|\b(?:ganaste|has ganado|usted (?:ha )?gan\w*|seleccionad[oa]|te toco|voce (?:foi|ganhou)|ganhaste|vous avez|tu as gagne|(?:sie|du) ha\w+ (?:\S+ )?gewonnen|hai vinto|ou genyen|anda (?:memenangi|menang)|ban (?:da )?trung|nanalo ka)\b/,
+ ak: /\b(?:claim\w*|collect|redeem|receive|send|forward|reply|respond|contact\w*|call (?:us|now|this|the|\d)|text|pay\w*|fees?|bank|account|details|share|inherit\w*|beneficiar\w*|next of kin|reclam\w*|cobr\w*|envi\w*|llam\w*|pag\w*|datos|cuenta|resgat\w*|ligu\w*|taxa|dados|conta|frais|appel\w*|abhol\w*|zahl\w*|gebuhr\w*|iban|konto|ritir\w*|invi\w*|dati|voye|peye|bayar|kirim)\b|\d{6,}/,
+ wh: /\b(?:grand\w*|gran|nana|aunt\w*|uncle|cousin|neighbou?r\w*|friend\w*|coach|team|church|club|class|abuel\w*|tia|tio|prim[oa]|vecin\w*|amig[oa]s?|vizinh\w*|voisin\w*|nachbar\w*|freund\w*|zi[ao]|cugin\w*|nonn[ao]|ba (?:noi|ngoai)|ong (?:noi|ngoai))\b/,
+ me: /\b(?:i|i.m|i.ve|my|me|mi|je|j|moi|mon|ma|ich|mein\w*|mir|eu|meu|minha|io|mio|mia|aku|saya|ako|mom|mum|dad|mama|papa)\b/,
+ // allow: accept in more words; each or all; more prompt words; a device; the writer acting; a reason; a payment; a phone feature or habit
+ ac: /\b(?:accept|allow|approv|confirm)\w* (?:them|all|each|every|any)\b|\b(?:acepte|acepta|aceite|aceita|accepte[zr]?|akzeptieren sie|accett[ai])\b|\b(?:choisi\w*|elig\w*|escolh\w*|wahl\w*|scegli)(?: \S+){0,3}? (?:autoriser|accepter|permitir|aceptar|aceitar|zulassen|erlauben|akzeptieren|consenti|accetta)\b|\blassen sie (?:\S+ ){0,4}zu\b/,
+ ka: /\b(?:acept|aceit|accept|accett|akzept|permit|autori|zulass|erlaub)\w* (?:\S+ ){0,3}?(?:tod[ao]s?|cada|toutes?|tous|chaque|alle\w*|jede\w*|tutt[ei]|ogni)\b|\b(?:jedes ?mal|uma de cada vez|una (?:a la|por) vez|l.une apres l.autre|eine nach der anderen|una alla volta)\b|(?:принима|нажима)\w* (?:\S+ )?(?:кажд|все)/,
+ pq: /\b(?:pedidos?|solicitac\w*|janela|ventana|fenetre|pop.?ups?|access|acceso|acesso|acces|zugriff)\b|fenster|meldung|anfrage|запрос/,
+ ph: /\b(?:device|aparelho|dispositivo|appareil|gerat)\b|телефон/,
+ we: /\bwe(?:.re| are|.ll| will)? (?:\S+ ){0,3}(?:send|push|lock|block|stop|cancel|secur|protect|verif|check|process)\w*|\b(?:insur\w*|claims? desk|department|agent|adviser|advisor|enviamos|mandamos|envoyons|senden wir|schicken wir|inviamo|somos nos\w*|c.est nous|wir (?:\S+ ){0,3}(?:konnen|werden))\b|мы /,
+ rs: /\b(?:stop|cancel|anul|annul|bloc|bloq|block|sperr|refund|reemb|remb|protec|proteg|schutz|secur|segur|sicher|sicur|verif|ident|updat|upgrad|maintenance|actualiz|atualiz|aggiorn|aktuali|mise a jour|lock|desbloq|debloq|entsperr|fraud|betrug|fix|repar|reset|releas|liber|parar|deten|frenar|widerruf|storn|patch|out of date)|отмен|защит|обновл/,
+ py: /\b(?:payments?|charges?|transfer\w*|transaction\w*|debit|withdrawal|purchase|pago|cargo|cobro|pagamento|paiement|prelevement|virement|zahlung|abbuchung|uberweisung|addebito|bonifico)\b|платеж|перевод/,
+ pm: /\b(?:allow|permit|enable|turn on|permitir|autoriser|zulassen|erlauben)\w* (?:\S+ ){0,3}?(?:notifications?|location|camera|photos?|microphone|bluetooth|contacts|storage|cookies|notificaciones|ubicacion|camara|fotos|standort|kamera)\b|\b(?:every|each) time (?:you|i|we) (?:\S+ )?(?:print|open|use|start|turn)/,
+ // odd: the reader addressed; a hook; a mark; an opt-out line
+ yo: /\b(?:you|your|u|ur|tu|te|ti|vous|votre|ton|ta|du|dich|dir|dein\w*|sie|ihr\w*|voce|teu|seu|sua|usted|tienes|tuo|tua|anda|kamu|lei|ty|ka|this number)\b|ты|тебя|вы|ва[шс]/,
+ hk: /\b(?:rewards?|bonus|gifts?|prizes?|won|win\w*|unlock\w*|\w*claim\w*|\w*klaim\w*|dana|owed|refunds?|money|cash|funds?|balance|credit|list|selected|picked|lucky|congrat\w*|talking|mention\w*|photos?|videos?|views|secret|who|guess|look|believe|wow|free|survey|worth|premio|regalo|dinero|saldo|lista|suerte|mira|gratis|dinheiro|ganh\w*|presente|cadeau|argent|gagn\w*|liste|geschenk|geld|gewinn\w*|gewonnen|rate|soldi|hadiah|uang|menang|pera)\b|приз|подар|деньг|бонус/,
+ mk: /[!?¡¿]|\p{Extended_Pictographic}/u,
+ op: /\b(?:stop|unsubscribe|opt.?out|baja)\b/
+};
+// a link on a throwaway-looking name: a short name at a cheap ending, or a short name mixing letters and a digit at a
+// country ending; no subdomain but www; a short path or none
+function r37Odd(l) {
+ const p = l.h.replace(/^www\./, '').split('.'), b = p[0], t = p[1];
+ return p.length === 2 && !SHORT.includes(p.join('.')) && /^(?:\/[\w-]{0,10}\/?)?$/.test(l.s.replace(/^\w+:\/\/|^www\./gi, '').slice(p.join('.').length)) && (TLDS.includes(t) && /^[a-z\d-]{2,8}$/.test(b) || t.length === 2 && /^[a-z\d]{3,8}$/.test(b) && /\d/.test(b) && /[a-z]/.test(b));
+}
+function r37Signs(c) {
+ const {text, L, fired} = c, R = R37X, X = R34X, S6 = R36X, f = s => r26f(r28u(s)).replace(/ł/g, 'l'), k = f(text), t = r => r.test(k), has = id => fired.some(x => x.id === id), p = fired.find(x => x.id === 'prize'), n = /\d[\d ().-]{5,}\d/.test(k);
+ // someone else's good news; a .gov site
+ if (p && p.w && fired.every(x => x === p || !x.w) && !t(R.yw) && !n && (L.length ? L.every(l => /\.gov(?:\.[a-z]{2})?$/.test(l.h)) : R12CIN && /\bgov\b/.test(k) || /(?:^|\s)\.gov\b/.test(k) || !t(R.ak) && (t(S6.kn) || t(R.me) || t(R.wh) || Object.keys(c.xon).some(l => l != 'vi' && XFAM[l] && XFAM[l].test(k)) || /\b(?!You)[A-Z][a-z]{2,}(?:'s)? (?:\S+ ){0,3}won\b/.test(text)))) p.w = 0;
+ if (!L.length && (t(R30X.sw) && t(R30X.wn) || t(R22X.scam) && t(R22X.warn))) return;
+ const C = r32Clauses(k), cl = r => C.some(([s]) => r.test(s) && !(s = s.replace(/пока (?:\S+ )?не /g, ''), R32X.ng.test(s.replace(/अनुमति/g, '')) || R33X.ng.test(s)));
+ // a prompt to allow or accept with no number to match, for the writer and a reason
+ if (!has('approve') && !t(X.ow) && !t(X.nx) && !t(R.pm) && (t(S6.pp) || t(R.pq))) {
+  const sd = t(X.fw) || t(S6.wr) || t(R32X.bk) || t(R.we), rs = t(R.rs), py = t(R.py), a = cl(X.ap) && !/^(?:reply|respond|answer|say|text)/.test(X.ap.exec(k)[0]) ? X.ap : cl(R.ac) && R.ac, e = cl(S6.kp) ? S6.kp : cl(R.ka) && R.ka;
+  if (a && (t(S6.ph) || t(R.ph) || t(X.au) || t(X.sc) || py) && (sd || py) && rs || e && (sd || rs)) {
+   const m = (a || e).exec(k), z = [{id: 'approve', spans: [[m.index, m.index + m[0].length]]}];
+   r14Neg(z, text, c.ft, c.xon, c.lang); if (z.length) c.add('approve', 3, R17_EN.approve.t, R17_EN.approve.y, z[0].spans);
+  }
+ }
+ // a link on a throwaway-looking name with a hook, no sender, not the writer's own life
+ const o = r36Links(text, L).filter(r37Odd);
+ if (o.length && !has('odd')) {
+  let r = text; for (const l of o) r = r.split(l.s).join(' ');
+  const rk = f(r), nm = rk.replace(/[^a-z]/g, '');
+  if (r.trim().split(/\s+/).length < 21 && r.length < 160 && !S6.sn.test(text) && !R.op.test(rk) && !R.me.test(rk) && !S6.kn.test(rk) && !o.some(l => (l = l.h.replace(/^www\./, '').split('.')[0]).length > 4 && nm.includes(l)) && R.yo.test(rk) + (R.hk.test(rk) || S6.ck.test(rk) || S6.gd.test(rk)) + R.mk.test(r) > 1) c.add('odd', 2, LK_EN.odd.t, LK_EN.odd.y, o.map(l => [l.i, l.e]));
+ }
+}
+// ---- end r37 ----
 const TR = {es:ES, vi:VI, zh:ZH, tl:TL, ko:KO, pt:PT, ru:RU, ar:AR, ht:HT, hi:HI, fr:FR, ...(R12D ? {de:DE, ja:JA} : {}), ...(R14ON ? {id:ID} : {}), ...(R15ON ? {it:IT} : {}), ...(R16ON ? {pl:PL} : {})};
 for (const lg of Object.keys(TR)) TR[lg].story = STORY_T[lg];
 for (const lg of Object.keys(TR)) Object.assign(TR[lg], SHOP_TR[lg]); // r9a
@@ -9312,6 +9388,8 @@ function check(text,lang){
  if(R34ON)r34Signs({text,L,fired,add,ft,xon,lang});
  // r36: a sign-in to approve in other words, more pass-on and call-back words, valuables at the door, a neighbour's app ask, money sent by mistake, made-up link names
  if(R36ON)r36Signs({text,L,fired,add,ft,xon,lang});
+ // r37: someone else's good news is not a prize notice, a prompt to allow or accept, a throwaway link with a hook
+ if(R37ON)r37Signs({text,L,fired,add,ft,xon,lang});
  const sig=fired.filter(f=>f.w>0||f.note).sort((a,b)=>b.w-a.w);
  const score=sig.reduce((a,f)=>a+f.w,0);
  const max=sig.length?sig[0].w:0;
