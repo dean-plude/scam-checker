@@ -2938,6 +2938,11 @@ const R37ON = R36ON && R37;
 // (The flag line has no comment of its own: apps/engine-split.js reads it as it stands.)
 const R38 = true;
 const R38ON = R37ON && R38;
+// r39: red-team batch 27 by idea: a draw or a pool that did not win is no prize notice, a ticket that won with a fee,
+// a tap, a press, a swipe or an allow on the reader's phone for the writer (also with no "allow"), a throwaway link with a
+// hook in any language. r39 builds on r38: with R38 off (or R37, ... R13) r39 is off too.
+const R39 = true;
+const R39ON = R38ON && R39;
 // r12e: fixes for the red team's second batch. Everything r12e adds to the engine is behind the line above (set to false,
 // the engine is exactly engine.pre-r12e.js: same-r12e.js shows it). With it on: four new signs, with their texts in all 14
 // languages (gamescam: free Robux, V-Bucks, Nitro or skins, "I reported your account by mistake", trades that need your
@@ -9259,6 +9264,71 @@ function r38Signs(c) {
  }
 }
 // ---- end r38 ----
+// ---- r39: red-team batch 27 by idea (behind R39) ----
+// r39: no new sign and no new page text. Everything here runs only with R39 on ("const R39ON = R38ON && R39;"); with it off
+// r39Signs is not called. Word lists are short on purpose (the phone app has little room). What it does:
+//  - a draw, a pool or a ticket that did not win (no luck, nothing, lost, the same numbers again) or a shared pool's chat is
+//    not a prize notice (prize weighed 0), when prize is the only sign, there is no link and no phone number, the reader is
+//    not said to have won, and nothing is asked (a fee, a payment, a claim, details);
+//  - a prize the reader's ticket or number is said to have won or been drawn for, with a fee to pay (prize);
+//  - someone who asks the reader to tap, press, hold, swipe or slide something on their own phone or app (a button, a
+//    slider, a prompt, "to confirm"), or to allow or approve it, so that the writer (a bank, a security or fraud desk, "we")
+//    can verify, confirm, protect or stop something (approve), also without the word "allow", and with a few button, bank
+//    and reason words of languages with no word lists (Turkish, Swedish, Norwegian, Danish, Finnish); not for a camera, a
+//    microphone, notifications, a location, a printer, a doorbell, a till or a machine, not the reader's own payment or
+//    sign-in, not a warning (never, nobody);
+//  - a throwaway link with a gift, money, a look or a surprise emoji, or with "!" or "?" and an amount, a currency or a
+//    percent, in any language (odd), when the message is short, has no sender's name before a colon and is not about the
+//    writer's own life.
+const R39X = {
+ // a loss, the same numbers again, a pool
+ lo: /\b(?:didn.?t|did not|never|not|no|nothing|zero|none)\b(?: \S+){0,3} (?:win|won|matched?|luck|came up)\b|\bwon (?:\S+ )?nothing\b|\b(?:no|bad) luck|\bnot this (?:time|week)|\bbetter luck|\b(?:lost|loss|losing)\b|\b(?:same|usual) (?:numbers|line|ticket)|\b(?:pool|syndicate|tippgemeinschaft|bolao|pena|arisan)\b|\bno (?:\S+ )?(?:ganamos|ganado|ganaron|acert\w*|toco|salio)|\bsin (?:suerte|premio)|\bmala suerte|\bperd(?:imos|emos|u)\b|\bmism[oa]s? (?:numeros|combinacion)|\bpas de chance|\b(?:rien|pas) gagne|\baucun (?:bon )?numero|\bmemes numeros|\bnicht\w* gewonnen|\bkein\w* gluck|\bnieten?\b|\bverloren|\bgleiche\w* zahlen|\bnon (?:\S+ )?vint\w*|\bnessun numero|\bstessi numeri|\bnao (?:\S+ )?(?:ganh|acert)\w*|\bsem (?:sorte|premio)|\bmesmos numeros|\bniet gewonnen|\bgeen geluk|\bdezelfde (?:getallen|nummers)|\bnie wygral\w*|\bbez wygranej|\bte same (?:liczby|numery)|\bkhong (?:\S+ )?trung|\btruot\b|\bso cu\b|\b(?:tidak|belum) (?:\S+ ){0,2}(?:menang|rezeki|beruntung)|\bnomor (?:yang )?sama\b|\bhindi (?:\S+ )?(?:nanalo|tumama)|\bparehong numero|\bpa genyen|\bmenm nimewo|\bkazanamad\w*|\bbos cikt\w*|\bayni (?:numara|sayi)\w*|\bvann (?:inget|inte|ingenting)|\bsamma (?:rad|nummer)|\bvan[dt] (?:ikke|ingenting)|не (?:\S+ )?выигр|не повезл|ничего не|те же (?:числа|номера)|没中|未中|没有中|外れ|はずれ|当たらな|꽝|낙첨|안 됐|못 맞|같은 번호|لم (?:نربح|نفز)|نفس الأرقام|नहीं (?:जीत|लग)|वही नंबर/,
+ ak: /\b(?:claim\w*|redeem\w*|collect|details|account|iban|reclam\w*|resgat\w*|datos|dados|cuenta|conta|konto|rekening|tai khoan|beneficiar\w*)\b/,
+ // the reader's ticket or number won or was drawn; more fee words
+ tw: /\b(?:your|tu|su|votre|ton|ihr\w*|dein\w*|seu|sua|tuo|twoj\w*|uw|je)\b (?:\S+ ){0,2}?(?:ticket|number|numero|boleto|billete|bilhete|biglietto|billet|los|nummer|kupon|losnummer|loterij\w*)\b (?:\S+ ){0,3}?(?:matched|won|pulled|drawn|picked|selected|came up|sali\w*|premiad\w*|sortead\w*|ganador\w*|gagn\w*|tire\w*|gezogen|gewonnen|estratt\w*|vincent\w*|wylosowan\w*|getrokken|uitgeloot)\b/,
+ fe: /\b(?:gestion|abon\w*|cuota|courier|settle)\b/,
+ // the act: tap, press, hold, swipe or slide on a button, a slider or a prompt, or to confirm; or allow in more languages
+ ac: /\b(?:tap|press|hit|push|click|swipe|slide|drag|hold)(?:e?s)?(?: \S+){0,4}? (?:it|that|(?:the|a) (?:\S+ ){0,2}?(?:button|tick|check|slider|switch|arrow|prompt|request|notification|alert)|(?:to|and) (?:verify|confirm|approve|authori[sz]e|validate))\b|\b(?:swipe|slide|drag|wisch|schieb|veeg|schuif|desliz|arrastr|glisse|scorr|vuot|geser|usap|przesun|svep|sveip|kaydir|i-?swipe|glise)\w*(?: \S+){0,4}? (?:across|right|left|up|over|nach rechts|naar rechts|a la derecha|para a direita|vers la droite|a destra|sang phai|ke kanan|w prawo|pakanan|adwat|till hoger|til hoyre|saga)\b|\b(?:put|place|hold|press|use|scan)\w* (?:\S+ ){0,3}(?:finger\w*|thumb|face ?id)\b|\b(?:chon|pilih|piliin)\w* (?:\S+ )?(?:cho phep|đong y|xac nhan|izinkan|setuju|payagan)|\b(?:desliz|arrastr|puls|presion|toc|toqu|oprim|manten|glisse|appuy|touche|maint|wisch|schieb|tipp|druck|halt|scorr|trascin|prem|tocc|ten(?:ga|i)|arrast|aperte|pression|clique|veeg|schuif|sleep|tik|przesun|przeciagnij|nacisnij|kliknij|dotknij|wcisnij|przytrzymaj|vuot|keo|bam|nhan|cham|geser|usap|tekan|ketuk|sentuh|tahan|pindutin|i-?swipe|peze|glise)\w*(?: \S+){0,4}? (?:(?:el|le|den|die|il|o|de|na|ang|sou|vao) )?(?:\S+ )?(?:boton|bouton|knopf|regler|schalter|taste|pulsante|tasto|botao|knop|przycisk|suwak|nut|tombol|pindutan)\b|\b(?:desliz|arrastr|glisse|wisch|schieb|scorr|trascin|arrast|veeg|schuif|przesun|vuot|keo|geser|usap)\w*(?: \S+){0,3}? (?:para|pour|zum|per|om|aby|zeby|đe|de|untuk) (?:\S+ )?(?:confirm\w*|verif\w*|valid\w*|aprob\w*|aprov\w*|bestatig\w*|freigeb\w*|conferm\w*|bevestig\w*|potwierdz\w*|xac (?:nhan|minh)|konfirmasi|verifikasi)\b|\b(?:izin ver|onayla|onay ver|tillat|godkann|godkjenn|godkend|tillad|hyvaksy|salli)\w*|\b(?:tryck|trykk|tryk|svep|sveip|stryg|paina|napauta|pyyhkaise|bas|dokun|kaydir)\w*(?: \S+){0,3}? (?:\S+ )?(?:knapp\w*|knap\w*|painike\w*|dugme\w*|butona)|(?:проведите|свайп|сдвиньте|потяните|нажмите|удерживайте)\S*(?: \S+){0,4}? (?:\S+ )?(?:кнопк|ползун|для подтвержд|чтобы подтверд)|(?:밀어서|눌러|누르|스와이프)|(?:スワイプ|押して|タップ|スライド)|(?:滑动|点击|按下|长按)|(?:اسحب|اضغط)|(?:स्वाइप|दबा)/,
+ // a button or a prompt word; a device; the writer; a reason; the reader's own act; a feature, a machine or a person close
+ pq: /\b(?:button|slider|tick|knop|bouton|boton|botao|pulsante|knopf|regler|przycisk|suwak|tombol|nut|istek\w*|isteg\w*|tin bao|bildirim|forfragan|forespor\w*|anmodning|pyynto|ilmoitus|aviser\w*|notis)\b|кнопк|버튼|알림|요청|ボタン|通知|按钮|通知|زر|إشعار|बटन|सूचना/,
+ ph: /\b(?:screen|appen|mobil\w*|puhel\w*|sovellu\w*|uygulama\w*|layar|man hinh|ung dung|aplikasi|may (?:cua )?(?:anh|chi|ban|em))\b|đien thoai|スマホ|휴대폰|핸드폰|앱|画面|アプリ|携帯|手机|屏幕|الهاتف|التطبيق|फोन|ऐप|मोबाइल/,
+ we: /\b(?:bank\w*|banca|banco|banque|ngan hang|bo phan|chung toi|nhan vien|keamanan|tim|biz|ekib\w*|guvenlik|sakerhet\w*|sikkerhed\w*|sikkerhet\w*|pankki\w*|turva\w*|vi|us|it.?s us|team|hesab\w*)\b|은행|보안팀|카드사|저희|銀行|银行|البنك|مصرف|نتصل|बैंक/,
+ rs: /\b(?:confirm\w* (?:it.?s|that it.?s|you.?re) (?:you|really you)|verify (?:you|it.?s you)|bao (?:ve|mat)|xac (?:minh|nhan)|khoa|chan|an toan|lindung\w*|melindungi|(?:meng|di)?amank\w*|aman\b|tozsamos\w*|konfim\w*|bloke\w*|verifye|pwotej\w*|sparr\w*|(?:mov|port|transfer|switch)\w* (?:your|the) (?:number|sim|line)|konfirmasi|verifikasi|batal\w*|blokir|koru\w*|dogrula\w*|guvenli\w*|durdur\w*|iptal|skydd\w*|verifier\w*|bekrafta\w*|stopp\w*|saker\w*|beskytt\w*|beskytte\w*|sikr\w*|suoja\w*|vahvist\w*|esta\w*)\b|본인|확인|막|本人|確認|止め|确认|阻止|保护|تأكيد|لإيقاف|حماية|पुष्टि|पहचान|रोक/,
+ ow: /\b(?:you (?:just|have just) (?:made|paid|bought|tried|started|signed|logged)|you made|if (?:it|that) (?:was|is) you|if you (?:made|did|recogni[sz]e|tried)|if (?:that.?s|this is|it.?s) (?:you|yours)|yourself|on your own|vua (?:thuc hien|thanh toan)|baru saja|az once|nyss|nettopp|lige|juuri|sign(?:ed|ing) up|e-?mail address|newsletter)\b/,
+ pm: /\b(?:self.?checkout|checkout|kiosk|parking|machine|terminal|ticket|lift|elevator|gate|car|tv|remote|console|game|album|slides|story|stories|feed|photos?|pics?|reel|wedding)\b|\b(?:izin|quyen|permission|tillstand|izni|lupa|tilladelse|lov)\b(?: \S+){0,3} (?:notifi\w*|kamera\w*|camera|mikrofon\w*|micro\w*|lokasi|vi tri|konum\w*|bildirim\w*|aviser\w*)|\b(?:mamma|pappa|annem|babam|aiti|me oi|ibu|ayah|dik|kak)\b/,
+ // odd: a hook emoji; an amount, a currency or a percent
+ em: /[🎁🎉🎊💰💸💵💶💷🤑👀😱😍🔥🏆💎👑✨⭐🌟🤫🙈😮😲🍀🎰]/u,
+ am: /\d\s?(?:%|€|\$|£|₺|₹|kr|tl|ft|lei|zl|kc|eur|usd|sek|nok|dkk)(?!\w)|[%€$£₺₹]\s?\d/
+};
+function r39Signs(c) {
+ const {text, L, fired} = c, R = R39X, G = R38X, V = R37X, X = R34X, S6 = R36X, f = s => r26f(r28u(s)).replace(/ł/g, 'l'), k = f(text), t = r => r.test(k), has = id => fired.some(x => x.id === id && x.w), p = fired.find(x => x.id === 'prize'), n = /\d[\d ().-]{5,}\d/.test(k), yw = t(V.yw) || t(G.yw) || t(R.tw), fe = t(G.fe) || t(R.fe);
+ // a draw that did not win, the same numbers again, a pool: not a prize notice
+ const kc = k.replace(/\b(?:collect\w*|chip in|put in)\b(?: \S+){0,4}? (?:each|apiece|per (?:person|head)|from (?:everyone|all))\b/g, ' ');
+ if (p && p.w && fired.every(x => x === p || !x.w) && !L.length && !n && !yw && !fe && !G.cl.test(kc) && !R.ak.test(kc) && t(R.lo)) p.w = 0;
+ // the reader's ticket or number won, with a fee
+ if (t(R.tw) && fe && !t(G.ex) && !(p && p.w >= 3)) {
+  const m = R.tw.exec(k), sp = [[m.index, m.index + m[0].length]];
+  if (p) { p.w = 3; p.spans.push(...sp); } else { const o = RULES.find(r => r.id === 'prize'); c.add('prize', 3, o.t, o.y, sp); }
+ }
+ const C = r32Clauses(k), cl = r => C.some(([s]) => r.test(s) && !(s = s.replace(/пока (?:\S+ )?не /g, ''), R32X.ng.test(s.replace(/अनुमति/g, '')) || R33X.ng.test(s)));
+ // tap, press, hold, swipe or allow on the reader's own phone, for the writer, with a reason
+ if (!has('approve') && !t(X.ow) && !t(X.nx) && !t(V.pm) && !t(G.pm) && !t(R.pm) && !t(R.ow)) {
+  const a = cl(R.ac) ? R.ac : cl(G.ap) ? G.ap : cl(X.ap) && !/^(?:reply|respond|answer|say|text)/.test(X.ap.exec(k)[0]) && X.ap;
+  const sd = t(X.fw) || t(S6.wr) || t(V.we) || t(G.we) || t(R.we), py = t(V.py) || t(G.py);
+  if (a && (t(S6.pp) || t(V.pq) || t(G.pq) || t(R.pq) || a === R.ac) && (t(S6.ph) || t(V.ph) || t(G.ph) || t(R.ph) || t(X.au) || t(X.sc) || py) && (sd || py) && (t(V.rs) || t(G.rs) || t(R.rs))) {
+   const m = a.exec(k), z = [{id: 'approve', spans: [[m.index, m.index + m[0].length]]}];
+   r14Neg(z, text, c.ft, c.xon, c.lang); if (z.length) c.add('approve', 3, R17_EN.approve.t, R17_EN.approve.y, z[0].spans);
+  }
+ }
+ // a throwaway link with a hook emoji, or "!" or "?" with an amount, in any language
+ const o = r36Links(text, L).filter(r37Odd);
+ if (o.length && !fired.some(x => x.id === 'odd')) {
+  let r = text; for (const l of o) r = r.split(l.s).join(' ');
+  const rk = f(r), nm = rk.replace(/[^a-z]/g, ''), sn = S6.sn.exec(text);
+  if (r.trim().split(/\s+/).length < 16 && r.length < 120 && !(sn && !/[!?¡¿]/.test(sn[0])) && !V.op.test(rk) && !V.me.test(rk) && !S6.kn.test(rk) && !o.some(l => (l = l.h.replace(/^www\./, '').split('.')[0]).length > 4 && nm.includes(l)) && (R.em.test(r) || /[!?¡¿]/.test(r) && R.am.test(rk))) c.add('odd', 2, LK_EN.odd.t, LK_EN.odd.y, o.map(l => [l.i, l.e]));
+ }
+}
+// ---- end r39 ----
 const TR = {es:ES, vi:VI, zh:ZH, tl:TL, ko:KO, pt:PT, ru:RU, ar:AR, ht:HT, hi:HI, fr:FR, ...(R12D ? {de:DE, ja:JA} : {}), ...(R14ON ? {id:ID} : {}), ...(R15ON ? {it:IT} : {}), ...(R16ON ? {pl:PL} : {})};
 for (const lg of Object.keys(TR)) TR[lg].story = STORY_T[lg];
 for (const lg of Object.keys(TR)) Object.assign(TR[lg], SHOP_TR[lg]); // r9a
@@ -9440,6 +9510,8 @@ function check(text,lang){
  if(R37ON)r37Signs({text,L,fired,add,ft,xon,lang});
  // r38: a group's good news in more languages, a prize with a fee or a call to claim, a prompt to allow in more languages, more link hooks
  if(R38ON)r38Signs({text,L,fired,add,ft,xon,lang});
+ // r39: a draw that did not win is no prize; taps, swipes and allows for the writer; a throwaway link with a hook in any language
+ if(R39ON)r39Signs({text,L,fired,add,ft,xon,lang});
  const sig=fired.filter(f=>f.w>0||f.note).sort((a,b)=>b.w-a.w);
  const score=sig.reduce((a,f)=>a+f.w,0);
  const max=sig.length?sig[0].w:0;
