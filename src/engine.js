@@ -2943,6 +2943,11 @@ const R38ON = R37ON && R38;
 // hook in any language. r39 builds on r38: with R38 off (or R37, ... R13) r39 is off too.
 const R39 = true;
 const R39ON = R38ON && R39;
+// r40: red-team batch 28 by idea: a pet's travel fee asked before it flies, a sale paid as friends and family or with no fee,
+// a disaster appeal to a personal payment handle, student-loan forgiveness with a fee or a login ask, an ID held up to a
+// camera, a waiting message with a throwaway link. r40 builds on r39: with R39 off (or R38, ... R13) r40 is off too.
+const R40 = true;
+const R40ON = R39ON && R40;
 // r12e: fixes for the red team's second batch. Everything r12e adds to the engine is behind the line above (set to false,
 // the engine is exactly engine.pre-r12e.js: same-r12e.js shows it). With it on: four new signs, with their texts in all 14
 // languages (gamescam: free Robux, V-Bucks, Nitro or skins, "I reported your account by mistake", trades that need your
@@ -9329,6 +9334,86 @@ function r39Signs(c) {
  }
 }
 // ---- end r39 ----
+// ---- r40: red-team batch 28 by idea (behind R40) ----
+// r40: no new sign and no new page text. Everything here runs only with R40 on ("const R40ON = R39ON && R40;"); with it off
+// r40Signs is not called. Word lists are short on purpose (the phone app has little room). What it does:
+//  - a pet (a puppy, a kitten, a bird) that must fly, ship or travel, with a fee or an amount to pay first (a crate,
+//    insurance, a vaccination, quarantine, transport), asked of the reader; not a pickup in person, a vet's or a sitter's
+//    bill, or an airline's own rule paid at check-in (pet);
+//  - a sale (tickets, seats, goods) to be paid as friends and family, as a personal payment or a gift, or so that there is
+//    no fee; not a share of a bill, rent or something the writer bought (onlypay);
+//  - a disaster or war appeal for donations to a payment-app handle, a cashtag, an address, a phone number or a payment
+//    app; not a church, a school or a club collecting, not a charity's own site (charity);
+//  - student-loan forgiveness or relief with a fee or a charge to pay (fee), or that asks for the loan login (secret); not a
+//    reminder that payments resume, not "free" or "no fee";
+//  - an ID card, a passport or a licence held up to or shown on a camera or a video call, front and back or for a check,
+//    for someone else; not a bank's own app, a check in person, family or a new licence (secret);
+//  - a short text that says a message, a voice note or a notification waits, with a throwaway link (odd), also when its
+//    heading ends in a colon; not a named sender, not family.
+// The non-English words are machine-written and NOT reviewed by native speakers.
+const R40X = {
+ // pet: an animal; a trip; money; an ask; an honest pickup, bill, sitter or rule
+ pt: /\b(?:kennels?|cattery|breeder|pup(?:s|p\w*)?|kitt\w*|pets?|dogs?|cats?|parrots?|birds?|cachorr\w*|perrit\w*|gat(?:it|inh|tin)\w*|mascota\w*|chiot\w*|chaton\w*|welpe\w*|hunde?n?|hundchen|katzchen|kater|cucciol\w*|filhot\w*|szczeni\w*|kot(?:ek|ka|ki)|kocia\w*|anjing|kucing|hewan|cun|meo|cho con|thu cung|kuting|tuta|aso|pusa|ti chen|chen an)\b|щен|котен|питом|小狗|小猫|宠物|子犬|子猫|ペット|강아지|고양이|반려|جرو|قطة|पिल्ला|बिल्ली|पालतू/,
+ tv: /\b(?:fl(?:y|ies|ight\w*|own)|air(?:line\w*|port)|board\w*|cargo|crate|cage|ship\w*|deliver\w*|transport\w*|courier|travel\w*|(?:qu|cu|k)ar[ae]nt[ei]n\w*|customs|vuelo|aer[eio]\w*|avion|envi\w*|jaula|entreg\w*|vol|embarqu\w*|livr\w*|flug\w*|flieg\w*|spedi\w*|versand\w*|liefer\w*|volo|gabbi\w*|trasport\w*|consegn\w*|voo|aviao|gaiola|caixa|lotu|lotem|lotnisk\w*|klatk\w*|wysyl\w*|przewo\w*|bandara|maskapai|pesawat|kandang|pengiriman|dikirim|kirim|terbang\w*|chuyen bay|van chuyen|san bay|eroplano|biyahe|kaj|avyon|vwayaj\w*)\b|перевоз|переноск|рейс|самолет|аэропорт|карантин|доставк|отправк|托运|航空|飞机|笼子|运输|检疫|輸送|空輸|ケージ|検疫|항공|운송|케이지|검역|شحن|طيران|قفص|हवाई|उड़ान|पिंजर/,
+ mo: /\b(?:fees?|pay\w*|bank transfer|deposit|costs?|charges?|(?:wants|needs|asks? for|requires?) \d+|\d{2,5} (?:for|to cover|by)|pag\w*|cuota|tarifa|tasa|cobr\w*|frais|regl\w*|gebuhr\w*|zahl\w*|uberweis\w*|kosten|taxa|spese|costo|quota|oplat\w*|zaplac\w*|biaya|bayar|ongkos|phi|tien|chuyen|magbayad|bayad|peye|lajan|euros?|eur|zl|ribu|rb|nghin|reais|rubl\w*|dol(?:a|ar|ares|lars?))\b|[$€£¥₹]\s?\d|\d\s?(?:[$€£¥₹]|zł)|оплат|руб|付|费|元|料金|支払|円|비용|요금|원|رسوم|دفع|फीस|शुल्क|रुपये/,
+ as: /\b(?:send (?:it|the|us|me)|need\w*|requir\w*|must|please|before|first|asks?|want\w*|demand\w*|today|necesit\w*|pide|antes|primero|exig\w*|avant|il faut|demande|d.abord|vorab|vorher|zuerst|verlangt|bitte|bevor|prima|chiede|bisogna|precisa|falta|przed|prosi|wymaga|musi|dulu|sebelum|minta|harus|truoc|yeu cau|kailangan|bago|muna|anvan|mande)\b|заранее|просит|нужно|перед |先付|要求|之前|先に|前に|먼저|전에|قبل|पहले/,
+ ho: /\b(?:pick(?:ing)? (?:\S+ )?up|boarding|night\w*|daycare|groom\w*|walk\w*|(?:paid|pay\w*|charged) at|se paga en|a payer a|collect (?:her|him|it|them|yours)|in person|come (?:meet|visit|see|and see|by)|visit (?:us|the)|check.?in|counter|front desk|reception|clinic|vet\w*|checkup|sitter|feed|en persona|recoger|refugio|sur place|venez|vor ort|abhol\w*|ritir\w*|di persona|buscar|pessoalmente|odbior\w*|odebra\w*|osobisc\w*|diambil|tierarzt\w*|garde|guard\w*|never|nunca|jamais|niemals)\b/,
+ // a sale paid as friends and family or with no fee; a share or a payback
+ ff: /\b(?:friends? (?:and|&|n) family|f ?& ?f|friends? option|as (?:a )?friends?|(?:under|as) personal|personal (?:payment|transfer|option)|not (?:as |the )?(?:goods|a purchase|purchase)|as a gift|family option|amigos [ye] familia\w*|como amigos?|entre (?:amis|proches)|en (?:mode )?(?:amis|proches)|amis et famille|freunde und familie|(?:als|an) freunde?|amici e familiar\w*|(?:come|tra) amici|znajom\w*|przyjacio\w* i rodzin\w*|teman (?:dan|&) keluarga|ban be va gia (?:đ|d)inh|kaibigan at pamilya)\b/,
+ nf: /\b(?:so (?:there are|there.?s|we|neither of us|nothing|none of us)(?: \S+){0,2} (?:no )?(?:fees?|charges?|charged|deducted)|no fees? that way|nothing gets (?:taken|deducted)|(?:skip|avoid|save) (?:the )?fees?|pas de frais|eviter les frais|sans frais|keine gebuhr\w*|gebuhren ab|(?:sin|que no haya|cobra) comision|sem taxa|nao ter taxa|senza commission\w*|non ci sono commission\w*|bez prowizj\w*|tanpa biaya|zieht \S+ gebuhr\w*)\b/,
+ sl: /\b(?:tickets?|seats?|for sale|selling|sell|vendo|vend[eo]s?|entradas?|boletos?|billets?|place pour|verkauf\w*|karten?|ingressos?|bigliett\w*|sprzedam|bilet\w*|dijual|jual)\b/,
+ sh: /\b(?:split|half|share|your part|owe|back|re(?:im|em|m)b[ou]\w*|cover\w*|i (?:paid|bought|covered|already)|bought|each|per person|rent|dinner|lunch|parte|mitad|metade|anteil|cena|pizza|loyer|miete|por cabeza|pour chacun|a testa|po \d+|ya (?:pague|compre)|j.ai (?:paye|avance|achete)|ich hab\w* (?:\S+ )?bezahlt)\b/,
+ // a disaster appeal; a gift asked; a personal payment route; a group's own collection or a charity's site
+ dz: /\b(?:flood\w*|\w*fires?|earthquake\w*|quake|hurricane\w*|tornado\w*|storms?|typhoon\w*|tsunami|war|survivors?|refugee\w*|disaster\w*|inundac\w*|huracan\w*|damnificad\w*|afectad\w*|vic?tim\w*|sinistr\w*|inondation\w*|seisme|ouragan|incendi\w*|hochwasser|uberschwemm\w*|erdbeben\w*|flut\w*|opfer|enchente\w*|alluvion\w*|terremot\w*|sfollat\w*|banjir|gempa|korban|bencana|lu lut|(?:đ|d)ong (?:đ|d)at|nan nhan|baha|lindol|bagyo|biktima|powodz\w*|ofiar\w*)\b|наводнен|землетряс|пострадав|жертв|洪水|地震|灾|被災|홍수|지진|이재민|زلزال|فيضان|ضحايا|منكوب|बाढ़|भूकंप|पीड़ित/,
+ dn: /\b(?:give (?:what|any)\w*|send what you can|any amount|every (?:dollar|bit|euro|cent)|dona\w*|un don|(?:votre|ton|faites un) don|spende\w*|doe|doa\w*|sumbang\w*|quyen gop|ung ho|daruj\w*|wesprzyj|wplac\w*)\b|пожертв|помог|捐|寄付|기부|تبرع|दान/,
+ hd: /(?<![\w.@])[@$][a-z][\w.-]{2,}|\b[\w.+-]+@[\w-]+\.[\w.]+|\d[\d ().-]{6,}\d|\b(?:venmo|zelle|cash ?app|paypal|bizum|lydia|pix|twint|mb ?way|satispay|postepay|blik|revolut|ovo|gopay|gcash|momo|payment app|atas nama pribadi)\b/,
+ gr: /\b(?:(?:web|sitio|site|sito) (?:oficial|officiel|ufficiale)|official (?:site|website)|offiziellen? (?:seite|website)|church|parish|mosque|temple|synagogue|school|pta|club|team|choir|scouts?|iglesia|par[ro]{1,2}qui\w*|igreja|eglise|paroisse|kirche|gemeinde|verein\w*|chiesa|parafi\w*|kosciol\w*|gereja|masjid|nha tho|simbahan)\b/,
+ // student loans: the loan; forgiveness; a fee to pay; a login asked; no fee
+ ln: /\b(?:student (?:loans?|debt)|education loan|studentaid|fsa id|federal student aid|estudiantil\w*|credito educativo|(?:pret|dette)\w* (?:de pret )?etudiant\w*|studienkredit\w*|bafog|estudantil|prestito studentesc\w*|(?:kredyt|pozyczk)\w* studenck\w*|pinjaman (?:mahasiswa|pendidikan|pelajar)|vay (?:sinh vien|hoc))\b|студенческ\w* кредит|образовательн\w* кредит|学生贷款|助学贷款|学資ローン|학자금|قرض (?:طلابي|دراسي)|एजुकेशन लोन|शिक्षा ऋण|छात्र ऋण/,
+ fv: /\b(?:forgiv\w*|cancella\w*|discharg\w*|eras\w*|wipe\w*|relief|condon\w*|perdon\w*|perdo(?:ad|a|ar)\w*|perdao|cancelad[oa]|annul\w*|effac\w*|remise|erlass\w*|umorz\w*|xoa no|mien giam|penghapusan|dihapus|\w*patawad)\b|списан|免除|减免|탕감|إعفاء|माफ/,
+ lg: /\b(?:send|share|give|confirm|provide|verify|enter)\b(?: \S+){0,6}? (?:fsa id|password|log ?in|username|credentials)\b/,
+ nx: /\b(?:no fee|free (?:to apply|of charge)|is free|nobody can charge|never charge|gratis|gratuit\w*|kostenlos\w*|gratuito|bezplat\w*|sin costo|sans frais)\b/,
+ // an ID held up to a camera: the document; the camera or the call; showing it; both sides or a check; the honest kinds
+ id: /\b(?:(?:driver.?s |driving )?licen[cs]e|passports?|(?:photo |national )?id(?: card)?|identity card|dni|cedula|pasaporte|carnet|licencia|carte d.identite|passeport|permis(?: de conduire)?|\w*ausweis|reisepass|fuhrerschein|documento|rg|cnh|passaporte|carta d.identita|patente|passaporto|dowod\w*|paszport\w*|prawo jazdy|ktp|paspor|kartu identitas|cmnd|cccd|can cuoc|ho chieu|bang lai|lisensya)\b|паспорт|удостоверен|права|身份证|护照|驾照|身分証|免許証|パスポート|신분증|여권|운전면허|هوية|جواز|رخصة|आधार|पासपोर्ट|लाइसेंस/,
+ cm: /\b(?:cam(?:era|ara)?s?|webcam|lens|video ?(?:call|chat|viewing|interview)|facetime|zoom|videollamada|appel video|visio|kamer\w*|videoanruf|videochamada|chamada de video|telecamera|videochiamata|wideo|panggilan video|goi video)\b|камер|видеозвон|видеосвяз|摄像头|视频|カメラ|ビデオ通話|카메라|화상|كاميرا|कैमरा|वीडियो कॉल/,
+ sw: /\b(?:hold\w*|show\w*|raise|put|place|present\w*|flip|display|muestr\w*|mostr\w*|ensen\w*|pon(?:ga|er)?|sosten\w*|montr\w*|ten(?:ez|ga)|halt\w*|zeig\w*|segur\w*|tieni|pokaz\w*|trzymaj\w*|przyloz\w*|tunjuk\w*|perlihat\w*|angkat|cho xem|ipakita|itaas)\b|покаж|подне|держ|出示|見せ|かざ|보여|들어|اعرض|أظهر|दिखा/,
+ ih: /\b(?:app|aplica\w*|appli\w*|grandma|grandpa|gran|mom|mum|dad|proud|congrat\w*|abuel\w*|orgullo|ilusion|grand-mere|oma|opa|stolz|avo|vovo|nonna|nonno|babci\w*|never|nunca|jamais)\b|нов|бабушк|мам|папа|горд|поздрав/,
+ // a message waiting: the word; a mailbox emoji
+ tz: /\b(?:messages?|voice ?(?:notes?|mail)|inbox|dms?|mensa[gj]e\w*|\w*nachricht\w*|messaggi\w*|notifica\w*|wiadomosc\w*|powiadomien\w*|bericht\w*|pesan|notifikasi|tin nhan|thong bao|mensahe|abiso|melding\w*)\b|сообщени|повідомлен|уведомлен|消息|信息|メッセージ|通知|메시지|알림|رسالة|إشعار|संदेश|मैसेज|ข้อความ/,
+ mb: /[📩📨📬📥✉💬🔔📳]/u
+};
+function r40Signs(c) {
+ const {text, L, fired} = c, R = R40X, V = R37X, S6 = R36X, f = s => r26f(r28u(s)).replace(/ł/g, 'l'), k = f(text), t = r => r.test(k);
+ // a sign found (or made heavier): its place in the text, unless an honest warning ("we never ask ...") holds it
+ const g = (id, w, r) => {
+  const m = r.exec(k), sp = [[m.index, m.index + m[0].length]], z = [{id, spans: sp}];
+  r14Neg(z, text, c.ft, c.xon, c.lang); if (!z.length) return;
+  const a = fired.find(x => x.id === id);
+  if (a) { if (a.w < w) a.w = w; a.spans.push(...sp); } else { const o = RULES.find(x => x.id === id); c.add(id, w, o.t, o.y, sp); }
+ };
+ // (not in a text that warns about scams)
+ if (!L.length && (t(R30X.sw) && t(R30X.wn) || t(R22X.scam) && t(R22X.warn))) return;
+ // a pet that must travel, with a fee to pay first
+ // (all near one mention of the pet, so a long chat that only names a dog somewhere does not count)
+ const near = (a, ...rs) => { const G = new RegExp(a.source, 'g'); let m; while ((m = G.exec(k))) { const w = k.slice(Math.max(0, m.index - 220), m.index + 260); if (rs.every(r => r.test(w))) return true; } return false; };
+ if (near(R.pt, R.tv, R.mo, R.as) && !t(R.ho)) g('pet', 3, R.pt);
+ // a sale paid as friends and family or with no fee
+ if (t(R.sl) && (t(R.ff) || t(R.nf)) && !t(R.sh)) g('onlypay', 3, t(R.ff) ? R.ff : R.nf);
+ // a disaster appeal to a personal payment route
+ if (t(R.dz) && t(R.dn) && R.hd.test(text.toLowerCase()) && !t(R.gr)) g('charity', 3, R.dz);
+ // student-loan forgiveness with a fee or a login ask
+ if (t(R.ln) && (t(R.fv) || t(R.lg)) && !t(R.nx)) { if (t(R.lg)) g('secret', 3, R.lg); else if (t(R.mo)) g('fee', 3, R.mo); }
+ // an ID held up to a camera for someone else
+ if (t(R.id) && t(R.cm) && t(R.sw) && !t(R.ih) && !/\b(?:meeting|room|caller|apple|user) id\b/.test(k)) g('secret', 3, R.id);
+ // a short text saying a message waits, with a throwaway link
+ const o = r36Links(text, L).filter(r37Odd);
+ if (o.length && !fired.some(x => x.id === 'odd')) {
+  let r = text; for (const l of o) r = r.split(l.s).join(' ');
+  const rk = f(r), nm = rk.replace(/[^a-z]/g, ''), sn = S6.sn.exec(text);
+  if (r.trim().split(/\s+/).length < 14 && r.length < 100 && (R.tz.test(rk) || R.mb.test(r)) && !(sn && !R.tz.test(f(sn[0]))) && !V.op.test(rk) && !S6.kn.test(rk) && !o.some(l => (l = l.h.replace(/^www\./, '').split('.')[0]).length > 4 && nm.includes(l))) c.add('odd', 2, LK_EN.odd.t, LK_EN.odd.y, o.map(l => [l.i, l.e]));
+ }
+}
+// ---- end r40 ----
 const TR = {es:ES, vi:VI, zh:ZH, tl:TL, ko:KO, pt:PT, ru:RU, ar:AR, ht:HT, hi:HI, fr:FR, ...(R12D ? {de:DE, ja:JA} : {}), ...(R14ON ? {id:ID} : {}), ...(R15ON ? {it:IT} : {}), ...(R16ON ? {pl:PL} : {})};
 for (const lg of Object.keys(TR)) TR[lg].story = STORY_T[lg];
 for (const lg of Object.keys(TR)) Object.assign(TR[lg], SHOP_TR[lg]); // r9a
@@ -9512,6 +9597,8 @@ function check(text,lang){
  if(R38ON)r38Signs({text,L,fired,add,ft,xon,lang});
  // r39: a draw that did not win is no prize; taps, swipes and allows for the writer; a throwaway link with a hook in any language
  if(R39ON)r39Signs({text,L,fired,add,ft,xon,lang});
+ // r40: a pet's travel fee, a sale paid as friends and family, a disaster appeal to a personal handle, a student-loan fee, an ID to a camera, a waiting message
+ if(R40ON)r40Signs({text,L,fired,add,ft,xon,lang});
  const sig=fired.filter(f=>f.w>0||f.note).sort((a,b)=>b.w-a.w);
  const score=sig.reduce((a,f)=>a+f.w,0);
  const max=sig.length?sig[0].w:0;
