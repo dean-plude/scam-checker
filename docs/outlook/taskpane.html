@@ -2971,6 +2971,11 @@ const R39ON = R38ON && R39;
 // camera, a waiting message with a throwaway link. r40 builds on r39: with R39 off (or R38, ... R13) r40 is off too.
 const R40 = true;
 const R40ON = R39ON && R40;
+// r41: red-team batch 29 by idea: Turkish and Swedish code asks, safe-account demands, bank ID or app approvals for a
+// caller, task jobs with a deposit, teaser links; money sent through a recipient a caller set up; a charge with a number
+// to call to cancel or dispute. r41 builds on r40: with R40 off (or R39, ... R13) r41 is off too.
+const R41 = true;
+const R41ON = R40ON && R41;
 // r12e: fixes for the red team's second batch. Everything r12e adds to the engine is behind the line above (set to false,
 // the engine is exactly engine.pre-r12e.js: same-r12e.js shows it). With it on: four new signs, with their texts in all 14
 // languages (gamescam: free Robux, V-Bucks, Nitro or skins, "I reported your account by mistake", trades that need your
@@ -9437,6 +9442,124 @@ function r40Signs(c) {
  }
 }
 // ---- end r40 ----
+// ---- r41: red-team batch 29 by idea (behind R41) ----
+// r41: no new sign and no new page text. Everything here runs only with R41 on ("const R41ON = R40ON && R41;"); with it off
+// r41Signs is not called. Word lists are short on purpose (the phone app has little room). What it does:
+//  - Turkish and Swedish (the checker has no page in either, and still shows its "can't read this language" notice on a
+//    message in them that it finds no strong sign in): a code or a password that came by text message or from the bank,
+//    asked to be read out, sent or passed on (secret); money to be moved to a "safe", "protected" or escrow account, or to
+//    another account a caller, the police or the bank names (safeacct); a caller who wants a bank ID app opened, signed or
+//    a prompt approved "to stop the fraud" (approve); a task job (likes, ratings, videos) that wants a deposit before it
+//    starts (taskpay); a short "is this you?" text with a throwaway link (odd); none of it in a text that says never to
+//    share or move anything;
+//  - English: money to be sent, moved or "verified" through a recipient, payee or account the caller set up, created or
+//    added for the reader ("in your name", "to yourself"), with a fraud or safety reason (safeacct); not the reader's own
+//    payee, a roommate's ask, or a bank saying it never does this;
+//  - English: a charge or a renewal, with an amount (with or without a currency sign), and a number to call to cancel,
+//    dispute or get a refund, when it says the reader may not have made it, or the amount is large and the number toll-free (invoice); not a small
+//    renewal of a real plan with its own number to cancel;
+//  - the same safe-account demand in a few more languages (Portuguese, Haitian Creole, Arabic, Dutch, Danish, Norwegian,
+//    Finnish, Romanian, Czech, Swahili, Estonian, Hungarian): a safe or protected account and money to move to it;
+//  - a safe-account sign in a short tip that only says that such a caller is a scam is taken back.
+// The Turkish, Swedish and other non-English words are machine-written and NOT reviewed by native speakers.
+const R41X = {
+ // Turkish: a code, an ask to pass it on, a code that came by text or from the bank, an honest "never"
+ tc: /\b(?:kod(?:u|unu|unuzu|lari|larini)?|sifre(?:yi|nizi|ni|n|niz)?|otp)\b/,
+ ta: /\b(?:soyle\w*|ilet\w*|okur\w*|okuy\w*|gonderir\w*|gonderin\w*|gonderebilir\w*|yaz(?:ar|in|iniz|abilir)?\w*|ver(?:ir|in|iniz|ebilir)\w*|bildir\w*|paylas(?:ir|in|abilir)\w*)\b|\b(?:bana|bize)(?: \S+){0,2} at\b/,
+ tb: /\b(?:bana|bize|numaraya|m[iu]s[iu]n\w*|yeterli|gerek\w*|lazim|sart)\b/,
+ tg: /\b(?:sms\w*|banka\w*|telefon\w*|gelen|gonderilen|dus\w*|haneli|onay|dogrulama|hesab\w*|kart\w*|whatsapp)\b/,
+ tn: /\b(?:kimse\w*|asla|hicbir|sormaz|istemez|paylasmayin|vermeyin|soylemeyin|iletmeyin|yapmadiysaniz|baslatmadiysaniz)\b/,
+ // Swedish: the same
+ sc: /\b(?:\w*kod(?:en|er|erna)?|losenord\w*)\b/,
+ sa: /\b(?:skicka\w*|las(?:a)? upp|ge mig|beratta\w*|vidarebefordra\w*|uppge|tala om|behover (?:jag )?(?:den|\S+ kod\w*|koden))\b/,
+ sg: /\b(?:sms\w*|bank\w*|telefon\w*|fick|kom|nyss|\w*siffrig\w*|engangs\w*|verifiering\w*|bankid|konto\w*|kort\w*|nummer)\b/,
+ sn: /\b(?:aldrig|inte (?:dela|lamna|ge|uppge|skicka|betala)|dela inte|ingen kostnad|behover inte|gratis|kostnadsfri\w*)\b/,
+ // a safe account: Turkish, Swedish; a move of money; a caller, the police or the bank
+ ts: /\b(?:guvenli|emanet|koruma|guvence)\w* hesab\w*|\b(?:saker\w*|skydd\w*|sakerhets\w*|trygg\w*) ?konto\w*|\b(?:skydds|sakerhets)konto\w*/,
+ tw: /\b(?:baska bir|yeni bir|gecici bir|ozel bir) hesab\w*|\b(?:ett annat|annat|nytt|ett nytt|tillfallig\w*) konto\w*/,
+ tv: /\b(?:aktar(?!(?:d|t)[iu][mk]\b)\w*|havale (?!ett[iu][mk]\b)\w*|gonder(?!d[iu][mk]\b)\w*|tasi(?!d[iu][mk]\b)\w*|yatir(?!d[iu][mk]\b)\w*|flytta(?!t|de)\w*|overfor(?!t|de)\w*|for over|satt\w* in|swisha\w*|betala\w* in)\b/,
+ tm: /\b(?:para\w*|birikim\w*|bakiye\w*|tutar\w*|tasarruf\w*|pengar\w*|saldo\w*|sparpengar\w*|medel|besparing\w*)\b/,
+ an: /\b(?:asla|hicbir zaman|istemez|sormaz|aldrig)\b/,
+ // the same in more languages: a safe or protected account; a move of money to it; a "never"
+ xs: /\b(?:conta (?:segura|protegida|de seguranca|cofre)|kont (?:sekirize|an sekirite|pwoteje|sekire)|veilige rekening|kluisrekening|beveiligde rekening|sikre? konto\w*|sikker(?:heds|hets)konto\w*|beskyttet konto\w*|turvatili\w*|suojat\w* tili\w*|cont\w* (?:sigur|securizat|protejat)\w*|(?:bezpecn|chranen)\w* uc(?:et|tu)|akaunti (?:salama|ya usalama)|turvali\w* kont\w*|turvakont\w*|(?:biztonsag\w*|vedett) szamla\w*)\b|(?:ال)?حساب (?:ال)?[آا]من|حساب (?:ال)?[أا]مان|حساب محمي/,
+ xv: /\b(?:transfir\w*|transferi\w*|mova|mover|passe|voye|transfere|mete|maak\w* (?:\S+ ){0,3}over|overmak\w*|overboek\w*|zet\w* (?:\S+ ){0,3}over|overfor\w*|flyt\w*|siirra\w*|siirtaa|transfera\w*|muta\w*|poslete|preved\w*|prevest|hamisha|tuma|kandke|kanna|utal\w*|atutal\w*)\b|حو\u0651?ل|انقل|تحويل/,
+ xn: /\b(?:nunca|jamais|nooit|aldri\w*|koskaan|niciodata|nikdy|kamwe|mitte|soha|pa janm)\b|[أا]بدا/,
+ yu: /\b(?:\w+(?:iniz|inizi|unuz|unuzu|niz|nizi)|siz|size|du|dig|din|dina|ditt|ni|er|era)\b/,
+ tu: /\b(?:polis\w*|emniyet\w*|savci\w*|jandarma\w*|banka\w*|siber\w*|memur\w*|komiser\w*|mahkeme\w*|bank\w*|sakerhets\w*|bedrager\w*|myndighet\w*|kronofogd\w*|aklagar\w*)\b/,
+ // a bank ID app opened or signed, or a prompt approved, for a caller, to stop a fraud
+ bi: /\bbankid\w*/,
+ bo: /\b(?:oppna\w*|logga in|legitimera\w*|signera\w*|skriv under|identifiera\w*|godkann\w*|bekrafta\w*|starta)\b/,
+ bf: /\b(?:bedrager\w*|stoppa\w*|sparra\w*|sakra\w*|skydda\w*|luren|nar jag sager|medan jag|penningtvatt|fryses|kapat|hackad\w*|obehorig\w*|falsk\w*|lan i ditt namn)\b/,
+ bs: /\b(?:paborjat|du har startat|du sjalv)\b/,
+ to: /\b(?:onayla(?:yin\w*|man\w*|'?ya\w*)|onay veri\w*)\b/,
+ tx: /\b(?:uygulama\w*|bildirim\w*|ekran\w*|mobil|islem\w*|cihaz\w*)\b/,
+ tf: /\b(?:iptal\w*|durdur\w*|koru\w*|supheli|yetkisiz|guvenlik\w*|dolandiric\w*|engelle\w*)\b/,
+ // a task job that wants a deposit first: Turkish, Swedish
+ je: /\b(?:kazan\w*|komisyon\w*|gunde|ayda|gunluk|haftada|tjana\w*|provision\w*|om dagen|per dag|extrajobb\w*|extrainkomst\w*)\b/,
+ jt: /\b(?:gorev\w*|begen\w*|puan\w*|yorum\w*|izle\w*|evden|uppdrag\w*|gilla\w*|betygsatt\w*|recensera\w*|videor|produkter|niva \d)\b/,
+ jd: /\b(?:depozito\w*|aktivasyon\w*|uyelik\w*|baslangic paket\w*|(?:baslamak|acmak|aktiflestirmek|katilmak|baslatmak) icin|satt\w* in|betala\w* in|insattning\w*|aktivera\w*|lasa upp|startavgift\w*)\b/,
+ jp: /\b(?:yatir\w*|ode\w*|gonder\w*|ucret\w*|kr|kronor)\b/,
+ jn: /\b(?:hicbir ucret|ucretsiz|ucret (?:talep edilmez|alinmaz|yok)|odemeniz gerekmez)\b/,
+ // a short "is this you?" text: Turkish and Swedish hooks
+ hk: /\b(?:gordun mu|sen misin|kim bu|bak(?:sana)?|inanamay\w*|sok ol\w*|fotograf\w*|videon\w*|videoyu|videosu\w*|rezil\w*|har du sett|ar det (?:har )?du|vem (?:ar|som)|kolla\w*|titta\w*|bilden|bilder|filmen|klippet)\b/,
+ // English: a money move; a recipient; set up by the caller or in the reader's name; a reason; a "we don't do this"
+ mv: /\b(?:send\w*|mov(?:e|es|ing)|transfer\w*|wir(?:e|es|ing)|push\w*|pay(?:ing)?|deposit\w*|shift\w*)\b/,
+ rc: /\b(?:recipient|payee|beneficiary|account|wallet)s?\b/,
+ mu: /\b(?:we|our (?:team|agent|specialist|officer|department|security (?:team|officer)|fraud team)|the (?:agent|officer|specialist|caller|representative))\b(?: \S+){0,3}? (?:set up|setup|created|added|opened|linked|made|registered|assigned|prepared)\b|\b(?:set up|created|added|opened|linked|registered|assigned) (?:for you|on your behalf|to your (?:payees|profile)|under your name|in your name)\b|\b(?:in|under) your (?:own )?name\b|\bto yourself\b|\bbelongs to you\b/,
+ mr: /\b(?:fraud\w*|hack\w*|compromis\w*|suspicious|unauthori\w*|thie(?:f|ves)|scam\w*|protect\w*|secur\w*|safe|reverse|block\w*|frozen|freeze|verif\w*|shield|holding|stolen|closed|suspend\w*|locked|replacement)\b/,
+ mx: /\b(?:don.?t|do not|never|won.?t|will not|would never)\b(?: \S+){0,2} (?:set up|create|open|ask|send|move|transfer)\b/,
+ // English: a charge or a renewal; an amount; a number to call; to cancel, dispute or get a refund
+ ch: /\b(?:charged|billed|debited|deducted|renew\w*|subscription|order(?:ed)?|purchase\w*|payment|invoice|receipt|processed|placed)\b/,
+ am: /[$€£] ?(\d[\d,]*(?:\.\d\d)?)|\b(\d{1,3}(?:,\d{3})*\.\d\d)\b|\b(?:for|of|amount:?) (\d{3,5})\b|\b(\d{3,5}) (?:was|has been|for|charged|debited|billed)\b/g,
+ cl: /\b(?:call|dial|phone|ring|contact|reach|cancellation|questions|billing|helpdesk|support)\b(?: \S+){0,6}? :?\(?(?:\+?1[ .-]?)?\(?\d{3}\)?[ .-]?\d{3}[ .-]?\d{4}\b|\b(?:call|dial|phone|ring)\b(?: \S+){0,3}? \d{3}[ .-]\d{4}\b/,
+ dv: /\b(?:cancel\w*|dispute\w*|refund\w*|not you|didn.?t|did not|unauthori\w*|stop (?:the )?renewal|reverse)\b/,
+ tf8: /(?:\+?1[ .-]?)?\(?\b8(?:00|33|44|55|66|77|88)\)?[ .-]?\d{3}[ .-]?\d{4}\b/,
+ nu: /\b(?:not you|didn.?t (?:authori|order|make|recogni|buy|place)\w*|did not (?:authori|order|make|recogni|buy|place)\w*|unauthori\w*|disagree\w*|dispute\w*)\b/,
+ // a tip that such a caller is a scam
+ tp: /\b(?:it.?s|that.?s|this is|is|are) (?:a |an |always a )?scam\b|\bhang up\b/,
+ tq: /\bnot (?:a )?scam\b/
+};
+function r41Signs(c) {
+ const {text, L, fired} = c, R = R41X, S6 = R36X, V = R37X, f = s => r26f(r28u(s)).replace(/ł/g, 'l'), k = f(text), t = r => r.test(k);
+ const g = (id, w, r) => {
+  const m = r.exec(k), sp = [[m.index, m.index + m[0].length]], z = [{id, spans: sp}];
+  r14Neg(z, text, c.ft, c.xon, c.lang); if (!z.length) return;
+  const a = fired.find(x => x.id === id);
+  if (a) { if (a.w < w) a.w = w; a.spans.push(...sp); } else { const o = RULES.find(x => x.id === id) || R17_EN[id]; c.add(id, w, o.t, o.y, sp); }
+ };
+ // all of rs near one place where a is found
+ const near = (a, d, ...rs) => { const G = new RegExp(a.source, 'g'); let m; while ((m = G.exec(k))) { const w = k.slice(Math.max(0, m.index - d), m.index + d); if (rs.every(r => r.test(w))) return true; } return false; };
+ // a short tip that a caller with a "safe account" is a scam: not that sign
+ const sa = fired.find(x => x.id === 'safeacct');
+ if (sa && sa.w && !L.length && t(R.tp) && !t(R.tq) && k.length < 260 && fired.every(x => x === sa || x.w < 2)) sa.w = 0;
+ // English: money sent through a recipient the caller set up, with a reason (also under a "fraud alert" heading)
+ if (!t(R.mx) && !t(R.tp) && near(R.mv, 160, R.rc, R.mu) && t(R.mr)) g('safeacct', 4, R.mu);
+ // (not in a text that warns about scams)
+ if (!L.length && (t(R30X.sw) && t(R30X.wn) || t(R22X.scam) && t(R22X.warn))) return;
+ // Turkish and Swedish: a code asked for
+ if (!t(R.tn) && near(R.tc, 130, R.ta, R.tb, R.tg)) g('secret', 3, R.tc);
+ else if (!t(R.sn) && near(R.sc, 130, R.sa, R.sg)) g('secret', 3, R.sc);
+ // a safe account, or another account a caller names
+ if (!t(R.an) && (near(R.ts, 120, R.tv) || near(R.tw, 120, R.tv, R.tm, R.yu) && t(R.tu))) g('safeacct', 4, t(R.ts) ? R.ts : R.tw);
+ // a bank ID app or a prompt, for a caller, to stop a fraud
+ if (!t(R.sn) && !t(R.bs) && near(R.bi, 160, R.bo) && t(R.bf)) g('approve', 3, R.bi);
+ else if (!t(R.tn) && near(R.to, 140, R.tx, R.tf)) g('approve', 3, R.to);
+ // a task job that wants a deposit first
+ if (!t(R.jn) && !t(R.sn) && t(R.je) && t(R.jt) && near(R.jd, 90, R.jp)) g('taskpay', 4, R.jd);
+ // a safe account in more languages, with money to move to it
+ if (!t(R.xn) && near(R.xs, 140, R.xv)) g('safeacct', 4, R.xs);
+ // English: a charge or a renewal with a number to call to cancel or dispute
+ const amt = Math.max(0, ...[...k.matchAll(R.am)].map(m => parseFloat((m[1] || m[2] || m[3] || m[4]).replace(/,/g, ''))));
+ if (t(R.ch) && amt && t(R.dv) && (t(R.nu) || amt >= 200 && t(R.tf8)) && R.cl.test(k)) g('invoice', 3, R.cl);
+ // a short "is this you?" text in Turkish or Swedish with a throwaway link
+ const o = r36Links(text, L).filter(r37Odd);
+ if (o.length && !fired.some(x => x.id === 'odd' && x.w)) {
+  let r = text; for (const l of o) r = r.split(l.s).join(' ');
+  const rk = f(r), nm = rk.replace(/[^a-z]/g, ''), sn = S6.sn.exec(text);
+  if (r.trim().split(/\s+/).length < 12 && r.length < 90 && R.hk.test(rk) && !sn && !V.op.test(rk) && !S6.kn.test(rk) && !o.some(l => (l = l.h.replace(/^www\./, '').split('.')[0]).length > 4 && nm.includes(l))) c.add('odd', 2, LK_EN.odd.t, LK_EN.odd.y, o.map(l => [l.i, l.e]));
+ }
+}
+// ---- end r41 ----
 const TR = {es:ES, vi:VI, zh:ZH, tl:TL, ko:KO, pt:PT, ru:RU, ar:AR, ht:HT, hi:HI, fr:FR, ...(R12D ? {de:DE, ja:JA} : {}), ...(R14ON ? {id:ID} : {}), ...(R15ON ? {it:IT} : {}), ...(R16ON ? {pl:PL} : {})};
 for (const lg of Object.keys(TR)) TR[lg].story = STORY_T[lg];
 for (const lg of Object.keys(TR)) Object.assign(TR[lg], SHOP_TR[lg]); // r9a
@@ -9622,6 +9745,8 @@ function check(text,lang){
  if(R39ON)r39Signs({text,L,fired,add,ft,xon,lang});
  // r40: a pet's travel fee, a sale paid as friends and family, a disaster appeal to a personal handle, a student-loan fee, an ID to a camera, a waiting message
  if(R40ON)r40Signs({text,L,fired,add,ft,xon,lang});
+ // r41: Turkish and Swedish code asks, safe accounts, bank ID for a caller, task deposits and teasers; a recipient a caller set up; a charge to call about
+ if(R41ON)r41Signs({text,L,fired,add,ft,xon,lang});
  const sig=fired.filter(f=>f.w>0||f.note).sort((a,b)=>b.w-a.w);
  const score=sig.reduce((a,f)=>a+f.w,0);
  const max=sig.length?sig[0].w:0;
