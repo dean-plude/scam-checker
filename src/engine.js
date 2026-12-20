@@ -2953,6 +2953,11 @@ const R40ON = R39ON && R40;
 // to call to cancel or dispute. r41 builds on r40: with R40 off (or R39, ... R13) r41 is off too.
 const R41 = true;
 const R41ON = R40ON && R41;
+// r42: red-team batch 30 by idea: code, number or digit asks and bank ID approvals for a caller in Swedish, Norwegian,
+// Danish, Finnish and Turkish (shared word stems); money moved into an account police, a prosecutor or a court gives.
+// r42 builds on r41: with R41 off (or R40, ... R13) r42 is off too.
+const R42 = true;
+const R42ON = R41ON && R42;
 // r12e: fixes for the red team's second batch. Everything r12e adds to the engine is behind the line above (set to false,
 // the engine is exactly engine.pre-r12e.js: same-r12e.js shows it). With it on: four new signs, with their texts in all 14
 // languages (gamescam: free Robux, V-Bucks, Nitro or skins, "I reported your account by mistake", trades that need your
@@ -9537,6 +9542,112 @@ function r41Signs(c) {
  }
 }
 // ---- end r41 ----
+// ---- r42: red-team batch 30 by idea (behind R42) ----
+// r42: no new sign and no new page text. Everything here runs only with R42 on ("const R42ON = R41ON && R42;"); with it off
+// r42Signs is not called. One short set of word stems serves Swedish, Norwegian, Danish, Finnish and Turkish together (the
+// checker has no page in any of them, and keeps its "can't read this language" notice for a message in them that it finds
+// no strong sign in: its reach there is still only a few kinds of scam). What it does:
+//  - a code, or the number or digits of a text message, a verification message or the bank's message, asked to be read
+//    out, said, sent, forwarded or written back to the writer (to me or us, so that the writer can act, as a question, or
+//    "or else") (secret); not a tracking, parcel-slip, queue, door or wifi number, not a text with the code itself in it,
+//    not near a "never" or a "don't share";
+//  - a national bank ID app (BankID, MitID, Mobiilivarmenne, bank codes and the like; the names read the same in any
+//    language) to be opened, signed, approved or logged in with, while a caller is on the line or "to stop the fraud" (approve);
+//    not a sign-in the reader started, not "never" or "don't approve";
+//  - police, a prosecutor, a court, a bailiff or a tax office and money to be moved, deposited or paid into an account they
+//    give, name or will send (safeacct), in the five languages and in English; not a court or tax letter that points to its
+//    own portal, a landlord's account or a "never";
+//  - the same "the digits of the message" ask in Portuguese, Polish and Haitian Creole, and the "account we will give you"
+//    demand with an authority in Spanish, Portuguese, Italian, Vietnamese and Arabic;
+//  - a parking or court fine with no link that says to pay through the official portal or in person counts 1 (ticket).
+// The non-English words are machine-written and NOT reviewed by native speakers.
+const R42X = {
+ // a code; a number or the digits; a tracking, slip, queue, door or wifi number (not asked for here)
+ nk: /\b\w*(?:kod|koodi)\w*|\bsifre\w*|\botp\b|\bpin\b/g,
+ nd: /\b\w*(?:siffr|sifr|siffer|cifr|ciffer|numer|nummer|numr|numar|rakam)\w*|\bsayi(?:y[ia]|lar\w*|si\w*)?\b|\btal(?:l?et|l?ene)?\b|\btall\b|\bluku\w*|\bnumerot\b/g,
+ nx: /sporing|sparning|track|platz|plats|sete|paikka|koltuk|seuranta|kolli|referen|viite|hente|afhent|nouto|lapp|seddel|takip|kargo|sira|kuyruk|bokning|booking|varaus|rezerv|order|bestall|tilaus|siparis|kvitt|faktura|lasku|fatura|telefon|mobil|puhelin|konto|tili|hesap|iban|wifi|wlan|dor|ovi|kapi|port|alarm|garag|rabat|alennus|indirim|kupon|gave|present|lahja|hediye|mitari|mataren|maler|elmat/,
+ ny: /wifi|wlan|garag|garasj|port|dor|ovi|kapi|alarm|rabat|indirim|alennus/,
+ pk: /\b(?:paket|pakke|paketti|kargo|kolli|posten|postnord|posti|instabox|budbee|pakkeboks|pakkeautomat|noutopiste|ombud|hamta|hente|afhent|nouto)\w*/,
+ // a text message, a verification or the bank; or the phone, just now
+ sm: /\b(?:sms|mesaj|melding|meddel|besked|viest|tekst|verifi|dogrulama|vahvist|bekreft|bekraeft|bekraft|engangs|kertakay|bank|pank|misstag|rakade|uhell|vahingos|yanlislik)\w*|\bved en (?:feil|fejl)|\bkom til at\b|\b(?:sana|size|telefonun\w*) gelen\b/,
+ sp: /\b(?:telefon|mobil|puhelin|kannykka|nyss|precis|nettopp|lige|juuri|az once|plinga|dus)\w*/,
+ // read out, say, send, forward, write back, give
+ av: /\b(?:skick|send|saend|vidare|videre|laes|las|les|uppge|oppgi|oplys|berat|fortel|fortael|sag|svara|svar|skriv|diktera|laheta|lahett|laita|laitt|lue|luke|kerro|kerto|sano|ilmoit|kirjoit|vastaa|soyle|oku|yaz|ilet|gonder|bildir|paylas|tusla)\w*|\b(?:ge|gi|giv|si|sig|anna|ver(?:ir|in|iniz|ebilir|esin)?|at(?:ar|abilir)?) (?:mig|meg|os|oss|minulle|meille|mulle|bana|bize)\b/,
+ // to me or us; the writer acting on it; or else
+ me: /\b(?:mig|meg|oss|os|hit|minulle|meille|mulle|minulle|bana|bize|buraya|tanne)\b|\bsa (?:\w+ )?(?:jag|jeg|vi)\b|\b(?:niin|jotta) \w+(?:n|mme)\b|\b\w+(?:ayim|eyim|acagim|ecegim|iyorum|uyorum)\b|\?|\b(?:annars|ellers|muuten|aksi halde|yoksa)\b/,
+ // a "never" or a "don't share"
+ nv: /\b(?:aldrig|aldri|koskaan|asla|hicbir zaman|kenellekaan|emme kysy|ei kysy|ala (?:anna|kerro|jaa|luovuta|hyvaksy|tunnistaudu|kirjaudu)|dela (?:inte|aldrig)|del (?:ikke|aldrig|aldri)|ikke (?:del|gi|oppgi|oplys|godkjenn|godkend)|inte (?:dela|ge|lamna|uppge|godkann)|godk\w* (?:inte|ikke)|paylasmay\w*|vermeyin\w*|sormaz|istemez|never|don.?t share|do not share|hvis (?:nogen|noen)|om nagon|jos joku|biri (?:sizi )?ar\w*|laeg pa|lagg pa|legg pa|katkaise|kapatin|telefonu kapat|utger sig|udgiver sig|later som)\b/,
+ // German (it shares some of these stems): two or more of its common words
+ de: /\b(?:mir|mich|uns|bitte|nicht|steht|ist|und|das|die|sie|ich|eine?|auf)\b/g,
+ // a warning that tells the reader to hang up, or what such callers pretend
+ wn: /\b(?:hvis (?:nogen|noen)|om nagon|jos joku|biri (?:sizi )?ar\w*|laeg pa|lagg pa|legg pa|katkaise|kapatin|telefonu kapat|utger sig|udgiver sig|later som)\b/,
+ // a number to call someone (not a code)
+ nc: /^\S* (?:til|till) (?!mig|meg|os|oss|dig|deg|din|ditt|dit|dere|ver|bek|ban)\w|\b(?:sa ringer (?:jeg|jag)|ringer (?:jeg|jag)|soitan|arayacag\w*|arayayim)\b/,
+ cd: /(?<![\d.,])\d{5,8}(?![\d.,]| ?(?:kr|tl|eur|euro|sek|nok|dkk)\b)/,
+ // a national bank ID app; open, sign, approve, log in; a caller on the line or a fraud to stop; a sign-in the reader started
+ bi: /\b(?:bank ?-?id|mitid|nemid|mobiilivarmen\w*|pankkitunnu\w*|nordea id|smart-?id|mobiil-?id|freja|itsme|digid)\b/,
+ ba: /\b(?:godk|logg?[ae]? ?(?:in|inn|pa|ind)\b|log (?:ind|pa|in)\b|signe|signa|legitim|identifi|bekr|oppna|apne|abn|underskriv|skriv under|hyvaks|kirjau|tunnista|vahvist|allekirj|avaa|approve|confirm|log ?in|sign)\w*/,
+ bf: /\b(?:svind|bedrag|bedrog|huija|petos|rikoll|kriminel|fraud|hack|kapad|kapret|misbrug|misbruk|stopp|stans|sperr|spaerr|sparr|blokk|bloker|frys|frys|pysayt|esta|tyhjen|tom(?:s|ma|mer|mes|me)\b|luren|linjen|roeret|roret|linjalla|puhelimessa|medan jag|mens jeg|mens vi|medan vi|angrep|angreb|hyokk|lan i ditt|laan i dit|obehor|uvedkom|avbry|afbry|peruu|keskeyt|iptal|durdur|okand|ukjent|ukendt|tuntemat|ringer|soitamme|soitan|ariyor)\w*/,
+ bs: /\b(?:du har (?:startat|startet|paborjat|begynt)|du er ved at|olet aloittanut|aloitit|slutfor\w*|fullfor\w*|gennemfor\w*|jatkaakse\w*|viimeistel\w*|tamamla\w*|webbutik\w*|nettbutikk\w*|webshop\w*|skatteverket|skatteetaten|skattestyrelsen|omavero|kela\w*)\b/,
+ // an authority; money moved, deposited or paid; an account; given, named or sent by them
+ au: /\b(?:polis(?:en)?\b|politi(?:et)?\b|poliisi|emniyet|jandarma|\w*savci|handlaggar|saksbehandl|sagsbehandl|kasittelij|virkailij|tutkij|efterforsk|etterforsk|utredar|aklagar|anklage|statsadvokat|politiadvokat|okokrim|ekobrott|kronofog|ulosotto|namsmann|foged|domstol|tingsratt|tingrett|byret|karajaoikeus|mahkeme|hakim|icra|komiser|masak|vergi daire|keskusrikospoliisi|police|sheriff|deputy|prosecutor|courts?\b|irs\b|fbi\b|marshal)\w*/,
+ mv: /\b(?:flytt|for over|overfor|overfr|satt\w* in|sett\w* (?:inn|over|pengene over)|indsaet|innbetal|indbetal|insatt|siirra|siirta|talleta|maksa|yatir|aktar|havale|gonder|tasi|deposit|move|transfer|wire|put|pay|send)\w*/,
+ ac: /\b(?:konto|tili|tilil|tilin|hesab|iban|account)\w*/g,
+ gv: /\b(?:ger|anger|meddelar|uppger|lamnar|gir|oppgir|giver|oplyser|annamme|ilmoitamme|kerromme|antaa|ilmoittaa|\w+mall[ea])\b|\b(?:goster|ver|bildir|ilet|belirle|ac|gonder|yolla|soyle|yaz|tanimla|olustur)\w*?(?:dig|tig|dug|tug|ece[kg]|aca[kg]|ilen|ilecek|ulen)\w*|\b(?:i|we)(?: will|'ll)? (?:give|provide|text|send|email|assign) you\b|\b(?:provided|given|assigned) (?:to you )?by (?:our|the|an?) (?:agent|officer|deputy|investigator)\b/,
+ // Portuguese, Polish, Haitian Creole: the digits of the message, asked for
+ xd: /\b(?:numeros|digitos|algarismos|cyfr\w*|chif|nimewo)\b/,
+ xm: /\b(?:mensagem|sms\w*|torpedo|wiadomos\w*|mesaj|teks)\b/,
+ xa: /\b(?:diga|fale|passe|leia|informe|envie|mande|repita|dite|poda\w*|przeczyt\w*|powie\w*|przesl\w*|wysl\w*|dyktu\w*|podyktu\w*|przekaz\w*|li\b(?: \S+){0,8} (?:pou|ban|ba) (?:mwen|m|nou)|di m|voye (?:yo |li )?ban m|bay mwen)\b/,
+ xn: /\b(?:nunca|ninguem|jamais|nigdy|nikomu|pa janm|okenn moun)\b/,
+ // Spanish, Portuguese, Italian, Vietnamese, Arabic: an authority, money moved into the account they will give
+ ya: /\b(?:fiscal\w*|policia\w*|guardia civil|juzgado|tribunal|hacienda|ministerio publico|procurador\w*|procura|carabinieri|guardia di finanza|questura|cong an|vien kiem sat|toa an)\b|الشرطة|النيابة|المحكمة/,
+ yv: /\b(?:deposit\w*|transfi\w*|transfer\w*|muev\w*|ingres\w*|mova|bonific\w*|versa\w*|sposta\w*|chuyen|nop)\b|حو\u0651?ل|انقل|اودع|أودع/,
+ yg: /\bcuenta que (?:le |te )?(?:indicar|dar|proporcionar|enviar|facilitar|dir)\w*|\bconta que (?:\S+ ){0,2}(?:indic|pass|inform|fornec|envi|dar)\w*|\bconto (?:che )?(?:le |ti )?(?:indicher|forni|comunicher|dar)\w*|\btai khoan (?:ma |do )?(?:chung toi|ben toi|toi) (?:cung cap|chi dinh|dua|gui|cho)|الحساب الذي (?:س|ن)\S+/,
+ // a fine paid through the official portal or in person
+ fo: /\bofficial\b(?: \S+){0,3} (?:portal|website|site)\b|\bin person\b|\.gov\b/
+};
+function r42Signs(c) {
+ const {text, L, fired} = c, R = R42X, f = s => r26f(r28u(s)).replace(/ł/g, 'l').replace(/æ/g, 'ae'), k = f(text), t = r => r.test(k);
+ const g = (id, w, at) => {
+  const sp = [at], z = [{id, spans: sp}];
+  r14Neg(z, text, c.ft, c.xon, c.lang); if (!z.length) return;
+  const a = fired.find(x => x.id === id);
+  if (a) { if (a.w < w) a.w = w; a.spans.push(...sp); } else { const o = RULES.find(x => x.id === id) || R17_EN[id]; c.add(id, w, o.t, o.y, sp); }
+ };
+ const win = (i, d) => k.slice(Math.max(0, i - d), i + d);
+ // the first place where a is found with all of rs near it (and no "never" close by), as a span
+ const near = (a, d, ...rs) => { const G = new RegExp(a.source, 'g'); let m; while ((m = G.exec(k))) { const w = win(m.index, d); if (!R.nv.test(win(m.index, 70)) && rs.every(r => r.test(w))) return [m.index, m.index + m[0].length]; } return null; };
+ // a fine paid through the official portal or in person, with no link and no other sign: lighter
+ const tk = fired.find(x => x.id === 'ticket' && x.w > 1);
+ if (tk && !L.length && t(R.fo) && fired.every(x => x === tk || x.w < 2)) tk.w = 1;
+ // (not in a text that warns about scams)
+ if (!L.length && (t(R30X.sw) && t(R30X.wn) || t(R22X.scam) && t(R22X.warn))) return;
+ // a warning that tells the reader to hang up, or what such callers pretend, with no link: the code, bank ID and
+ // account signs of the five languages count 0 there (the older rounds' ones too)
+ const QI = ['secret', 'approve', 'safeacct'];
+ if (!L.length && t(R.wn) && /\b(?:svind|bedrag|huija|dolandir|kriminel|rikoll)\w*/.test(k) && fired.every(x => QI.includes(x.id) || x.w < 2)) { for (const x of fired) if (QI.includes(x.id)) x.w = 0; return; }
+ // a code, or the number or digits of a message, asked for
+ const nk = (m, src) => { const w = win(m.index, 140), e = m.index + m[0].length, b = k.slice(Math.max(0, m.index - 12), m.index);
+  return !R.nx.test(m[0]) && !R.nx.test(b) && !R.ny.test(k.slice(m.index, e + 16)) && !R.nv.test(win(m.index, 70)) && R.av.test(w) && src.test(w) && (src === R.sm ? !R.nc.test(k.slice(e, e + 30)) && !R.nc.test(k) : 1); };
+ if (!t(R.cd) && t(R.me) && !(t(R.pk) && !/\b(?:bank|pank)/.test(k)) && new Set(k.match(R.de)).size < 2) {
+  let s = null;
+  for (const [W, src] of [[R.nk, new RegExp(R.sm.source + '|' + R.sp.source)], [R.nd, R.sm]]) { W.lastIndex = 0; let m; while (!s && (m = W.exec(k))) if (nk(m, src)) s = [m.index, m.index + m[0].length]; }
+  if (s) g('secret', 3, s);
+ }
+ // an older code sign in a text where every code named is a door, gate, wifi or parcel-box code, with no bank and no link
+ const sc = fired.find(x => x.id === 'secret' && x.w > 1 && x.w < 4);
+ if (sc && !L.length && !/\b(?:bank|pank)/.test(k) && fired.every(x => x === sc || x.w < 2)) { const ms = [...k.matchAll(R.nk)];
+  if (ms.length && ms.every(m => R.ny.test(win(m.index, 40)) || R.pk.test(win(m.index, 40)))) sc.w = 1; }
+ // a bank ID app for a caller, to stop a fraud
+ if (!t(R.bs) && t(R.bf)) { const s = near(R.bi, 160, R.ba); if (s) g('approve', 3, s); }
+ // an authority and money moved into an account it gives
+ if (t(R.au) && !t(R.nv)) { const s = near(R.ac, 120, R.mv) && near(R.ac, 70, R.gv); if (s) g('safeacct', 4, s); }
+ // Portuguese, Polish, Haitian Creole: the digits of the message
+ if (!t(R.xn) && !t(R.cd)) { const s = near(R.xd, 120, R.xm, R.xa); if (s) g('secret', 3, s); }
+ // Spanish, Portuguese, Italian, Vietnamese, Arabic: the account an authority will give
+ if (t(R.ya) && !t(R.xn)) { const s = near(R.yg, 120, R.yv); if (s) g('safeacct', 4, s); }
+}
+// ---- end r42 ----
 const TR = {es:ES, vi:VI, zh:ZH, tl:TL, ko:KO, pt:PT, ru:RU, ar:AR, ht:HT, hi:HI, fr:FR, ...(R12D ? {de:DE, ja:JA} : {}), ...(R14ON ? {id:ID} : {}), ...(R15ON ? {it:IT} : {}), ...(R16ON ? {pl:PL} : {})};
 for (const lg of Object.keys(TR)) TR[lg].story = STORY_T[lg];
 for (const lg of Object.keys(TR)) Object.assign(TR[lg], SHOP_TR[lg]); // r9a
@@ -9724,6 +9835,8 @@ function check(text,lang){
  if(R40ON)r40Signs({text,L,fired,add,ft,xon,lang});
  // r41: Turkish and Swedish code asks, safe accounts, bank ID for a caller, task deposits and teasers; a recipient a caller set up; a charge to call about
  if(R41ON)r41Signs({text,L,fired,add,ft,xon,lang});
+ // r42: Nordic and Turkish code asks and bank ID approvals; an account an authority gives
+ if(R42ON)r42Signs({text,L,fired,add,ft,xon,lang});
  const sig=fired.filter(f=>f.w>0||f.note).sort((a,b)=>b.w-a.w);
  const score=sig.reduce((a,f)=>a+f.w,0);
  const max=sig.length?sig[0].w:0;
