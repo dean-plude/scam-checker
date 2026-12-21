@@ -2981,6 +2981,11 @@ const R41ON = R40ON && R41;
 // r42 builds on r41: with R41 off (or R40, ... R13) r42 is off too.
 const R42 = true;
 const R42ON = R41ON && R42;
+// r43: red-team batch 31 by idea: national ID and bank ID apps for a caller, code and digit asks (Dutch and Hungarian
+// too), money moved into a protected or special account an authority names, a code to enter to receive a payment.
+// r43 builds on r42: with R42 off (or R41, ... R13) r43 is off too.
+const R43 = true;
+const R43ON = R42ON && R43;
 // r12e: fixes for the red team's second batch. Everything r12e adds to the engine is behind the line above (set to false,
 // the engine is exactly engine.pre-r12e.js: same-r12e.js shows it). With it on: four new signs, with their texts in all 14
 // languages (gamescam: free Robux, V-Bucks, Nitro or skins, "I reported your account by mistake", trades that need your
@@ -9630,7 +9635,7 @@ const R42X = {
  fo: /\bofficial\b(?: \S+){0,3} (?:portal|website|site)\b|\bin person\b|\.gov\b/
 };
 function r42Signs(c) {
- const {text, L, fired} = c, R = R42X, f = s => r26f(r28u(s)).replace(/ł/g, 'l').replace(/æ/g, 'ae'), k = f(text), t = r => r.test(k);
+ const {text, L, fired} = c, R = R43ON ? R43R : R42X, f = s => r26f(r28u(s)).replace(/ł/g, 'l').replace(/æ/g, 'ae'), k = f(text), t = r => r.test(k);
  const g = (id, w, at) => {
   const sp = [at], z = [{id, spans: sp}];
   r14Neg(z, text, c.ft, c.xon, c.lang); if (!z.length) return;
@@ -9669,8 +9674,66 @@ function r42Signs(c) {
  if (!t(R.xn) && !t(R.cd)) { const s = near(R.xd, 120, R.xm, R.xa); if (s) g('secret', 3, s); }
  // Spanish, Portuguese, Italian, Vietnamese, Arabic: the account an authority will give
  if (t(R.ya) && !t(R.xn)) { const s = near(R.yg, 120, R.yv); if (s) g('safeacct', 4, s); }
+ // r43: more words for the asks above, and its own rules
+ if (R43ON) r43Signs(k, g, near, t);
 }
 // ---- end r42 ----
+// ---- r43: red-team batch 31 by idea (behind R43) ----
+// r43: no new sign and no new page text. Everything here runs only with R43 on ("const R43ON = R42ON && R43;"); with it off
+// r42Signs reads R42X as before and does not call r43Signs. With it on, r42Signs reads R43R: R42X with more words in some
+// of its lists (the code, digits and bank ID asks, the authority account), and calls r43Signs at its end. The checker keeps
+// its "can't read this language" notice for a message in a language it has no page in and finds no strong sign in
+// (Hungarian, Dutch and the others: their word lists here are only a few stems). What it adds:
+//  - a national ID or bank ID app (DigiD, itsme, Smart-ID, Mobile ID, SPID, Chave Movel Digital, Ugyfelkapu and the
+//    ones r42 knows) to be confirmed, approved or logged in with while a caller is on the line or "to stop the fraud", in
+//    Dutch, Portuguese, Spanish, Italian, Polish and Hungarian too (approve);
+//  - a code, or the digits or numbers of the bank's text message, that a caller "needs" or asks to be read out, said or
+//    sent, in Dutch and Hungarian too (also "I need" with the words the other way round), and a Finnish caller who says
+//    they are calling from the bank (secret);
+//  - police, a prosecutor, a bailiff or a court and money to be moved into a protected, secured, safe or special account
+//    (one word or two, in Finnish, the Nordic languages, Dutch, Portuguese, Spanish, Italian, French, German, Polish,
+//    Hungarian, Turkish, Czech and Croatian) (safeacct);
+//  - a "buyer" who says the seller gets the payment (or it "comes into" the account) by entering a code at the ATM or in
+//    the banking app (receiving money never needs a code from the one who gets it), in English and in the page and
+//    word-set languages (buyer);
+//  none of them near a "never".
+// The non-English words are machine-written and NOT reviewed by native speakers.
+const R43R = {...R42X}, R43E = {
+ av: /\b(?:trenger|behover|tarvits\w*|sanel\w*|voorlez\w*|noem\w*|zeg|stu?ur\w*|vertel\w*|olvas(?:s[ae]|d)|mond(?:d|ja|jon)|kuld(?:d|je|jon)|diktal\w*|tovabbit\w*)\b/,
+ me: /\b(?:trenger|behover|tarvits(?:en|emme)|mij|ons|nekem|nekunk|kerem|kerlek|legyszi|kulonben|anders|hogy \w+h[ae]ss[ae]m)\b|\bdan (?:kan|kunnen|stop|blokkeer)/,
+ nk: /\bde code\b/, nd: /\bcijfer\w*|\bszam(?:jegy\w*|ok\w*|ot)\b/, nx: /kovet|sort|deur|poort|fiets|kluis|kapu|ajto/, bs: /\bzelf\b/, pk: /\b(?:csomag|pakket|pakje|kluis)\w*|bestil|bestel|tilau|rendel|foglal|ordre|booking|bokning|varaus|siparis/,
+ nv: /\b(?:nooit|soha|senki\w*|nigdy|nikomu)\b/, bi: /\b(?:mobile? ?-?id|spid|chave movel|ugyfelkapu)\b/,
+ ba: /\b(?:bevestig|goedkeur|keur|log\w*(?: \S+){0,2} in|meld\w*(?: \S+){0,2} aan|onderteken|valid|autori|aprov|conferm|accedi|potwierdz|zatwierdz|zaloguj|erosits)\w*/,
+ bf: /\b(?:bell(?:en|t)\b|namens|oplicht|blokk|beveilig|crimin|hacker|frod|truff|golpe|bloqu|blocc|oszust|zablok|csal|letilt|tamad|aan de (?:lijn|telefoon)|terwijl ik|em linha|in linea|vonalban)\w*/,
+ au: /\b(?:politie|recherch|openbaar ministerie|justitie|rechtbank|deurwaarder|rendor|ugyesz|nyomoz|birosag|rikos|gendarm|polizei|kriminalpoliz|staatsanwalt|policj|carabinier|guardia civil|ministerio publico|procurador)\w*|\bpolic(?:ia|ie|ija)\b/,
+ mv: /\b(?:stort|maak\w*(?: \S+){0,4} over|zet\w*(?: \S+){0,4} over|transf|uberweis|plac|przel|utal|mova|mueva|sposta|prebac|prenes|preve|for\w* over|siirr|tallet|saet\w*(?: \S+){0,3} ind)\w*/,
+ ac: /\b(?:rekening|conta|conto|cuenta|compte|szaml|racun|ucet|rachun)\w*/
+};
+for (const x in R43E) R43R[x] = RegExp(R42X[x].source + '|' + R43E[x].source, R42X[x].flags);
+Object.assign(R43R, {
+ nc: RegExp(R42X.nc.source.replace('soitan|', 'soitan(?! pank)|')),
+ ny: RegExp(R42X.ny.source + '|' + R43E.nx.source),
+ // an account; a protected or special one (the two close together, or one word)
+ pc: /tili|konto|rekening|conta|conto|cuenta|compte|hesab|szaml|racun|ucet|rachun/,
+ pm: /\b(?:suoja|turva|erityis|sikr|sikker|beskytt|skjerm|spesial|saer|skydd|sakr|sakerhet|veilig|beveilig|afgeschermd|beschermd|special|especial|protegid|protett|sicur|segura|seguranca|securis|bezpieczn|vedett|biztonsag|guvenli|korumali|gesichert|sicherheits|zastic|zascit|chranen|bezpecn)/,
+ // a payment received (or coming in, or "to get paid"), close to a word for money; the ATM or a banking app; a code;
+ // entering it; "no code" or "never a code"
+ rv: /receb|recib|ricev|odebr|otrzym|recev|encaiss|\bcobrar|empfang|erhalt|receiv|get paid|ontvang|motta|saat|megkap|fogad|\bnhan\b|menerima|resevwa|matanggap|entrar|\bcai\b|lands?|llega|arriv|wplyn|kommer inn|получ|تستلم|استلام|पान|받|受け取|收到|收款/,
+ rm: /pagament|dinheiro|valor|\bpix|mb ?way|bizum|blik|\bpago|dinero|soldi|denaro|platnos|pieniadz|paiement|virement|argent|encaiss|\bcobrar|zahlung|\bgeld|betaling|penge|maksu|\bpenz|fizetes|payment|money|paid|\btien\b|pembayaran|bayad|lajan|оплат|деньг|货款|대금|المبلغ|पेमेंट|代金/,
+ ra: /\batm|multibanco|cajero|bancomat|bankomat|distributeur|automa+t|minibank|banking|bank ?app|\bapp\w* (?:do|da|del|della|de la|van de) ban|aplica\w* banc|aplikac\w* bank|банкомат|الصراف|एटीएम/,
+ rc: /\b(?:codigo|codice|kod\w*|koodi\w*|code|pin|kode|ma)\b|код|رمز|कोड|코드|コード|码/,
+ rn: /\b(?:geen|nao|nenhum|ningun|nessun|sem|nie|ikke|ei|nem|without|never|nunca|no (?:code|need))\b/,
+ re: /insir|introduz|digit|tecle|introduc|inser|wpis|wprowadz|\btap|saisi|eingeb|\bein\b|invoer|\bvoer|tast|syot|\buss|\bir(?:ja|d) be|key in|type|enter|input|coloc|mett|nhap|masukkan|введ|ادخل|أدخل|डाल|입력|入力|输入/
+});
+// r43's own rules, from r42Signs (its folded text, its sign, near and test helpers)
+function r43Signs(k, g, near, t) {
+ const R = R43R;
+ // police, a prosecutor or a court, and money moved into a protected or special account
+ if (t(R.au) && !t(R.nv)) { const s = near(R.pm, 120, R.mv, R.pc); if (s && near(R.pm, 25, R.pc)) g('safeacct', 4, s); }
+ // a payment received by entering a code at the ATM or in the banking app
+ const s = near(R.rv, 120, R.ra, R.rc); if (s && near(R.rv, 45, R.rm) && near(R.rc, 50, R.re) && !near(R.rc, 30, R.rn)) g('buyer', 3, s);
+}
+// ---- end r43 ----
 const TR = {es:ES, vi:VI, zh:ZH, tl:TL, ko:KO, pt:PT, ru:RU, ar:AR, ht:HT, hi:HI, fr:FR, ...(R12D ? {de:DE, ja:JA} : {}), ...(R14ON ? {id:ID} : {}), ...(R15ON ? {it:IT} : {}), ...(R16ON ? {pl:PL} : {})};
 for (const lg of Object.keys(TR)) TR[lg].story = STORY_T[lg];
 for (const lg of Object.keys(TR)) Object.assign(TR[lg], SHOP_TR[lg]); // r9a
