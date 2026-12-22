@@ -2986,6 +2986,11 @@ const R42ON = R41ON && R42;
 // r43 builds on r42: with R42 off (or R41, ... R13) r43 is off too.
 const R43 = true;
 const R43ON = R42ON && R43;
+// r44: red-team batch 32 by idea: honest advice not to share or type a phrase, code or password, small fines paid in
+// person, digits and emoji for letters and words, renting out a bank account, card or ID.
+// r44 builds on r43: with R43 off (or R42, ... R13) r44 is off too.
+const R44 = true;
+const R44ON = R43ON && R44;
 // r12e: fixes for the red team's second batch. Everything r12e adds to the engine is behind the line above (set to false,
 // the engine is exactly engine.pre-r12e.js: same-r12e.js shows it). With it on: four new signs, with their texts in all 14
 // languages (gamescam: free Robux, V-Bucks, Nitro or skins, "I reported your account by mistake", trades that need your
@@ -3260,6 +3265,7 @@ function r12cClean(text){
  if (R20ON) r20Fix(() => s, edit); // r20: words with dropped letters
  if (R18ON) r18Clean(() => s, edit); // r18: phone numbers in words or letters, text broken into short lines, words run together
  if (R27ON) r27Words(() => s, edit); // r27: an English amount in words read as digits
+ if (R44ON) r44Clean(() => s, edit); // r44: a dollar sign between letters read as an s
  if (map == null) return null;
  const kinds = ['inv', 'fw', 'dots', 'leet'].filter(x => k[x] > 0).length;
  const disguise = k.inv >= 3 || k.fw >= 2 || k.dots >= 2 || k.leet >= 2 || kinds >= 2 || (R15ON && k.r15 > 0) || (R16ON && k.r16 > 0) || (R17ON && k.r17 > 0) || (R19ON && k.r19 > 0) || (R20ON && k.r20 > 0) || (R21ON && k.r21 > 0) || (R23ON && k.r23 > 0); // r15: k.r15; r16: k.r16; r17: k.r17; r19: k.r19; r20: k.r20; r21: k.r21
@@ -9734,6 +9740,167 @@ function r43Signs(k, g, near, t) {
  const s = near(R.rv, 120, R.ra, R.rc); if (s && near(R.rv, 45, R.rm) && near(R.rc, 50, R.re) && !near(R.rc, 30, R.rn)) g('buyer', 3, s);
 }
 // ---- end r43 ----
+// ---- r44: red-team batch 32 by idea (behind R44) ----
+// r44: no new sign and no new page text. Everything here runs only with R44 on ("const R44ON = R43ON && R44;"); with it off
+// the cleanup reading has no dollar step, check() reads no emoji and does not call r44Signs. What it adds:
+//  - honest advice: a sign that only stands on a recovery phrase, code or password (or anything else) whose every highlight
+//    sits in a sentence that tells the reader not to share, type, enter or send it ("never", "don't", "do not" and the
+//    other languages' words just before the verb, or after it where the language puts it there), with no link and no
+//    other sign of weight 2 or more outside such sentences, counts 0;
+//  - a small fine or fee paid in person (at a desk, a counter, an office, at pickup, in the other languages too), with no
+//    link and no payment app, gift card, crypto or wire named, and no other sign: the ticket, toll, prize and fee signs
+//    count 0; and a payroll change made in the employer's own portal, with no link and no ask to reply or send the details:
+//    the payroll and verify signs count 0;
+//  - digits and symbols for letters: the cleanup reading also reads a dollar sign between letters as an s (the older
+//    steps already read 0, 1, 3, 4, 5, 7 and @ inside words); and a gift-card ask that wants the backs scratched, the codes
+//    or numbers, or photos of them, sent (gift);
+//  - emoji for words: a second reading of a message with emoji for a keypad (code), a bank, money, a gift, a card, a key
+//    (password), a lock (locked), a phone or the police, with each emoji read as that word in the page's language, in
+//    English, in Spanish and in each language the message is found to be in; signs found there count, their highlights on
+//    the emoji themselves;
+//  - someone who pays (or offers money) to rent, borrow, buy or use the reader's bank account, card, payment-app account,
+//    login or ID, or who has money land in the reader's account to be passed on for a cut (jobmule), in English, the
+//    word-set languages and a few others.
+// The non-English words are machine-written and NOT reviewed by native speakers.
+let R44IN = false;
+const R44X = {
+ // the advice: "not" or "never" next to a verb for sharing, typing, entering or sending (folded text)
+ ad: new RegExp([
+  "\\b(?:never|not|don'?t|dont|do not|no one should)\\b(?: \\w+){0,2} (?:share|type|enter|paste|send|give|post|input|reveal|disclose|forward|show|write)\\b",
+  "\\b(?:nunca|jamas|no)\\b(?: \\w+){0,2} (?:compart|escrib|introduz|introduc|ingres|tecle|digit|envi|mand|des\\b|de\\b|revel|pegu|pong|passe|pass|insir|inser|cole|forneca|informe)\\w*",
+  "\\bne (?:la |le |les |l'|leur |lui |jamais |pas )?(?:partag|saisi|tap|entr|envo|donn|communiqu|transmet|indiqu|ecri|coll|divulgu|revel)\\w*(?: \\S+){0,3} (?:jamais|pas)\\b|\\bjamais\\b(?: \\w+){0,2} (?:partager|saisir|taper|entrer|envoyer|donner|communiquer|dire|transmettre|divulguer)",
+  "\\b(?:gib|geben|teil|teilen|nenn|nennen|schick|schicken|send|senden|tipp|tippen|verrat|verraten|leite|leiten|gebt)\\w*(?: \\S+){0,6} (?:niemals|nie|nicht|keinesfalls|niemandem)\\b|\\b(?:niemals|nie|nicht|keinesfalls|niemandem)\\b(?: \\S+){0,6} (?:ein|weiter|preis|eingeben|weitergeben|teilen|nennen|schicken|senden|tippen|verraten|mitteilen)\\b",
+  "\\b(?:non|mai)\\b(?: \\w+){0,2} (?:condivid|inser|digit|scriv|invi|mand|comunic|dar|rivel|incoll|fornir)\\w*",
+  "\\bnie\\b(?: \\w+)? (?:poda|wpis|udostep|wysyl|wysl|przekaz|zdradz|wklej|przesyl)\\w*",
+  "\\b(?:jangan|tidak boleh|dilarang)\\b(?: \\w+){0,3} (?:bagi|beri|kasih|kirim|ketik|mengetik|masuk|memasuk|share|menyebar)\\w*",
+  "\\b(?:huwag|wag|hindi dapat)\\b(?: \\w+){0,2} (?:ibigay|ibahagi|i-?share|ipadala|i-?type|ilagay)\\w*",
+  "\\b(?:khong|dung|cam)\\b(?: \\S+){0,3} (?:chia se|cung cap|dua|gui|nhap|go|tiet lo)\\b",
+  "\\b(?:pa|janm)\\b(?: \\w+){0,2} (?:bay|pataje|tape|antre|voye|montre)\\b",
+  "(?:^|[^а-яё])(?:никогда|не)\\s+(?:\\S+\\s+){0,2}(?:сообща|переда|ввод|вводи|пересыла|отправля|показыва|диктуй|делит|раскрыва|пиши)",
+  "(?:^|\\s)(?:لا|ابدا|أبدا|إياك)\\s+(?:\\S+\\s+){0,2}(?:تشارك|تعط|ترسل|تكتب|تدخل|تفصح)",
+  "(?:^|\\s)(?:कभी|मत|न)\\s+(?:\\S+\\s+){0,3}(?:शेयर|दें|दो|भेज|डाल|लिख)|(?:kabhi|mat|na)\\b(?: \\w+){0,3} (?:share|bhej|daal|likh)",
+  "(?:不要|切勿|千万不要|绝不|请勿|不得|不可)\\S{0,8}?(?:透露|分享|提供|发给|输入|填写|泄露|转发)",
+  "(?:入力し|共有し|送ら|渡さ|書き込ま)(?:ないで|ません|てはいけ|ないように)",
+  "(?:공유하지|입력하지|보내지|적지)\\s*(?:마|말|않)"].join('|')),
+ // a condition ("if you don't", "unless", "or else"): such a sentence is a threat, not advice
+ cd: /\b(?:if (?:you )?(?:don'?t|do not|not)|if not|unless|otherwise|or else|si no|a menos que|de lo contrario|se nao|senao|si vous ne|si tu ne|sinon|falls|sonst|wenn sie (?:\S+ ){0,3}nicht|se non|altrimenti|jesli nie|jezeli nie|bo inaczej|jika tidak|kalau tidak|kung hindi|neu khong|si ou pa)\b|если не|иначе|إذا لم|وإلا|अगर नहीं|वरना|नहीं तो/,
+ // the thing the advice is about: a phrase, code, password, PIN or login
+ cn: /phrase|frase|fraz|saetning|lause|ifade|seed|recovery|password|passwort|passcode|wachtwoord|kennwort|contrasena|senha|haslo|sandi|mat khau|modpas|sifre|code|codigo|codice|\bkod|kode|\bpin\b|pincode|\botp\b|login|credential|\bclave|identifiants|zugangsdaten|credenziali|mot de passe|код|пароль|фраз|رمز|كلمة المرور|عبارة|कोड|पासवर्ड|密码|验证码|助记词|パスワード|コード|비밀번호|코드/,
+ // the signs honest advice can show (asks for the thing itself)
+ al: ['crypto', 'codeask', 'secret', 'verify'],
+ // where a sentence ends
+ se: /[.!?\n;。！？]+/g,
+ // the signs a small in-person fine can show, and paying in person
+ fs: ['ticket', 'toll', 'prize', 'fee'],
+ ip: /\b(?:front desk|front counter|circulation desk|service desk|counter|reception|in person|at (?:the )?(?:library|office|desk|booth|register|cashier|front|door|box office|town hall|clinic)|at (?:pickup|pick-up|check-?in)|on your (?:next )?visit|when you (?:come in|visit|pick up)|mostrador|recepcion|en persona|ventanilla|en (?:la )?(?:biblioteca|oficina|caja)|balcao|recepcao|pessoalmente|no caixa|guiche|guichet|accueil|sur place|en personne|a la caisse|au comptoir|theke|schalter|an der kasse|empfang|vor ort|personlich|sportello|di persona|in biblioteca|alla cassa|in segreteria|w kasie|w recepcji|osobiscie|w bibliotece|w okienku|di loket|di kasir|di perpustakaan|sa counter|sa opisina|tai quay|truc tiep|nan biwo|aan de balie|bij de kassa)\b|на кассе|в библиотеке/,
+ // a payment app, a gift card, crypto or a wire
+ pa: /\b(?:venmo|zelle|cash ?app|paypal|gift ?cards?|itunes|google play|steam|bitcoin|crypto\w*|usdt|wire|western union|moneygram|tarjetas? de regalo|cartes? cadeaux?|gutschein\w*|bizum|pix|blik|gcash|paysafe\w*|neosurf|apple pay|revolut|wise)\b/,
+ // the employer's own portal, and an ask to reply or send the details
+ po: /\b(?:portal|self-?service|workday|adp|hr system|hris|intranet|employee app|portail|espace salarie|mitarbeiterportal|personalportal|portale|autoservicio|portal do colaborador)\b/,
+ pr: /\b(?:reply|respond|email (?:us|me|them)|send (?:us|me|them|your)|text (?:us|me)|new account|attached|form below|click|link|call)\b/,
+ // a gift card, and the backs, codes or photos of it sent
+ gc: /\b(?:gift ?cards?|(?:steam|apple|google play|itunes|amazon|ebay|razer|xbox|playstation|vanilla|visa) (?:gift )?cards?|tarjetas? de regalo|cartoes?[- ]presente|cartes? cadeaux?|gutscheinkarten|geschenkkarten|carte regalo|karty podarunkowe)\b/,
+ gb: /\b(?:scratch\w*|peel\w*|backs?|silver strip|codes?|numbers?|pins?|photos?|pictures?|pics?|snap\w*|rasca\w*|raspa\w*|atras|codigos?|fotos?|grattez|rubbel\w*|codice|codici|kod\w*)\b/,
+ gs: /\b(?:send|text|email|message|snap|share|forward|manda\w*|envia\w*|envoie\w*|envoyez|schick\w*|sende\w*|invia\w*|wyslij\w*)\b/,
+ gn: /\b(?:birthday|present for|for (?:her|his|your|my) (?:birthday|present)|thank you for the|cumpleanos|anniversaire|geburtstag|compleanno)\b/,
+ // cards to scratch with the codes, numbers or backs sent (no "gift" word needed)
+ sx: /\b(?:scratch\w*|rasca\w*|raspa\w*|gratt\w*|rubbel\w*|zdrap\w*|gosok)\b/,
+ sk: /\b(?:cards?|tarjetas?|cartoes?|cartes?|karten|carte|karty|kartu)\b/,
+ sn: /\b(?:numbers?|codes?|backs?|pins?|codigos?|numeros?|codici|kod\w*|nomor)\b/,
+ // a code from a text that a bank, card or account message asks for (as the emoji readings give it too)
+ cw: /\b(?:code|codigo|codice|kod|kode|koodi|ma|pin|otp)\b|код|رمز|कोड|验证码|コード|코드/,
+ cs: /\b(?:sms|text(?:ed)?|message|mensaje|mensagem|nachricht|messaggio|wiadomosc\w*|pesan|tin nhan|just (?:got|received|sent)|you (?:just )?(?:got|received)|acabas de recibir|que te (?:llego|enviamos|mandamos)|recebeu|chegou|erhalten|bekommen|ricevuto|arrivato|otrzymal\w*|terima|natanggap|vua nhan)\b|смс|сообщени/,
+ ca: /\b(?:we need|i need|need (?:the|your)|tell (?:me|us)|give (?:me|us)|send (?:me|us)|read (?:me|us|it)|reply with|text (?:me|us) (?:back )?the|necesit\w*|dime|dinos|dame|danos|pasame|pasanos|mandame|mandanos|enviame|envianos|precis\w*|passa|me (?:manda|passa|diga|envia)|nos (?:manda|passa|diga|envie)|donnez-(?:moi|nous)|dites-(?:moi|nous)|envoyez-(?:moi|nous)|communiquez-(?:moi|nous)|brauch\w*|nennen sie uns|nenn uns|sag(?:en sie)? (?:mir|uns)|gib (?:mir|uns)|geben sie (?:mir|uns)|schick\w* (?:mir|uns)|mandami|dimmi|dammi|inviami|comunicami|ci serve|abbiamo bisogno|podaj\w*|podac|przekaz\w*|wyslij\w*|potrzeb\w*|kirim\w*|berikan|beritahu|sebutkan|bacakan|butuh|perlu|ibigay|ipadala|sabihin|kailangan|gui (?:minh|cho)|doc (?:giup|cho)|cho (?:minh|toi) biet)\b|назовите|скажите|сообщите|продиктуйте/,
+ cb: /\b(?:bank|banco|banque|banca|card|tarjeta|cartao|carte|karte|carta|karta|kartu|account|cuenta|conta|compte|konto|conto|rekening|akun|tai khoan|ngan hang|transaction|transaccion|transacao|transaksi|giao dich|pix|payment|pago|pagamento|zahlung|platnosc|pembayaran|charge|cargo|operazione|przelew\w*|abbuchung)\b|банк|карт/,
+ // an ask, for the sentence before a piece of advice (that sentence is covered by the advice only without one)
+ av: /\b(?:share|type|enter|send|give|tell|read|post|input|reply|confirm|verify|sync|import|validate|provide|update|click|call|text|compart\w*|escrib\w*|introduc\w*|envi\w*|mand\w*|confirm\w*|verific\w*|digit\w*|partag\w*|saisi\w*|envoy\w*|gib|geben|eingeb\w*|schick\w*|bestatig\w*|inser\w*|conferm\w*|poda\w*|wpis\w*|wysl\w*|kirim\w*|masukkan)\b|введ|отправ/,
+ // paying to rent, borrow, buy or use the reader's account, card, payment app, login or ID
+ rp: /\b(?:pay(?:ing)? (?:you|u|people|students)\b(?! back)|(?:we|i)(?:'ll| will| can)? pay(?! (?:you |u )?back)|we'?re paying|earn\w*|make \$?\d+|easy money|quick money|extra cash|give you \$?\d+|(?:send|give|pay|hand) (?:you|u) \$?\d+|you(?:'ll)? (?:get|receive) \$?\d+|reward|commission|\d+ (?:per|a|each) (?:week|day|month|account)|\$\d+|\d+ ?(?:dollars?|bucks|euros?|pounds|usd|eur|gbp|kr|kroner|zl|tl|lei|rm|php|reais|pesos|kc|ft)|zaplatime|[$€£]\s?\d+|\d+ ?[$€£]|rm ?\d+|rp ?\d+|r\$ ?\d+|te pag(?:o|amos|aremos)|pagamos|te damos|te doy|ganas|gana(?:r)? dinero|gana plata|ganhe|ganha|on te (?:paie|donne)|on vous (?:paie|donne)|nous vous payons|gagne\w*|wir zahlen|zahlen (?:dir|ihnen)|verdien\w*|bekommst|ti paghiamo|vi paghiamo|paghiamo|guadagn\w*|zaplacimy|placimy|zarob\w*|kami bayar|dibayar|bayaran|\d+ (?:juta|ribu)|babayaran|tra \d+|tra tien|\d+ trieu|n ap peye|nou peye|vi betaler|vi betalar|maksamme|oduyoruz|veriyoruz|we betalen|platim\w*|fizetunk)\b|\d+ ?(?:руб|грив)|плат(?:им|имо)|заплат\w*|заработ\w*|给你\S{0,6}元|报酬|好处费|佣金|払います/,
+ rr: /\b(?:rent\w*|lend\w*|loan|borrow\w*|lease|buy(?:ing)? (?:your|their)|let (?:us|me|them) use|allow (?:us|me) to use|(?:we|i) (?:can |will |want to |need to )?(?:use|borrow)|in exchange for (?:using )?your|to use (?:your|their)|open\w* (?:\S+ ){0,2}accounts? (?:in|under|with) your|alquil\w*|prest(?:a|ar|e|en)?(?:nos|me)\b|prestarnos|por usar tu|para usar tu|dejanos usar|usar tu cuenta|alug\w*|empresta\w*|para usar sua|usar sua conta|lou(?:er|e|ez)\b|prete(?:-nous|-moi| nous| moi)|preter|utiliser (?:ton|votre)|emprunt\w*|miet\w*|leih\w*|uberlass\w*|verleih\w*|nutzen (?:dein|ihr)|affitt\w*|nolegg\w*|prest(?:arci|aci)|usare il tuo|usare la tua|utilizzare il tuo|wynaj\w*|pozycz\w*|uzyczy\w*|sewa\w*|pinjam\w*|pakai rekening|upa(?:han)?|hiram\w*|gamitin ang|thue|muon|lwe|prete|itilize|sevi ak|lana|laana|hyra|leie|lane|laane|leje|lainaa\w*|vuokra\w*|kirala\w*|leen|uitlee\w*|huur\w*|folosim|pronaj\w*|kolcson\w*|bibili kami|bumibili kami)\b|аренд\w*|оренд\w*|одолж\w*|купим|покупаем|出租|租用|借用|收购|出借|借你/,
+ ro: /\b(?:your|ur|their)\b(?: \S+){0,3} (?:(?:bank|checking|savings|debit|credit|payment|cash ?app|venmo|paypal|zelle|revolut|chime|business) (?:accounts?|cards?)|checking|savings|cards?|debit card|credit card|cash ?app|venmo|paypal|zelle|id|identity|passport|ssn|login|bank details|online banking)\b|\b(?:your own|tu propia|sua propria|ton propre|dein eigenes|il tuo|wlasne|swoje) (?:account|cuenta|conta|compte|konto|conto)\b|\b(?:tu|su|sua|seu|tua|teu|ton|ta|votre|tes|vos|dein\w*|ihr\w*|tuo|suo|twoj\w*|twojego)\b(?: \S+){0,2} (?:cuenta|tarjeta|dni|identidad|usuario|nequi|conta|cartao|cpf|identidade|compte|carte|rib|identite|revolut|paypal|bankkonto|konto|karte|ausweis|zugang\w*|conto|carta|documento|identita|postepay|konta|karty|karte|dowod)\b|\b(?:rekening|akun|akaun|kartu|ktp|atm)(?: \S+)?(?:mu| kamu| anda)\b|\b(?:account|card|gcash|maya) (?:mo|nyo)\b|\b(?:tai khoan|the ngan hang|the atm)\b(?: \S+){0,4} (?:cua )?(?:ban|anh|chi)\b|\bkont (?:labank )?ou\b|\bkat ou\b|\b(?:ditt|din|dit) (?:bankkonto|kort|konto)\b|\b(?:bankkontoen|kortet|kontoen) din\b|\bpankkitil\w*|\bverkkopankin tunnukset\b|\bhesab\w*|\bbankrekening\b|\bbankpas\b|\bcontul (?:tau )?bancar\b|\bbankovniho uctu\b|\bbankszamlad\w*/,
+ rr2: /(?:ваш|тво)[а-яёіїєґ]*\s+(?:[а-яёіїєґ]+\s+)?(?:карт|сч[её]т|аккаунт|паспорт)|(?:你的|您的)?(?:银行卡|账户|帐户|支付宝|微信|身份证)/,
+ // money landing in the reader's account and passed on, for a cut
+ mi: /\b(?:payments?|pagos?|money|funds|transfers?|deposits?|transferencias|dinero|dinheiro|virements?|zahlungen|bonifici|przelew\w*|uang)\b|деньги|переводы|转账|汇款/,
+ mf: /\b(?:forward\w*|send (?:it|them) on|wire (?:it|them) on|pass (?:it|them) on|transfer (?:it|them)|reenvi\w*|(?:los|las|lo|la) (?:mandas|envias|transfieres|pasas|reenvias)|repass\w*|renvoie\w*|weiter\w*|li giri|giri\b|przesyl\w* (?:je|ich) dalej|przekaz\w* (?:ich|je) dalej|transfer lagi)\b|переводит[а-я]* (?:их )?дальше|再转给|转给/,
+ mk: /\b(?:keep|kept|commission|comision|comissao|provision|prowizj\w*|percent|por ciento|prozent|procent)\b|\d+ ?%|百分之|процент|好处费/
+};
+// emoji read as words: a keypad, a bank, money, a gift, a card, a key, a lock, a phone, the police
+const R44EM = /\u{1F522}|\u{1F3E6}|[\u{1F4B0}\u{1F4B5}-\u{1F4B8}\u{1F911}]|\u{1F381}|\u{1F4B3}|[\u{1F511}\u{1F5DD}]\uFE0F?|[\u{1F510}\u{1F512}\u{1F513}]|[\u{1F4F1}\u{1F4F2}\u{1F4DE}\u260E]\uFE0F?|\u{1F46E}[\u{1F3FB}-\u{1F3FF}]?(?:\u200D[\u2640\u2642]\uFE0F?)?|[\u{1F693}\u{1F694}\u{1F6A8}]/gu;
+const r44EmK = c => { const p = c.codePointAt(0); return p === 0x1F522 ? 0 : p === 0x1F3E6 ? 1 : p === 0x1F381 ? 3 : p === 0x1F4B3 ? 4 : p === 0x1F511 || p === 0x1F5DD ? 5 : p === 0x1F510 || p === 0x1F512 || p === 0x1F513 ? 6 : p === 0x1F4F1 || p === 0x1F4F2 || p === 0x1F4DE || p === 0x260E ? 7 : p === 0x1F46E || p === 0x1F693 || p === 0x1F694 || p === 0x1F6A8 ? 8 : 2; };
+const R44EW = Object.fromEntries([
+ ['en', ['code', 'bank', 'money', 'gift', 'card', 'password', 'locked', 'phone', 'police']],
+ ['es', ['código', 'banco', 'dinero', 'regalo', 'tarjeta', 'contraseña', 'bloqueada', 'teléfono', 'policía']],
+ ['pt', ['código', 'banco', 'dinheiro', 'presente', 'cartão', 'senha', 'bloqueada', 'celular', 'polícia']],
+ ['fr', ['code', 'banque', 'argent', 'cadeau', 'carte bancaire', 'mot de passe', 'bloqué', 'téléphone', 'police']],
+ ['de', ['Code', 'Bank', 'Geld', 'Geschenk', 'Karte', 'Passwort', 'gesperrt', 'Handy', 'Polizei']],
+ ['it', ['codice', 'banca', 'soldi', 'regalo', 'carta', 'password', 'bloccato', 'telefono', 'polizia']],
+ ['pl', ['kod', 'bank', 'pieniądze', 'prezent', 'karta', 'hasło', 'zablokowane', 'telefon', 'policja']],
+ ['id', ['kode', 'bank', 'uang', 'hadiah', 'kartu', 'kata sandi', 'diblokir', 'HP', 'polisi']],
+ ['tl', ['code', 'bangko', 'pera', 'regalo', 'card', 'password', 'naka-lock', 'cellphone', 'pulis']],
+ ['vi', ['mã', 'ngân hàng', 'tiền', 'quà', 'thẻ', 'mật khẩu', 'bị khóa', 'điện thoại', 'công an']]
+]);
+// the text with each emoji read as a word in language lg (each new letter mapped to its emoji), or null
+function r44Emo(text, lg) {
+ const W = R44EW[lg] || R44EW.en; let s = '', map = [], at = 0, n = 0; R44EM.lastIndex = 0; let m;
+ while ((m = R44EM.exec(text))) {
+  for (let i = at; i < m.index; i++) { s += text[i]; map.push(i); }
+  const w = ' ' + W[r44EmK(m[0])] + ' '; for (let j = 0; j < w.length; j++) { s += w[j]; map.push(m.index); }
+  at = m.index + m[0].length; n++;
+ }
+ if (!n) return null;
+ for (let i = at; i < text.length; i++) { s += text[i]; map.push(i); }
+ return {s, map, disguise: false, spans: [], k: {}};
+}
+// the emoji readings, from check(): in the page's language, English, Spanish and each language the message is in
+function r44Emoji(res, text, lang, D, xon) {
+ if (text.length > 20000 || !r44Emo(text, 'en')) return;
+ const lgs = [...new Set([lang, 'en', 'es'].concat(Object.keys(xon || {})))].filter(l => R44EW[l]);
+ for (const lg of lgs) { const e = r44Emo(text, lg); if (!e) continue; R44IN = true; let r; try { r = check(e.s, lang); } finally { R44IN = false; } r12cMerge(res, e, r, D); }
+}
+// the cleanup reading's r44 step: a dollar sign between two letters read as an s
+function r44Clean(get, edit) {
+ const s = get(), l = []; const re = /(?<=[A-Za-z])\$(?=[A-Za-z])/g; let m;
+ while ((m = re.exec(s))) l.push([m.index, m.index + 1, 's']);
+ if (l.length) edit(l);
+}
+// r44's rules and its lighter readings, after r42Signs
+function r44Signs(c) {
+ const {text, L, fired} = c, X = R44X, f = s => r26f(r28u(s)).replace(/ł/g, 'l').replace(/æ/g, 'ae'), k = f(text), t = r => r.test(k);
+ const strong = fired.filter(x => x.w >= 2);
+ const g = (id, w, at) => {
+  const sp = [at], z = [{id, spans: sp}];
+  r14Neg(z, text, c.ft, c.xon, c.lang); if (!z.length) return;
+  const a = fired.find(x => x.id === id);
+  if (a) { if (a.w < w) a.w = w; a.spans.push(...sp); } else { const o = RULES.find(x => x.id === id) || R17_EN[id] || R12C_EN[id]; c.add(id, w, o.t, o.y, sp); }
+ };
+ const nv = /\b(?:never|not|don'?t|nunca|jamas|jamais|niemals|nie|mai|nigdy|jangan|huwag|khong)\b/;
+ const near = (a, d, ...rs) => { const G = new RegExp(a.source, 'g'); let m; while ((m = G.exec(k))) { if (!m[0].length) { G.lastIndex++; continue; } const w = k.slice(Math.max(0, m.index - d), m.index + d); if (!nv.test(k.slice(Math.max(0, m.index - 40), m.index + 40)) && rs.every(r => r.test(w))) return [m.index, m.index + m[0].length]; } return null; };
+ // honest advice: every strong sign stands only on sentences that tell the reader not to share, type, enter or send it
+ if (!L.length && strong.length && strong.every(x => X.al.includes(x.id)) && X.ad.test(k)) {
+  const cut = [], S = new RegExp(X.se.source, 'g'); let p = 0, m; while ((m = S.exec(text))) { cut.push([p, m.index]); p = m.index + m[0].length; } cut.push([p, text.length]);
+  const zs = cut.map(([a, b]) => f(text.slice(a, b))), isAd = zs.map((z, i) => X.ad.test(z) && !X.cd.test(z) && (X.cn.test(z) || i > 0 && X.cn.test(zs[i - 1])));
+  // a highlight is covered when its sentence is advice, or the next one is and its own has no ask
+  const inAdv = ([a, b]) => cut.some(([x, y], i) => a >= x && b <= y + 1 && (isAd[i] || (isAd[i + 1] && !X.av.test(f(text.slice(x, y))))));
+  if (isAd.some(Boolean) && strong.every(x => x.spans.length && x.spans.every(inAdv))) for (const x of strong) x.w = 0;
+ }
+ // a small fine or fee paid in person
+ if (!L.length && t(X.ip) && !t(X.pa) && strong.length && strong.every(x => X.fs.includes(x.id))) for (const x of strong) x.w = 0;
+ // a payroll change made in the employer's own portal
+ if (!L.length && t(X.po) && !t(X.pr) && strong.some(x => x.id === 'payroll') && strong.every(x => x.id === 'payroll' || x.id === 'verify')) for (const x of strong) x.w = 0;
+ // (not in a text that warns about scams)
+ if (!L.length && (t(R30X.sw) && t(R30X.wn) || t(R22X.scam) && t(R22X.warn))) return;
+ // a gift card with its backs, codes or photos to be sent
+ if (!t(X.gn)) { const s = near(X.gc, 120, X.gb, X.gs); if (s) g('gift', 4, s); }
+ // cards to scratch, with the numbers, codes or backs sent
+ { const s = near(X.sx, 80, X.sk, X.gs, X.sn); if (s) g('gift', 4, s); }
+ // a code from a text that a bank, card or account message asks for
+ { const s = near(X.cw, 70, X.cs, X.ca); if (s && t(X.cb) && !/\b(?:never|nunca|jamais|niemals|nie|mai|nigdy|jangan|huwag|khong)\b|никогда/.test(k)) g('codeask', 3, s); }
+ // paying to rent, borrow, buy or use the reader's account, card, payment app, login or ID
+ { const s = near(X.rr, 90, X.rp, new RegExp(X.ro.source + '|' + X.rr2.source)); if (s) g('jobmule', 3, s); }
+ // money landing in the reader's account and passed on, for a cut
+ { const s = near(X.mf, 160, X.mi, X.mk, new RegExp(X.ro.source + '|' + X.rr2.source + '|\\byour (?:\\S+ )?accounts?\\b')); if (s) g('jobmule', 3, s); }
+}
+// ---- end r44 ----
 const TR = {es:ES, vi:VI, zh:ZH, tl:TL, ko:KO, pt:PT, ru:RU, ar:AR, ht:HT, hi:HI, fr:FR, ...(R12D ? {de:DE, ja:JA} : {}), ...(R14ON ? {id:ID} : {}), ...(R15ON ? {it:IT} : {}), ...(R16ON ? {pl:PL} : {})};
 for (const lg of Object.keys(TR)) TR[lg].story = STORY_T[lg];
 for (const lg of Object.keys(TR)) Object.assign(TR[lg], SHOP_TR[lg]); // r9a
@@ -9923,6 +10090,8 @@ function check(text,lang){
  if(R41ON)r41Signs({text,L,fired,add,ft,xon,lang});
  // r42: Nordic and Turkish code asks and bank ID approvals; an account an authority gives
  if(R42ON)r42Signs({text,L,fired,add,ft,xon,lang});
+ // r44: honest advice, small fines paid in person, portal payroll changes, gift-card backs, renting out an account
+ if(R44ON)r44Signs({text,L,fired,add,ft,xon,lang});
  const sig=fired.filter(f=>f.w>0||f.note).sort((a,b)=>b.w-a.w);
  const score=sig.reduce((a,f)=>a+f.w,0);
  const max=sig.length?sig[0].w:0;
@@ -9933,6 +10102,7 @@ function check(text,lang){
  if(sto.w)res.story=sto.stages;
  // r12c: the second reading, with the text cleaned up; signs found only there count too (highlights mapped back)
  if(R12C&&!R12CIN){const cl=r12cClean(text);if(cl){R12CIN=true;let r2;try{r2=check(cl.s,lang);}finally{R12CIN=false;}if(res.level>=0)r12cMerge(res,cl,r2,D);}}
+ if(R44ON&&!R12CIN&&!R44IN&&res.level>=0)r44Emoji(res,text,lang,D,xon); // r44: emoji read as words
  if(R27ON&&!R12CIN&&res.level>=0&&res.level<2&&(r27Unread(text)||R28ON&&r28Unread(text)))res.unread=true; // r27: a language the checker can't read (not a level, a score or a sign)
  return res;
 }
