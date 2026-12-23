@@ -2968,6 +2968,11 @@ const R43ON = R42ON && R43;
 // r44 builds on r43: with R43 off (or R42, ... R13) r44 is off too.
 const R44 = true;
 const R44ON = R43ON && R44;
+// r45: red-team batch 33 by idea: emoji for photos, secrecy, amounts and stores; lines written backwards; letters with a
+// filler mark between them; a small amount sent to verify an account; small deposits coming in and test sends.
+// r45 builds on r44: with R44 off (or R43, ... R13) r45 is off too.
+const R45 = true;
+const R45ON = R44ON && R45;
 // r12e: fixes for the red team's second batch. Everything r12e adds to the engine is behind the line above (set to false,
 // the engine is exactly engine.pre-r12e.js: same-r12e.js shows it). With it on: four new signs, with their texts in all 14
 // languages (gamescam: free Robux, V-Bucks, Nitro or skins, "I reported your account by mistake", trades that need your
@@ -3149,6 +3154,7 @@ function r12cClean(text){
   for (let i = at; i < s.length; i++) { o += s[i]; m.push(idx(i)); }
   s = o; map = m;
  };
+ if (R45ON) r45Pre(() => s, edit, idx, k, spans); // r45: lines written backwards, a filler mark between letters
  // 1. invisible characters
  if (R12CINV.test(s)) {
   const l = [], seen = new Set(); const re = new RegExp(R12CINV.source, 'g'); let m;
@@ -3245,7 +3251,7 @@ function r12cClean(text){
  if (R44ON) r44Clean(() => s, edit); // r44: a dollar sign between letters read as an s
  if (map == null) return null;
  const kinds = ['inv', 'fw', 'dots', 'leet'].filter(x => k[x] > 0).length;
- const disguise = k.inv >= 3 || k.fw >= 2 || k.dots >= 2 || k.leet >= 2 || kinds >= 2 || (R15ON && k.r15 > 0) || (R16ON && k.r16 > 0) || (R17ON && k.r17 > 0) || (R19ON && k.r19 > 0) || (R20ON && k.r20 > 0) || (R21ON && k.r21 > 0) || (R23ON && k.r23 > 0); // r15: k.r15; r16: k.r16; r17: k.r17; r19: k.r19; r20: k.r20; r21: k.r21
+ const disguise = k.inv >= 3 || k.fw >= 2 || k.dots >= 2 || k.leet >= 2 || kinds >= 2 || (R15ON && k.r15 > 0) || (R16ON && k.r16 > 0) || (R17ON && k.r17 > 0) || (R19ON && k.r19 > 0) || (R20ON && k.r20 > 0) || (R21ON && k.r21 > 0) || (R23ON && k.r23 > 0) || (R45ON && k.r45 > 0); // r15: k.r15; r16: k.r16; r17: k.r17; r19: k.r19; r20: k.r20; r21: k.r21
  return {s, map, disguise, spans: disguise ? spans : [], k};
 }
 // pasted email HTML, and a pasted email whose body is coded although its header has no From line
@@ -9878,6 +9884,127 @@ function r44Signs(c) {
  { const s = near(X.mf, 160, X.mi, X.mk, new RegExp(X.ro.source + '|' + X.rr2.source + '|\\byour (?:\\S+ )?accounts?\\b')); if (s) g('jobmule', 3, s); }
 }
 // ---- end r44 ----
+// ---- r45: red-team batch 33 by idea (behind R45) ----
+// r45: no new sign and no new page text. Everything here runs only with R45 on ("const R45ON = R44ON && R45;"); with it off
+// the cleanup reading reads no line backwards and joins no letters split by a filler mark, the emoji readings are r44's, and
+// check() does not call r45Signs. What it adds:
+//  - emoji read as words: after r44's emoji readings, more readings (in the same languages, with r44's words) that also
+//    read a camera (photo), a shushing face, a zipped mouth or a speak-no-evil monkey (secret), a hundred, a shopping cart,
+//    bag or store (store) and a speech bubble (message), these in English, with one space between an emoji's word and the
+//    next, so that a gift emoji next to a card emoji reads "gift card";
+//  - a line written backwards letter by letter is read the right way round when the line backwards has many common words
+//    and the line as written has few (a cheap count over a short list of everyday words in the word-set languages);
+//  - letters with the same filler mark between them (a tilde, star, plus, caret, bullet, bar, slash, underscore, hyphen,
+//    equals sign, colon or hash) are read as one word when the older steps leave them: with the mark before the first letter
+//    or after the last one too, with accented letters, with an equals sign, a colon or a hash, or only three letters long;
+//    the words that matter count for the "disguised" sign (heavier, as the older steps make it, for all but the slash,
+//    underscore and hyphen);
+//  - a gift card whose backs, codes or numbers (or the strip to scratch) are to be sent or photographed, or one bought or
+//    sent quietly (secrecy, a number and a buy, send or photo word near it), never for a birthday or a present; a code
+//    from the reader's bank asked for ("send me the code from your bank": the ask just before the code word, the bank
+//    just after it, not a sort, zip or promo code), and the code ask of a bank, card or account message with a few more
+//    ways to ask ("answer back with", "envoie-moi");
+//  - someone who asks the reader to send or pay a small amount (0.xx to 5, a few cents, a small or test payment) to an
+//    account, card, number or payment app, near words of who owns it, or of verifying, confirming or unlocking an
+//    account, card, wallet or ID (fee), not when the money comes in (small deposits to confirm, an authorization hold,
+//    "we will send you"), the writer sent it to test, or it goes to the reader's own account;
+//  - small deposits made into the reader's account to verify it, a hold on a card, and a test sent by the writer ("did it
+//    go through?"), with no link and no ask to send anything back: the overpayment, approval, verify and payment-app
+//    signs count 0.
+// The non-English words are machine-written and NOT reviewed by native speakers.
+const R45EE = [...'\u{1F4F7}\u{1F4F8}\u{1F92B}\u{1F910}\u{1F64A}\u{1F4AF}\u{1F6D2}\u{1F3EA}\u{1F3EC}\u{1F6CD}\u{1F4AC}'], R45EM = new RegExp(R44EM.source + '|[' + R45EE.join('') + ']\\uFE0F?', 'gu');
+const r45EmK = c => { const i = R45EE.indexOf(String.fromCodePoint(c.codePointAt(0))); return i < 0 ? r44EmK(c) : '99:::;<<<<='.charCodeAt(i) - 48; };
+// the text with each emoji read as a word (r44's in language lg, the new ones in English; one space each side, each new
+// letter mapped to its emoji), or null
+function r45Emo(text, lg) {
+ const W = (R44EW[lg] || R44EW.en).concat('photo secret 100 store message'.split(' '));
+ let s = '', map = [], at = 0, n = 0, m; const put = (c, i) => { s += c; map.push(i); };
+ R45EM.lastIndex = 0;
+ while ((m = R45EM.exec(text))) {
+  for (let i = at; i < m.index; i++) put(text[i], i);
+  if (s && !/\s$/.test(s)) put(' ', m.index);
+  for (const c of W[r45EmK(m[0])]) put(c, m.index);
+  at = m.index + m[0].length; n++;
+  if (at < text.length && !/\s/.test(text[at])) put(' ', m.index);
+ }
+ if (!n) return null;
+ for (let i = at; i < text.length; i++) put(text[i], i);
+ return {s, map, disguise: false, spans: [], k: {}};
+}
+function r45Emoji(res, text, lang, D, xon) {
+ if (text.length > 20000 || !r45Emo(text)) return;
+ for (const lg of [...new Set([lang, 'en', 'es'].concat(Object.keys(xon || {})))].filter(l => R44EW[l])) { const e = r45Emo(text, lg); R44IN = true; let r; try { r = check(e.s, lang); } finally { R44IN = false; } r12cMerge(res, e, r, D); }
+}
+// how many everyday words (three letters or more) a line has: r21's lists of English, Spanish and its languages, and a few more
+const R45RW = new RegExp('\\b(?:' + [...R21LO, ...Object.values(R21LW)].map(r => r.source.slice(5, -3)).join('|') + '|send|code|bank|text|gift|cards?|buy|account|password|reply|numbers?|backs?|photos?|today|codigo|banco|mandame|banque|envoie|codice|banca|mandami|kode|kirim|bangko|wyslij|kod|banku|ktory|jest|schick|voye)\\b', 'g'), r45W = z => new Set((z.match(R45RW) || []).filter(w => w.length > 2)).size;
+// the cleanup reading's r45 steps, first of all: lines written backwards, then letters with a filler mark between them
+function r45Pre(get, edit, idx, k, spans) {
+ k.r45 = 0;
+ const mark = (rep, a, b) => { if (R15BANCHOR.test(rep)) { k.r45++; spans.push([idx(a), idx(b - 1) + 1]); return 1; } };
+ { const s = get(), l = []; let p = 0;
+  for (const line of s.split('\n')) {
+   const ws = line.match(/\p{L}{2,}/gu) || [];
+   if (ws.length >= 4 && !/[\u202A-\u202E\u2066-\u2069]/.test(line)) { const z = r28u(line), f = r45W(z), b = r45W([...z].reverse().join(''));
+    if (b >= 3 && b * 4 >= ws.length && f * 3 <= b) { const cs = [...line]; let rep = '', from = [], at = p + line.length;
+     for (let j = cs.length - 1; j >= 0; j--) { at -= cs[j].length; rep += cs[j]; for (let u = 0; u < cs[j].length; u++) from.push(at + u); }
+     l.push([p, p + line.length, rep, from]); mark(rep, p, p + line.length); } }
+   p += line.length + 1;
+  }
+  if (l.length) edit(l); }
+ for (const c of '~*+^•·|/_-=:#') { const s = get(); if (s.indexOf(c) < 0) continue; const e = '[' + (c === '^' || c === '-' ? '\\' : '') + c + ']', hv = !'/_-'.includes(c), l = [];
+  const re = new RegExp('(?<![\\p{L}\\p{N}])(' + e + '?)\\p{L}(?:' + e + '\\p{L}){2,}(' + e + '?)(?![\\p{L}\\p{N}])', 'gu'); let m;
+  while ((m = re.exec(s))) { const t = m[0]; if (!m[1] && !m[2] && !'=:#'.includes(c) && !/[^\0-\x7f]/.test(t) && !(hv && c !== '|' && t.length < 7)) continue;
+   let rep = '', from = []; for (let i = 0; i < t.length; i++) if (t[i] !== c) { rep += t[i]; from.push(m.index + i); }
+   l.push([m.index, m.index + t.length, rep, from]); if (mark(rep, m.index, m.index + t.length) && hv) k.r16h = (k.r16h || 0) + 1; }
+  if (l.length) edit(l); }
+}
+const R45X = {
+ // a gift card: photos, backs or codes of it, a store, secrecy, a buy word
+ gd: /\b(?:backs?|both sides|cod(?:es?|igos?|ici)|numbers?|numeros?|pins?|scratch\w*|peel\w*|ras[cp]a\w*|gratt\w*|rubbel\w*|zdrap\w*|gosok|kuskus\w*|cao|verso|retro|dos|atras|ruckseite|kod\w*|nomor)\b/,
+ gq: /\b(?:secret\w*|secreto|segredo|geheim|segreto|tajemnic\w*|rahasia|sikreto|bi mat|don'?t tell|do not tell|tell no ?one|between us|keep (?:it|this) (?:quiet|between)|quietly|nobody|no one|a nadie|ninguem|personne|niemandem|nessuno|nikomu|siapa-siapa|kahit sino|ai ca|motus|acqua in bocca)\b/,
+ gy: /\b(?:buy|get|grab|pick up|purchase|need|compr\w*|achet\w*|prends|kauf\w*|hol|prendi|mi servono|kup\w*|beli\w*|pakibili|bilhin|mua)\b/,
+ gv: /\b(?:photos?|pics?|pictures?|snap\w*|fotos?|zdjeci\w*|send|text|email|message|share|forward|manda\w*|envi\w*|envoie\w*|envoyez|schick\w*|sende\w*|invi\w*|wysl\w*|kirim\w*|i-?send|ipadala|gui)\b/,
+ // a code from the reader's bank asked for
+ bk: /\b(?:from|of|de|del|do|da|du|von|aus|della|dalla|z|dari|ng|tu|ta|ton|deiner|deine|ihrer|tua|seu|sua|teu|twojego|kamu|mo)\b(?: \S+){0,2} (?:bank|banco|banque|banca|banku|bangko)\b|\b(?:your|ur) (?:bank|banks)\b/,
+ ca: new RegExp(R44X.ca.source + '|\\b(?:envoie|donne|dis|passe|transmets)-moi\\b|\\b(?:answer|respond|reply) (?:back )?with\\b'),
+ // a small amount sent or paid to verify: the verb (not "we will send you"), the amount, the purpose
+ sv: /\b(?:send(?:en?)?|pay(?:ez)?|tran?sf\w*|move|deposit[ae]?|wire|zelle|venmo|swish\w*|make a (?:test )?payment|envi(?:e|ar?)|mand(?:e|ar?|i)|pag(?:ue|ar?)|haga|realice|faca|faz|pix de|envoy(?:ez|er)|envoie|eff(?:ectue|ettu[ai])z?|virez|vers(?:ez|a)|uberweisen?|zahlen|schicken|invi(?:a|i|are?)|bonifico|wysl(?:ij|ac)|przel(?:ej|ac|ewem)|(?:w|za)plac\w*|kirim\w*|bayar|setor|mag-?send|(?:mag|i)padala|magbayad|chuyen|voye|peye)\b|переве(?:дите|сти)|отправьте|оплатите|внесите|转账|汇款|转入|振り?込|送金|송금|입금|이체|تحويل|حول|[اأ]رسل|भेज(?:ें|िए)|bhejen/,
+ sa: /(?:^|[^\d.,])(?:0[.,]\d{1,2}|[1-5](?:[.,]00?)?)(?![\d.,]*\d)|\b(?:small|tiny|nominal|token|test) (?:amount|sum|fee|payment|transfer|deposit)\b|\ba (?:few )?(?:cents?|penny)\b|\bpequen[ao] (?:cantidad|monto|valor|suma|importe)\b|\bpetite somme\b|\bkleinen? betrag\b|\bpiccola somma\b|\b[12]?\d\.000\b|(?:^|\D)[1-9]\d{0,3} ?(?:đ|vnd)\b/,
+ // the purpose: who owns it, or verifying, confirming or unlocking an account, card, wallet or ID (either word first)
+ so: /\b(?:owner\w*|belongs? to you|is (?:really )?yours|tit(?:ular\w*|ulaire|olare)|propr?ieta\w*|dueno|inhaber\w*|wlasciciel\w*|pemilik\w*|chinh chu|chu tai khoan|met kont|sa inyo ang)\b|владел|本人|본인|صاحب|मालिक/,
+ sp: /\b(?:verif\w*|confirm\w*|prove|proof|validat\w*|(?:re)?activat\w*|un(?:lock|block|freez)\w*|comprov\w*|desbloque\w*|prouver|debloqu\w*|bestatig\w*|entsperr\w*|freischalt\w*|sblocc\w*|potwierdz\w*|weryfik\w*|odblok\w*|membuktikan|buka blokir|patunay|xac (?:minh|nhan)|verifye)\b|подтверд|验证|確認|확인|التحقق|पुष्टि/,
+ sn: /\b(?:accounts?|cards?|wallet|profile|identity|ownership|cuenta|tarjeta|conta|cartao|compte|carte|konto|karte|identitat|conto|carta|kont[ao]|karty|rekening|akun|tai khoan|kat)\b|сч[её]т|карт|账户|口座|계좌|الحساب|खाते/,
+ // money coming in, a hold, a test sent by the writer
+ mi: /\bmicro-?deposits?\b|\b(?:two|2|dos|deux|zwei|due|dwa|dua|iki|tva|to) (?:\S+ )?(?:small|tiny|test|pequenos|petits?|kleine|piccoli|male|kecil|kucuk|sma)\b|\bwe (?:deposited|credited|sent|made) (?:\S+ ){0,3}?(?:0[.,]\d\d|small|tiny|two|2)\b|\b(?:we(?:'ll| will)|we are going to) (?:send|deposit|make|credit)\b[^.!?\n]{0,20}?\b(?:two|2|a couple|small|tiny|test|micro)|\bto (?:yourself|your own)\b|\bwir (?:\S+ )?(?:ihnen|dir)\b|\bnous (?:allons )?vous (?:envo|vers|vir)\w*|\b(?:le|te) (?:enviaremos|depositaremos)\b|\bvamos (?:te |lhe )?(?:enviar|depositar)\b|\bti (?:invieremo|accrediteremo)\b|\b(?:wyslemy|przelejemy)\b|\byou(?:'ll| will) (?:see|receive|get) (?:two|2|a couple|small|tiny)\b|\b(?:authori[sz]ation|pre-?auth\w*|caution|kaution|vorgemerkt|reserveret)\b|\bhold (?:on (?:your|my) card|is placed|was placed|will be placed)|\$?\d+ (?:security )?hold\b|\b(?:i (?:just )?(?:sent|zelled|venmoed|transferred)|sent) (?:you |u )?(?:a )?[$€£]?(?:0[.,]\d+|1|one|a penny|a dollar)\b|\b(?:enviaremos|kami akan mengirim|yatiracagiz)\b/,
+ back: /\b(?:send (?:it|them|that|the money|the rest)? ?back|return (?:it|the)|pay (?:it )?back|refund (?:it|the)|devuelv\w*|devolv\w*|zuruck\w*|renvoy\w*|restituisc\w*|zwroc\w*|kembalikan)\b/,
+ // the signs such honest messages can show
+ qs: ['overpay', 'approve', 'verify', 'p2p']
+};
+// r45's rules and its lighter readings, after r44Signs
+function r45Signs(c) {
+ const {text, L, fired} = c, X = R45X, k = r26f(r28u(text)).replace(/ł/g, 'l'), t = r => r.test(k);
+ const nv = /\b(?:never|not|don'?t|nunca|jamas|jamais|niemals|nie|mai|nigdy|jangan|huwag|khong)\b|никогда/;
+ const g = (id, w, at) => {
+  const z = [{id, spans: [at]}]; r14Neg(z, text, c.ft, c.xon, c.lang); if (!z.length) return;
+  const a = fired.find(x => x.id === id);
+  if (a) { if (a.w < w) a.w = w; a.spans.push(at); } else { const o = RULES.find(x => x.id === id) || R12C_EN[id]; c.add(id, w, o.t, o.y, [at]); }
+ };
+ // the ask just before the code word and the reader's bank just after it
+ const ak = new RegExp('(?:' + X.ca.source + ')(?:[^.!?\\n]|\\.(?! )){0,25}$'), bank = () => { const G = new RegExp(R44X.cw.source, 'g'); let m; while ((m = G.exec(k))) { const a = m.index, b = a + m[0].length;
+  if (ak.test(k.slice(Math.max(0, a - 60), a)) && !/\b(?:sort|zip|postal|post|area|promo\w*|discount|coupon|swift|bic|branch|routing|country|dress|bar|qr|source|referral|invite|gift|voucher|tell (?:me|us) (?:if|whether|when))\b[^.!?\n]{0,12}$/.test(k.slice(Math.max(0, a - 40), a)) && X.bk.test(k.slice(b, b + 45).split(/[.!?\n]/)[0]) && !nv.test(k.slice(Math.max(0, a - 50), b))) return [a, b]; } return null; };
+ const near = (a, d, ...rs) => { const G = new RegExp(a.source, 'g'); let m; while ((m = G.exec(k))) { if (!m[0].length) { G.lastIndex++; continue; } const w = k.slice(Math.max(0, m.index - d), m.index + m[0].length + d); if (!nv.test(k.slice(Math.max(0, m.index - 40), m.index + 40)) && rs.every(r => r.test(w))) return [m.index, m.index + m[0].length]; } return null; };
+ // small deposits coming in, a hold on a card, a test the writer sent: no link and no ask to send anything back
+ const strong = fired.filter(x => x.w >= 2);
+ if (!L.length && t(X.mi) && !t(X.back) && strong.length && strong.every(x => X.qs.includes(x.id))) for (const x of strong) x.w = 0;
+ if (!L.length && (t(R30X.sw) && t(R30X.wn) || t(R22X.scam) && t(R22X.warn))) return;
+ // a gift card with photos, backs or codes of it and secrecy or a store, or with photos of its backs or codes asked for
+ if (!t(R44X.gn)) { const s = near(R44X.gc, 120, X.gd, X.gv) || near(R44X.gc, 120, X.gq, /\b\d+\b/, new RegExp(X.gy.source + '|' + X.gv.source)); if (s) g('gift', 4, s); }
+ // a code from the reader's bank asked for, or one from a text in a bank, card or account message
+ { const s = bank() || t(R44X.cb) && !t(nv) && near(R44X.cw, 70, R44X.cs, X.ca); if (s) g('codeask', 3, s); }
+ // a small amount to send or pay to verify, confirm, unlock or prove who owns an account, card, number or payment app
+ if (!t(X.mi)) { const s = near(X.sv, 50, X.sa); if (s) { const w = k.slice(Math.max(0, s[0] - 120), s[1] + 160); if (X.so.test(w) || near(X.sp, 40, X.sn) && X.sp.test(w)) g('fee', 3, s); } }
+}
+// ---- end r45 ----
 const TR = {es:ES, vi:VI, zh:ZH, tl:TL, ko:KO, pt:PT, ru:RU, ar:AR, ht:HT, hi:HI, fr:FR, ...(R12D ? {de:DE, ja:JA} : {}), ...(R14ON ? {id:ID} : {}), ...(R15ON ? {it:IT} : {}), ...(R16ON ? {pl:PL} : {})};
 for (const lg of Object.keys(TR)) TR[lg].story = STORY_T[lg];
 for (const lg of Object.keys(TR)) Object.assign(TR[lg], SHOP_TR[lg]); // r9a
@@ -10069,6 +10196,8 @@ function check(text,lang){
  if(R42ON)r42Signs({text,L,fired,add,ft,xon,lang});
  // r44: honest advice, small fines paid in person, portal payroll changes, gift-card backs, renting out an account
  if(R44ON)r44Signs({text,L,fired,add,ft,xon,lang});
+ // r45: gift cards, a code from the reader's bank, a small amount sent to verify, small deposits coming in
+ if(R45ON)r45Signs({text,L,fired,add,ft,xon,lang});
  const sig=fired.filter(f=>f.w>0||f.note).sort((a,b)=>b.w-a.w);
  const score=sig.reduce((a,f)=>a+f.w,0);
  const max=sig.length?sig[0].w:0;
@@ -10080,6 +10209,7 @@ function check(text,lang){
  // r12c: the second reading, with the text cleaned up; signs found only there count too (highlights mapped back)
  if(R12C&&!R12CIN){const cl=r12cClean(text);if(cl){R12CIN=true;let r2;try{r2=check(cl.s,lang);}finally{R12CIN=false;}if(res.level>=0)r12cMerge(res,cl,r2,D);}}
  if(R44ON&&!R12CIN&&!R44IN&&res.level>=0)r44Emoji(res,text,lang,D,xon); // r44: emoji read as words
+ if(R45ON&&!R12CIN&&!R44IN&&res.level>=0)r45Emoji(res,text,lang,D,xon); // r45: more emoji, one space each side
  if(R27ON&&!R12CIN&&res.level>=0&&res.level<2&&(r27Unread(text)||R28ON&&r28Unread(text)))res.unread=true; // r27: a language the checker can't read (not a level, a score or a sign)
  return res;
 }
