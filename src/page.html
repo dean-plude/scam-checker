@@ -2826,7 +2826,8 @@ try{const s=localStorage.getItem('scamcheck-lang');lang=LANGS.indexOf(s)>=0?s:na
 let pressed=-1;
 
 function marked(text,signs){
- const sp=[];signs.forEach((s,n)=>s.spans.forEach(([a,b])=>sp.push([a,b,n+1])));
+ // never cut an emoji or other two-part character in half
+ const lo=i=>/[\uDC00-\uDFFF]/.test(text[i]||''),sp=[];signs.forEach((s,n)=>s.spans.forEach(([a,b])=>sp.push([a-lo(a),b+lo(b),n+1])));
  sp.sort((x,y)=>x[0]-y[0]||y[1]-x[1]);
  let out='',at=0;
  for(const [a,b,n] of sp){if(a<at)continue;out+=esc(text.slice(at,a))+'<mark>'+esc(text.slice(a,b))+'</mark><sup aria-label="'+UI[lang].sign+' '+n+'"><span class="sr">'+UI[lang].sign+' </span>'+n+'</sup>';at=b;}
