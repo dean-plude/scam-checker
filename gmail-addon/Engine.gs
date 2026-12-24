@@ -2973,6 +2973,11 @@ const R44ON = R43ON && R44;
 // r45 builds on r44: with R44 off (or R43, ... R13) r45 is off too.
 const R45 = true;
 const R45ON = R44ON && R45;
+// r46: red-team batch 34 by idea: small deposits to send back with a fee; a code asked for in clipped words or in
+// official noun forms; card details asked for as a form; small deposits coming in stay calm.
+// r46 builds on r45: with R45 off (or R44, ... R13) r46 is off too.
+const R46 = true;
+const R46ON = R45ON && R46;
 // r12e: fixes for the red team's second batch. Everything r12e adds to the engine is behind the line above (set to false,
 // the engine is exactly engine.pre-r12e.js: same-r12e.js shows it). With it on: four new signs, with their texts in all 14
 // languages (gamescam: free Robux, V-Bucks, Nitro or skins, "I reported your account by mistake", trades that need your
@@ -10005,6 +10010,99 @@ function r45Signs(c) {
  if (!t(X.mi)) { const s = near(X.sv, 50, X.sa); if (s) { const w = k.slice(Math.max(0, s[0] - 120), s[1] + 160); if (X.so.test(w) || near(X.sp, 40, X.sn) && X.sp.test(w)) g('fee', 3, s); } }
 }
 // ---- end r45 ----
+// ---- r46: red-team batch 34 by idea (behind R46) ----
+// r46: no new sign and no new page text. Everything here runs only with R46 on ("const R46ON = R45ON && R46;"); with it off
+// check() does not call r46Signs. What it adds, after r45Signs:
+//  - small deposits that land in the reader's account to verify it stay calm: in a message about small, test or micro
+//    deposits, the private-information sign does not count a place where the bank account is only where money goes
+//    ("send ... to your bank account") or, with no link, the account the amounts verify ("to verify your bank account"),
+//    unless what comes before it asks for a secret itself; nor, with no link, a payment page's own card fields that the
+//    reader types in there ("enter card number ... then tap Pay") when nothing asks to reply or send; and with no link,
+//    nothing to send back and no safe account, the safe-account sign read only from "we made" does not count;
+//  - small, test or micro deposits (or credits, transfers, amounts) that the reader is asked to send back, return or
+//    refund, with a fee or an extra amount, or to a payment app or a given account (the overpayment sign), never when the
+//    message says there is no need to send anything back;
+//  - a code asked for in short clipped words: the reader's bank, card company or a text from it that just came in, a count of digits ("six
+//    numbers", "6 digits"), "the numbers", "the code" or the latest text, and an ask to hand them to the writer ("send them
+//    over", "read me", "I need them", "type them here"), all close together in a short message, not as advice;
+//  - a code asked for in stiff official words: handing over the verification, security or one-time code or number written
+//    as a noun ("provision of", "submission of", "disclosure of", "entrega del", "communication du", "Übermittlung des")
+//    or in the passive ("is to be furnished"), to an agent, officer or representative, never with "never" or "not" before
+//    it or later in its sentence;
+//  - card details asked for as a form: an ask to reply, answer, send or fill in, then within a few lines the card number
+//    and its expiry or security code (CVV, CVC, the code on the back), or the full card details named as one thing,
+//    never as advice and never for the card on file.
+// The non-English words are machine-written and NOT reviewed by native speakers.
+const R46X = {
+ // small, test or micro deposits (folded text)
+ dp: /\bmicro ?-?(?:deposit|credit|transfer|payment|virement|accredit)\w*|\b(?:mikro-?|test)(?:uberweisung|betrag|bedrag|przelew)\w*|\b(?:test|trial|verification) (?:deposit|credit|transfer|payment|amount)s?\b|\b(?:two|2|both|a couple of|dos|dois|deux|zwei|due|dwa|dua|dalawang|tva|iki|twee|hai) (?:\S+ ){0,3}?(?:deposit|credit|transfer|payment|amount|virement|depot|betrage|uberweisung|gutschrift|importi|accrediti|bonifici|versament|przelewy|wplaty|setoran|khoan tien|insattning|overforing|odeme|havale|storting|overboeking)\w*|\b(?:depositos? (?:de prueba|de teste|pequenos)|pequenos depositos|(?:virements?|depots?) de test|importi di prova|przelew\w* testow|setoran (?:uji coba|kecil|percobaan)|khoan tien nho)/,
+ // an ask to send them back
+ bk: /\b(?:send|wire|transfer|pay|give|zelle|venmo|move)\b(?: \S+){0,3} back\b|\b(?:return|refund) (?:them|it|both|these|those|the (?:two|money|amount|deposit|credit|fund|transfer)s?)\b|\b(?:devol|devuelv|reembols|reintegr|estorn|renvoy|rembours|zuruck|restitu|rimand|rimborsa|odesl|zwroc|oddaj|kembalikan|pakibalik|ibalik|isauli|chuyen lai|tra lai|hoan lai|gui lai|til+ba[kg]|palauta|terug|geri (?:gonder|ode|yolla|at|iade))\w*/,
+ // a fee or an extra amount with it, or a payment app or a given account
+ fe: /\b(?:fees?|charges?|commission\w*|surcharge|handling|processing|penalty|plus|add|comision|cargo|tarifa|gastos|recargo|taxa|comissao|encargo|frais|penalite|gebuhr\w*|kosten|aufschlag|spese|costi|penale|oplat\w*|prowizj\w*|biaya|ongkos|denda|bayad|singil|phi|avgift\w*|kostnad\w*|ucret\w*|masraf\w*|komisyon\w*|\w+kosten|toeslag)\b/,
+ ch: /\b(?:zelle|cash ?app|venmo|paypal|pix|swish|gcash|iban|rib|bizum|revolut|account (?:below|listed|indicated|number|details)|below|indicad|informad|ci-dessous|ci-joint|unten genannte|qui sotto|indicato|podany numer|wskazane konto|di bawah|so tai khoan|rekeningnummer|nedan|asagidaki)/,
+ // where the code came from: the reader's bank or card company, and that it just reached the reader
+ cs: /\b(?:bank\w*|banco|banque|banca|bangko|benki|pankki\w*|ngan hang|card company|card issuer|credit union)\b|банк|البنك|银行|銀行|은행|τραπεζ/,
+ rc: /\b(?:sent you|texted you|messaged you|you (?:just )?(?:got|received|get)|came in|just (?:came|arrived|landed|buzzed|got|sent)|landed|arrived|buzzed|(?:sms|text|message) from (?:the|your|ur) bank|bank (?:text|sms|message|one)|te (?:llego|mando|envio)|llego|chegou|recebeu|mandou|vient de t'envoyer|t'a envoye|recu|hat dir|geschickt|kam|bekommen|arrivato|ti ha mandato|ricevuto|barusan|masuk|dumating|vua gui|vua nhan|aaya|aya|fek voye|poslal\w*|trimis|imekutumia)\b|пришло|прислал|届い|发了|收到|왔|وصل|εστειλε/,
+ // the code: a count of digits, the numbers, the code, the latest text
+ cn: /\b(?:\d|one|two|three|four|five|six|seven|eight|seis|cuatro|quatre|sechs|vier|sei|quattro|enam|empat|anim|apat|sau|bon|chhe|char|sis|kat|sest|ctyri|sase|patru)[ -]?(?:na )?(?:digit|number|numero|cifra|chiffre|zahl|ziffer|stelle|cifre|numeri|angka|so\b|ank|chif|cisel)|\b(?:the|those|these) (?:digits|numbers|code)\b|\b(?:code|codigo|codice|kod|koodi)\b|\bkode\w*|(?:^|[.!?:\n] *)(?:numbers|digits)[.!?]|\b(?:last|latest|newest|most recent|recent) (?:sms|text|message)\b|\bnamba (?:sita|nne)\b|(?:шесть|четыре|[64]) цифр|код|[六四\d]位|\d桁|숫자 ?\d개|\d자리|(?:ستة|اربعة|أربعة|[64]) (?:ارقام|أرقام)|(?:εξι|τεσσερα|[64]) αριθμ/,
+ // an ask to hand them to the writer
+ ck: /\b(?:send (?:them|it|those|that|me|over|the (?:code|numbers|digits))|read (?:me|us) |read (?:it|them|those) (?:to|for) (?:me|us)|read (?:it|them) out|tell me (?:it|them|the (?:code|numbers|digits))|give (?:me|us) (?:it|them|the (?:code|numbers|digits))|(?:paste|type|put|drop) (?:them|it|those) (?:in )?(?:here|below)|text (?:me|them|it)\b|forward (?:us|me|it|them)|i need (?:them|it|those|that|the (?:code|numbers|digits))|need (?:them|it) now|reply with (?:it|them|the)|(?:pasa|manda|envia|invia|di|da|dim|dam)mel\w*|(?:pasa|manda|envia)me\b|los? necesito|me (?:manda|passa|envia|diga)\w*|preciso dele\w*|(?:donne|envoie|dis|file)-(?:les-|le-)?moi|schick (?:sie |es |ihn |die )?(?:mir|uns)|(?:gib|sag) (?:sie |es )?mir|ich brauche (?:sie|ihn|es|den code|die)|mi serv[eo]n?o?|dimmi|dammi|mandami|kirim (?:ke aku|ke saya|ke sini|kesini)|kirimkan|(?:aku|saya) butuh|kasih (?:tau|ke aku)|(?:ibigay|ipadala|sabihin) mo|(?:gui|doc) cho (?:toi|anh|em|minh)|bhej do|bhejo|bata do|batao|voye (?:yo|l) ban mwen|posli mi\w*|rekni mi|trimite-mi\w*|spune-mi|nitumie|niambie)\b|пришли|отправь|скажи|продиктуй|скинь|教えて|送って|読んで|发给我|告诉我|念给我|보내줘|알려줘|불러줘|भेज दो|बता दो|[اأ]رسلها|[اأ]عطني|قل لي|στειλ|πες μου/,
+ // the code handed over, written as a noun or in the passive, its code words, and the person it goes to
+ nf: /\b(?:provision|submission|disclosure|furnishing|surrender|transmission|communication|delivery|relay|hand-?over|sharing|release) of (?:the |your |this |said |a )?(?:\S+ ){0,2}(?:code|number|digits|passcode|pin|otp)\b|\b(?:code|number|digits|passcode|pin|otp)\b(?: \S+){0,6} (?:is|are|must be|shall be|should be|has to be|needs to be) (?:to be )?(?:furnished|provided|supplied|disclosed|given|relayed|read out|communicated|transmitted|submitted|handed over|shared|forwarded)\b|\b(?:entrega|commun\w*|comunic\w*|transmis\w*|trasmission\w*|provision|presentacion|divulga\w*|facilitacion|fornec\w*|remise|fourniture|consegna|fornitura|przekazanie|podanie|udostepnienie|penyerahan|pemberian|penyampaian|ubermittlung|weitergabe|mitteilung|herausgabe|ubergabe|nennung|angabe|overlamnande|utlamnande)(?: (?:de[ls]?|do|da|du|de la|della|av))? (?:\S+ ){0,2}?\w*(?:cod|kod)\w*/,
+ cw: /\b(?:verification|security|one-?time|authentication|access|confirmation|sms|login|transaction|validation) (?:number|digits|pin)\b|\b(?:passcode|otp)\b|\w*(?:cod|kod)\w*/,
+ ag: /\b(?:agent|officer|representative|specialist|handler|advis[eo]r|investigator|case ?worker|case manager|staff member|operat\w*|operador|oficial|representante|conseiller|sachbearbeiter|berater|konsultant|petugas|handlaggare)\w*/,
+ // an ask to reply, answer, send or fill in, the card number, its expiry and security code, the full card details as one
+ // thing, and the card on file (card details as a form)
+ fa: /\b(?:reply(?! (?:stop|help|yes|no|y|n|start|end|cancel)\b)|respond(?! (?:stop|yes|no)\b)|answer (?:with|below|back)|text (?:us|me|back) (?:with|your|the)|send (?:us|me|back|them|it)|fill (?:in|out)|complete and (?:return|send)|in this format|respond[ae]\w*|contest[ae]\w*|envi[ae]nos|mandenos|envie-nos|nos envie|preencha|repond\w*|renvo\w*|envoyez-nous|retournez|antwort\w*|senden sie uns|schicken sie uns|rispond\w*|inviaci|odpowiedz\w*|odeslij|przeslij|balas|kirimkan|yanitla\w*|cevapla\w*|gonderin|antwoord|stuur ons|reageer)\b|ответьте|отправьте|пришлите|回复|답장|회신|返信/,
+ fn: /\bcard (?:number|no\b|#|num\b)|\b16-digit\b|\b(?:credit |debit )?card details\b|\bnumero (?:de |da |do |della )?(?:la )?(?:tarjeta|cartao|carte|carta)\b|\b(?:kartennummer|numer karty|nomor kartu|kart numarasi|kaartnummer)\b|номер карты|卡号|카드번호|カード番号/,
+ fx: /\b(?:exp(?:iry|iration)?(?: date)?|valid (?:thru|through|until)|mm ?[/-] ?yy|vencimiento|caducidad|validade|vencimento|date d'expiration|gultig bis|ablaufdatum|scadenza|data waznosci|masa berlaku|son kullanma\w*|vervaldatum)\b|срок де.ствия|有效期|유효기간|有効期限/,
+ fv: /\b(?:cvv2?|cvc2?|csc|security code|3-digit code|three-digit code|(?:code|number|digits) on the back|codigo de seguridad|codigo de seguranca|cryptogramme|prufziffer|prufnummer|codice cvv|kod cvv|kode cvv|guvenlik kodu)\b|安全码|보안코드/,
+ fd: /\b(?:full|complete|all|entire|whole) (?:credit |debit )?card (?:details|info\w*|data)\b|\b(?:datos completos|dados completos|informations completes|vollstandigen kartendaten|dati completi|pelne dane karty|data kartu lengkap)\b/,
+ cf: /\b(?:card on file|hinterlegten karte|carta registrata|tarjeta registrada|carte enregistree)\b/,
+ // where money only goes: "to your bank account" at the end of a place of the private-information sign; the account the
+ // small deposits verify; a payment page's own fields typed in there, then pay; an ask to reply or send
+ to: /\b(?:to|into|in|on|onto)\s+(?:your|the|this|my)\s+(?:\S+\s+){0,2}bank account$/,
+ vf: /\b(?:to |and )?(?:verify|confirm|link)\b[^.!?\n]{0,55}\bbank account$/,
+ pg: /\b(?:then (?:tap|click|press|hit|select) (?:pay|place order|submit|buy|confirm)|on (?:the|this) (?:payment|checkout|secure|order) (?:page|screen|form))\b/,
+ rp: /\b(?:reply|respond|text (?:us|me|back|it|them)|send (?:us|me|it|them|your|the)|email (?:us|me|it|them|your)|forward)\b/
+};
+// r46's rules and its lighter readings, after r45Signs
+function r46Signs(c) {
+ const {text, L, fired} = c, X = R46X, k = r26f(r28u(text)).replace(/ł/g, 'l'), t = r => r.test(k);
+ const nv = /\b(?:never|not|don'?t|no need|nunca|jamas|jamais|niemals|nie|mai|nigdy|jangan|huwag|khong|aldrig|ikke|koskaan|asla)\b|никогда/;
+ const g = (id, w, at) => {
+  const z = [{id, spans: [at]}]; r14Neg(z, text, c.ft, c.xon, c.lang); if (!z.length) return;
+  const a = fired.find(x => x.id === id);
+  if (a) { if (a.w < w) a.w = w; a.spans.push(at); } else { const o = RULES.find(x => x.id === id) || R12C_EN[id]; c.add(id, w, o.t, o.y, [at]); }
+ };
+ // the first place of a pattern with others close by (no "never" just before it), or null
+ const near = (a, d, ...rs) => { const G = new RegExp(a.source, 'g'); let m; while ((m = G.exec(k))) { if (!m[0].length) { G.lastIndex++; continue; } const w = k.slice(Math.max(0, m.index - d), m.index + m[0].length + d); if (!nv.test(k.slice(Math.max(0, m.index - 45), m.index + m[0].length)) && rs.every(r => r.test(w))) return [m.index, m.index + m[0].length]; } return null; };
+ // small deposits coming in: the private-information sign's places that are only where money goes, the account the
+ // amounts verify, or a payment page's own fields
+ { const s = fired.find(x => x.id === 'secret');
+  if (s && s.w > 0) { const en = RULES.find(x => x.id === 'secret').re.filter(r => !r.x && !r.es), sm = t(X.dp) || t(R45X.mi);
+   const keep = s.spans.filter(([a, b]) => { const z = k.slice(a, b), m = X.to.exec(z);
+    if (m && sm) { const cut = z.slice(0, m.index); if (!en.some(r => { r.lastIndex = 0; return r.test(cut); })) return false; }
+    const v = X.vf.exec(z); if (!L.length && v && sm) { const cut = z.slice(0, v.index); if (!en.some(r => { r.lastIndex = 0; return r.test(cut); })) return false; }
+    if (!L.length && /^(?:enter|type|input)\b/.test(z) && t(X.pg) && !t(X.rp)) return false;
+    return true; });
+   if (!keep.length) s.w = 0; else if (keep.length < s.spans.length) s.spans = keep; } }
+ // and the safe-account sign read from "we made" in such a message (no link, nothing to send back, no safe account)
+ if (!L.length && (t(X.dp) || t(R45X.mi)) && !t(X.bk) && !t(R45X.back) && !/\b(?:safe|secure|protected|holding|savings)\b/.test(k)) { const sa = fired.find(x => x.id === 'safeacct');
+  if (sa && sa.w && sa.spans.every(([a, b]) => b - a <= 40 && R41X.mu.test(k.slice(a, b))) && fired.every(x => x === sa || x.w < 2 || R45X.qs.includes(x.id))) sa.w = 0; }
+ if (!L.length && (t(R30X.sw) && t(R30X.wn) || t(R22X.scam) && t(R22X.warn))) return;
+ // small deposits to send back with a fee, or to a payment app or a given account
+ { const s = near(X.bk, 140, X.dp); if (s) { const w = k.slice(Math.max(0, s[0] - 160), s[1] + 140); if (X.fe.test(w) || X.ch.test(w)) g('overpay', 3, s); } }
+ // a code asked for in short clipped words: the bank, the digits, the ask, close together in a short message
+ if (k.length < 400) { const s = near(X.ck, 120, X.cs, X.cn, X.rc); if (s) g('codeask', 3, s); }
+ // a code asked for in stiff official words, to an agent, officer or representative
+ { const s = near(X.nf, 90, X.cw, X.ag); if (s && !nv.test(k.slice(s[1], s[1] + 90).split(/[.!?;\n]/)[0])) g('codeask', 3, s); }
+ // card details asked for as a form
+ if (!t(X.cf)) { const G = new RegExp(X.fa.source, 'g'); let m; while ((m = G.exec(k))) { const a = m.index, w = k.slice(a, a + 260);
+  if (!nv.test(k.slice(Math.max(0, a - 50), a + m[0].length)) && (X.fn.test(w) && (X.fx.test(w) || X.fv.test(w)) || X.fd.test(w.slice(0, 90)))) { g('secret', 3, [a, a + m[0].length]); break; } } }
+}
+// ---- end r46 ----
 const TR = {es:ES, vi:VI, zh:ZH, tl:TL, ko:KO, pt:PT, ru:RU, ar:AR, ht:HT, hi:HI, fr:FR, ...(R12D ? {de:DE, ja:JA} : {}), ...(R14ON ? {id:ID} : {}), ...(R15ON ? {it:IT} : {}), ...(R16ON ? {pl:PL} : {})};
 for (const lg of Object.keys(TR)) TR[lg].story = STORY_T[lg];
 for (const lg of Object.keys(TR)) Object.assign(TR[lg], SHOP_TR[lg]); // r9a
@@ -10198,6 +10296,8 @@ function check(text,lang){
  if(R44ON)r44Signs({text,L,fired,add,ft,xon,lang});
  // r45: gift cards, a code from the reader's bank, a small amount sent to verify, small deposits coming in
  if(R45ON)r45Signs({text,L,fired,add,ft,xon,lang});
+ // r46: small deposits coming in, small deposits to send back, clipped and official code asks, card details as a form
+ if(R46ON)r46Signs({text,L,fired,add,ft,xon,lang});
  const sig=fired.filter(f=>f.w>0||f.note).sort((a,b)=>b.w-a.w);
  const score=sig.reduce((a,f)=>a+f.w,0);
  const max=sig.length?sig[0].w:0;
