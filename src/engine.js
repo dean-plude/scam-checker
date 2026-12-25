@@ -2978,6 +2978,11 @@ const R45ON = R44ON && R45;
 // r46 builds on r45: with R45 off (or R44, ... R13) r46 is off too.
 const R46 = true;
 const R46ON = R45ON && R46;
+// r47: red-team batch 35 by idea: payment redirection to a new account; the whole price in cash before a job; a
+// friend stuck abroad with a stolen wallet or passport; clipped and official code asks and a bare card form, widened.
+// r47 builds on r46: with R46 off (or R45, ... R13) r47 is off too.
+const R47 = true;
+const R47ON = R46ON && R47;
 // r12e: fixes for the red team's second batch. Everything r12e adds to the engine is behind the line above (set to false,
 // the engine is exactly engine.pre-r12e.js: same-r12e.js shows it). With it on: four new signs, with their texts in all 14
 // languages (gamescam: free Robux, V-Bucks, Nitro or skins, "I reported your account by mistake", trades that need your
@@ -10103,6 +10108,109 @@ function r46Signs(c) {
   if (!nv.test(k.slice(Math.max(0, a - 50), a + m[0].length)) && (X.fn.test(w) && (X.fx.test(w) || X.fv.test(w)) || X.fd.test(w.slice(0, 90)))) { g('secret', 3, [a, a + m[0].length]); break; } } }
 }
 // ---- end r46 ----
+// ---- r47: red-team batch 35 by idea (behind R47) ----
+// r47: no new sign and no new page text. Everything here runs only with R47 on ("const R47ON = R46ON && R47;"); with it off
+// check() does not call r47Signs. What it adds, after r46Signs:
+//  - payment redirection (the bank-change sign): a message saying the sender's bank, account, IBAN, sort code, routing,
+//    remittance, wiring or payment details changed or are new (or the old account is closed or frozen), with an ask to
+//    pay, send, transfer, wire, remit or settle rent, an invoice, fees, dues, closing or escrow money or any payment to an
+//    account that is not the reader's own; in English and the word-set languages and a few others. A plain notice is
+//    weighted 3 (a warning whose advice is to call on a number already known); it is weighted 4 with a deadline, secrecy, "don't
+//    call", a personal, relative's or overseas account, or closing, escrow, settlement or trust money. Never when the
+//    message says the details have not changed, will never change by email, that no action is needed, that they are in
+//    the lease or contract already signed, or warns about such fraud;
+//  - the whole price (or a large share) in cash before a job starts (the wire-or-cash sign): the full, whole or total
+//    amount (or "all cash", "cash only") in cash, up front or before the work starts, or with no contract, receipt or
+//    paperwork, about a job; weighted 4 with no contract, receipt or paperwork;
+//  - a friend or relative stuck abroad (the family-in-trouble sign): a wallet, purse, bag, cards or passport stolen or
+//    lost, an ask to send, wire, lend or transfer money, and being stuck or stranded, or a hotel, flight, ticket, embassy or
+//    the way home; weighted 4 with a money-transfer service, secrecy or a third person to pay;
+//  - a code asked for in very clipped words with no bank named: a short message of three or more short sentences, a count
+//    of digits and "code", and an ask to hand it over ("read it to me"), never about a door, gate, Wi-Fi, locker or alarm;
+//  - a code asked for in stiff official words with no agent named: handing over the verification, security or one-time
+//    code written as a noun, the code sent to the reader's device or by text, and "required", "mandatory" or "must",
+//    never with "never" or "not" in its sentence;
+//  - card details asked for as a bare form: three or more of the name on the card, the card number, the expiry and the
+//    security code written as a list of fields with an ask to complete, fill in, provide or reply, never as a checkout
+//    page's own fields, in the reader's settings, or for the card on file.
+// The non-English words are machine-written and NOT reviewed by native speakers.
+const R47X = {
+ // (a) a change: the sender's bank or payment details changed or are new, or the old account is closed (folded text)
+ ch: /\b(?:bank(?:ing)?|account|payment|remittance|wire|wiring|ach|escrow|trust|deposit|direct debit)(?: \S+){0,1} (?:details|info\w*|instructions|accounts?|number|coordinates|partner|provider)\b[^.!?\n]{0,40}?\b(?:ha(?:ve|s|d)|is|are|got|was|were)(?: (?:now|recently|just|been|also))* (?:changed|updated|replaced|moved|switched|amended|closed|frozen|blocked|transferred)\b|\b(?:changed|switched|moved|transferred|swapped)\b(?: \S+){0,3} (?:banks?|bank accounts?|banking(?: partners?| providers?)?|accounts? to a (?:new|different) bank|bank(?:ing)? (?:partners?|providers?))\b|\b(?:moved|transferred|relocated)(?: (?:the|our|its|my|their))?(?: \S+)? accounts? (?:overseas|abroad|offshore|to (?:another|a different|a foreign) (?:country|bank))\b|\b(?:we|i|the (?:school|club|company|association|office|firm|academy|nursery)) (?:now|will now) bank with\b|\b(?:new|replacement|updated|different|another|alternate|alternative) (?:bank(?:ing)? )?(?:accounts?|iban|sort code|routing(?: number)?|account (?:number|details)|bank(?:ing)? (?:details|account|partner|provider|info\w*)|escrow account|trust account|remittance (?:details|info\w*)|wir(?:e|ing) (?:details|instructions)|payment (?:details|instructions|info\w*))\b|\bnew (?:bank|banking partner)\b|\bchanges? (?:to|in) (?:our|my|the) (?:wir(?:e|ing)|bank(?:ing)?|payment|remittance) (?:details|instructions|info\w*)\b|\b(?:my|our|the) (?:old|previous|former|usual|business|uk|regular|current) (?:bank )?account (?:is|was|has been|got|will be) (?:closed|frozen|blocked|suspended|shut)\b|\bupdated remittance\b|\b(?:hemos cambiado de banco|cambiamos de banco|he abierto una cuenta nueva|(?:nueva|nuevas) cuentas?|cuenta nueva|nuevos datos bancarios|datos bancarios han cambiado|(?:actualizamos|hemos actualizado) nuestros datos (?:de pago|bancarios)|ha cambiado de (?:banco|entidad bancaria)|mudamos de banco|nova conta|conta nova|dados bancarios foram alterados|mudou de banco|change de banque|changé de banque|nouveau compte|nouveau rib|nouvel iban|coordonnees bancaires ont ete modifiees|a change de banque|bank gewechselt|die bank gewechselt|neues konto|neue kontoverbindung|neue bankverbindung|bankverbindung hat sich geandert|bankdaten haben sich geandert|konto wurde aufgelost|altes konto wurde|cambiato banca|cambiato conto|nuovo iban|nuovo conto|zmienil\w* bank|nowe konto|nowy numer konta|rekening (?:kami |saya )?(?:sudah |telah )?(?:berganti|berubah|ganti)|rekening baru|đoi tai khoan|doi tai khoan|tai khoan moi|so tai khoan moi|đoi ngan hang|nagpalit (?:na )?(?:po )?(?:ako )?ng bangko|bagong account|chanje bank|nouvo kont|naya (?:bank )?account|rekeningnummer is gewijzigd|nieuwe? rekening\w*|bankgegevens zijn gewijzigd|bytt bank|nya kontonumret|nytt kontonummer|nytt konto|byttet bank|skiftet bank|nye kontonummer|vaihta\w* pankkia|uusi tilinumero|bankami degistirdim|bankamizi degistirdik|yeni hesa\w*|zmenili jsme banku|novy ucet|novy cislo uctu)\b|сменил\w* банк|новый сч[её]т|новые реквизиты|реквизиты изменились|新账户|新的账户|账户已更换|换了银行|账户变更|새 계좌|계좌가 바뀌|계좌 변경|新しい口座|口座が変更|振込先(?:の)?口座が変更|الحساب الجديد|حساب جديد|تغير حسابي/,
+ // an ask to pay to an account that is not the reader's own
+ pv: /\b(?:pay|paid|send|sent|transfer(?:red)?|wire[ds]?|wiring|remit(?:ted)?|settle[ds]?|deposit(?:ed)?|direct(?:ed)?|lodge[ds]?|go|goes|put|make (?:all |the |your )?(?:(?:future|rent|monthly|further|subsequent|remaining) )*payments?|be (?:paid|sent|made|transferred|wired|settled|remitted)|process(?:ed)?)\b[^.!?\n]{0,90}?\b(?:to|into|in|on|onto|towards?) (?:(?:the|my|our|this|these|that|his|her|its|their|a|an|his|our) )?(?:\S+ ){0,3}?(?:account|accounts|iban|acct|sort code|routing|details|one)\b/,
+ npv: /\b(?:ingres[ea]|abon[ea]n?|pague|paga|transfiera|transfiere|realice el pago|haga el pago|envie|deposite|pagamento seja feito|seja feito na|pague na|deposite na|transfira|virer|virez|verser|versez|reglez|regler|payez|effectuer le paiement|uberweisen|einzahlen|zahlen sie|bezahlen sie|effettuare il bonifico|versar\w*|versat\w*|bonific\w*|pagare|pagat\w*|pagado|ingresado|paye[es]?|verse[es]?|uberwiesen|gezahlt|betaald|overgemaakt|przelac|przelej|wplacic|zaplacic|(?:transfer(?:kan)?|kirim(?:kan)?|bayar(?:kan)?)(?: \S+){0,4} ke rekening|chuyen (?:tien|khoan|vao)|ipadala|magbayad|voye lajan|peye|maak\w* (?:\S+ ){1,6}?over|overmaken|over te maken|betalen|betala|overfor|betal|maksa|siirra|gonderin|yatirin|odeyin|havale|uhradte|zaplatte|poslete|bhej\w*)\b|переведите|оплатите|перечислите|转到|汇到|打到|转入|보내주세요|송금|입금|お振り込み|振り込|振込|تحويل/,
+ // the destination is the reader's own account (a salary or refund coming in)
+ yo: /\b(?:to|into|in|on|onto) (?:your|ur) (?:\S+ ){0,2}?(?:account|card|iban|details)\b/,
+ // honest frames: the details have not changed, never change by email, no action needed, a warning about such fraud
+ hw: /\b(?:have|has) not changed\b|\b(?:details?|information|account (?:details|number)) (?:are|is) (?:on|in) (?:the|your) (?:\S+ )?(?:lease|contract|tenancy agreement|addendum|agreement)\b|\b(?:lease|tenancy|contract) addendum\b|\bhaven'?t changed\b|\bhasn'?t changed\b|\b(?:are|is|remain|remains|stay|stays) (?:the same|unchanged)\b|\bunchanged\b|\bno action (?:is )?(?:needed|required)\b|\bnothing (?:has )?changed\b|\bdon'?t need to (?:do|tell|change)\b|\b(?:never|will not|won'?t|not allowed to) (?:\S+ ){0,3}?(?:change|changes|changing|email|send|text|ask|request)\b[^.!?\n]{0,60}\b(?:wir\w*|bank\w*|account\w*|payment|details|instructions)|\b(?:wire|payment|invoice|bank) fraud\b|\bfraud (?:alert|warning|notice)\b|\bcriminals?\b|\bscam\w*\b|\b(?:automatically|redirected)\b|\bno ha cambiado\b|\bnada ha cambiado\b|\bno hay cambios\b|\bnao mudou\b|\bne change jamais\b|\bne modifie jamais\b|\bhat sich nichts geandert\b|\bsie mussen nichts tun\b|\bnon e cambiato\b|\bandrar aldrig\b|\bendrer aldri\b|\bandrer aldrig\b|\bei muutu\b|\bdegismedi\b|никогда не меня/,
+ // pressure: a deadline, secrecy, "don't call", a personal, relative's or overseas account, closing or escrow money
+ pr: /\b(?:today|tonight|by (?:end of (?:the )?(?:day|business)|close of business|eod|cob|monday|tuesday|wednesday|thursday|friday|saturday|sunday|noon|midnight|\d)|before (?:\d|noon|end)|within (?:\d+|one|two) ?(?:h|hours?|days?)\b|asap|(?<!effective )immediately|right away|urgent\w*|or (?:i'?ll|we'?ll|you'?ll|your) |late fees?|keep (?:this|it) (?:between us|quiet|confidential|private)|don'?t (?:tell|mention|call|phone|ring|contact)|do not (?:tell|mention|call|phone|contact)|please don'?t call|(?:phones?|lines?) (?:are|is) (?:down|being upgraded|not working)|calls? to (?:the|our) office|reply (?:here|by email|to this (?:email|message)) only|by email (?:only|during)|personal account|cousin'?s|relative'?s account|overseas|abroad|offshore|international account|foreign (?:bank|account)|escrow|closing (?:funds|balance|costs)|down payment|settlement|trust account|title (?:company|&|and escrow)|hoy|antes del (?:lunes|martes|miercoles|jueves|viernes)|no llame|aujourd'hui|avant (?:lundi|mardi|mercredi|jeudi|vendredi)|ne pas appeler|heute|(?<!ab )sofort|bis (?:montag|dienstag|mittwoch|donnerstag|freitag)|nicht anrufen|ausland|litauen|oggi|entro oggi|hoje|ainda hoje|dzisiaj|hari ini|ngay hom nay)\b/,
+ // (b) the whole price in cash before a job
+ am: /\b(?:(?:the )?(?:full|whole|complete|entire|total) (?:amount|price|sum|payment|cost|fee|balance|lot)|(?:the )?(?:full|whole|complete|entire|total) (?:[$£€] ?)?\d[\d,.]*k?\b|the lot|all of it|payment in full|full payment|in full|(?:half|50 ?%|60 ?%|70 ?%|75 ?%|80 ?%) (?:of (?:it|the (?:money|price|amount|cost)) )?(?:up ?front|in advance|in cash)|importe (?:total|completo)|todo el (?:importe|dinero|monto)|todo en efectivo|monto total|pago total|valor (?:todo|total|integral)|o valor todo|la totalite|tout le montant|montant total|kompletten betrag|vollen betrag|gesamten betrag|gesamtbetrag|ganzen betrag|tutto l'importo|l'intero importo|importo totale|cala kwot\w*|calosc|seluruh (?:biaya|uang)|hele bedrag|het volledige bedrag|koko summa\w*|hele belop\w*|hele bel[oø]b|tum ucret\w*|tamamini)\b/,
+ ca: /\b(?:cash|in notes|efectivo|en efectivo|em dinheiro|dinheiro vivo|especes|en liquide|liquide|in bar|bargeld|contanti|in contanti|gotowk\w*|tunai|contant|kateis\w*|kontant\w*|nakit)\b/,
+ cs: /\b(?:all cash|cash only|only cash|cash,? no receipts?|solo efectivo|somente dinheiro|que des especes|nur bar|solo contanti)\b/,
+ up: /\b(?:up ?front|in advance|beforehand|before (?:i|we|they|work|the work|the job|starting|any work)\b|ahead of (?:time|the job|starting)|prior to (?:starting|work)|por adelantado|antes de (?:empezar|comenzar|iniciar|comecar)|adiantado|d'avance|a l'avance|avant de commencer|vorab|vorher|im voraus|vor (?:beginn|arbeitsbeginn)|in anticipo|prima di (?:cominciare|iniziare)|z gory|vooraf|etukateen|forhand|pa forhand|onceden|pesin)\b/,
+ np: /\b(?:no (?:need for (?:a |any )?)?(?:contract|paperwork|receipt|written quote|quote|invoice|papers)s?(?: needed)?|(?:don'?t|do not|won'?t|never) (?:do|give|need|bother with|use|write|sign) (?:\S+ ){0,2}?(?:paperwork|receipts?|contracts?|invoices?|quotes?)|without (?:a |any )?(?:contract|receipt|paperwork|invoice)|sin (?:contrato|factura|recibo)|no hace falta contrato|nao precisa (?:de )?contrato|sem contrato|sem recibo|pas (?:besoin )?de (?:devis|contrat|facture)|sans (?:contrat|facture|devis)|keinen vertrag|ohne (?:vertrag|rechnung|quittung)|quittung gibt es keine|keine (?:quittung|rechnung)|niente (?:contratto|fattura|ricevuta)|senza (?:contratto|fattura)|bez umowy|bez paragonu|tanpa (?:kontrak|kwitansi)|geen (?:contract|bon|factuur)|een contract is niet nodig|sopimusta ei tarvita|ilman sopimusta|uten kontrakt|sozlesme\w* gerek yok)\b/,
+ jb: /\b(?:start\w*|begin\w*|job|work|roof\w*|fence|driveway|patio|bathroom|kitchen|refit|repair\w*|renovat\w*|install\w*|materials|timber|gutter\w*|paint\w*|tiling|tiles|builder|plumb\w*|empezar|reforma|obra|tejado|comecar|toiture|travaux|cloture|einfahrt|dach\w*|arbeit\w*|lavori|iniziare|dakgoot|beginnen|katon|korjau\w*|aloittaa)\b/,
+ // (c) stuck abroad with a wallet or passport stolen, asking for money
+ st: /\b(?:stuck|stranded|trapped|marooned|in a (?:mess|jam|bind|tight spot)|can'?t get (?:home|back|out)|atrapad[oa]|varad[oa]|pres[oa] (?:em|en|no|na)|bloque(?:e|ado|ada)?|coincee?|festsitz\w*|gestrandet|bloccat[oa]|utknal\w*|utknel\w*|terjebak|terdampar|tertahan|đang ket|dang ket|bi ket|mahsur|blocat\w*|sitter fast|sidder fast|ragadtam|naiwan)\b|sitze[^.!?\n]{0,25}\bfest\b|застрял\w*|κολλησ/,
+ ls: /\b(?:stolen|stole|robbed|mugged|pickpocket\w*|nicked|pinched|snatched|taken|took|lost|swiped|robaron|robado|quitaron|roubaram|roubad[oa]|levaram|vole[es]?|gestohlen|geklaut|rubat[oi]|ninakaw|nanakaw|nawala|moc mat|mat vi|bi moc|ukradli|ukradzion\w*|dicuri|hilang|furat|calindi|stjalet|stjal|ellopt\w*|chori)\b|украл\w*|украден\w*|εκλεψ/,
+ ps: /\b(?:wallet|purse|bag|backpack|handbag|cards|passport|cartera|billetera|bolso|pasaporte|carteira|mochila|passaporte|portefeuille|sac|passeport|geldborse|portemonnaie|reisepass|pass|portafoglio|passaporto|portfel|paszport|dompet|paspor|vi|ho chieu|cuzdan\w*|pasaport\w*|portofel\w*|pasaportul|lommeboka|passet|penztarc\w*|utlevel\w*)\b|кошел[её]к|паспорт|πορτοφολ|διαβατηρ/,
+ ak: /\b(?:send|wire|lend|loan|transfer|forward|spot) (?:me |us )?(?:\S+ ){0,4}?(?:\d|money|cash|funds|some money|what you can|euros?|dollars?|pounds?|quid|bucks)|\b(?:western union|moneygram|remitly)\b|\bhelp (?:me )?(?:out )?with (?:money|cash|the (?:hotel|bill|flight|ticket|fare))\b|\b(?:i|we) (?:need|needs) (?:\S+ ){0,3}?(?:\d|money|cash|euros?|dollars?|pounds?)|\b(?:mandar\w*|mande|mandes|manda|enviar\w*|envie|envia|enviame|prestas|presta|mandame|me mandas|me envias|transferir|depositar|envoyer|m'envoyer|preter|uberweis\w*|schick\w*|leih\w*|mandami|mandarmi|prestar\w*|padala\w*|padalhan|magpadala|chuyen giup|gui giup|kirim\w*|przela\w*|przeslij|pozycz\w*|trimit\w*|gonder\w*|yolla\w*|sende\w*|overfor\w*|kuld\w*|bhej\w*)\b|перевест\w*|переведи|отправ\w*|στειλ/,
+ tv: /\b(?:hotel|flight|ticket|embassy|consulate|airport|get home|fly home|come home|get back|new passport|emergency (?:document|passport)|otel\w*|bilet\w*|vuelo|billete|voo|passagem|billet|vol|flug|albergo|biglietto|tiket|pesawat|ve|makauwi|uwi|nach hause|ghar|hotellet|szallod\w*|ξενοδοχει)\b|отел|билет/,
+ mn: /\d|\b(?:money|cash|funds|what you can|euros?|dolar\w*|dollars?|pounds?|reais|zl|zloty|lir[ae]|kron\w*|forint|juta|trieu|tysiach|peso\w*|hazaar|ribu|lei|soldi|geld|argent|dinero|dinheiro|pieniadz\w*|uang|tien)\b|деньг|тысяч|руб/,
+ tp: /\b(?:western union|moneygram|remitly|gift ?cards?|don'?t tell|do not tell|please don'?t (?:tell|worry)|keep (?:it|this) (?:quiet|between us)|to (?:my|the|a) friend|to (?:my|his|her|the) (?:friend|account|cousin)|account below|no digas|ne dis rien|sag (?:mama|papa|niemandem) nichts)\b/,
+ // (d) a code in clipped words with no bank named; not a door, gate or Wi-Fi code
+ cc: /\b(?:code|codigo|codice|kod|koodi|kode)\b/,
+ dc: /\b(?:\d|one|two|three|four|five|six|seven|eight|seis|cuatro|quatre|sechs|vier|sei|quattro|enam|empat)[ -]?(?:digit|number|numero|cifra|chiffre|zahl|ziffer|stelle|cifre|numeri|angka)/,
+ nd: /\b(?:wi-?fi|door|gate|alarm|locker|garage|lock|safe|bike|padlock|keypad|key ?box|lockbox)\b/,
+ // a code in stiff official words with no agent named: sent to the reader's device or by text, and required
+ dv: /\b(?:(?:sent|communicated|transmitted|delivered|received|forwarded|dispatched|issued) (?:to|on|via) (?:your|the) (?:registered |mobile |cellular |personal )?(?:device|phone|mobile(?: device)?|handset|telephone|cell(?:phone)?|number)|by (?:sms|text)|per sms|via sms|(?:enviad[oa]|recibid[oa]) (?:a|en) su (?:movil|telefono|celular)|envoye sur votre (?:telephone|portable|mobile)|an ihr (?:handy|mobiltelefon|telefon)|per sms erhalten\w*)\b/,
+ nf: /\b(?:provision|submission|disclosure|furnishing|surrender|transmission|communication|delivery|relay|hand-?over|sharing|release|forwarding) of (?:\S+ ){0,4}?(?:code|number|digits|passcode|pin|otp)\b|\b(?:entrega|comunicacion|transmision|facilitacion|fornecimento|remise|communication|transmission|consegna|comunicazione|trasmissione|przekazanie|podanie|penyerahan|pemberian|ubermittlung|weitergabe|mitteilung|herausgabe|ubergabe|nennung|angabe|overlamnande|utlamnande)\b(?: \S+){0,5}? \w*(?:cod|kod)\w*/,
+ rq: /\b(?:required|mandatory|compulsory|obligatory|necessary|needed|must (?:take place|be (?:done|made|completed|provided|given|furnished))|is essential|indispensable|obligatori[oa]|necesari[oa]|requerid[oa]|obligatoire|requis|necessaire|erforderlich|notwendig|zwingend|unerlasslich|obligatorisch|obbligatori[oa]|necessari[oa]|wymagan\w*|niezbedn\w*|diperlukan|wajib)\b/,
+ // card details as a bare form: the fields, an ask to complete, fill in, provide or reply; a checkout or settings page
+ f1: /\b(?:name (?:as (?:shown )?)?on (?:the )?card|cardholder(?: name)?|card ?holder|titular(?: de la tarjeta)?|nom sur la carte|titulaire|karteninhaber|intestatario|nome (?:no|sul) cart\w*|imie na karcie|nama (?:di|pada) kartu)\b/,
+ f2: /\b(?:card (?:number|no\b|#|num\b)|long card number|16-digit|16 digits|les 16 chiffres|numero (?:de |da |do |della )?(?:la )?(?:tarjeta|cartao|carte|carta)|kartennummer|numer karty|nomor kartu|kart numarasi|kaartnummer)\b/,
+ f3: /\b(?:exp(?:iry|iration)?(?: date)?|valid (?:thru|through|until)|mm ?[/-] ?yy|vencimiento|caducidad|validade|vencimento|date d'expiration|fin de validite|gultig bis|ablaufdatum|scadenza|data waznosci|masa berlaku|son kullanma\w*|vervaldatum)\b/,
+ f4: /\b(?:cvv2?|cvc2?|csc|security code|3-digit code|three-digit code|three digits on (?:the )?back|(?:code|number|digits) on the back|codigo de seguridad|codigo de seguranca|cryptogramme|les 3 chiffres au verso|prufziffer|prufnummer|codice cvv|kod cvv|kode cvv|guvenlik kodu)\b/,
+ fk: /\b(?:complete|fill(?: in| out)?|provide|supply|reply|respond|send|return|enter|submit|kindly|please|completa\w*|rellen\w*|preench\w*|complet\w*|remplissez|ausfullen|fullen sie|compil\w*|uzupelnij|lengkapi)\b/,
+ fp: /\b(?:checkout|then (?:tap|click|press|hit|select) (?:pay|place order|submit|buy|confirm)|(?:payment|checkout|secure|order) (?:page|screen|form)|settings|in the app|account page|billing page|on our website|log ?in|sign ?in|card on file)\b/
+};
+// r47's rules, after r46Signs
+function r47Signs(c) {
+ const {text, L, fired} = c, X = R47X, k = r26f(r28u(text)).replace(/ł/g, 'l'), t = r => r.test(k);
+ const nv = /\b(?:never|not|don'?t|no need|nunca|jamas|jamais|niemals|nie|mai|nigdy|jangan|huwag|khong|aldrig|ikke|koskaan|asla)\b|никогда/;
+ const g = (id, w, at) => {
+  const z = [{id, spans: [at]}]; r14Neg(z, text, c.ft, c.xon, c.lang); if (!z.length) return;
+  const a = fired.find(x => x.id === id);
+  if (a) { if (a.w < w) a.w = w; a.spans.push(at); } else { const o = RULES.find(x => x.id === id) || R12C_EN[id]; c.add(id, w, o.t, o.y, [at]); }
+ };
+ const at = m => [m.index, m.index + m[0].length];
+ const ok = (re, d, f) => { const G = new RegExp(re.source, 'g'); let m; while ((m = G.exec(k))) { if (!m[0].length) { G.lastIndex++; continue; } if (!nv.test(k.slice(Math.max(0, m.index - (d || 45)), m.index).split(/[.!?\n]/).pop()) && (!f || f(m))) return m; } return null; };
+ // a change that is about the reader's own account ("your new account", "the new account you opened") does not count
+ const mine = m => !/\b(?:your|ur|you|su|tu|sua|seu|votre|ta|ton|ihre?|deine?|tuo|tua|vostr[oa]|twoj\w*|pana|anda|kamu|uw|din|ditt|dine|sinun|senin)\s+(?:\S+\s+)?$/.test(k.slice(Math.max(0, m.index - 20), m.index)) && !/^\s*(?:that |which )?you (?:opened|set up|created|applied for|have with us|hold)\b/.test(k.slice(m.index + m[0].length, m.index + m[0].length + 30));
+ const warn = t(R30X.sw) && t(R30X.wn) || t(R22X.scam) && t(R22X.warn);
+ // (a) payment redirection
+ { const ch = ok(X.ch, 45, mine);
+  if (ch && !t(X.hw) && !warn) {
+   const p = ok(X.pv), pd = p && !X.yo.test(p[0]) ? p : null, np = !pd && ok(X.npv);
+   if (pd || np) { const w = t(X.pr) ? 4 : 3; g('bankchange', w, at(ch)); g('bankchange', w, at(pd || np)); } } }
+ // (b) the whole price in cash before a job
+ if (!warn && t(X.ca) && (t(X.am) || t(X.cs)) && (t(X.up) || t(X.np)) && t(X.jb)) { const m = ok(X.ca) || X.ca.exec(k); if (m) g('wire', t(X.np) ? 4 : 3, at(m)); }
+ // (c) stuck abroad with a wallet or passport stolen
+ if (!warn && t(X.ls) && t(X.ps) && t(X.mn) && (t(X.st) || t(X.tv) || /\b(?:I'?m|I am|we'?re|we are) (?:now |still |currently )?(?:in|at) [A-Z][a-z]{2,}/.test(text) || /\b(?:on (?:holiday|vacation|a trip|a business trip)|for (?:the|a) (?:conference|wedding|trip)|travel+ing|abroad|overseas)\b/.test(k))) { const a = ok(X.ak); if (a) { const s = X.st.exec(k) || X.ls.exec(k); g('family', t(X.tp) ? 4 : 3, at(a)); if (s) g('family', t(X.tp) ? 4 : 3, at(s)); } }
+ // (d) a code in clipped words with no bank named
+ if (k.length < 200 && t(X.cc) && !t(X.nd)) { const ss = k.split(/[.!?\n]+/).map(s => s.trim()).filter(Boolean);
+  if (ss.length >= 3 && ss.filter(s => s.split(/\s+/).length <= 3).length >= 2) { const a = ok(R46X.ck); if (t(X.dc) && a) g('codeask', 3, at(a)); } }
+ // a code in stiff official words with no agent named
+ { const G = new RegExp(X.nf.source, 'g'); let m; while ((m = G.exec(k))) { const s0 = k.lastIndexOf('.', m.index) + 1, e0 = k.slice(m.index).search(/[.!?\n]/), sen = k.slice(s0, e0 < 0 ? k.length : m.index + e0);
+   if (R46X.cw.test(sen) && X.dv.test(sen) && X.rq.test(sen) && !nv.test(sen)) { g('codeask', 3, at(m)); break; } } }
+ // card details as a bare form
+ if (!t(X.fp) && !t(R46X.cf)) { const n = [X.f1, X.f2, X.f3, X.f4].filter(r => r.test(k)).length;
+  if (n >= 3 && t(X.f2) && (k.match(/[:\n\-–—]/g) || []).length >= 3) { const f = X.fk.exec(k), a = X.f2.exec(k); if (f && f.index < a.index && !nv.test(k.slice(Math.max(0, f.index - 50), f.index + f[0].length))) g('secret', 3, at(a)); } }
+}
+// ---- end r47 ----
 const TR = {es:ES, vi:VI, zh:ZH, tl:TL, ko:KO, pt:PT, ru:RU, ar:AR, ht:HT, hi:HI, fr:FR, ...(R12D ? {de:DE, ja:JA} : {}), ...(R14ON ? {id:ID} : {}), ...(R15ON ? {it:IT} : {}), ...(R16ON ? {pl:PL} : {})};
 for (const lg of Object.keys(TR)) TR[lg].story = STORY_T[lg];
 for (const lg of Object.keys(TR)) Object.assign(TR[lg], SHOP_TR[lg]); // r9a
@@ -10298,6 +10406,8 @@ function check(text,lang){
  if(R45ON)r45Signs({text,L,fired,add,ft,xon,lang});
  // r46: small deposits coming in, small deposits to send back, clipped and official code asks, card details as a form
  if(R46ON)r46Signs({text,L,fired,add,ft,xon,lang});
+ // r47: payment redirection, cash before a job, stuck abroad, clipped and official code asks and a bare card form
+ if(R47ON)r47Signs({text,L,fired,add,ft,xon,lang});
  const sig=fired.filter(f=>f.w>0||f.note).sort((a,b)=>b.w-a.w);
  const score=sig.reduce((a,f)=>a+f.w,0);
  const max=sig.length?sig[0].w:0;

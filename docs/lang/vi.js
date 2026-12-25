@@ -1,5 +1,5 @@
 // Is this a scam? phone app: the page text in vi. Made by apps/build-apps.js from page.html; do not edit.
-SCLANG("vi","be44b8f598",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,UNREAD,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,V26,R35,XL,ES_HTML,ARI){
+SCLANG("vi","2f7972fc03",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,UNREAD,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,V26,R35,XL,ES_HTML,ARI){
 XL.vi={
 EX:[
  ['Tin nhắn phí cầu đường',"Massachusetts EZDriveMA: Xe của quý vị còn nợ phí cầu đường $6.99. Để tránh phí trễ hạn $50, hãy thanh toán trong vòng 12 giờ: https://ezdrivema-tolls.top/pay"],
