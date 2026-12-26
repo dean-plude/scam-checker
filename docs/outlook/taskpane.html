@@ -3006,6 +3006,11 @@ const R46ON = R45ON && R46;
 // r47 builds on r46: with R46 off (or R45, ... R13) r47 is off too.
 const R47 = true;
 const R47ON = R46ON && R47;
+// r48: red-team batch 36 by idea: one's own pay account stays calm; payment redirection in new words; a large share in
+// cash now because a price goes up; a friend stuck in a named place.
+// r48 builds on r47: with R47 off (or R46, ... R13) r48 is off too.
+const R48 = true;
+const R48ON = R47ON && R48;
 // r12e: fixes for the red team's second batch. Everything r12e adds to the engine is behind the line above (set to false,
 // the engine is exactly engine.pre-r12e.js: same-r12e.js shows it). With it on: four new signs, with their texts in all 14
 // languages (gamescam: free Robux, V-Bucks, Nitro or skins, "I reported your account by mistake", trades that need your
@@ -10234,6 +10239,106 @@ function r47Signs(c) {
   if (n >= 3 && t(X.f2) && (k.match(/[:\n\-–—]/g) || []).length >= 3) { const f = X.fk.exec(k), a = X.f2.exec(k); if (f && f.index < a.index && !nv.test(k.slice(Math.max(0, f.index - 50), f.index + f[0].length))) g('secret', 3, at(a)); } }
 }
 // ---- end r47 ----
+// ---- r48: red-team batch 36 by idea (behind R48) ----
+// r48: no new sign and no new page text. Everything here runs only with R48 on ("const R48ON = R47ON && R48;"); with it off
+// check() does not call r48Signs. What it does, after r47Signs:
+//  - one's own pay account (fewer false alarms): a first-person report that the writer changed where their own salary,
+//    wages, pension or benefit goes ("I gave payroll my new account", "my salary now goes to my new bank"), with no ask,
+//    no account written out and no "please", takes back the bank-change and payroll signs;
+//  - payment redirection in new words (the bank-change sign): the usual account is under review, audit, a hold, frozen,
+//    closed or not set up, with an ask to pay an account given in the message or another one; an IBAN, routing or account
+//    number that changed or is no longer valid, a new account written as "acct", "disregard the old details", or "going
+//    forward" / "from now on" / "instead" with an account written out, with an ask to pay it; club, school, team or HOA
+//    money (dues, fees, a trip, a subscription) to an organiser's own payment app or account; in English, the word-set
+//    languages and a few others. Weighted 3 (the advice is to call on a number already known), 4 with a deadline,
+//    secrecy, a personal, relative's or overseas account; never with the r47 honest frames (nothing changed, no action);
+//  - a large share in cash now (the wire-or-cash sign): half, most or 50 to 90 percent of a job's price in cash, now or up
+//    front, because a material price goes up or to hold the price; never with a contract, invoice or card payment;
+//  - a friend stuck in a named place (the family-in-trouble sign): as r47's, with a wallet or passport gone, a money ask
+//    written with a currency sign or as "I'll pay you back", and a named city or country instead of "abroad".
+// The non-English words are machine-written and NOT reviewed by native speakers.
+const R48X = {
+ // one's own pay: the writer's salary, wages, pension or benefit (folded text)
+ os: /\b(?:my|our) (?:\S+ )?(?:salary|pay(?:check|cheque)?|wages?|pension|benefits?|direct deposit|stipend)\b|\b(?:salary|wages|paycheck|pension)\b|\b(?:nomina|sueldo|salario|salaire|paie|gehalt|lohn|stipendio|pensione|pensja|wynagrodzeni\w*|loon|salaris|lonen|lonnen|lonna|lonn|palkka|maas\w*)\b/,
+ // the writer did it: gave, told, updated, changed, switched ...
+ oi: /\b(?:i|we)(?:'ve| have| had| just| already| also| then| finally)* (?:gave|given|handed|told|updated|changed|switched|put|entered|submitted|filled|registered|went|took|moved|set|sent|emailed|informed|added|closed|opened)\b|\b(?:le di|les di|ya di|fui a|cambie|actualice|j'ai|ich habe|habe ich|ho (?:comunicato|dato|cambiato|aggiornato)|entreguei|atualizei|mudei|podal\w*|zmienil\w*|ik heb|jag har|jeg (?:har|ga)|annoin|vaihdoin|verdim|degistirdim)\b/,
+ // an ask or a request
+ rq: /\b(?:please|pls|plz|kindly|can you|could you|would you|can u|need you to|make sure|asap|por favor|favor de|puede|s'il (?:te|vous) plait|merci de|veuillez|bitte|konnen sie|per favore|puoi|prosze|lutfen|vennligst|kan du|voisitko|alsjeblieft|gelieve)\b|(?:^|[.!?\n] *)(?:update|change|switch|use|send|transfer|pay|wire|deposit|process|set|move)\b/,
+ // the usual account is unavailable: under review or audit, on hold, frozen, closed, not set up
+ un: /(?:\b(?:account|acct|iban|cuenta|compte|\w*konto|conto|conta|rachunek|\w*rekening|tili\w*|hesab\w*|tai khoan|kont)|сч[её]т|рахун|حساب|账户|계좌|口座)[^.!?\n。]{0,40}?(?:\b(?:audit|review|on hold|hold\b|froze|locked|blocked|suspend|unavailab|closed|shut\b|tied up|investigat|verif|complian|reconcil|bounc|switched over|being moved|no longer (?:valid|in use)|(?:not|isn'?t|aren'?t|wasn'?t) (?:yet )?(?:set up|active|working|ready)|no recibe|revisi|bloque|congel|cerrad|gele|ferme|clotur|controle|gepruft|gesperrt|eingefroren|freigeschaltet|bloccat|sospes|chius|analise|zablok|zamroz|audyt|kontroli|gecontroleerd|geblokkeerd|bevroren|sparrat|sperret|jaadyt|suljet|kapali|denetim|tam khoa|kiem tra|diaudit|diblokir|band\b)|spærret|проверк|заблок|замор|перевір|مراجعة|مجمد|审计|冻结|감사|동결|監査|凍結)|\bnaka-?hold\b/,
+ // an account given in the message: below, attached, written out
+ dn: /\b(?:below|underneath|following|attached|enclosed|at the bottom|alternative|alternate|holding|temporary|backup|abajo|adjunt\w*|alternativ[ao]|ci-dessous|ci-joint|unten|anhang|anbei|sotto|allegat\w*|abaixo|anexo|ponizej|ponizsz\w*|zastepcz\w*|onderstaande|hieronder|nedan|nedenfor|kontoen under|alla oleva\w*|asagida\w*|di bawah|ibaba|anba a|ben duoi|duoi day|ca nhan|neeche)\b|\b(?:acc|acct|account|a\/c)\.?(?: no\.?| number| #)? ?:? ?(?:ending (?:in )?)?\d{3,}|\d{2}-\d{2}-\d{2}|\d{6,}|\b[a-z]{2}\d{2}(?: ?[a-z0-9]{4}){3,}|ниже|нижче|أدناه|下面|下記|아래/,
+ // another account: a relative's, a new or other one
+ dx: /\b(?:other|updated|new|this|wife|husband|son|daughter|brother|sister|cousin|partner|relative|friend)(?:'s)? (?:\S+ )?(?:account|acct|iban|details|one)\b/,
+ // more pay asks than r47's
+ pa: /\b(?:route|remit|settle|direct|send|pay|wire|transfer|lodge|make)\b[^.!?\n]{0,60}?\b(?:to|into|in|on|onto|at|via|through)? ?(?:the|this|our|my|that|a|an)? ?(?:\S+ ){0,2}?(?:account|acct|accounts|iban|details|one|coordinates)\b|\bupdate (?:your|the) (?:payee|payees|records|vendor \S+|beneficiar\w*|supplier \S+|bank details|payment details)\b|\b(?:abonar\w*|ingres\w*|transferenci\w*|reglement|pagamento|versa\w*|padala\w*|pakipadala|transfer kar\w*|odeme\w*|maksa\w*|betal\w*|wplat\w*|przela\w*)\b|оплат|перечисл|сплат|переказ|汇入|转账|付款|支付|支払|振込|입금|송금/,
+ // "use" asks (only with an account that is unavailable or an identifier that changed)
+ pu: /\b(?:use|utilis\w*|utiliz\w*|usar|verwenden|usare|uzyj\w*|gebruik\w*|anvand\w*)\b[^.!?\n]{0,30}?\b(?:account|acct|iban|details|one|coordonnees|cuenta|datos|konto|bankverbindung|conto|dati|conta|dados|rekening)\b/,
+ // a change in new words: an account identifier changed or void, a new "acct", "disregard the old details"
+ c2: /\b(?:iban|rib|sort code|routing(?: number)?|account (?:number|no)|bank (?:account|details|info\w*)|banking (?:details|info\w*)|wiring \w+|payment (?:details|instructions)|remittance \w+|coordonnees bancaires|etablissement bancaire|datos bancarios|bankverbindung|dati bancari|dados bancarios|rekeningnummer|kontonummer|tilinumero)\b(?: \S+){0,6}? (?:has|have|had|was|were|is|are|a|ont|hat|haben|ha|han|e|foi|er|ar|on|wurde)(?: (?:now|recently|just|been|ete|sich|stato|sido))* (?:chang|updat|revis|modifi|amend|replac|void|invalid|no longer|geandert|cambi|alterad|zmienion|gewijzigd|andrat|endret)|\b(?:new|updated|revised|different|replacement) (?:bank )?(?:acct|a\/c|iban|remittance account|receiving account|trading account)\b|\b(?:disregard|ignore|do(?:n'?t| not) use|stop using)\b(?: \S+){0,4}? (?:old|previous|earlier|older|other|bank|account|details|iban)\b|\b(?:payments?|remittances?) (?:are|will be|should be|must be) (?:now )?(?:received|accepted|made|sent|paid) (?:at|to|into|via) (?:\S+ ){0,2}?(?:iban|account|acct|bank)\b/,
+ // going forward, from now on, instead (only with an account written out)
+ gf: /\b(?:going (?:forward|fwd)|from now on|from today|henceforth|from this (?:invoice|month|payment|cycle|statement)(?: on\w*| forward)?|starting (?:this|next|today|with)|effective (?:immediately|today|now)|with immediate effect|until further notice|instead|a partir de (?:ahora|agora|aujourd'hui)|desormais|ab sofort|d'ora in poi|od teraz|vanaf nu)\b/,
+ // club, school, team or HOA money
+ du: /\b(?:dues|fees?|subscriptions?|assessments?|membership|registration|tuition|trip|uniform|costume|tournament|contribution|cuotas?|cotisations?|participation|\w*beitrag\w*|\w*gebuhr\w*|quota|gita|mensalidade|skladk\w*|bijdrage|\w*avgift\w*|kontingent\w*|jasenmaksu|aidat\w*)\b/,
+ // an organisation, or its treasurer or coach
+ og: /\b(?:club|league|school\w*|team|associa\w*|society|hoa|pta|studio|academy|class|church|board|committee|treasurer|coach|trainer|verein\w*|stowarzyszeni\w*|klub\w*|liga|escuela|ecole|schule|scuola|escola|szkol\w*|forening\w*|seura\w*|dernek|tesorer\w*|tresorier|entrenador|entraineur|allenatore|treinador|trener)\b/,
+ // an organiser's own payment app or account
+ po: /\b(?:my|his|her|treasurer'?s?|coach'?s?)(?: (?:own|personal|private))*(?: (?:payment|bank|mobile))? (?:zelle|venmo|paypal|cash ?app|payment app|lydia|satispay|tikkie|swish|vipps|mobilepay|bizum|gcash|revolut|account|acct)\b|\b(?:own|personal|private|privat\w*|eigen\w*|egen|personnel|perso|personale|pessoal|particular|prywatn\w*|persoonlijke|kendi|kisisel) (?:\S+ )?(?:zelle|venmo|paypal|cash ?app|payment app|lydia|satispay|tikkie|swish|vipps|mobilepay|bizum|gcash|revolut|account|acct|konto|compte|conto|cuenta|conta|rekening|hesab\w*)\b|\b(?:venmo|zelle|cash ?app|paypal) (?:me|it to|to me)\b|\b(?:cash ?app|venmo|zelle) (?:it )?(?:to )?[$@]\w|\b(?:compte|conto|cuenta|conta|konto|rekening)(?: \w+)? (?:personnel|perso|prive|personale|privato|personal|pessoal|particular|prywatne)\b/,
+ // a large share
+ hs: /[5-9]\d ?(?:%|percent\b)|\b(?:half|most|the majority|two[- ]thirds|la mitad|la mayor parte|la moitie|die halfte|halfte|meta|metade|polow\w*|wiekszos\w*|de helft|halva|halvparten|halvdelen|puolet|yarisini)\b/,
+ // now, tonight, up front
+ nw: /\b(?:today|tonight|now|this (?:afternoon|evening|morning)|tomorrow|up ?front|in advance|hoy|ahora|esta (?:tarde|noche)|aujourd'hui|ce soir|maintenant|heute|jetzt|sofort|oggi|stasera|subito|hoje|agora|dzis\w*|teraz|vandaag|i ?dag|tanaan|bugun)\b/,
+ // a price going up, or holding the price
+ ri: /\b(?:price|prices|cost|costs|rate)\b(?: \S+){0,3}? (?:go(?:es|ing)? up|rise|rising|rises|increas\w*|jump\w*|hike\w*|climb\w*)|\b(?:price (?:hike|jump|increase|rise)|raising (?:prices|the price)|puts? (?:it|the price|prices) up|go(?:es|ing)? up (?:on|next|by|mon|tue|wed|thu|fri|tomorrow)|(?:lock|hold|keep) (?:in )?(?:the|this|your|my)? ?(?:price|quote|rate)|before (?:the )?(?:price|it goes up))|\b(?:sube|suben|subira|aument\w*|augment\w*|hausse|teurer|steigt|steigen|drozeje|podwyzk\w*|stijgt|duurder)\b|\b(?:mantengo|congelo|bloque|garde|halte ich|seguro|blocco|utrzymam)\b[^.!?\n]{0,15}\b(?:precio|prix|preis|preco|prezzo|cene)\b/,
+ // a job or its materials
+ jb: /\b(?:lumber|timber|deck|tiles?|shingle\w*|steel|concrete|cement|paint\w*|wood|fence|roof\w*|bathroom|kitchen|window\w*|floor\w*|driveway|patio|posts?|material\w*|job|work|bois|carrelage|terrasse|toiture|pflaster|fliesen|holz|dach|legno|lavori|madeira|telhado|aluminio|ventanas|reforma|obra|remont\w*)\b/,
+ // paying after the work, or under a contract, invoice or card
+ pw: /\b(?:contract|signed|written quote|invoice|by (?:card|bank transfer|transfer|check|cheque)|receipt|as agreed|contrato|factura|contrat|devis|vertrag|rechnung|contratto|fattura|umow\w*|faktur\w*|sozlesme\w*|kontrak\w*|avtal\w*|kontrakt\w*)\b/,
+ // a wallet or passport gone (more than r47's)
+ l2: /\b(?:weg|gone|missing|vanished|disappeared|gestolen|stul\w*|stjal\w*|cald\w*|ukradl\w*|ukradzi\w*|m'a pris|m'ont pris|on m'a (?:pris|vole|pique)|(?:si e|mi hanno|hanno) pres[oa]|bi lay|lay (?:ca|mat|het)|bi trom|mat vi|desaparec\w*|disparu\w*|sparit\w*|verschwunden|zgin\w*|znikn\w*|levaram|pegaram|se llevaron|elvitt\w*|forsvun\w*|borta|kayboldu|luat)\b|вытащил|пропал|سرق|سُرق|ضاع|πηραν|εκλεψ|χαθηκ/,
+ // a money ask written with a currency sign, a transfer word or a promise to pay back
+ a2: /\b(?:send|wire|lend|loan|transfer|forward|spot|zelle|venmo|swish|cash ?app)\b(?: me| us)?(?: \S+){0,4}? [$£€]?\d|\b(?:i'?ll |i will |will )?(?:pay (?:you|it) back|repay|return it|give it back)\b|\b(?:devuelv\w*|rembours\w*|rends|virer|zuruck|restituisc\w*|rido|devolv\w*|oddam\w*|babayaran|tra lai|ganti|oderim|veririm|tillbaka|tilbake|tilbage|takaisin|visszaad\w*|vratim|inapoi|terug|swisha\w*|utal\w*|atabilir|vira\w*|transfer\w*|chuyen\w*|overmaken)\b|переведи|верну|ترسل|أرسل|ارسل/,
+ // going home (more than r47's)
+ s2: /\b(?:zit vast|zitten vast|vast in|kaldim|kaldik|ket o)\b|(?:^|\s)(?:đang|dang|bi) ket\b|عالق/,
+ p2: /\b(?:portemonnee|paspoort|penezenk\w*|planbok\w*|lommebok\w*|pung|lompakk\w*)\b|محفظ|جواز/,
+ av: /\bnot (?:through|via|to|on|using) (?:the )?\S+|\binstead of\b|\b(?:page|site|portal|reader|link|app)s? (?:is|are|isn'?t|is not) (?:down|broken|not working|offline|working)\b|\b(?:while|until|till) (?:we|the|our|they)\b[^.!?\n]{0,30}\b(?:bank|account|card|switch\w*)/,
+ cb: /\b(?:bar (?:geben|zahlen|bezahlen|auf die hand)|in bar)\b/,
+ hm: /\b(?:volver|regresar|rentrer|tornare|voltar|wrocic|powrot\w*|pulang|pauwi|zuruck|heim|terug|hem|hjem|kotiin|donmek)\b/
+};
+// r48's rules, after r47Signs
+function r48Signs(c) {
+ const {text, fired} = c, X = R48X, Q7 = R47X, k = r26f(r28u(text)).replace(/ł/g, 'l'), t = r => r.test(k);
+ const nv = /\b(?:never|not|don'?t|no need|nunca|jamas|jamais|niemals|nie|mai|nigdy|jangan|huwag|khong|aldrig|ikke|koskaan|asla)\b|никогда/;
+ const g = (id, w, at) => {
+  const z = [{id, spans: [at]}]; r14Neg(z, text, c.ft, c.xon, c.lang); if (!z.length) return;
+  const a = fired.find(x => x.id === id);
+  if (a) { if (a.w < w) a.w = w; a.spans.push(at); } else { const o = RULES.find(x => x.id === id) || R12C_EN[id]; c.add(id, w, o.t, o.y, [at]); }
+ };
+ const at = m => [m.index, m.index + m[0].length];
+ const ok = (re, f) => { const G = new RegExp(re.source, 'g'); let m; while ((m = G.exec(k))) { if (!m[0].length) { G.lastIndex++; continue; } if (!nv.test(k.slice(Math.max(0, m.index - 45), m.index).split(/[.!?\n]/).pop()) && (!f || f(m))) return m; } return null; };
+ // a change or an app that is the reader's own ("your new account") does not count; nor an ask to pay the reader's own account
+ const mine = m => !/\b(?:your|ur|you|su|tu|sua|seu|votre|ta|ton|ihre?|deine?|tuo|tua|twoj\w*|anda|kamu|uw|din|ditt|sinun|senin)\s+(?:\S+\s+)?$/.test(k.slice(Math.max(0, m.index - 20), m.index)), out = m => !Q7.yo.test(m[0]);
+ const warn = t(R30X.sw) && t(R30X.wn) || t(R22X.scam) && t(R22X.warn);
+ // one's own pay account: a first-person report with no ask takes back the bank-change and payroll signs
+ const own = t(X.os) && t(X.oi) && !t(X.rq) && !t(X.dn);
+ if (own) { for (let i = fired.length - 1; i >= 0; i--) if (fired[i].id === 'bankchange' || fired[i].id === 'payroll') fired.splice(i, 1); }
+ // payment redirection in new words
+ if (!own && !warn && !t(Q7.hw)) {
+  const pay = ok(X.pa, out) || ok(Q7.pv, out) || ok(Q7.npv), ask = pay || ok(X.pu, out), pr = t(Q7.pr);
+  let ch = null;
+  if (ask) { const u = ok(X.un, mine), d = t(X.dn) || t(X.dx); ch = u && (d || t(X.gf)) ? u : ok(X.c2, mine) || ((pay || /\d{6}|\d\d-\d\d-\d\d/.test(k)) && (t(X.gf) && (ok(X.dn, mine) || ok(X.dx, mine)) || (d && t(Q7.ch) ? ok(Q7.ch, mine) : null))); }
+  if (ch) { const w = pr ? 4 : 3; g('bankchange', w, at(ch)); g('bankchange', w, at(ask)); }
+  // club, school, team or HOA money to an organiser's own payment app or account
+  else { const p = ok(X.po, m => mine(m) && !nv.test(k.slice(m.index).split(/[.,;!?\n]/)[0])); if (p && t(X.du) && t(X.og)) { const pp = /\b(?:own|personal|privat|perso|eigen|pessoal|prywatn|kendi|kisisel)|[$@]\w/.test(p[0]);
+   if (t(X.un) || t(X.gf) || t(X.av)) g('bankchange', pr || pp ? 4 : 3, at(p)); } }
+ }
+ // a large share in cash now, because a price goes up
+ if (!warn && (t(Q7.ca) || t(X.cb)) && t(X.hs) && (t(X.nw) || t(Q7.up)) && t(X.ri) && t(X.jb) && (t(Q7.np) || !t(X.pw))) { const m = ok(Q7.ca) || ok(X.cb); if (m) g('wire', t(Q7.np) ? 4 : 3, at(m)); }
+ // a friend stuck in a named place with a wallet or passport gone, asking for money
+ if (!warn && (t(Q7.ls) || t(X.l2)) && (t(Q7.ps) || t(X.p2)) && (t(Q7.mn) || t(X.a2)) && (t(Q7.st) || t(X.s2) || t(Q7.tv) || t(X.hm) || /(?:^|[\s,])(?:in|at|en|à|a|em|no|na|nasa|w|we|ở|di|в|во|στο|στη|στην|în|la|v|ve|i|im)\s+\p{Lu}\p{Ll}{2,}|\p{Lu}\p{Ll}+'(?:da|de|ta|te)|\p{Lu}\p{Ll}+(?:ban|ben)\b/u.test(text))) {
+  const a = ok(Q7.ak) || ok(X.a2); if (a) { const s = Q7.st.exec(k) || X.s2.exec(k) || Q7.ls.exec(k) || X.l2.exec(k), w = t(Q7.tp) ? 4 : 3; g('family', w, at(a)); if (s) g('family', w, at(s)); } }
+}
+// ---- end r48 ----
 const TR = {es:ES, vi:VI, zh:ZH, tl:TL, ko:KO, pt:PT, ru:RU, ar:AR, ht:HT, hi:HI, fr:FR, ...(R12D ? {de:DE, ja:JA} : {}), ...(R14ON ? {id:ID} : {}), ...(R15ON ? {it:IT} : {}), ...(R16ON ? {pl:PL} : {})};
 for (const lg of Object.keys(TR)) TR[lg].story = STORY_T[lg];
 for (const lg of Object.keys(TR)) Object.assign(TR[lg], SHOP_TR[lg]); // r9a
@@ -10431,6 +10536,8 @@ function check(text,lang){
  if(R46ON)r46Signs({text,L,fired,add,ft,xon,lang});
  // r47: payment redirection, cash before a job, stuck abroad, clipped and official code asks and a bare card form
  if(R47ON)r47Signs({text,L,fired,add,ft,xon,lang});
+ // r48: one's own pay account, payment redirection in new words, a large share in cash now, stuck in a named place
+ if(R48ON)r48Signs({text,L,fired,add,ft,xon,lang});
  const sig=fired.filter(f=>f.w>0||f.note).sort((a,b)=>b.w-a.w);
  const score=sig.reduce((a,f)=>a+f.w,0);
  const max=sig.length?sig[0].w:0;
