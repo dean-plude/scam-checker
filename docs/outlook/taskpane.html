@@ -3011,6 +3011,12 @@ const R47ON = R46ON && R47;
 // r48 builds on r47: with R47 off (or R46, ... R13) r48 is off too.
 const R48 = true;
 const R48ON = R47ON && R48;
+// r49: red-team batch 37 by idea: payment redirection to an account only pointed to (an attachment, an enclosed letter)
+// or a changed IBAN in the word-set languages' own word order; a contractor's share by a payment app to hold a slot;
+// stuck at a border or an airport on someone else's phone, money for a fine; club dues with a threat or a new handle.
+// r49 builds on r48: with R48 off (or R47, ... R13) r49 is off too.
+const R49 = true;
+const R49ON = R48ON && R49;
 // r12e: fixes for the red team's second batch. Everything r12e adds to the engine is behind the line above (set to false,
 // the engine is exactly engine.pre-r12e.js: same-r12e.js shows it). With it on: four new signs, with their texts in all 14
 // languages (gamescam: free Robux, V-Bucks, Nitro or skins, "I reported your account by mistake", trades that need your
@@ -10339,6 +10345,135 @@ function r48Signs(c) {
   const a = ok(Q7.ak) || ok(X.a2); if (a) { const s = Q7.st.exec(k) || X.s2.exec(k) || Q7.ls.exec(k) || X.l2.exec(k), w = t(Q7.tp) ? 4 : 3; g('family', w, at(a)); if (s) g('family', w, at(s)); } }
 }
 // ---- end r48 ----
+// ---- r49: red-team batch 37 by idea (behind R49) ----
+// r49: no new sign and no new page text. Everything here runs only with R49 on ("const R49ON = R48ON && R49;"); with it off
+// check() does not call r49Signs. What it does, after r48Signs:
+//  - payment redirection where the new account is only pointed to (the bank-change sign): an ask to pay, send, route or
+//    transfer to an account or details that are in an attachment, an enclosed letter, form, PDF or statement ("the
+//    updated details attached"), with an excuse (a new finance, billing or accounting system, a migration, a bank switch)
+//    or with the old account no longer working, or "only" / "instead"; and an IBAN or account that changed, is no longer
+//    valid or was closed, written in the word-set languages' own word order ("dass sich unsere IBAN geändert hat"), or
+//    "the new account" with "only from now on", with an ask to pay it. Weighted 3, 4 with pressure (as r47 and r48);
+//    never with the honest frames (nothing changed, the usual account, as usual, a direct debit, no action);
+//  - a contractor's share now by a payment app or cash (the seller-pay sign): a percent, half, a deposit or an amount,
+//    by Zelle, Venmo, a payment app, Pix, Bizum, ... or cash, to hold a spot, slot, date or booking, otherwise a long
+//    wait, the next opening months away or a higher price, about a job; never with a contract, an invoice, a check or a
+//    card;
+//  - stuck at a border, an airport, customs or a police station (the family-in-trouble sign): on a stranger's, someone's
+//    or a borrowed phone, or the phone dead or taken, needing money for a fine, a fee, a ticket, bail or a penalty, with a
+//    money ask;
+//  - club, team or gym dues with a threat or a new handle (the bank-change sign): dues or fees of a club, team, league,
+//    gym or association, with a payment app or a handle, and either a threat to cancel or drop (or a deadline today) or
+//    a new treasurer, handle or account; never with "still", "as usual", "like before" or the club's own site.
+//  - an honest note from a friend's phone (fewer false alarms, English): the family-in-trouble sign that only marks a lost
+//    or broken phone is taken back when the writer uses a named person's phone, says they will call or see the reader
+//    later, and asks for nothing (no new number, no reply, no help, no money, no amount).
+// The non-English words are machine-written and NOT reviewed by native speakers.
+const R49X = {
+ // (a) an attachment, an enclosure, a letter, a form or a file
+ at: /\b(?:attach\w*|enclos\w*|pdf|letter|form|document\w*|file|sheet|statement|adjunt\w*|anex\w*|carta|archivo|joint\w*|courrier|lettre|fichier|anhang|anbei|beigefugt\w*|schreiben|datei|allegat\w*|lettera|zalacz\w*|pism\w*|plik\w*|bijlage|bijgevoegd\w*|lampiran|dinh kem|sulat|bifogad\w*|vedlagt\w*|liit\w*|ekte\w*|yazi\w*)\b|вложен\w*|письм\w*/,
+ // an account or bank details
+ ac: /\b(?:accounts?|acct|iban|details|particulars|coordinat\w*|remittance \w+|bank(?:ing)? (?:info\w*|sheet|form|letter)|angaben|cuenta|datos bancarios|compte|coordonnees|rib|kont[oa]\w*|\w*verbindung|\w*daten|conto|conta|dados bancarios|rachun\w*|rekening\w*|tai khoan|hesab\w*)\b|сч[её]т\w*|реквизит\w*/,
+ // the excuse: a new system, a migration, a bank switch
+ ex: /\b(?:migra\w*|overhaul|back-?office|\w*umstellung|bankwechsel|logiciel|gestionale|overstap|reorganisation|changement de banque|(?:banque|bank|banco|banca) (?:a |ha |has )?(?:change|cambiado|cambiato|mudou|changed)|(?:new|upgraded?|updated|different|neue[nrs]?|nouveau|nuevo|nuovo|novo|nowego|nieuw|baru|bagong|nytt|yeni)(?: \S+){0,2}? (?:\w*system\w*|systeme|sistema|\w*systeem|sistem\w*|platform\w*|software|package|erp|providers?|banks?|banco|banca)|(?:switched|changed|moved|swapped|cambi\w*|zmienil\w*|mudou de|troca de|mudanca do)(?: \S+){0,2}? (?:banks?|banco|banca|bank|providers?|sistema)|bank (?:has )?merged|pindah ke sistem|he thong (?:\S+ ){0,2}?moi)\b|нов\w* (?:\S+ )?систем\w*/,
+ // the old account no longer works, or "only", "instead"
+ ol: /\b(?:no longer|(?:old|previous|former|earlier|prior) (?:\S+ ){0,2}?(?:account|details|ones?|iban)\b[^.!?\n]{0,40}\b(?:closed|bounce|retired|work|monitored|valid|use)|will bounce|retired|rather than|instead of|not the (?:one|ones|account)|only|solely|exclusively|nur noch|nur auf|ausschliesslich|nicht mehr|gekundigt|aufgelost|uniquement|seulement|exclusivement|n'est plus|ya no|solo|solamente|unicamente|non (?:e )?piu|esclusivamente|apenas|somente|encerrad\w*|nao (?:e |esta )?mais|wylacznie|tylko|zamkniet\w*|alleen nog|uitsluitend|endast|kun|vain|sadece|hanya|lamang)\b|только/,
+ // the honest frames: nothing changed, the usual account, as usual, a direct debit, no action
+ hn: /\b(?:(?:exactly|still|all) the same|the same as (?:before|always)|same (?:bank )?details|(?:not|n'?t) (?:\S+ ){0,2}?chang\w*|stays? as (?:they|it) (?:are|is)|(?:to|into|in) (?:our|the|your) usual (?:\S+ )?account|as (?:usual|always)|like always|direct debit|auto-?pay|automatic (?:payment|debit)|nothing (?:else |new )?to (?:do|pay|change)|nothing for you|no action|wie (?:gewohnt|immer|bisher)|bleibt (?:gleich|unverandert)|andert sich nichts|lastschrift|comme d'habitude|prelevement|aucune demarche|como siempre|domiciliacion|come di consueto|addebito|como de costume|nao e preciso|jak zwykle|dotychczasow\w*|zoals altijd|incasso|som vanlig|tavalliseen tapaan|her zamanki gibi)\b/,
+ // a changed identifier in the word-set languages' own word order
+ cg: /\b(?:iban|\w*verbindung|\w*daten|kontonummer|konto|rib|compte|cuenta|conto|conta|accounts?|numer\w* konta|rachun\w*|rekening\w*)\b(?: \S+){0,3}? (?:geandert|gewechselt|aufgelost|gekundigt|(?:ist |sind )?nicht mehr gultig|a ete modifie\w*|ont change|a change|n'est plus|ha cambiado|han cambiado|ya no|e cambiat\w*|e stato (?:chiuso|modificato|cambiato)|non e piu|mudou|mudaram|foi alterad\w*|foi encerrad\w*|sie zmienil\w*|zostal\w* zmienion\w*|zamkniet\w*|gewijzigd|(?:is|are) (?:now )?different|(?:jetzt |nun )?anders)\b|\b(?:zmienil\w* sie|lautet) (?:\S+ ){0,3}?(?:numer\w* konta|iban|rachun\w*|kontonummer|bankverbindung)\b|\b(?:hemos cambiado de banco|abbiamo cambiato banca|mudamos de banco|wir haben die bank gewechselt)\b|(?:реквизит\w*|сч[её]т\w*)(?: \S+){0,3}? изменил\w*/,
+ // the new account in the word-set languages
+ nw: /\b(?:neue[nsm]? (?:\S+ )?(?:konto|iban|\w*verbindung|\w*daten)|nouve(?:au|l) (?:compte|iban|rib)|nueva cuenta|nuevo iban|nuovo (?:conto|iban)|nova conta|novo iban|nowe konto|nowy (?:numer|rachunek|iban)|nieuwe rekening|tai khoan moi|rekening baru|new (?:bank )?account)\b/,
+ // the moment: from now on, in future
+ fw: /\b(?:ab (?:sofort|jetzt)|kunftig|zukunftig|von nun an|desormais|a partir de (?:ahora|agora|maintenant)|d'ora in poi|od teraz|vanaf nu|voortaan|from now on|going forward|henceforth)\b/,
+ // more pay words (nouns and verbs) than r47's and r48's, and "use"
+ py: /\b(?:virements?|versements?|paiement|zahlung\w*|uberweis\w*|zahlen|rate|miete|transferencias?|pago|pagament\w*|pagar|wplat\w*|przelew\w*|placic|transfer\w*|bayar\w*|odeme\w*|yapin|send|pay|route|remit|wire|settle|direct|use|verwenden|benutzen|utilisez|utilice|usar|utilizzate|uzyj\w*|gebruik\w*|anvand\w*|kullanin|manda\w*|invia\w*|envoyez|wyslij|stuur)\b|оплат\w*|переве\w*/,
+ // (b) a share of the price, or an amount
+ sh: /\b\d{1,2} ?(?:%|percent|per ?cent|prozent|por ?ciento|pour ?cent|per ?cento|procent\w*|prosent)|\b(?:half|deposit|la mitad|anticipo|adelanto|senal|acompte|la moitie|arrhes|anzahlung|halfte|caparra|acconto|meta|sinal|metade|zaliczk\w*|polow\w*|kalahati)\b|[$£€]\s?\d{2,}|\b\d{3,}\b/,
+ // a payment app or cash
+ ap: /\b(?:zelle|venmo|cash ?app|paypal|payment app|pix|bizum|lydia|satispay|gcash|blik|momo|vipps\w*|swish\w*|mobilepay|revolut|cash|efectivo|especes|liquide|bar|bargeld|contanti|dinheiro|gotowk\w*)\b/,
+ // to hold a spot, a slot, a date
+ ho: /\b(?:hold\w*|reserv\w*|lock\w*|keep|secure|save|block|guarantee|garantir|segurar|bloquer|garder|tenere|bloccare|apartar)\b(?: \S+){0,3}? (?:l'|d')?(?:spot|slot|date|booking|appointment|place|day|crew|calendar|time|opening|install\w*|turn|vaga|data|fecha|dia|cita|creneau|termin|appuntamento|posto)\b|\b(?:apartarle|reservarle|congelar|termin (?:frei|halten)|halte ich (?:ihnen )?den termin|ma-?reserve|zarezerw\w*|giu lich|holde av|termin)\b/,
+ // otherwise a long wait or a higher price
+ ot: /\b(?:otherwise|or else|if not|after (?:today|tonight)|next (?:opening|available|free|slot|date|open)|my next|back of the (?:line|queue)|give (?:it|the (?:spot|slot|date)) to|goes to (?:someone|the next|another)|(?:booked|busy|out|full|wait\w*) (?:until|till|through)|another (?:two|three|few|\d+) (?:weeks|months)|(?:price|it) (?:goes|will go|go) up|sinon|si no|de lo contrario|sonst|ansonsten|altrimenti|senao|inaczej|kung hindi|khong thi|neu khong|ellers|annars|muuten|yoksa|anders|depois de hoje|despues de hoy|apres aujourd'hui|dopo oggi|nach heute|so em \w+|solo en \w+|erst (?:im|ab) \w+|seulement en \w+|solo a \w+|dopiero w \w+)\b/,
+ // a job (more than r47's and r48's)
+ jb: /\b(?:siding|remodel\w*|landscap\w*|crew|moving|movers|truck|reseal|boiler|heater|hvac|air condition\w*|furnace|schedule|calendar|aire acondicionado|piso|pintura|cocina|cuisine|fliesen|caldaia|cucina|telhado|bubong|remont\w*|lazienk\w*|mai|taket)\b/,
+ // a check or a card (more than r48's contract and invoice words)
+ pw: /\b(?:check|cheque|card|portal|website|tarjeta|carte|karte|carta|karta|uberweisung)\b/,
+ // (c) a border, an airport, customs, a police station
+ pl: /\b(?:border\w*|frontier|customs|airport|immigration|checkpoint|police station|precinct|jail|security office|frontera|aduana|aeropuerto|comisaria|douane|frontiere|aeroport|poste de police|commissariat|grenze|zoll|flughafen|polizei\w*|confine|frontiera|dogana|aeroporto|questura|fronteira|alfandega|delegacia|granic\w*|lotnisk\w*|komisariat\w*)\b|مطار|الحدود|جمارك|شرطة/,
+ // on a stranger's, someone's or a borrowed phone, or the phone dead or taken
+ ph: /\b(?:\w+'s|someone'?s|somebody'?s)(?: \S+)? phone|\bborrow\w* (?:\S+ ){0,2}?phone|\b(?:phone|battery|cell)\b(?: \S+){0,2}? (?:dead|died|gone|broke\w*|taken|confiscated)|\b(?:took my phone|on a borrowed|(?:celular|telefono) del? (?:un|una|otra|otro)|me quitaron el (?:celular|telefono)|se (?:me )?(?:murio|descargo|apago) el (?:celular|telefono)|telephone d'un|(?:portable|telephone) (?:est )?mort|emprunte celui|handy (?:ist )?leer|\w*handy eines fremden|fremden handy|telefono (?:e )?scarico|prestato un telefono|di uno sconosciuto|celular (?:descarregou|morreu)|o de uma? (?:moca|moco|desconhecid\w*|senhor\w*)|telefone de um desconhecido|zabrali mi telefon|telefonu obcego|cudzego telefonu)\b|هاتف شخص غريب|هاتفي انطفأ/,
+ // a fine, a fee, a ticket, bail
+ fn: /\b(?:fines?|fees?|penalty|bail|ticket|tax|duty|duties|charge|bond|multa|tasa|fianza|amende|caution|frais|taxe|strafe|gebuhr\w*|kaution|tassa|cauzione|sanzione|taxa|fianca|kar\w*|oplat\w*|kaucj\w*|grzywn\w*)\b|غرامة|كفالة|رسوم/,
+ // (d) a threat to cancel or drop, or a deadline today
+ th: /\b(?:cancel\w*|terminat\w*|remov\w*|drop(?:ped)?|lose (?:your|their|the) (?:spot|seat|place|membership|slot)|kicked|suspend\w*|expel\w*|final notice|last (?:call|notice|reminder)|today|tonight|by (?:midnight|\d)|overdue|urgent\w*|baja|annul\w*|resili\w*|gekundigt|ausgeschlossen|gesperrt|sospes\w*|cancellat\w*|anulad\w*|usunie\w*|wykluczon\w*|ultimo aviso|aviso urgente|dernier rappel|letzte mahnung|dringend|urgente|hoy|aujourd'hui|heute|oggi|hoje|dzis\w*)\b/,
+ // a new handle, treasurer or account
+ nh: /\b(?:new (?:\S+ ){0,2}?(?:handle|zelle|venmo|cash ?app|paypal|account|bizum|lydia|pix|satispay|number|tag|treasurer|details|gcash)|nuevo (?:bizum|tesorero|numero)|nouveau (?:lydia|tresorier|compte|paypal)|neue[ns]? (?:paypal|kassenwart\w*|konto)|nuovo (?:satispay|tesoriere|conto)|novo (?:pix|tesoureiro)|nowy (?:skarbnik|numer|blik)|bagong (?:treasurer|gcash))\b|(?:^|\s)[@$][a-z][\w.-]{2,}/,
+ // a payment app named, or a handle
+ pp: /\b(?:zelle|venmo|cash ?app|paypal|bizum|lydia|satispay|pix|gcash|blik|swish|vipps|mobilepay|revolut)\b|(?:^|\s)[@$][a-z][\w.-]{2,}/,
+ // still the usual way, the club's own site
+ su: /\b(?:still|as usual|as always|like before|as before|like every|the usual way|club'?s (?:own )?(?:site|website)|club website|front desk|online store|como siempre|comme d'habitude|wie (?:gewohnt|immer|bisher)|come sempre|como sempre|jak zwykle)\b/
+};
+// (English) an honest note from a friend's phone: the phone lost, broken or dead, a named person's phone used, a call or a
+// meeting later, and no ask
+const R49L = {
+ lp: /\b(?:lost|broke|dropped|smashed|cracked|left|forgot) (?:my )?(?:phone|cell|mobile)\b|\b(?:phone|cell|mobile) (?:died|is dead|broke|is broken)\b/,
+ bp: /\b(?:using|borrowed|borrowing|on|from|this is) (?!my\b|a\b|the\b|your\b)[a-z]+'s\b/,
+ cl: /\b(?:(?:i'?ll|will|gonna) (?:call|ring|text|phone|see|try) you|call (?:you|me) (?:later|tonight|tomorrow|when)|talk (?:later|soon|tonight)|see you (?:soon|later|tonight|at)|home (?:soon|tonight|later))\b/,
+ nn: /\b(?:new (?:number|phone|mobile|cell)|(?:my|the) (?:new )?number|save (?:this|my|it)|text me|reply|message me|whatsapp|signal|telegram|delete|help|favou?r|need|urgent\w*|asap|money|cash|pay\w*|send|transfer|zelle|venmo|bank|card|code|account)\b|[$£€]\s?\d|\d{2,}/
+};
+// r49's rules, after r48Signs
+function r49Signs(c) {
+ const {text, fired} = c, X = R49X, Q7 = R47X, Q8 = R48X, k = r26f(r28u(text)).replace(/ł/g, 'l'), t = r => r.test(k);
+ const nv = /\b(?:never|not|don'?t|no need|nunca|jamas|jamais|niemals|nie|mai|nigdy|jangan|huwag|khong|aldrig|ikke|koskaan|asla)\b|никогда/;
+ const g = (id, w, at) => {
+  const z = [{id, spans: [at]}]; r14Neg(z, text, c.ft, c.xon, c.lang); if (!z.length) return;
+  const a = fired.find(x => x.id === id);
+  if (a) { if (a.w < w) a.w = w; a.spans.push(at); } else { const o = RULES.find(x => x.id === id) || R12C_EN[id]; c.add(id, w, o.t, o.y, [at]); }
+ };
+ const at = m => [m.index, m.index + m[0].length];
+ const ok = (re, f) => { const G = new RegExp(re.source, 'g'); let m; while ((m = G.exec(k))) { if (!m[0].length) { G.lastIndex++; continue; } if (!nv.test(k.slice(Math.max(0, m.index - 45), m.index).split(/[.,;!?\n]/).pop()) && (!f || f(m))) return m; } return null; };
+ const mine = m => !/\b(?:your|ur|you|su|tu|sua|seu|votre|ta|ton|ihre?|deine?|tuo|tua|twoj\w*|anda|kamu|uw|din|ditt|sinun|senin)\s+(?:\S+\s+)?$/.test(k.slice(Math.max(0, m.index - 20), m.index)), out = m => !Q7.yo.test(m[0]);
+ const warn = t(R30X.sw) && t(R30X.wn) || t(R22X.scam) && t(R22X.warn), pr = t(Q7.pr);
+ // the sentences of the text (folded), each with where it starts
+ const ss = []; { const G = /[^.!?\n。]+/g; let m; while ((m = G.exec(k))) ss.push(m); }
+ const inS = (s, re) => { const m = re.exec(s[0]); return m ? {index: s.index + m.index, 0: m[0]} : null; };
+ // (a) payment redirection where the new account is only pointed to, or an identifier that changed; never r48's report of
+ // one's own pay account (a first-person report with no ask)
+ const own = t(Q8.os) && t(Q8.oi) && !t(Q8.rq) && !t(Q8.dn);
+ if (!own && !warn && !t(X.hn) && !t(Q7.hw)) {
+  const pay = ok(Q8.pa, out) || ok(Q7.pv, out) || ok(Q7.npv) || ok(X.py, out);
+  if (pay) {
+   // an account and an attachment in one sentence (the account near the attachment, either way round)
+   let ref = null;
+   for (const s of ss) { const a = inS(s, X.ac), b = inS(s, X.at); if (a && b && Math.abs(a.index - b.index) < 50 && mine(a)) { ref = a; break; } }
+   const ch = ok(X.cg, mine) || ok(Q8.c2, mine);
+   let hit = null;
+   if (ref && (t(X.ex) || t(X.ol) || t(Q7.ch) || ch)) hit = ref;
+   else if (ch && (t(X.ol) || t(X.fw) || t(X.nw) || t(X.ex) || ref)) hit = ch;
+   else if (t(X.nw) && (t(X.ol) || t(X.fw)) && (t(X.ex) || ok(X.ol, m => /\b(?:nur noch|ausschliesslich|uniquement|wylacznie|alleen nog|esclusivamente|unicamente|apenas|somente|only)\b/.test(m[0])))) hit = ok(X.nw, mine);
+   if (hit) { const w = pr ? 4 : 3; g('bankchange', w, at(hit)); g('bankchange', w, at(pay)); }
+  }
+ }
+ // (b) a contractor's share now by a payment app or cash, to hold a slot, otherwise a long wait
+ if (!warn && t(X.sh) && t(X.ap) && t(X.ho) && t(X.ot) && (t(X.jb) || t(Q7.jb) || t(Q8.jb)) && (t(Q7.np) || !t(X.pw) && !t(Q8.pw))) {
+  const m = ok(X.ap), h = ok(X.ho); if (m && h) { g('sellerpay', t(Q7.np) ? 4 : 3, at(m)); g('sellerpay', 3, at(h)); }
+ }
+ // (c) stuck at a border, an airport, customs or a police station, on someone else's phone, money for a fine
+ if (!warn && t(X.pl) && t(X.ph) && t(X.fn) && (t(Q7.ak) || t(Q8.a2) || t(Q7.mn) && /\b(?:need|needs|(?:have to|must) pay|owe|wants?|demand\w*|won'?t let me|necesito|tengo que|il faut|ich muss|devo|preciso|musze)\b/.test(k))) {
+  const a = ok(X.fn), p = ok(X.pl); if (a) { const w = t(Q7.tp) ? 4 : 3; g('family', w, at(a)); if (p) g('family', w, at(p)); }
+ }
+ // an honest note from a friend's phone (English): the family-in-trouble sign on a lost or broken phone alone is taken back
+ { const f = fired.find(x => x.id === 'family'), L = R49L;
+  if (f && f.spans.length && f.spans.every(([a, b]) => L.lp.test(k.slice(a, b))) && t(L.lp) && t(L.bp) && t(L.cl) && !t(L.nn) && !warn && !fired.some(x => x.id !== 'family' && x.w >= 2)) fired.splice(fired.indexOf(f), 1); }
+ // (d) club, team or gym dues with a threat or a new handle
+ if (!warn && (t(Q8.du) || /\b(?:unpaid|this season'?s?|annual|yearly)\b/.test(k)) && (t(Q8.og) || /\b(?:gym|membership|members?|mitglied\w*|membresia|adhesion|iscrizione|inscricao|socio\w*)\b/.test(k)) && t(X.pp) && !t(X.su)) {
+  const n = ok(X.nh, mine), h = ok(X.th), p = ok(Q8.po, mine);
+  if (n || h && p) { const m = n || p; g('bankchange', n && h ? 4 : 3, at(m)); if (h) g('bankchange', 3, at(h)); }
+ }
+}
+// ---- end r49 ----
 const TR = {es:ES, vi:VI, zh:ZH, tl:TL, ko:KO, pt:PT, ru:RU, ar:AR, ht:HT, hi:HI, fr:FR, ...(R12D ? {de:DE, ja:JA} : {}), ...(R14ON ? {id:ID} : {}), ...(R15ON ? {it:IT} : {}), ...(R16ON ? {pl:PL} : {})};
 for (const lg of Object.keys(TR)) TR[lg].story = STORY_T[lg];
 for (const lg of Object.keys(TR)) Object.assign(TR[lg], SHOP_TR[lg]); // r9a
@@ -10538,6 +10673,8 @@ function check(text,lang){
  if(R47ON)r47Signs({text,L,fired,add,ft,xon,lang});
  // r48: one's own pay account, payment redirection in new words, a large share in cash now, stuck in a named place
  if(R48ON)r48Signs({text,L,fired,add,ft,xon,lang});
+ // r49: an account only pointed to, a share by a payment app to hold a slot, stuck at a border, dues with a threat
+ if(R49ON)r49Signs({text,L,fired,add,ft,xon,lang});
  const sig=fired.filter(f=>f.w>0||f.note).sort((a,b)=>b.w-a.w);
  const score=sig.reduce((a,f)=>a+f.w,0);
  const max=sig.length?sig[0].w:0;
