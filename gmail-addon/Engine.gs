@@ -2994,6 +2994,12 @@ const R48ON = R47ON && R48;
 // r49 builds on r48: with R48 off (or R47, ... R13) r49 is off too.
 const R49 = true;
 const R49ON = R48ON && R49;
+// r50: red-team batch 38 by idea: money owed released only after a fee; a number to call to avoid a charge, and the
+// vehicle-warranty call; club dues to a new treasurer under a threat in the word-set languages; a contractor's share by a
+// payment app to hold the date in more words; highlights made whole words.
+// r50 builds on r49: with R49 off (or R48, ... R13) r50 is off too.
+const R50 = true;
+const R50ON = R49ON && R50;
 // r12e: fixes for the red team's second batch. Everything r12e adds to the engine is behind the line above (set to false,
 // the engine is exactly engine.pre-r12e.js: same-r12e.js shows it). With it on: four new signs, with their texts in all 14
 // languages (gamescam: free Robux, V-Bucks, Nitro or skins, "I reported your account by mistake", trades that need your
@@ -10451,6 +10457,143 @@ function r49Signs(c) {
  }
 }
 // ---- end r49 ----
+// ---- r50: red-team batch 38 by idea (behind R50) ----
+// r50: no new sign and no new page text. Everything here runs only with R50 on ("const R50ON = R49ON && R50;"); with it off
+// check() calls neither r50Signs nor r50Snap. What r50Signs does, after r49Signs:
+//  - money owed to the reader released only after a fee (the fee sign): a settlement or class action, unclaimed, dormant
+//    or forgotten money or property, an inheritance or estate, a refund, compensation, recovered money or "your share",
+//    and in one sentence a fee, a charge, a commission or a percentage with "first", "before", "up front", "in advance",
+//    "to release" or "must be paid". Weighted 3. Never with the honest frames (no cost to file, free, never charge,
+//    nothing up front, a contingency fee taken from any recovery, deducted, no action needed, paid by the estate);
+//  - a number to call to avoid a charge (the call-back sign): a renewal, payment, autopay or membership that failed, was
+//    declined or bounced, coverage that lapses or expires, or a final notice, with a phone number to call and either "to
+//    avoid", "to keep", "to extend", "before it lapses" or a deadline; and the vehicle-warranty call (a car, auto, factory
+//    or extended warranty that expires or ends, a number to call, and a final notice, a deadline or "to extend").
+//    English, Spanish, French, German, Portuguese and Italian. Weighted 3. Never with the company's own app, account,
+//    settings or website to update or renew, a service or an inspection to book, "no action needed", or "if you have
+//    questions";
+//  - club dues to a new treasurer under a threat (the bank-change sign): dues or a membership fee, a threat (cancelled,
+//    dropped, struck off, the last day, today, urgent) and a new treasurer, a new account or a new number to send to,
+//    with a pay or send word or an amount, in the word-set languages and English, with or without a payment app (r49
+//    needed one). Weighted 3. Never with "as usual", "as always", a direct debit or the club's own site;
+//  - a contractor's share by a payment app to hold the date (the seller-pay sign, as r49, in more words): r49's share,
+//    app, "otherwise" and no contract, invoice, check or card, but "to hold it", "to keep the date", "to save your place"
+//    and "fit you in", "squeeze you in", "the next opening" count too, with no job named;
+//  - the new-number sign that marks only one letter (r33's money ask from a changed contact) also marks the words that
+//    say the phone changed ("my phone died", "using someone's phone").
+// And r50Snap, at the end of check(): every highlight is made whole words (a reversed one turned round, a cut emoji made
+// whole, one that ends or starts inside a word run to the word's end or start, one of a single character widened);
+// levels, scores and signs are not changed, only highlights.
+// The non-English words are machine-written and NOT reviewed by native speakers.
+const R50X = {
+ // (a) money owed to the reader
+ ow: /\b(?:settle(?:ment|d)|class[- ]action|payouts?|unclaimed|dormant|abandoned (?:accounts?|funds|money)|forgotten (?:\S+ )?(?:funds|money|balance|pension|accounts?)|inherit\w*|inheritance|estate|beneficiary|bequest|named in (?:a|the|his|her) will|refunds?|reimburse\w*|compensation|overpay\w*|overcharg\w*|recover(?:ed|y) (?:funds|money|service)|(?:your|the) (?:share|award|portion|bequest)|owed to you|you(?:'re| are) (?:owed|entitled)|entitled to|money owed|(?:funds|money|property) (?:in|under) your name|in your name|awards? of|acuerdo|demanda colectiva|indemnizaci\w+|reembolso|devoluci\w+|herencia|heredero|fondos (?:no reclamados|recuperados|olvidados)|sin reclamar|compensaci\w+|le corresponde\w*|a su nombre|tiene derecho|recours collectif|action de groupe|indemni\w+|rembourse\w*|heritage|heritier|succession|fonds non reclames|non reclame\w*|vous avez droit|a votre nom|sammel(?:klage|verfahren)|entschadigung|ruckerstattung|erstattung|erbe|erbschaft|nachlass|guthaben|anspruch auf|auf ihren namen|acao coletiva|indenizacao|reembolso|restituicao|heranca|herdeiro|valores (?:a receber|esquecidos)|a receber|no seu nome|em seu nome|tem direito|azione collettiva|risarcimento|rimborso|eredita|erede|indennizzo|a suo nome|le spetta|ha diritto|pozw\w* zbiorow\w*|odszkodowani\w*|zwrot\w*|spad(?:ek|ku)|zapomnian\w* srodk\w*|przysluguje|kompensasi|pengembalian|ganti rugi|warisan|berhak|boi thuong|hoan tien|thua ke|kompensasyon|naghihintay na refund|konpansasyon|ranbousman|eritaj|schadevergoeding|terugbetaling|erfenis|outtagna medel|aterbaring|ersattning|erstatning|tazminat|iade|miras|despagubire|rambursare|mostenire)\b|компенсац|возврат|наследств|положен[аоы]?|выплат|تعويض|استرداد|ميراث|مستحقات|रिफंड|मुआवज|विरासत|赔偿|退款|遗产|补偿|待领取|환급|보상|유산|배상|補償|返金|還付|遺産|未払い/,
+ // a fee, a charge, a commission or a percentage
+ fe: /\b(?:fees?|charges?|commission|surcharge|levy|costs?|tax payment|tasas?|comision|honorarios|gastos|tarifa|frais|honoraires|taxe|\w*gebuhr\w*|provision|\w*kosten|taxas?|comissao|custas|commissione|spese|tassa|oplat\w*|prowizj\w*|koszt\w*|biaya|komisi|phi|singil|fre|administratiekosten|avgift|gebyr|maksu|ucret\w*|komisyon|masraf)\b|\b\d{1,2} ?(?:%|percent|per ?cent|por ?ciento|pour ?cent|prozent|per ?cento|procent\w*)|комисси|сбор\b|пошлин|رسوم|عمولة|शुल्क|फीस|手续费|费用|服务费|수수료|手数料/,
+ // first, before, up front, in advance, to release, must be paid
+ up: /\b(?:before|first|up ?front|up-front|in advance|advance payment|prior to|beforehand|to (?:release|unlock|receive|claim|get|have|start|process) (?:it|your|the|them|this)|so (?:that )?(?:we|the administrator|they) can|(?:is|are) (?:due|required|needed|necessary) (?:before|to|first)|must be (?:paid|covered|settled|sent)|antes|primero|por adelantado|previamente|por anticipado|para (?:liberar|recibir|cobrar|iniciar)|debe (?:abonar|pagar)|avant|d'?abord|d'?avance|prealable\w*|pour (?:debloquer|liberer|recevoir)|doivent etre regles|doit etre (?:paye|regle)\w*|vorab|vor der|zuerst|im voraus|vorher|damit wir|bevor|zur freigabe|ist (?:vorab )?zu zahlen|primeiro|adiantad\w*|antecipad\w*|para liberar|e preciso pagar|prima|in anticipo|anticipat\w*|per lo (?:sblocco|svincolo)|e richiest\w*|e necessario versare|przed|z gory|najpierw|nalezy (?:uiscic|wplacic)|terlebih dahulu|dahulu|dulu|sebelum|wajib membayar|agar dana|truoc|muna|bago|anvan|fok ou peye|eerst|vooraf|voordat|forst|i forvag|innan|pa forhand|forud|ensin|etukateen|once|yatirmaniz|inainte|in avans)\b|сначала|заранее|предварительно|перед|прежде|أولا|اولا|قبل|مقدما|पहले|अग्रिम|先|之前|预先|提前|먼저|전에|미리|先に|前に|事前/,
+ // the honest frames: no cost, free, nothing up front, a contingency fee, deducted, no action, paid by the estate
+ hn: /\b(?:no (?:cost|fees?|charge|upfront|up-front|up front)|at no (?:cost|charge)|free of charge|(?:is|are|always|completely|entirely|totally) free|for free|never (?:ask|charge|require|need)\w*|(?:we )?(?:do not|don'?t|won'?t|will not) charge|nothing (?:up ?front|to pay|is due|else is required)|(?:don'?t|do not|won'?t) (?:need to |have to )?pay|you (?:owe|pay) nothing|only if (?:we|you) win|contingency|(?:of|from) (?:any|the|your|whatever) (?:recovery|settlement|award|we recover)|deduct\w*|minus|net of|withheld|taken out of|no action|nothing (?:else )?(?:to do|is needed)|no further action|(?:paid|covered) by the estate|sin (?:ningun )?cost[eo]|gratis|gratuit\w*|no tiene que (?:pagar|hacer)|no cobramos|sans frais|aucun frais|aucune demarche|rien a payer|kostenlos|keine (?:kosten|gebuhren)|es fallen keine|nichts zu (?:zahlen|tun)|sem custo|nao (?:e necessario|precisa) pagar|ninguem vai pedir|nenhuma taxa|nessun costo|non ci sono costi|non deve pagare|bezplat\w*|bez oplat|tanpa biaya|kostar ingenting|avgiftsfri|koster (?:intet|ingenting)|ilmai\w*|ucretsiz|gerek yok\w*)\b|бесплатн|مجان|मुफ्त|免费|무료|無料/,
+ // (b) a renewal or a payment that failed, coverage that lapses, a final notice
+ fl: /\b(?:renewal|auto-?renew\w*|payment|autopay|membership|subscription|policy|plan|premium|card|dues|direct debit|billing)\b[^.!?\n]{0,40}\b(?:failed|declined|bounced|could ?n'?t be (?:processed|completed|charged)|could not be (?:processed|completed|charged)|was (?:not|unsuccessful|rejected|returned)|unsuccessful|rejected|returned)\b|\b(?:coverage|policy|insurance|warranty|plan|membership|protection|service contract)\b[^.!?\n]{0,50}\b(?:lapse\w*|expir\w*|ends?|ending|terminat\w*|run(?:s|ning)? out|about to)\b|\b(?:final notice|last (?:chance|notice|attempt|warning)|second (?:attempt|notice)|trying to (?:reach|contact) you)\b|\b(?:renovacion|pago|cuota|suscripcion|poliza|domiciliacion)\b[^.!?\n]{0,30}\b(?:rechazad\w*|fallid\w*|ha fallado|no se (?:pudo|ha podido) (?:procesar|cobrar)|devuelt\w*)|\b(?:garantia|poliza|cobertura|seguro)\b[^.!?\n]{0,40}\b(?:vence|caduca|expira|termina)\b|\bno se (?:ha podido|pudo|puede) (?:cobrar|procesar|renovar|cargar)\b|\b(?:we|it) (?:were|was) (?:unable|not able) to (?:process|charge|renew|collect)\b|\bwe (?:could ?n'?t|could not) (?:process|charge|renew|collect)\b|\bn'a pas pu etre (?:preleve|traite|renouvele)\w*|\b(?:assurance|contrat)\b[^.!?\n]{0,40}\b(?:expire|prend fin)\b|\bkonnte nicht (?:abgebucht|eingezogen|verlangert|eingelost)\b|\bversicherung\b[^.!?\n]{0,40}\b(?:lauft|endet|erlischt)\b|\bnao foi possivel (?:cobrar|processar|renovar)\b|\bseguro\b[^.!?\n]{0,40}\b(?:vence|expira|termina)\b|\bnon e stato possibile (?:addebitare|rinnovare|elaborare)\b|\bassicurazione\b[^.!?\n]{0,40}\b(?:scade|termina)\b|\bultimo aviso\b|\b(?:renouvellement|paiement|prelevement|abonnement|cotisation)\b[^.!?\n]{0,30}\b(?:a echoue|echoue|rejete|refuse|n'a pas pu|impaye)|\bgarantie\b[^.!?\n]{0,40}\b(?:expire|prend fin|se termine)\b|\bdernier (?:avis|rappel)\b|\b(?:verlangerung|zahlung|abbuchung|lastschrift|abo|beitrag)\b[^.!?\n]{0,30}\b(?:fehlgeschlagen|abgelehnt|nicht moglich|zuruckgebucht|gescheitert)|\bgarantie\b[^.!?\n]{0,40}\b(?:lauft|endet|erlischt)\b|\bletzte (?:mahnung|warnung|chance)\b|\b(?:renovacao|pagamento|cobranca|assinatura|mensalidade|apolice)\b[^.!?\n]{0,30}\b(?:falhou|recusad\w*|nao foi (?:processad|aprovad)\w*|devolvid\w*)|\bgarantia\b[^.!?\n]{0,40}\b(?:vence|expira|termina)\b|\b(?:rinnovo|pagamento|addebito|abbonamento|polizza|quota)\b[^.!?\n]{0,30}\b(?:non (?:e )?andato a buon fine|fallit\w*|rifiutat\w*|respint\w*|non riuscit\w*)|\bgaranzia\b[^.!?\n]{0,40}\b(?:scade|termina)\b|\bultimo avviso\b/,
+ // to avoid, to keep, to extend, before it lapses
+ av: /\b(?:to avoid|avoid (?:a|an|the|any|being|losing)|to (?:keep|maintain|restore|reinstate|reactivate|extend|renew|stop|prevent)|or (?:a|an|your|the) [^.!?\n]{0,30}\b(?:fee|penalty|charge|cancellation|suspension)\b[^.!?\n]{0,15}\b(?:will|may)|before (?:it|we|your|the)\b[^.!?\n]{0,25}\b(?:expire|lapse|close|cancel|too late)\w*|will (?:lapse|expire|be (?:cancell?ed|suspended|terminated|added|charged|closed))|para evitar|evite|antes de que|para (?:mantener|ampliar|renov\w*|extender\w*|reactivar\w*)|pour eviter|afin d'eviter|eviter|pour (?:la )?prolonger|pour (?:garder|conserver|maintenir|renouveler)|zu vermeiden|vermeiden|zu verhindern|zu verlangern|zu erhalten|para (?:manter|renov\w*|estender|prorrogar)|per evitare|evitare|per (?:estenderla|prolungare|mantenere|rinnovare))\b/,
+ // a deadline
+ dl: /\b(?:today|tonight|now|immediately|right away|asap|within \d+ (?:hours?|minutes?|days?)|by \d|by (?:midnight|noon|tonight|end of (?:the )?day)|before (?:midnight|\d)|hoy|ahora|inmediatamente|antes de las|aujourd'hui|immediatement|maintenant|avant ce soir|heute|sofort|umgehend|innerhalb von|hoje|agora|imediatamente|oggi|subito|immediatamente)\b/,
+ // a car warranty
+ wa: /\b(?:extended|vehicle'?s?|car'?s?|auto(?:motive)?|factory|manufacturer'?s?) (?:\w+ )?warranty\b|\bvehicle (?:service contract|protection)\b|\bauto(?:motive)? protection\b|\bgarantia de su (?:vehiculo|coche|auto)\b|\bgarantie de votre (?:voiture|vehicule)\b|\b(?:auto|fahrzeug)garantie\b|\bgarantia do seu (?:carro|veiculo)\b|\bgaranzia (?:della sua|dell'?)\s?(?:auto|veicolo)\b/,
+ // a call to make
+ ca: /\b(?:call|phone|ring|dial|press (?:1|one)|speak to|contact (?:us|our)|llame|llamenos|marque|comuniquese|appelez|contactez|composez|rufen sie|anrufen|ligue|telefone para|entre em contato|chiami|contatti|telefoni)\b/,
+ // the company's own channel, no action, questions
+ ch: /\b(?:(?:book|schedule) (?:your |a |an )?(?:\S+ ){0,2}?(?:inspection|appointment|check-?up|service visit|service)|in (?:the|our|your) (?:\S+ )?app|in (?:your )?(?:account|settings|member area)|(?:account|payment|card) settings|online|on (?:our|the) (?:web ?site|site|portal)|at any branch|no action (?:is )?(?:needed|required)|if you have (?:any )?questions|questions\?|en la app|en (?:su|tu) (?:area|cuenta)|en nuestra web|dans l'application|dans votre espace|in der app|im kundenbereich|pelo app|no app|pelo (?:nosso )?site|nell'app|nell'area riservata|sul nostro sito)\b/,
+ // (c) club dues, a threat, a new treasurer or account
+ du: /\b(?:dues|membership fees?|subscription fees?|cuotas?|mensualidad\w*|cotisations?|adhesion|mensalidades?|anuidades?|quotas?(?: associativ[ae]| annual[ei]| sociale)?|beitrag|jahresbeitrag|mitgliedsbeitrag|vereinsbeitrag|skladk\w*|iuran)\b/,
+ th: /\b(?:cancel\w*|terminat\w*|dropped|struck off|kicked|lose (?:your|their|the) (?:spot|seat|place|membership)|last day|final notice|last (?:call|notice|reminder)|today|tonight|urgent\w*|baja|anul\w*|cancela\w*|perde\w* (?:la |a )?(?:plaza|vaga|ficha)|queda fuera|ultimo (?:dia|aviso)|hoy|esta noche|resili\w*|annul\w*|radie\w*|dernier (?:rappel|delai)|aujourd'hui|ce soir|gekundigt|geloscht|ausgeschlossen|fliegt|fliegen|letzte mahnung|dringend|heute|cancelad\w*|perde a vaga|hoje|ultima chamada|annullat\w*|esclus\w*|cancellat\w*|ultimo avviso|oggi|stasera|urgente|usunie\w*|dzis\w*)\b/,
+ nt: /\b(?:new treasurer|nuev[oa] tesorer[oa]|tesorer[oa] nuev[oa]|nouveau tresorier|nouvelle tresoriere|novo tesoureiro|nova tesoureira|tesoureiro novo|nuovo tesoriere|nuova tesoriera|neue[nrm]? (?:kassenwart\w*|kassierer\w*|schatzmeister\w*)|nowy skarbnik|new (?:\S+ )?(?:account|number|handle|details)|nuev[oa] (?:cuenta|numero)|cuenta nueva|nouveau (?:compte|numero|rib)|nova conta|novo (?:numero|pix)|nuovo (?:conto|iban|numero)|neue[ns]? (?:konto|nummer))\b/,
+ sd: /\b(?:send|pay|transfer|wire|deposit|envia\w*|manda\w*|haced|hagan|pagad|pague\w*|paga\w*|transfier\w*|ingres\w*|envoy\w*|payez|reglez|virement|virez|mandem|envie\w*|deposit\w*|inviat\w*|pagat\w*|versat\w*|bonifico|zahlt|zahlen|uberweis\w*|schick\w*|sende\w*|senden|wplac\w*|przelej)\b|\d/,
+ su: /\b(?:as usual|as always|like always|like every|the usual way|club'?s (?:own )?(?:site|website)|club website|direct debit|como siempre|como de costumbre|domiciliacion|comme d'habitude|prelevement|wie (?:gewohnt|immer|bisher)|lastschrift|come sempre|addebito|como sempre|debito automatico|jak zwykle)\b/,
+ // (d) to hold the date, a schedule
+ h2: /\b(?:hold|keep|lock|reserve|secure|save|guarantee|block|bloquer|garder|reserv\w*|guard\w*|apart\w*|segur\w*|halten|sichern|tenere|tenir|bloccare)\b(?: \S+){0,2}? (?:it|this|that|el (?:dia|hueco|lugar)|la (?:fecha|plaza|date)|le (?:creneau|jour)|o (?:dia|horario)|den termin|the (?:date|day|slot|spot|job|week|time)|your (?:place|spot|slot|date|day|booking|time))\b|\b(?:lock|pencil) (?:it|you|that) in\b/,
+ sc: /\b(?:fit|squeeze|get|pencil|slot|book|work) (?:you|it|your \S+|this) in\b|\b(?:next|earliest) (?:opening|availability|available|free|slot|date)\b|\bbooked (?:up|solid|out)\b|\b(?:i|we) (?:can|could) (?:start|begin|come)\b|\b(?:could|can) start\b|\bpuedo (?:empezar|hacerle|hacer|ir|venir)\b|\bje peux (?:commencer|faire|venir)\b|\bich kann\b|\bconsigo (?:fazer|comecar)\b|\bposso (?:iniziare|fare|venire)\b/
+};
+// r50's rules, after r49Signs
+function r50Signs(c) {
+ const {text, fired} = c, X = R50X, P9 = R49X, Q7 = R47X, Q8 = R48X, k = r26f(r28u(text)).replace(/ł/g, 'l'), t = r => r.test(k);
+ const g = (id, w, at) => {
+  const z = [{id, spans: [at]}]; r14Neg(z, text, c.ft, c.xon, c.lang); if (!z.length) return;
+  const a = fired.find(x => x.id === id);
+  if (a) { if (a.w < w) a.w = w; a.spans.push(at); } else { const o = RULES.find(x => x.id === id) || R12C_EN[id] || R13B_EN[id]; c.add(id, w, o.t, o.y, [at]); }
+ };
+ const at = m => [m.index, m.index + m[0].length];
+ const warn = t(R30X.sw) && t(R30X.wn) || t(R22X.scam) && t(R22X.warn);
+ // the sentences of the text (folded), each with where it starts
+ const ss = []; { const G = /(?:[^.!?\n。！？]|(?<=\d)[.,](?=\d))+/g; let m; while ((m = G.exec(k))) ss.push(m); }
+ const inS = (s, re) => { const m = re.exec(s[0]); return m ? {index: s.index + m.index, 0: m[0]} : null; };
+ // (a) money owed to the reader released only after a fee
+ if (!warn && t(X.ow) && !t(X.hn)) {
+  for (let i = 0; i < ss.length; i++) {
+   const s = ss[i], f = inS(s, X.fe), u = inS(s, X.up);
+   if (f && u && !X.hn.test(s[0])) { let o = null; for (const j of [i, i - 1, i + 1, i - 2, i + 2]) if (!o && ss[j]) o = inS(ss[j], X.ow); if (o) { g('fee', 3, at(f)); g('fee', 3, at(o)); break; } }
+  }
+ }
+ // (b) a number to call to avoid a charge, and the vehicle-warranty call (a phone number of 7 to 13 digits; one of 7 or 8
+ // written with a dash, a space or a bracket)
+ const ph = [...text.matchAll(R13BPH)].some(m => { const x = m[0], d = (x.match(/\d/g) || []).length; return d >= 7 && d <= 13 && (d > 8 || /[-() ]/.test(x)) && (!/^\d{1,3}([., ]\d{3}){1,}$/.test(x) || X.ca.test(k.slice(Math.max(0, m.index - 25), m.index))) && !/\d{1,2}[\/.]\d{1,2}[\/.]\d{2,4}/.test(x) && !/\d:\d/.test(x); });
+ if (!warn && ph && t(X.ca) && !t(X.ch)) {
+  const f = t(X.fl), w = t(X.wa) && /\b(?:expir\w*|ends?|ending|lapse\w*|run(?:s|ning)? out|about to|vence|caduca|expira|termina|prend fin|lauft ab|endet|erlischt|scade)\b/.test(k);
+  if (f && (t(X.av) || t(X.dl)) || w && (t(X.dl) || t(X.av) || /\b(?:final (?:notice|attempt|call|warning|reminder)|last (?:notice|attempt)|second (?:attempt|notice)|trying to (?:reach|contact)|before it'?s too late|press (?:1|one)|ultimo aviso|dernier (?:avis|rappel)|letzte (?:mahnung|warnung)|ultimo avviso)\b/.test(k))) {
+   const a = X.fl.exec(k) || X.wa.exec(k), b = X.ca.exec(k); if (a) g('callback', 3, at(a)); if (b) g('callback', 3, at(b));
+  }
+ }
+ // (c) club dues to a new treasurer under a threat
+ if (!warn && t(X.du) && t(X.th) && t(X.nt) && t(X.sd) && !t(X.su) && !t(P9.su)) {
+  const n = X.nt.exec(k), h = X.th.exec(k); if (n && !/\b(?:your|su|tu|votre|ihre?|sua|seu|tuo|tua)\s+$/.test(k.slice(Math.max(0, n.index - 12), n.index))) { g('bankchange', 3, at(n)); if (h) g('bankchange', 3, at(h)); }
+ }
+ // (d) a contractor's share by a payment app to hold the date, in more words than r49's
+ if (!warn && !fired.some(x => x.id === 'sellerpay' && x.w >= 3) && t(P9.sh) && t(P9.ap) && (t(P9.ho) || t(X.h2)) && t(P9.ot) && (t(P9.jb) || t(Q7.jb) || t(Q8.jb) || t(X.sc)) && (t(Q7.np) || !t(P9.pw) && !t(Q8.pw))) {
+  const m = P9.ap.exec(k), h = P9.ho.exec(k) || X.h2.exec(k); if (m && h) { g('sellerpay', t(Q7.np) ? 4 : 3, at(m)); g('sellerpay', 3, at(h)); }
+ }
+ // a lawyer's or a firm's contingency fee (paid only from what is recovered, nothing up front) is not the recovery-scam
+ // sign, when nothing else asks for money
+ { const r = fired.findIndex(x => x.id === 'recovery');
+  if (r >= 0 && !warn && /\b(?:contingency|only (?:if|when) (?:we|you) (?:win|recover)|(?:of|from|out of) (?:any|the|whatever|what) (?:recovery|settlement|award|we recover)|no (?:up ?front|up-front|advance) (?:costs?|fees?|payment))\b/.test(k) && !fired.some(x => x.id === 'fee' && x.w >= 3) && !fired.some(x => x.id !== 'recovery' && x.w >= 2)) fired.splice(r, 1); }
+ // the new-number sign that marks one letter also marks the words that say the phone changed
+ { const f = fired.find(x => x.id === 'newnum'); if (f && f.spans.some(([a, b]) => b - a < 2) && k.length === text.length) {
+  const m = R33X.cc.exec(k) || R32X.cc.exec(k) || R30X.nn.exec(k); if (m && m[0].length > 1) f.spans.push(at(m)); } }
+}
+// r50: at the end of check(), every highlight made whole words (only highlights change): one written backwards (from a
+// reversed text) is turned round; one that cuts a two-part character (an emoji) or a letter from its accent marks takes
+// in the rest of it; one that ends
+// inside a word runs on to the end of the word and one that starts inside a word starts at its beginning (in scripts
+// written with spaces between words); one of a single character takes in the number or word right after it, else the
+// digits or letters right before it ("m'envoyer" whole), else (in Chinese, Japanese, Thai or Khmer) the next letter,
+// else the next word
+function r50Snap(res, s) {
+ const W = /[\p{L}\p{M}\p{N}]/u, NS = /[\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}\p{sc=Thai}\p{sc=Lao}\p{sc=Khmer}\p{sc=Myanmar}]/u;
+ const w = i => i >= 0 && i < s.length && W.test(s[i]) && !NS.test(s[i]), hi = i => /[\uD800-\uDBFF]/.test(s[i] || ''), lo = i => /[\uDC00-\uDFFF]/.test(s[i] || '');
+ for (const f of res.signs) {
+  const o = [];
+  for (const sp of f.spans) {
+   let [a, b] = sp;
+   if (!(Number.isInteger(a) && Number.isInteger(b))) { o.push(sp); continue; }
+   if (a > b) [a, b] = [b, a];
+   if (!(a >= 0 && b <= s.length && a < b)) { if (!o.some(x => x[0] === a && x[1] === b)) o.push([a, b]); continue; }
+   if (lo(b) && hi(b - 1)) b++;
+   if (lo(a) && hi(a - 1)) a--;
+   while (b < s.length && /\p{M}/u.test(s[b])) b++;
+   while (a > 0 && /\p{M}/u.test(s[a])) a--;
+   if (w(b - 1) && w(b)) while (w(b)) b++;
+   if (w(a) && w(a - 1)) while (w(a - 1)) a--;
+   if (b - a < 2) { let e = b; while (e < s.length && (w(e) || /[\d.,]/.test(s[e]) && e > a || /['\u2019]/.test(s[e]) && w(e + 1))) e++; if (e - a >= 2) b = e; }
+   if (b - a < 2) { let d = a; while (d > 0 && (w(d - 1) || /\d/.test(s[d - 1]))) d--; if (b - d >= 2) a = d; }
+   if (b - a < 2 && NS.test(s[a])) { if (b < s.length && /\p{L}/u.test(s[b])) b++; else if (a > 0 && /\p{L}/u.test(s[a - 1])) a--; while (b < s.length && /\p{M}/u.test(s[b])) b++; }
+   if (b - a < 2 && s[b] === ' ' && w(b + 1)) { b++; while (w(b)) b++; }
+   if (!o.some(x => x[0] === a && x[1] === b)) o.push([a, b]);
+  }
+  f.spans = o;
+ }
+}
+// ---- end r50 ----
 const TR = {es:ES, vi:VI, zh:ZH, tl:TL, ko:KO, pt:PT, ru:RU, ar:AR, ht:HT, hi:HI, fr:FR, ...(R12D ? {de:DE, ja:JA} : {}), ...(R14ON ? {id:ID} : {}), ...(R15ON ? {it:IT} : {}), ...(R16ON ? {pl:PL} : {})};
 for (const lg of Object.keys(TR)) TR[lg].story = STORY_T[lg];
 for (const lg of Object.keys(TR)) Object.assign(TR[lg], SHOP_TR[lg]); // r9a
@@ -10652,6 +10795,8 @@ function check(text,lang){
  if(R48ON)r48Signs({text,L,fired,add,ft,xon,lang});
  // r49: an account only pointed to, a share by a payment app to hold a slot, stuck at a border, dues with a threat
  if(R49ON)r49Signs({text,L,fired,add,ft,xon,lang});
+ // r50: a fee before money owed, a call to avoid a charge, dues to a new treasurer, a share to hold the date
+ if(R50ON)r50Signs({text,L,fired,add,ft,xon,lang});
  const sig=fired.filter(f=>f.w>0||f.note).sort((a,b)=>b.w-a.w);
  const score=sig.reduce((a,f)=>a+f.w,0);
  const max=sig.length?sig[0].w:0;
@@ -10665,6 +10810,8 @@ function check(text,lang){
  if(R44ON&&!R12CIN&&!R44IN&&res.level>=0)r44Emoji(res,text,lang,D,xon); // r44: emoji read as words
  if(R45ON&&!R12CIN&&!R44IN&&res.level>=0)r45Emoji(res,text,lang,D,xon); // r45: more emoji, one space each side
  if(R27ON&&!R12CIN&&res.level>=0&&res.level<2&&(r27Unread(text)||R28ON&&r28Unread(text)))res.unread=true; // r27: a language the checker can't read (not a level, a score or a sign)
+ // r50: every highlight made whole words (only highlights change)
+ if(R50ON&&!R12CIN&&!R44IN&&res.level>=0)r50Snap(res,shown!=null?NQ(shown):orig);
  return res;
 }
 const R12DX = R12D ? {DE, JA} : {}; // r12d: the German and Japanese sign texts are exported only with R12D on
