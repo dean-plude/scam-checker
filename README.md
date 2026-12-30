@@ -20,6 +20,7 @@ Test installs work only for you and people with edit access to the script in the
 ## What's here
 - `docs/`: the website (phone app at the root, Outlook add-in under `outlook/`), served by GitHub Pages.
 - `gmail-addon/`: Apps Script files for Gmail.
+- `gmail-label-test/`: a separate test script that labels likely spam in Gmail, and only labels it.
 - `src/`: the checking rules (`engine.js`) and the page (`page.html`) everything is built from.
 
 This is a set of warning signs, not a guarantee. When in doubt, contact the company or person using a number or website you already trust.
