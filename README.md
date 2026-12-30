@@ -15,6 +15,8 @@ A free checker for suspicious texts and emails. It explains the warning signs in
 3. Replace appsscript.json and Code.gs with the files here. Add a script file named Engine and paste Engine.gs.
 4. Deploy, Test deployments, Install. Refresh Gmail, open an email, and click the add-on's icon in the side panel.
 
+The add-on trusts a sender as a US government address only when Gmail's own check (DMARC) proves the `.gov` address. To test the add-on's rules, run `node gmail-addon/test.js`.
+
 Test installs work only for you and people with edit access to the script in the same Google domain. Anyone else needs a Google Workspace Marketplace listing.
 
 ## What's here
