@@ -10780,13 +10780,15 @@ function govDest(l){
  if(!/^https?:\/\//i.test(u)){try{u=decodeURIComponent(u.split('/')[0]);}catch(e){return undefined;}}
  return links(u)[0];
 }
+// "This email was sent to ...": the address there is the reader's, not the sender's (blanked, same length).
+const SENTTO = /\b((?:e-?mail|message) (?:was|has been) sent to:?\s+<?)([a-z0-9._%+-]+@(?:[a-z0-9-]+\.)+[a-z]{2,})/gi;
 function checkMail(text,lang,mail){
  PROVENGOV=!!(mail&&mail.gov===true);
+ text=String(text==null?'':text).replace(SENTTO,(m,a,b)=>a+' '.repeat(b.length));
  try{
   // approved GovDelivery links are cut to the site they lead to (padded to the same length), so that the readings of a
   // cleaned-up copy of the text can't split the address inside them and see half a link
   if(PROVENGOV){
-   text=String(text==null?'':text);
    for(const l of links(text).reverse())if(l.r==='govdelivery.com'&&govLinkOk(l)){
     const d=govDest(l),to='https://'+(d?d.h:l.h)+'/';
     if(to.length<=l.s.length)text=text.slice(0,l.i)+to.padEnd(l.s.length)+text.slice(l.e);
@@ -10854,7 +10856,7 @@ function check(text,lang){
   if(R12A&&!bl&&TLDS.includes(l.tld)&&!IPV4.test(l.h)&&!NUMHOST.test(l.h)&&!shopLook(l.h,l.r,l.tld)&&r12shopSite(l,text,ft))add('shopsite',2,R12_EN.shopsite.t,R12_EN.shopsite.y,sp);
   const gok=govLinkOk(l);
   if(asks&&!gok&&!SHORT.includes(l.r)&&!has('lookalike')&&!has('fakename')){
-   const mb=brandsInText.find(b=>!b[3].includes(l.r));
+   const mb=brandsInText.find(b=>!b[3].includes(l.r)&&!(GOVHOST.test(l.h)&&/\.gov$/.test(b[3][0]))); // one agency's email may link to another's .gov site
    if(mb&&!brandsInText.some(b=>b[3].includes(l.r)))add('mismatch',3,'It says it’s from '+mb[0]+', but the link goes somewhere else','The message names '+mb[0]+' but the link goes to '+l.r+', not '+mb[3][0]+'.',sp,{b:mb[0],r:l.r,real:mb[3][0]});
   }
   if(asks&&gov&&!gok&&!/\.gov$/.test(l.h))add('govlink',3,'It says it’s from a government agency, but the link isn’t a .gov site','US government websites end in .gov. This one goes to '+l.r+'.',sp,{r:l.r});
