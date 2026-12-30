@@ -3000,6 +3000,12 @@ const R49ON = R48ON && R49;
 // r50 builds on r49: with R49 off (or R48, ... R13) r50 is off too.
 const R50 = true;
 const R50ON = R49ON && R50;
+// r51: red-team batch 39 by idea: a free miracle product with only the shipping to pay; damage or a toll after a
+// rental to pay today or collections; a buyer's QR code to receive the money; a call claimed, then a wire to a new
+// vendor, kept quiet; a booking that wants the card again in the chat or a link; highlights that line up on a re-read email.
+// r51 builds on r50: with R50 off (or R49, ... R13) r51 is off too.
+const R51 = true;
+const R51ON = R50ON && R51;
 // r12e: fixes for the red team's second batch. Everything r12e adds to the engine is behind the line above (set to false,
 // the engine is exactly engine.pre-r12e.js: same-r12e.js shows it). With it on: four new signs, with their texts in all 14
 // languages (gamescam: free Robux, V-Bucks, Nitro or skins, "I reported your account by mistake", trades that need your
@@ -3482,6 +3488,7 @@ function r12cWeights(c){
 }
 // the second reading (cleaned text): signs found there count too, highlights mapped back to the message as pasted
 function r12cMerge(res, cl, r2, D){
+ if (R51ON && r2.text != null) cl = r51Al(cl, r2); // r51: a second reading read again as an email has its highlights on its own text: lined up first
  const mp = ([a, b]) => [cl.map[Math.min(a, cl.map.length - 1)], b > 0 ? cl.map[Math.min(b, cl.map.length) - 1] + 1 : 0];
  for (const s of r2.signs) {
   const spans = s.spans.map(mp), o = res.signs.find(x => x.id === s.id);
@@ -10594,6 +10601,147 @@ function r50Snap(res, s) {
  }
 }
 // ---- end r50 ----
+// ---- r51: red-team batch 39 by idea, and highlights that line up on a re-read email (behind R51) ----
+// r51: no new sign and no new page text. Everything here runs only with R51 on ("const R51ON = R50ON && R51;"); with it off
+// check() does not call r51Signs and r12cMerge does not call r51Al. What r51Signs does, after r50Signs:
+//  - a free "miracle" product with only the shipping to pay (the fee sign): a free, complimentary, risk-free or gift
+//    product (or a give-away), "just", "only" or "all we ask" with a shipping, postage, handling or delivery
+//    charge, and a health or beauty claim or a doctor's or a celebrity's name behind it (keto, gummies, CBD, a serum, a
+//    wrinkle cream, a fat burner, "as seen on TV"). English, Spanish, Portuguese, French, Italian, German, Polish,
+//    Indonesian and a few words of Dutch, Swedish, Norwegian, Danish and Turkish. Weighted 3. Never with "free shipping"
+//    on its own terms ("free shipping on orders over 35", "envío gratis"), a counter or a store to pick it up at, or "no
+//    purchase needed";
+//  - damage, a toll or a fine claimed after a rental or a ride, to pay today or within hours, with collections, a debt
+//    collector or a credit report as the threat (the threat sign). English, Spanish, French, German, Portuguese, Italian
+//    and Dutch. Weighted 3. Never with an itemized estimate, photos, a way to dispute or appeal, the card on file or "no
+//    action needed";
+//  - a buyer's QR code to scan to receive, accept, claim or collect a payment (the fake-buyer sign): receiving money never
+//    needs a scan. In the 17 page languages and Danish, Norwegian and Swedish. Weighted 3. Never with a scan to pay at a
+//    counter, a menu, a ticket or a receipt;
+//  - a call or a meeting claimed ("as discussed", "per our Zoom", "como hablamos"),
+//    then a wire or a transfer to a new or updated vendor, supplier or account, with secrecy or "today" (the boss sign).
+//    English, Spanish, French, German, Portuguese, Italian and Finnish. Weighted 3. Never with the usual approval or
+//    process, an invoice to route, or "no payment";
+//  - a booking or a hotel chat that wants the card confirmed again, re-entered or sent again in the chat or a link, or the
+//    booking is cancelled (the private-information sign). Spanish, English, Portuguese, French, Italian, German, Korean,
+//    Norwegian and Turkish. Weighted 3. Never with payment at the property or the hotel, or the card updated in the app or
+//    the account.
+//  - something of yours found (a wallet, a purse, keys, a phone, a bag), with money to send first for gas, a cab, the
+//    delivery or a fee to bring it back (the fee sign). English, Spanish, Portuguese, French, Italian and German. Weighted
+//    3. Never with "no need to pay", "no charge" or "for free";
+//  - an AI, a bot or a robot trading or investing for you, with doubled, daily or sure returns or "while you sleep", and a
+//    sum to start with (the investment sign). The same six languages. Weighted 3.
+// And r51Al, called by r12cMerge when the second reading (the cleaned-up, emoji or letter-reading text) was itself read
+// again as an email (its result has its own text): that reading's highlights belong to its own text, so they are lined up
+// with the text the second reading started from before they are mapped back (a pasted email with a header and a coded or
+// HTML body had its marks a few letters off); levels, scores and signs are not changed, only highlights.
+// The non-English words are machine-written and NOT reviewed by native speakers.
+const R51X = {
+ // (a) free
+ fr: /\b(?:free|complimentary|risk[- ]free|no[- ]cost|on us|giv(?:e|ing) ?away|giveaway|gratis|gratuit[oaes]*|de regalo|en regalo|sin costo|de brinde|offert[es]*|omaggio|in regalo|kostenlos\w*|umsonst|darmow\w*|bezplatn\w*|cuma-cuma|ucretsiz|bedava)\b/,
+ // just, only, all we ask: the shipping, postage or handling
+ sh: /\b(?:just|only|simply|merely)\b[^.!?\n]{0,30}\b(?:shipping|postage|handling|delivery|s ?& ?h|p ?& ?p)\b|\ball (?:we|you) (?:ask|need|pay)\b[^.!?\n]{0,30}\b(?:shipping|postage|handling|delivery)\b|\byou (?:only |just )?(?:cover|pay)\b[^.!?\n]{0,6}\b(?:the )?(?:\$?\d[\d.,]*\s*)?(?:shipping|postage|handling)\b|\b(?:solo|solamente|unicamente)\b[^.!?\n]{0,30}\b(?:envio|gastos de envio|porte|costo de envio|spedizione|spese di spedizione|spese postali)\b|\b(?:so|somente|apenas)\b[^.!?\n]{0,30}\b(?:frete|envio|postagem)\b|\b(?:seulement|uniquement|juste|simplement)\b[^.!?\n]{0,30}\b(?:frais de port|frais d'envoi|frais de livraison|livraison)\b|\bsoltanto\b[^.!?\n]{0,30}\bspedizione\b|\b(?:nur|lediglich|bloss)\b[^.!?\n]{0,30}\b(?:versand\w*|porto|lieferkosten)\b|\b(?:tylko|jedynie)\b[^.!?\n]{0,30}\b(?:wysylk\w*|dostaw\w*|przesylk\w*)\b|\b(?:cukup|hanya)\b[^.!?\n]{0,20}\b(?:ongkir|ongkos kirim|biaya kirim)\b|\b(?:alleen|bara|kun|endast|blot|sadece|yalnizca)\b[^.!?\n]{0,25}\b(?:verzend\w*|frakt|porto|forsendelse|kargo)\b/,
+ // a health or beauty claim, a doctor or a celebrity
+ mc: /\b(?:doctors?|dr\.|physicians?|dermatologists?|nutritionists?|celebrit\w*|hollywood|famous|(?:tv|movie|film|hollywood) stars?|as seen on|talk show|miracle\w*|keto|weight[- ]loss|fat[- ]?burn\w*|slimming|diet pills?|gumm(?:y|ies)|cbd|serum|wrinkles?|anti[- ]?aging|collagen|joint[- ]relief|supplement|capsules?|pills?|medic[oa]s?|famos[oa]s?|celebridad\w*|milagro\w*|adelgaz\w*|quema(?:r)? grasa|pastillas|gomitas|capsulas|arrugas|suero|colageno|dermatolog\w*|nutricion\w*|medecins?|celebre|des stars|minceur|anti-?rides|gelules|complement\w*|miracul\w*|miracolos\w*|dalle star|dimagr\w*|rughe|siero|integratore|arzte?n?|aerzt\w*|der stars|abnehm\w*|falten|kapseln|wunder\w*|milagr\w*|emagrec\w*|rugas|lekarz\w*|cudown\w*|odchudz\w*|zmarszcz\w*|tabletk\w*|dokter|keriput|pelangsing|lakare|bantning\w*|afslank\w*|zayiflama|doktor)\b/,
+ // free shipping on its own terms, a counter, no purchase
+ fh: /\b(?:free (?:standard )?shipping|ships? free|shipping is free|envio gratis|envio gratuito|frete gratis|livraison (?:offerte|gratuite)|spedizione gratuita|kostenlose?r? versand|versandkostenfrei|darmowa (?:wysylka|dostawa)|gratis ongkir|fri frakt|gratis verzending|ucretsiz kargo|at the counter|in (?:the )?store|in-store|no purchase|pick (?:it |them )?up|en (?:la )?tienda|en magasin|au comptoir|an der kasse|in negozio|na loja)\b/,
+ // (b) damage, a toll or a fine after a rental or a ride
+ dm: /\b(?:damage[sd]?|dents?|scratch(?:es|ed)?|scrapes?|cracked|stains?|interior damage|cleaning fee|smoking fee|unpaid tolls?|toll (?:charge|violation|balance)|tolls?|fines?|citation|violation|penalt\w*|danos?|dano|rayon|rayadura|abolladura|golpe|peajes?|multas?|dommages?|degats|rayure|bosse|peage|amendes?|schaden\w*|kratzer|delle|lackschaden|maut\w*|bussgeld|avarias?|amassado|riscos?|pedagios?|danni|danno|graffi\w*|ammaccatur\w*|pedaggi\w*|beschadig\w*|schade)\b/,
+ rn: /\b(?:rental|rented|rent(?:ing)?|hire|vehicle|car|scooter|e-?bike|bike share|ride|returned|return|agreement|alquiler|alquilado|auto|coche|vehiculo|devolvio|devuelto|devolucion|location|loue[es]?|vehicule|voiture|restitution|mietwagen|miete|gemietet\w*|fahrzeug|ruckgabe|alugado|aluguel|locacao|carro|veiculo|devolveu|devolucao|noleggi\w*|veicolo|riconsegna|huurauto|huur)\b/,
+ // pay today, now, within hours
+ pt: /\b(?:pay|settle|paid|payment|pague|pagar|pagamento|pago|reglez|regler|payez|payer|zahlen|begleichen|bezahlen|paghi|pagare|betaal\w*|debe pagar|due|vence|faellig|fallig|dovuto)\b[^.!?\n]{0,50}\b(?:today|now|immediately|within (?:\d+|24|48|72) ?(?:hours?|hrs?|days?)|hoy|hoy mismo|de inmediato|hoje|aujourd'?hui|immediatement|sous 24|heute|sofort|umgehend|oggi|subito|entro oggi|vandaag|direct)\b|\b(?:today|now|hoy|hoje|aujourd'?hui|heute|oggi|vandaag)\b[^.!?\n]{0,20}\b(?:pay|settle|pague|pagar|reglez|payez|zahlen|begleichen|paghi|betaal\w*)\b/,
+ // collections, a debt collector, a credit report
+ co: /\b(?:avoid(?:ing)? collections?|(?:to|into|in|for) (?:a |our )?collections?(?: agency)?|collection agenc\w*|debt collect\w*|credit (?:report|bureaus?|score|file)|cobranza|cobro|agencia de cobr\w*|recouvrement|fichage|inkasso\w*|schufa|cobranca|spc|serasa|recupero crediti|incasso|windykac\w*)\b/,
+ // an estimate, photos, a dispute, the card on file, no action
+ ri: /\b(?:itemi[sz]ed|estimate|photos|dispute|contest|appeal|card on file|no action|autopay|presupuesto|fotos|impugnar|reclamacion|devis|contester|kostenvoranschlag|einspruch|widerspruch|orcamento|contestar|preventivo|contestare)\b/,
+ // (c) a QR code, a scan, receiving a payment
+ qr: /\bq\.?r\b|qr-?(?:code|kod|koden|kode)|二维码|二維碼|qrコード|qr ?코드/,
+ sc: /\b(?:scan\w*|escane\w*|escanei\w*|scanne\w*|scansion\w*|(?:ze)?skan\w*|pindai|i-scan|eskane|quet)\b|сканир|扫|掃|読み取|読取|스캔|امسح|स्कैन/,
+ rv: /\b(?:receiv\w*|accept (?:the|your|my) (?:money|payment|funds|transfer)|claim (?:the|your) (?:money|payment|funds|cash|refund)|collect (?:the|your) (?:money|payment|funds)|get (?:the|your) (?:money|payment|funds)|lands? in your|into your (?:bank|account)|recib\w*|cobrar|receb\w*|recevoir|encaisser|ricever\w*|incassare|empfangen|erhalten|odebra\w*|otrzyma\w*|menerima|terima|matanggap|tanggapin|nhan|resevwa|modtag\w*|motta|ta emot)\b|получ\w*|受け取|收款|收取|收到|받|استلام|لاستلام|पाने|प्राप्त/,
+ mo: /\b(?:payments?|money|funds|cash|refund|transfer|lands? in your|into your|pago|dinero|plata|pagamento|dinheiro|paiement|argent|soldi|geld|zahlung|betrag|platnos\w*|pieniadz\w*|uang|pembayaran|bayad|pera|tien|thanh toan|lajan|peman|betaling\w*|penge|pengar|betalningen)\b|оплат\w*|деньг\w*|代金|お金|钱|款|대금|돈|الدفعة|المال|भुगतान|पैसे/,
+ // a scan to pay, a menu, a ticket, a receipt
+ qh: /\b(?:to pay|para pagar|pour payer|per pagare|zum (?:be)?zahlen|para pagar|menu|carta|menus?|ticket|tickets|entry|gate|boarding|receipt|recibo|recu|ricevuta|quittung|entrada|ingresso|eintritt|billet|boleto|checkout|counter|cashier|register|till|discount|coupon|voucher|caja|mostrador|caisse|kasse|cassa|caixa|sconto|descuento|desconto|remise|rabatt|return label|drop-?off|locker|parcel|package)\b/,
+ // (d) a call or a meeting claimed
+ cl: /\b(?:as (?:we )?(?:discussed|agreed|mentioned|said|spoke)|per our|following (?:up on )?(?:our|this|the|today'?s|this morning'?s|yesterday'?s)|like i (?:said|mentioned)|as i (?:said|mentioned)|further to (?:our)?|as per our|como (?:hablamos|acordamos|quedamos|comentamos|dijimos|combinamos|falamos|conversamos|alinhamos)|segun lo (?:hablado|acordado|que acordamos)|tal como (?:hablamos|acordamos)|comme (?:convenu|discute|dit|prevu)|suite a (?:notre|l'?)|selon (?:notre|nos)|wie (?:besprochen|vereinbart|abgesprochen|gesagt)|bezugnehmend auf|gemass unserem|conforme (?:falamos|combinamos|conversamos)|seguindo o que|come (?:concordato|detto|discusso|d'accordo)|come da accordi|kuten (?:sovimme|puhuimme)|wie (?:in|im|bei|am) [^.!?\n]{0,30}(?:besprochen|vereinbart|abgesprochen)|kuten [^.!?\n]{0,30}(?:sovimme|sovittiin|puhuimme))\b/,
+ cm: /\b(?:call|video ?call|zoom|teams|google meet|meet|meeting|phone|conversation|chat|videollamada|llamada|reunion|telefono|visio\w*|appel|conversation|telephone|videocall|videoanruf|anruf|telefonat|gesprach|chamada|videochamada|video|ligacao|reuniao|telefone|videochiamata|chiamata|riunione|videopuhelu\w*|puhelu\w*|palaveri\w*)\b/,
+ // a wire or a transfer to a new vendor or account
+ wr: /\b(?:wire|transfer\w*|send (?:a |the )?(?:wire|payment|funds)|remit|pay|virement|virer|uberweis\w*|transferencia|transfiera|bonifico|siirra|envie)\b/,
+ nv: /\b(?:new|updated|different|changed) (?:vendor|supplier|beneficiary|payee)\w*|\b(?:vendor|supplier)'?s? (?:new|updated) (?:account|bank)|\b(?:to|into) (?:the|our|this) (?:new|updated|different) (?:bank )?account|\bnew (?:bank )?account (?:below|details|attached|listed|number|in the)|\b(?:a la nueva cuenta|nueva cuenta del|cuenta nueva del|nuevo proveedor|cuenta del (?:nuevo )?proveedor|nouveau (?:compte|fournisseur|rib)|neue[ns]? (?:konto|lieferant\w*|bankverbindung)|nova conta|conta nova|novo fornecedor|nuovo (?:conto|fornitore)|uude(?:n|lle) (?:toimittaja\w*|tili\w*))\b/,
+ se: /\b(?:between (?:us|the two of us)|keep (?:this|it) (?:quiet|confidential|private|to yourself)|confidential|don'?t (?:tell|mention)|do not (?:tell|mention)|discreet|entre nosotros|discrecion|confidencial|discret\w*|confidentiel\w*|vertraulich|fur sich|kein wort|sigilo|segredo|nao comente|riservat\w*|omana tietona)\b/,
+ ur: /\b(?:today|right away|asap|immediately|before (?:\d|close|end|noon|3|4|5)|hoy|hoje|aujourd'?hui|heute|oggi|tanaan|ainda hoje)\b/,
+ bh: /\b(?:usual (?:approval|process)|normal approval|approval (?:process|workflow)|route it|invoice is attached|no payment|circuito de aprobacion|procedura solita|freigabeprozess)\b/,
+ // (e) a booking, the card again in the chat or a link, or cancelled
+ bk: /\b(?:booking|reservation|reserved room|your room|hotel|stay|guest|reserva|habitacion|huesped|hospede|quarto|reservation|chambre|sejour|prenotazione|ospite|buchung|reservierung|zimmer|hotelbuchung|bestilling\w*|hotellet|rezervasyon\w*|otel)\b|예약|호텔/,
+ cd: /\b(?:cards?|card details|card number|credit card|tarjeta|cartao|carte(?: bancaire)?|carta|karte|kreditkarte|kortet|kart\w*)\b|카드/,
+ ag: /\b(?:re-?confirm\w*|(?:confirm|verify|enter|send|submit|provide|add)\b[^.!?\n]{0,25}\b(?:again|once more)|re-?enter\w*|re-?submit\w*|de nuevo|nuevamente|vuelv[ae] a|volver a|novamente|de novo|a nouveau|ressaisi\w*|di nuovo|riconferm\w*|erneut|noch einmal|pa nytt|yeniden)\b|다시/,
+ wh: /\b(?:(?:in|via|through|on|by) (?:this|the|our) (?:chat|link|conversation|message)|here in (?:the )?chat|chat link|en este (?:chat|enlace)|por este (?:chat|enlace|link)|aqui en el chat|en el (?:siguiente )?enlace|neste chat|por este link|nesse link|dans ce (?:chat|lien)|via ce lien|in questa chat|tramite questo link|in diesem chat|uber diesen link|denne chatten|bu baglanti\w*)\b|이 채팅/,
+ cx: /\b(?:to keep (?:the|your) (?:booking|reservation|room)|para (?:mantener|conservar|no perder|manter|nao perder) (?:la|a|su|sua) reserva|pour (?:garder|conserver|ne pas perdre) (?:la|votre) reservation|per (?:mantenere|non perdere|conservare) la prenotazione|um (?:die|ihre) (?:buchung|reservierung) zu (?:behalten|sichern)|cancel\w*|release (?:your|the) room|lose (?:your|the) (?:room|booking|reservation)|anul\w*|cancelad\w*|annul\w*|storn\w*|verfall\w*|iptal|kanseller\w*|perder|perdre|perdere)\b|취소/,
+ // (f) something of yours found, and money first to bring it back
+ lf: /\b(?:found|dropped|left|picked up|have) (?:your|ur)\b[^.!?\n]{0,20}\b(?:wallet|purse|keys?|phone|bag|backpack|card|id|license|passport)\b|\b(?:encontre|encontré|tengo) (?:tu|su) (?:cartera|billetera|monedero|llaves|telefono|bolso)\b|\b(?:achei|encontrei) (?:sua|seu|a sua|o seu) (?:carteira|bolsa|chaves|celular)\b|\bj'?ai trouve (?:votre|ton) (?:portefeuille|sac|telephone|cles)\b|\b(?:ho trovato) (?:il suo|il tuo|la sua|la tua) (?:portafoglio|borsa|telefono|chiavi)\b|\b(?:habe|hab) (?:ihre|ihren|deine|deinen) (?:geldborse|portemonnaie|brieftasche|handy|schlussel|tasche)\b[^.!?\n]{0,20}\bgefunden\b/,
+ lp: /\b(?:send|need|pay|cover|venmo|zelle|cash ?app|transfer|mand[ae]|envi[ae]|pague|paga|manda|envoie|payez|mandami|invia|paghi|schick\w*|senden|zahl\w*)\b[^.!?\n]{0,40}\b(?:gas|fuel|delivery|shipping|postage|cab|uber|taxi|bus|courier|fee|gasolina|envio|entrega|taxi|frete|combustivel|essence|livraison|benzina|spedizione|consegna|sprit|benzin|versand|lieferung)\b|\b(?:gas|fuel|delivery|shipping|postage|courier)\b[^.!?\n]{0,25}\b(?:first|before|up ?front|antes|primero|avant|prima|vorher|zuerst)\b/,
+ // (g) an AI or a robot trading for you, with big or sure returns
+ ai: /\b(?:ai|a\.i\.|artificial intelligence|intelligence artificielle|inteligencia artificial|intelig[eê]ncia artificial|intelligenza artificiale|kunstliche intelligenz|ki-(?:trad\w*|bot|handel\w*)|bot|robot|robo|algorithm\w*|algoritmo|algorithmus)\b[^.!?\n]{0,30}\b(?:trad\w*|crypto\w*|forex|bitcoin|invest\w*|cripto\w*|krypto\w*|inversion\w*|investimento\w*|investissement\w*|handel\w*|opera\w*|negocia\w*)\b|\b(?:trading|crypto|forex) (?:bot|robot|robo|ai)\b/,
+ ar: /\b(?:doubl\w*|tripl\w*|\d+ ?% (?:a|per|each|every|al|por|par|pro|al) (?:day|week|dia|semana|jour|semaine|tag|woche|giorno|settimana)|daily (?:returns?|profits?)|while you sleep|passive income|guaranteed|duplic\w*|garantiz\w*|garanti\w*|mientras duermes|enquanto (?:voce )?dorme|pendant que vous dormez|im schlaf|mentre dormi|ingresos pasivos|renda passiva|revenu passif)\b/,
+ ai2: /\b(?:put in|start with|deposit|invest|minimum|desde|comience con|deposite|investe|commencez avec|investissez|mit \d|ab \d|inizia con|investi)\b[^.!?\n]{0,15}\d/,
+ // (e) an honest warning: never, at no time
+ nb: /\b(?:never|at no time|nunca|jamas|jamais|niemals|mai|nigdy|asla|aldri|aldrig|koskaan)\b/,
+ bp: /\b(?:pay(?:ment)? (?:at|on) (?:the )?(?:property|hotel|arrival|check-?in)|paid at the hotel|in (?:the|our) app|your account|manage (?:your )?booking|pago en el (?:hotel|establecimiento)|pagara en el hotel|pagamento (?:feito )?(?:no hotel|na chegada)|sur place|vor ort|in struttura|a la reception|otelde)\b/
+};
+// the second reading's highlights lined up with the text it started from: r2's own text (z) and the cleaned text (s)
+// walked together, letters that match kept in step, extra spaces on either side passed over, and where they part, the
+// next few letters of z looked for in s (and the other way round) close ahead
+function r51Al(cl, r2) {
+ const z = String(r2.text).replace(/[\u2018\u2019\u201B\u02BC\u2032]/g, "'").replace(/[\u201C\u201D\u201E\u2033]/g, '"').replace(/[\u00A0\u202F]/g, ' '), s = cl.s;
+ if (z === s || !s.length) return cl;
+ const al = new Array(z.length), sp = c => /\s/.test(c || '');
+ let i = 0, j = 0;
+ while (i < z.length) {
+  if (j < s.length && z[i] === s[j]) { al[i++] = j++; continue; }
+  const zs = sp(z[i]), ss = j < s.length && sp(s[j]);
+  if (ss && !zs) { j++; continue; }
+  if (zs && !ss) { al[i++] = Math.min(j, s.length - 1); continue; }
+  if (zs && ss) { al[i++] = j++; continue; }
+  const K = Math.min(6, z.length - i), k1 = K >= 3 ? s.indexOf(z.substr(i, K), j) : -1, k2 = K >= 3 && j < s.length ? z.indexOf(s.substr(j, Math.min(6, s.length - j)), i) : -1;
+  const d1 = k1 >= 0 && k1 - j <= 4000 ? k1 - j : Infinity, d2 = k2 >= 0 && k2 - i <= 4000 ? k2 - i : Infinity;
+  if (d1 <= d2 && d1 < Infinity) { j = k1; continue; }
+  if (d2 < Infinity) { while (i < k2) al[i++] = Math.min(j, s.length - 1); continue; }
+  al[i++] = Math.min(j, s.length - 1); if (j < s.length) j++;
+ }
+ return Object.assign({}, cl, {map: al.map(x => cl.map[x]), al, s0: s, s: z});
+}
+// r51's rules, after r50Signs
+function r51Signs(c) {
+ const {text, fired} = c, X = R51X, k = r26f(r28u(text)).replace(/ł/g, 'l').replace(/(?<=\d)\.(?=\d)/g, ','), t = r => r.test(k);
+ const g = (id, w, at, nn) => {
+  const z = [{id, spans: [at]}]; if (!nn) r14Neg(z, text, c.ft, c.xon, c.lang); if (!z.length) return;
+  const a = fired.find(x => x.id === id);
+  if (a) { if (a.w < w) a.w = w; a.spans.push(at); } else { const o = RULES.find(x => x.id === id) || R12C_EN[id] || R13B_EN[id]; c.add(id, w, o.t, o.y, [at]); }
+ };
+ const at = m => [m.index, m.index + m[0].length];
+ if (t(R30X.sw) && t(R30X.wn) || t(R22X.scam) && t(R22X.warn)) return;
+ // the sentences of the text (folded), each with where it starts
+ const ss = []; { const G = /(?:[^.!?\n。！？]|(?<=\d)[.,](?=\d))+/g; let m; while ((m = G.exec(k))) ss.push(m); }
+ const near = (i, re) => { for (const j of [i, i - 1, i + 1]) { const s = ss[j]; if (!s) continue; const m = re.exec(s[0]); if (m) return {index: s.index + m.index, 0: m[0]}; } return null; };
+ // (a) a free miracle product, only the shipping to pay
+ if (t(X.fr) && t(X.mc) && !t(X.fh)) { const s = X.sh.exec(k), m = X.mc.exec(k); if (s && m) { g('fee', 3, at(s)); g('fee', 3, at(m)); } }
+ // (b) damage, a toll or a fine after a rental, pay today or collections
+ if (t(X.dm) && t(X.rn) && t(X.co) && !t(X.ri)) { const p = X.pt.exec(k), o = X.co.exec(k); if (p && o) { g('threat', 3, at(p)); g('threat', 3, at(o)); } }
+ // (c) a buyer's QR code to scan to receive the money
+ if (t(X.qr) && t(X.sc)) for (let i = 0; i < ss.length; i++) {
+  const q = near(i, X.qr), r = X.rv.exec(ss[i][0]); if (!q || !r || !X.sc.test(ss[i][0] + ' ' + ((ss[i - 1] || ss[i + 1] || [''])[0]))) continue;
+  const se = ss[i][0], wn = se.slice(Math.max(0, r.index - 40), r.index + r[0].length + 40); if (!X.mo.test(wn) || /\b(?:receipt|recibo|recu|ricevuta|quittung)\b/.test(wn) || X.qh.test(se)) continue;
+  g('buyer', 3, at(q)); g('buyer', 3, [ss[i].index + r.index, ss[i].index + r.index + r[0].length]); break;
+ }
+ // (d) a call or a meeting claimed, then a wire to a new vendor or account, kept quiet or for today
+ if (t(X.cl) && t(X.cm) && t(X.wr) && t(X.nv) && (t(X.se) || t(X.ur)) && !t(X.bh)) { const a = X.cl.exec(k), n = X.nv.exec(k); if (a && n) { g('boss', 3, at(a)); g('boss', 3, at(n)); } }
+ // (f) something of yours found, and money first to bring it back
+ if (t(X.lf) && t(X.lp) && !/\b(?:no need to pay|don'?t (?:need to )?pay|for free|no charge|no cost|gratis)\b/.test(k)) { const f = X.lf.exec(k), p = X.lp.exec(k); if (f && p) { g('fee', 3, at(p)); g('fee', 3, at(f)); } }
+ // (g) an AI or a robot trading for you, with big or sure returns and a sum to start
+ if (t(X.ai) && t(X.ar) && t(X.ai2)) { const a = X.ai.exec(k), r = X.ar.exec(k); if (a && r) { g('invest', 3, at(a)); g('invest', 3, at(r)); } }
+ // (e) a booking that wants the card again in the chat or a link, or it is cancelled
+ if (t(X.bk) && t(X.cd) && t(X.ag) && t(X.cx) && (t(X.wh) || c.L.length) && !t(X.bp) && !t(X.nb)) { const d = X.cd.exec(k), a = X.ag.exec(k); if (d && a) { g('secret', 3, at(d), 1); g('secret', 3, at(a), 1); } }
+}
+// ---- end r51 ----
 const TR = {es:ES, vi:VI, zh:ZH, tl:TL, ko:KO, pt:PT, ru:RU, ar:AR, ht:HT, hi:HI, fr:FR, ...(R12D ? {de:DE, ja:JA} : {}), ...(R14ON ? {id:ID} : {}), ...(R15ON ? {it:IT} : {}), ...(R16ON ? {pl:PL} : {})};
 for (const lg of Object.keys(TR)) TR[lg].story = STORY_T[lg];
 for (const lg of Object.keys(TR)) Object.assign(TR[lg], SHOP_TR[lg]); // r9a
@@ -10797,6 +10945,8 @@ function check(text,lang){
  if(R49ON)r49Signs({text,L,fired,add,ft,xon,lang});
  // r50: a fee before money owed, a call to avoid a charge, dues to a new treasurer, a share to hold the date
  if(R50ON)r50Signs({text,L,fired,add,ft,xon,lang});
+ // r51: a free product for the shipping, a rental claim with collections, a QR to receive, a call then a wire, a card again
+ if(R51ON)r51Signs({text,L,fired,add,ft,xon,lang});
  const sig=fired.filter(f=>f.w>0||f.note).sort((a,b)=>b.w-a.w);
  const score=sig.reduce((a,f)=>a+f.w,0);
  const max=sig.length?sig[0].w:0;
