@@ -808,7 +808,6 @@ function links(text){
  while((m=LINK.exec(text))){
   let s=m[0],i=m.index;
   if(i>0&&text[i-1]==='@')continue;
-  if(text[i+s.length]==='_'&&!/[\/:]/.test(s))continue; // a name in styling code left in an email (table.gd_box), not a website
   s=s.replace(/[.,!?;:]+$/,'');
   let h=s.replace(/^https?:\/\//i,'').split(/[\/?#]/)[0].toLowerCase();
   let at=false;if(h.includes('@')){at=true;h=h.split('@').pop();}
@@ -3007,6 +3006,12 @@ const R50ON = R49ON && R50;
 // r51 builds on r50: with R50 off (or R49, ... R13) r51 is off too.
 const R51 = true;
 const R51ON = R50ON && R51;
+// r52: red-team batch 40 by idea: a vehicle sold by a seller who is away, sent once paid to an escrow or a
+// protection agent; a stranger's allowance that first needs a fee or a gift card; a licence or a REAL ID said to become
+// invalid unless a fee is paid at a link; a calm QR code at a counter, a menu or a gate made quiet.
+// r52 builds on r51: with R51 off (or R50, ... R13) r52 is off too.
+const R52 = true;
+const R52ON = R51ON && R52;
 // r12e: fixes for the red team's second batch. Everything r12e adds to the engine is behind the line above (set to false,
 // the engine is exactly engine.pre-r12e.js: same-r12e.js shows it). With it on: four new signs, with their texts in all 14
 // languages (gamescam: free Robux, V-Bucks, Nitro or skins, "I reported your account by mistake", trades that need your
@@ -9060,7 +9065,7 @@ const R34X = {
  px: /\b(?:mom|dad|grandma|grandpa|uncle|aunt|cousins?|abuel[ao]|ti[ao]|thanks? (?:you )?for|gracias por|merci pour|danke fur|obrigad\w* (?:por|pelo)|grazie (?:per|del)|already (?:sent|paid)|split)\b/,
  pb: /\b(?:back to you|square up|repay|will repay|pay you back|te (?:lo |los |la |las )?(?:devuelvo|pago|doy)|devolvo|rembourse|te (?:les |le |la )?rends|restituisco|zuruck|wieder|rido|babayaran|ganti|oddam|tra lai|remet)\b/,
  // a device report; a call to a number
- dv: /\b(?:computers?|pc|laptop|device|router|windows|mac|icloud|(?:your|my|the) cloud|cloud (?:storage|account|drive|backup|server)|backup|mailbox|antivirus|(?:su|tu|seu|votre|ihr) (?:equipo|appareil|gerat|aparelho)|ordenador|computadora|ordinateur|ordi|rechners?|gerat|computador|komputer|may tinh|odinate)\b/,
+ dv: /\b(?:computers?|pc|laptop|device|router|windows|mac|icloud|cloud|backup|mailbox|antivirus|(?:su|tu|seu|votre|ihr) (?:equipo|appareil|gerat|aparelho)|ordenador|computadora|ordinateur|ordi|rechners?|gerat|computador|komputer|may tinh|odinate)\b/,
  pr: /\b(?:error|crash\w*|virus|malware|infect\w*|problem|issue|failure|failed|fault|fallo|falla|falha|plantage|absturz\w*|guasto|awari\w*|gagal|malveillant|schadsoftware|suspicious activity|actividad sospechosa|atividade suspeita|activite suspecte|attivita sospett\w*|hack\w*|breach|fehler\w*|virus\w*|problema|erreur|errore|blad\w*|bledu|loi|viris|ere)\b/,
  rp: /\w*meldung|\w*bericht|\b(?:report\w*|logs?|erhalten|recebemos|recibido|codes?|sent (?:us|to us|to our)|detect\w*|flagged|informe|rapport|bericht\w*|meldung|relatorio|segnalazione|raport|laporan|bao cao|rapo|envio|envoye|gesendet|inviato|wyslal|enviou|gui)\b/,
  cl: /\b(?:call|phone|ring|dial|contact|llam\w*|appel\w*|ruf\w*|anruf\w*|ligu\w*|chiam\w*|zadzwon\w*|hubungi|goi|tawag\w*|rele)\b/
@@ -9071,11 +9076,6 @@ function r34Ref(w, k) {
  return (X.rf.test(w) || X.cf.test(w) && X.tr.test(k)) && !X.se.test(k) && !R32X.bk.test(k);
 }
 // the signs (no new sign); all of them step aside in a message that warns about a scam
-// The device and its problem belong together: words from unrelated parts of a long email (a footer, say) don't count.
-function nearWords(k, as, bs) {
- const at = rs => rs.flatMap(r => [...k.matchAll(new RegExp(r.source, r.flags.replace(/[gy]/g, '') + 'g'))].map(m => m.index)), B = at(bs);
- return at(as).some(a => B.some(b => Math.abs(a - b) <= 300));
-}
 function r34Signs(c) {
  const {text, L} = c, X = R34X, Z = R32X, V = R33X, W = R30X, u = r30Up(c), k = r26f(r28u(text)).replace(/ł/g, 'l'), t = r => r.test(k), g = (id, r) => { const m = r.exec(k) || {index: 0, 0: 1}, z = [{id, spans: [[m.index, m.index + m[0].length]]}]; r14Neg(z, text, c.ft, c.xon, c.lang); if (!z.length) return 0; const a = c.fired.find(f => f.id === id), o = R17_EN[id]; if (o && !a) c.add(id, 3, o.t, o.y, [[m.index, m.index + m[0].length]]); else u(id, m.index, m[0].length); return 1; };
  if (!L.length && (t(W.sw) && t(W.wn) || t(R22X.scam) && t(R22X.warn))) return;
@@ -9095,7 +9095,7 @@ function r34Signs(c) {
  // a small favour from a loose acquaintance
  if (t(X.cm) && (t(X.fv) || t(V.ma)) && t(V.mo) && (t(X.st) || t(X.pb) || t(Z.pb)) && !t(X.px)) g('boss', X.cm);
  // a call back about a device
- if (nearWords(k, [X.dv], [X.pr]) && t(X.rp) && t(X.cl) && /\d[\d ().-]{5,}\d/.test(k)) g('tech', X.pr);
+ if (t(X.dv) && t(X.pr) && t(X.rp) && t(X.cl) && /\d[\d ().-]{5,}\d/.test(k)) g('tech', X.pr);
 }
 // ---- end r34 ----
 // ---- r36: red-team batch 24 by idea (behind R36) ----
@@ -9183,7 +9183,7 @@ function r36Signs(c) {
   if ((f || (Z.rq.test(s) || V.pa.test(s)) && (Z.me.test(s) || V.tm.test(s))) && z(X.em) && (z(X.se) || z(R.se) || z(/reset|magic|confirm/)) && (z(Z.bk) || z(X.ac)) && (f || z(Z.tx) || z(V.rr)) && !z(Z.mm) && g('secret', X.em)) break;
  }
  // a call back about a device, in more words
- if (!has('tech') && nearWords(k, [X.dv, R.dv], [X.pr, R.pr]) && (t(X.rp) || t(R.rp)) && (t(X.cl) || t(R.cl)) && /\d[\d ().-]{5,}\d/.test(k)) g('tech', t(X.pr) ? X.pr : R.pr);
+ if (!has('tech') && (t(X.dv) || t(R.dv)) && (t(X.pr) || t(R.pr)) && (t(X.rp) || t(R.rp)) && (t(X.cl) || t(R.cl)) && /\d[\d ().-]{5,}\d/.test(k)) g('tech', t(X.pr) ? X.pr : R.pr);
  // savings as gold, cash or valuables handed to someone at the door
  if (t(R.va) && cl(R.hd) && t(R.ag) && (t(R.bx) || t(R.sf)) && !t(R.kn)) g(t(R.sf) ? 'safeacct' : 'wire', R.hd);
  // a small ask by payment app of a neighbour or a loose acquaintance
@@ -10748,6 +10748,112 @@ function r51Signs(c) {
  if (t(X.bk) && t(X.cd) && t(X.ag) && t(X.cx) && (t(X.wh) || c.L.length) && !t(X.bp) && !t(X.nb)) { const d = X.cd.exec(k), a = X.ag.exec(k); if (d && a) { g('secret', 3, at(d), 1); g('secret', 3, at(a), 1); } }
 }
 // ---- end r51 ----
+// ---- r52: red-team batch 40 by idea, and calm honest QR codes (behind R52) ----
+// r52: no new sign and no new page text. Everything here runs only with R52 on ("const R52ON = R51ON && R52;"); with it off
+// check() does not call r52Signs. What r52Signs does, after r51Signs:
+//  - a car, truck, camper, boat or motorbike sold by a seller who is away (deploying or deployed, stationed or on a base,
+//    transferred, relocating or moving abroad, on a rig or a mission, widowed, can't show or meet), sent or delivered to
+//    the buyer once the money goes to an "escrow", a "buyer" or "purchase protection" program, a transport or shipping
+//    agent or company that holds it (the only-pay sign: money sent that way can't be undone). English, Spanish,
+//    Portuguese, French, German, Italian, Polish, Tagalog, Indonesian and a few words of Dutch, Danish, Norwegian,
+//    Swedish, Finnish and Turkish. Weighted 3. Never with a visit, a test drive, a meeting, a cashier's check at a bank,
+//    a dealer, a finance office, a showroom or a lot, a title company, a closing, an auction house or a pick-up;
+//  - a stranger's weekly or monthly allowance (a "sugar daddy" or "sugar mommy", a benefactor, an arrangement, "let me
+//    spoil you") that first needs a fee (activation, verification, registration, transfer, processing, release) or a gift
+//    card, often to "my accountant" or "my manager" (the fee sign). The same languages and Finnish. Weighted 3. Never with
+//    chores, a chore app, payroll, a stipend, a per diem, a pay statement or a parent or a child;
+//  - a driving licence, a REAL ID, a state ID card or a vehicle registration said to become invalid, suspended, revoked or
+//    expired unless a fee is paid at a link (the ticket sign: DMVs don't take payment by text link). English, Spanish,
+//    Portuguese, French, German, Italian, Polish, Vietnamese, Tagalog, Indonesian and a few words of Dutch, Swedish,
+//    Norwegian, Danish, Turkish, Russian, Korean, Japanese, Chinese, Hindi and Arabic. Weighted 3. Never with a .gov or
+//    other government address, an appointment, documents to bring, a visit in person, the TSA or an airport;
+//  - the QR sign set to nothing (weight 0) on a calm QR message: a QR to pay at a counter, a register or a pump, a menu or
+//    a table, a ticket, a gate or a boarding pass, a museum guide, the Wi-Fi, a front desk or a drop-off, when the QR sign
+//    is the only sign, the message has no link, and nothing in it speaks of parking or a meter, a sticker, receiving
+//    money, signing in, a password, an account or a bank, a card to enter, a toll, a fine, a parcel or a delivery, a fee
+//    or a refund, a prize or crypto. A scam that uses a QR code keeps its sign.
+// The non-English words are machine-written and NOT reviewed by native speakers.
+const R52X = {
+ // (a) a vehicle or a boat
+ vh: /\b(?:cars?|truck|pickup|pick-up|suv|jeep|minivan|camper|rv|motorhome|motor home|trailer|boat|jet ?ski|motorcycle|motorbike|dirt ?bike|harley|scooter|atv|tractor|vehicle|sedan|silverado|tacoma|tundra|f-?150|wrangler|coche|carro|camioneta|moto|motocicleta|vehiculo|lancha|barco|caravana|autocaravana|caminhonete|veiculo|voiture|camion|camping-car|vehicule|bateau|caravane|wohnmobil|motorrad|boot|fahrzeug|wohnwagen|macchina|furgone|barca|veicolo|samochod|motocykl|lodz|kamper|przyczep\w*|kotse|sasakyan|mobil|bil(?:en)?|bobil(?:en)?|husbil(?:en)?|bat(?:en)?|baden|motorcykel|araba|arac|tekne|auto)\b/,
+ // a sale: a sale word, a price or "still available"
+ sl: /\b(?:sell\w*|for sale|sale|asking|price|cheap\w*|firm|obo|takes it|still available|asked about|interested|vend\w*|venta|verkauf\w*|sprzeda\w*|binebenta|ibinebenta|dijual|jual|selger|saelger|sælger|saljer|myyn\w*|myyda|satilik|satiyorum|satis)\b|\d[\d,. ]{2,}\d/,
+ // the seller is away
+ aw: /\b(?:deploy\w*|ship(?:ping)? out|stationed|on (?:the )?base|overseas|abroad|transferred|relocat\w*|moving (?:overseas|abroad|out of (?:the )?(?:country|state))|oil rig|offshore|on (?:a )?mission|widow\w*|(?:husband|wife|son|father|dad|mother|mom) (?:passed|died)|late (?:husband|wife|father|mother|son|dad|mom)|passed away|out of (?:the )?country|can'?t (?:show|meet)|cannot (?:show|meet)|me trasladan|trasladad[oa]|extranjero|fuera del pais|me destinaron|destinad[oa]|desplegad[oa]|base militar|viud[oa]|transferid[oa]|no exterior|para o exterior|fora do pais|missao|viuv[oa]|suis mute|a l'etranger|en mission|deploye|veuf|veuve|expatri\w*|ausland\w*|versetzt|einsatz|auslandseinsatz|stationiert|verwitwet|witwe\w*|all'estero|di stanza|trasferit[oa]|vedov[oa]|in missione|za granic\w*|misj\w*|wdow\w*|naka-?deploy|ibang bansa|luar negeri|udstationer\w*|udlandet|utstasjoner\w*|utlandet|utstationer\w*|ulkomail\w*|yurtdisi\w*)\b/,
+ // an escrow, a protection program or an agent that holds the money
+ es: /\b(?:escrow\w*|buyer'?s? protection|purchase protection|vehicle (?:purchase )?protection|protection (?:program\w*|agent|plan|service)|ebay motors|(?:amazon|paypal|google pay|ebay|facebook|venmo|cash ?app)'?s? (?:vehicle|purchase|escrow|buyer|protection|secure|safe)\w*|(?:shipping|transport|freight|delivery|logistics|carrier|vehicle transport) (?:company|agent|service|firm)|holds? (?:the|your) (?:money|payment|funds)|deposito en garantia|(?:agencia|servicio|agente) de (?:deposito|garantia)|agente de garantia|garantia da transportadora|protecao ao comprador|servico de protecao|(?:compte |agent )?sequestre|protection (?:des )?acheteurs?|treuhand\w*|kauferschutz\w*|servizio di garanzia|deposito a garanzia|garanzia per l'acquirente|konto depozytow\w*|depozyt\w*|rekening bersama|depositum\w*)\b/,
+ // sent or delivered once paid
+ sp: /\b(?:ship(?:ped|s|ping)?|deliver\w*|drop(?:s|ped)? (?:it )?(?:off|at)|to your (?:door|home|house|address)|freight|carrier|crated|transport\w*|envi\w*|lleva\w*|a domicilio|entreg\w*|livr\w*|liefer\w*|geliefert|spedition|consegn\w*|spedisc\w*|corriere|przywiez\w*|dostarcz\w*|ipapadala|padala|dikirim|leveres|levere\w*|sendes|levereras|skickas|toimite\w*|teslim)\b/,
+ pm: /\b(?:pay\w*|paid|wire\w*|send (?:the|me|us|them|it|your)|buy|transfer\w*|pag[aeouo]\w*|paiement|payez|payer|zahl\w*|uberw\w*|wplat\w*|zaplat\w*|magbayad|bayad|bayar|betal\w*|maksu\w*|ode\w*)\b/,
+ // a visit, a test drive, a bank, a dealer, a closing, a pick-up
+ vo: /\b(?:come (?:and )?(?:see|look|check|take a look)|take a look|check it out|see it|test (?:drive|ride)|in person|at (?:my|our) (?:place|house|home|garage)|meet (?:at|in|up)|cashier'?s check|at (?:your|the|my) bank|credit union|dealer\w*|finance (?:office|department)|showroom|(?:the|our) lot|title (?:company|&)|closing|earnest money|auction\w*|pick(?: |-)?up (?:at|from|is|only)|local pick ?up|collect\w*|cash on (?:pick ?up|delivery)|pay (?:on|at|when) (?:delivery|pick ?up|collection|you (?:pick|collect|see))|balance (?:is )?due at|ven a verla|puedes verlo|en el banco|concesionari\w*|besichtigung|probefahrt|autohaus|bar bei|essayer|concession|provkor\w*|pa banken|se pa den|katsomaan|pankissa|gelip|noterde|forhandler\w*)\b/,
+ // (b) an allowance, a "sugar" offer, a benefactor
+ al: /\b(?:(?:weekly|monthly|daily) (?:allowance|payments?|support)|allowance|sugar (?:daddy|mommy|mummy|mama|momma|baby|relationship)|benefactor|arrangement|spoil (?:you|u)|pocket money|mesada|mensualidad|relacion sugar|allocation (?:hebdomadaire|mensuelle)|argent de poche|taschengeld|unterhalt|paghetta|kieszonkow\w*|uang jajan|viikkoraha\w*|kuukausiraha\w*|veckopeng\w*|manadspeng\w*|lommepeng\w*|ukepeng\w*|harclik\w*)\b/,
+ // offered to the reader by the writer
+ of: /\b(?:i(?:'d| would)? (?:love|like|want) to (?:give|send|pay|spoil|offer|be your)|i(?:'ll| will| can) (?:give|send|pay|offer)|let me (?:send|give|pay|spoil)|i offer|be your sugar|as your sugar|for (?:chatting|talking|companionship|company)|no strings|sweet (?:arrangement|companion\w*)|seeking (?:an )?arrangement|spoil (?:you|u)|quiero (?:ser tu|darte|dar(?:te)?|mandarte)|te (?:doy|dare|ofrezco)|busco una relacion|quero (?:ser seu|te dar|mandar|dar)|vou te dar|je (?:souhaite|veux) te (?:verser|donner|offrir)|pour toi|ich (?:mochte|will|zahle|gebe) dir|verwohnen|als dein sugar|voglio viziarti|ti (?:offro|do|daro)|sono un sugar|chce ci (?:dawac|dac)|mau kasih|saya (?:akan )?(?:kasih|beri)|gusto kitang bigyan|ako ang magiging|haluan antaa sinulle|vill ge dig|vil gi deg|vil give dig|sana vermek)\b/,
+ // a fee or a gift card first
+ fe: /\b(?:(?:activation|verification|registration|transfer|processing|release|unlock|setup|clearance|admin|membership|security|insurance) (?:fee|charge|cost)|fee (?:to|for) (?:activate|unlock|release|start)|gift ?cards?|google play|apple (?:gift )?card|itunes|steam (?:card|wallet)|tarifa de activacion|cuota de (?:activacion|registro)|tarjeta de regalo|taxa de (?:liberacao|verificacao|ativacao|cadastro)|cartao presente|vale[- ]presente|frais d'activation|frais de (?:verification|deblocage|dossier)|carte cadeau|aktivierungsgebuhr|freischaltgebuhr|bearbeitungsgebuhr|gutschein\w*|commissione|tassa di attivazione|carta regalo|buono regalo|oplat\w* aktywacyjn\w*|biaya (?:aktivasi|admin|verifikasi|pendaftaran)|activation fee|processing fee|aktivointimaksu|kasittelymaksu)\b|\b(?:pay|send|cover|buy|enviar|envia|envie|pagar|pagues|pague|mandar|payer|regler|zahl\w*|pagare|zaplac|bayar|magbayad|maksa)\b[^.!?\n]{0,30}\d[^.!?\n]{0,40}\b(?:to|a|al|ao|an|para|pour|per|ke|sa) (?:my|mi|meu|mon|ma|meinen|meine|mio|il mio|saya) ?(?:assistant|accountant|manager|adviser|advisor|agent|secretary|asistente|contador|gerente|gestor\w*|comptable|gestionnaire|buchhalter|manager|contabile|commercialista|ksiegow\w*|manajer|akuntan)\b|\b(?:enviar|envia|envie|send|mandar)\b[^.!?\n]{0,15}\d[^.!?\n]{0,30}\b(?:asistente|assistant|contador|accountant|manager|gerente)\b/,
+ // chores, payroll, a stipend, a parent or a child
+ ah: /\b(?:chores?|choremate|busybee|payroll|stipends?|per diem|pay ?statement|paycheck|scholarship|tuition|bolsa|stipendium|direct deposit|savings account|(?<!sugar )(?:mom|mum|mommy|dad|daddy)|grandma|grandpa|son|daughter|kids?|children|filho|filha|hijo|hija)\b/,
+ // (c) a driving licence, a REAL ID, a registration
+ dl: /\b(?:driver'?s?'? licen[cs]es?|driving (?:licen[cs]es?|privileges?|record)|real ?id|state id|(?:vehicle|car|auto|truck|boat) registration|(?:license )?plates? renewal|(?:car|vehicle)'?s? tags|licencia(?: de conducir| de manejo)|tarjeta de circulacion|registro vehicular|cnh|carteira (?:de motorista|nacional de habilitacao)|habilitacao|licenciamento|documento do veiculo|detran|permis de conduire|carte grise|certificat d'immatriculation|fuhrerschein\w*|fahrzeugzulassung|fahrzeugschein|zulassungsbescheinigung|patente(?: di guida)?|carta di circolazione|motorizzazione|prawo jazdy|prawa jazdy|dowod rejestracyjn\w*|bang lai(?: xe)?|giay phep lai xe|dang ky xe|lisensya|surat izin mengemudi|stnk|rijbewijs|kenteken\w*|korkort\w*|forerkort\w*|korekort\w*|ehliyet\w*|arac ruhsat\w*)\b|водительск|운전면허|運転免許|驾照|驾驶证|ड्राइविंग लाइसेंस|رخصة القيادة/,
+ lg: /\b(?:licen[cs]es?|id card|identification card|registration|tags|permis|licencia|registro|plates?)\b/,
+ mv: /\b(?:dmv|mvd|bmv|mva|real ?id|driv\w*|vehicle|car|cars|motor\w*|traffic|conduc\w*|vehicul\w*|veicol\w*|fahr\w*|kfz|detran|ants|tags)\b/,
+ // invalid, suspended, revoked, voided (an expiry counts only with a hurry: today, now, within hours)
+ iv: /\b(?:invalid\w*|suspend\w*|revok\w*|cancel\w*|void\w*|no longer (?:be )?(?:valid|accepted)|outdated|deactivat\w*|blocked|non-?compliant|not (?:real id )?compliant|fails?|cancelad[oa]|anulad[oa]|suspens[oa]|bloquead[oa]|plus valide|invalide|suspendu\w*|annul\w*|ungultig\w*|gultigkeit|gesperrt|entzogen|sospes[oa]|annullat[oa]|piu valid\w*|niewazn\w*|waznosc\w*|zawieszon\w*|vo hieu|thu hoi|dinh chi|ongeldig|ogiltig\w*|ugyldig|gecersiz|iptal)\b|недействител|приостановл|аннулир|무효|정지|失効|無効|停止|失效|无效|吊销|अमान्य|निलंबित|ملغا|معلقة/,
+ ix: /\b(?:expir\w*|lapsed|vencid[oa]|vence|caduc\w*|abgelaufen|scadut[oa]|scade|verloopt|verlopen|gar ut|upphor|utloper|udlober|wygas\w*|het han|suresi)\b|期限切れ|过期|만료/,
+ ih: /\b(?:today|tonight|now|immediately|within (?:\d+|24|48) ?(?:h|hours?)|\d+ ?(?:h|hours?)|hoy|hoje|aujourd'?hui|heute|sofort|oggi|vandaag|idag|i dag|bugun|dzis|ngay|segera|ngayon)\b|сегодня|今日|今天|오늘/,
+ // a fee to pay
+ pf: /\b(?:fees?|pay|payment|pague|paghi|payez|reglez|zahlen|oplac|zaplac|betaal|betala|betal|odeyin|settle|tarifa|cuota|taxa|frais|gebuhr\w*|umtauschgebuhr|tassa|oplat\w*|phi|thanh toan|avgift\w*|gebyr|ucret\w*|bayad|bayar|biaya)\b|оплат|수수료|결제|支払|手数料|支付|费用|शुल्क|भुगतान|رسوم|دفع/,
+ // an appointment, documents to bring, in person, the TSA, an airport
+ gh: /\b(?:in person|appointment|bring (?:your|two|the|a|it)|proof of|(?:any|local|nearest) (?:dmv )?office|by mail|enclosed|tsa|airport|checkpoint|cita|traiga|lleve|termin|rendez-vous|en personne|presencial|pessoalmente|di persona|osobisci\w*|prenota\w*|bestil tid|trafikkstasjon|borgerservice)\b/,
+ // (d) a calm QR: a counter, a menu, a ticket, a boarding pass
+ qh: /\b(?:counter|register|checkout|cashier|till|pump|menus?|tables?|order|tip|tips|server|tickets?|boarding|gate|entrance|entry|event|concert|museum|painting|exhibit\w*|audio ?guide|wi-?fi|front desk|check-?in|bib|drop-?off|returns?|receipt|seat|kasse|kassen|kassan|caisse|caja|cassa|caixa|mesa|tavolo|carta|cardapio|billet|ingresso|entrada|einlass|eintritt|stade|stadium|swish|mobilepay|masadaki|menuyu|ruokalista\w*|poydan)\b|テーブル|注文|メニュー|レジ|会計|チケット|入場|搭乗|菜单|点餐|门票|登机|메뉴|주문|테이블|티켓|탑승/,
+ // parking, a meter, receiving money, a sign-in, an account, a card, a toll, a parcel, a fee, a prize
+ // (e) a QR used against the reader: the QR, a scan or a camera pointed at it
+ qc: /\b(?:scan\w*|escane\w*|escanei\w*|scanne\w*|scansion\w*|skann\w*|skan\w*|leitura|point (?:your )?(?:phone'?s? )?camera|inquadr\w*|okut\w*)\b|読み取|扫|掃|스캔/,
+ // a parcel and a fee
+ qd: /\b(?:deliver\w*|redeliver\w*|parcel|package|customs|shipment|colis|livraison|paquete|entrega|paket|zustellung|pacco|consegna|pacote|encomenda|przesylk\w*)\b[^]{0,160}\b(?:fees?|pay|charge|duty|frais|payer|tarifa|pague|pagar|zahlen|gebuhr\w*|paghi|pagare|taxa|oplat\w*)\b|\b(?:fees?|pay|frais|tarifa|pague|zahlen|paghi|taxa)\b[^]{0,120}\b(?:deliver\w*|redeliver\w*|parcel|package|colis|livraison|paquete|entrega|paket|pacco|consegna|pacote)\b/,
+ qdh: /\b(?:locker|pick ?up|collect|tracking|track (?:it|your)|return label|drop-?off|retirar|recoger|abholen|ritir\w*|retrait)\b/,
+ // an unpaid toll, a meter or a parking sticker with a card, a bank or a sign-in
+ qt: /\b(?:unpaid|outstanding|overdue)\b[^]{0,80}\b(?:tolls?|balance|peaje|peage|maut|pedaggio|pedagio)\b|\btolls?\b[^]{0,80}\b(?:unpaid|outstanding|overdue|balance|late fees?)\b|\b(?:meters?|parking|stationnement|horodateur|parquimetro|estacionamiento|parkuhr|parkautomat\w*|parcometro|parchimetro|sosta)\b[^]{0,160}\b(?:(?:enter|input|type|saisi\w*|ingrese|introduzca|geben sie|inserisci|digite)\b[^.!?\n]{0,20}\b(?:card|carte|tarjeta|karte|carta|cartao)|log ?in|sign ?in|bank|banque|banco|sticker|autocollant|colle\w*|aufkleber|adesivo|pegatina|qr only|by qr only)\b/,
+ // a sign-in or a password with a deadline or a lock
+ ql: /\b(?:sign\w* in|log ?in|password|credentials|mot de passe|identifiants|contrasena|credenciales|zugangsdaten|passwort|anmeld\w*|senha|credenziali|haslo)\b/,
+ qu: /\b(?:expir\w*|runs? out|today|required|suspend\w*|lock\w*|keep (?:your )?access|stay signed in|verify|confirm\w*|unlock\w*|bestatig\w*|entsperr\w*|gesperrt|sperr\w*|deactivat\w*|disabled)\b/,
+ qlh: /\b(?:tv|television|smart tv|roku|fire stick|console|playstation|xbox|authenticator app|on your tv|the tv app)\b/,
+ // receiving the money of a sale
+ qv: /\b(?:receiv\w*|receba|receber|recib\w*|recevoir|ricev\w*|empfang\w*|erhalt\w*|odbier\w*|otrzyma\w*)\b[^.!?\n]{0,30}(?:[$€£]\s?\d|\d+ ?(?:dollars|usd|eur|euros?|reais|zl)\b|\b(?:the|your|o|os|el|le|il|die|den) \d|\b(?:payment|money|funds|valor|venda|pagamento|dinheiro|pago|dinero|paiement|argent|soldi|zahlung|geld|platnosc|pieniadze)\b)/,
+ qvh: /\b(?:off|discount|coupon|points|rewards?|loyalty|stamp|descuento|desconto|remise|rabatt|sconto|punti|puntos|pontos)\b|%/,
+ qs: /\b(?:park\w*|meters?|sticker\w*|receiv\w*|log ?in|login|sign[- ]?in|password|passcode|verif\w*|accounts?|bank\w*|card details|enter (?:your|the) card|card number|tolls?|fines?|penalt\w*|deliver\w*|package|parcel|customs|fees?|refund\w*|prize|crypto\w*|wallet|bitcoin|claim\w*|unlock\w*|suspend\w*|expir\w*|security|mfa|multi-?factor|2fa|authenticat\w*|helpdesk|access|reward\w*|gift\w*|win|won|winner|urgent\w*|immediately|recibir|cobrar|estacionamiento|parquimetro|multa|paquete|cuenta|contrasena|stationnement|horodateur|colis|compte|mot de passe|parken|parkschein|parkuhr|konto|passwort|paket|sosta|parcometro|pacco|conto|estacionamento|pacote|conta|senha|odbierz)\b|駐車|ログイン|パスワード|口座|停车|登录|密码|账户|주차|로그인|비밀번호|계좌/
+};
+// r52's rules, after r51Signs
+function r52Signs(c) {
+ const {text, fired} = c, X = R52X, k = r26f(r28u(text)).replace(/ł/g, 'l').replace(/(?<=\d)\.(?=\d)/g, ','), t = r => r.test(k);
+ const g = (id, w, at) => {
+  const z = [{id, spans: [at]}]; r14Neg(z, text, c.ft, c.xon, c.lang); if (!z.length) return;
+  const a = fired.find(x => x.id === id);
+  if (a) { if (a.w < w) a.w = w; a.spans.push(at); } else { const o = RULES.find(x => x.id === id) || R12C_EN[id] || R13B_EN[id]; c.add(id, w, o.t, o.y, [at]); }
+ };
+ // a highlight: the words matched, or only the first word of a long match
+ const at = m => [m.index, m.index + (m[0].length > 40 ? (m[0].match(/^[\p{L}\p{N}'-]+/u) || m)[0].length : m[0].length)];
+ // an honest warning about scams: no new sign
+ if (!(t(R30X.sw) && t(R30X.wn) || t(R22X.scam) && t(R22X.warn))) {
+  // (a) a vehicle sold by a seller who is away, sent once paid to an escrow or a protection agent
+  if (t(X.vh) && t(X.sl) && t(X.aw) && t(X.es) && (t(X.sp) || t(X.pm)) && !t(X.vo)) { const a = X.aw.exec(k), e = X.es.exec(k); if (a && e) { g('onlypay', 3, at(a)); g('onlypay', 3, at(e)); } }
+  // (b) a stranger's allowance that first needs a fee or a gift card
+  if (t(X.al) && t(X.of) && t(X.fe) && !t(X.ah)) { const o = X.of.exec(k), f = X.fe.exec(k); if (o && f) { g('fee', 3, at(o)); g('fee', 3, at(f)); } }
+  // (c) a licence, a REAL ID or a registration said to become invalid unless a fee is paid at a link
+  const gov = c.L.some(l => /^(?:gov|mil)$/.test(l.tld) || /(?:^|\.)(?:gov|gouv|gob|govt|gv)\.[a-z]{2,3}$/.test(l.h));
+  if ((t(X.dl) || t(X.lg) && t(X.mv)) && (t(X.iv) || t(X.ix) && t(X.ih)) && t(X.pf) && c.L.length && !gov && !t(X.gh)) { const d = X.dl.exec(k) || X.lg.exec(k), p = X.pf.exec(k); if (d && p) { g('ticket', 3, at(d)); g('ticket', 3, at(p)); } }
+  // (e) a QR used against the reader: a parcel with a fee, an unpaid toll, a meter with a card or a sign-in, a sign-in with
+  // a deadline or a lock, the money of a sale to receive
+  if (t(R51X.qr) && t(X.qc)) { const w = R51X.qr.exec(k), ctx = !t(X.qdh) && X.qd.exec(k) || X.qt.exec(k) || t(X.qu) && !t(X.qlh) && X.ql.exec(k) || !t(X.qvh) && !t(R51X.qh) && X.qv.exec(k); if (w && ctx) { g('qr', 3, at(w)); g('qr', 3, at(ctx)); } }
+ }
+ // (d) a calm QR, last: the QR sign alone, no link, a counter, a menu, a ticket or a boarding pass, nothing of a QR scam
+ const q = fired.find(f => f.id === 'qr');
+ if (q && q.w === 1 && !q.note && !c.L.length && !fired.some(f => f !== q && (f.w > 0 || f.note)) && t(X.qh) && !X.qs.test(k.replace(/\bwi-?fi (?:password|passcode|network|code)\b/g, ' '))) q.w = 0;
+}
+// ---- end r52 ----
 const TR = {es:ES, vi:VI, zh:ZH, tl:TL, ko:KO, pt:PT, ru:RU, ar:AR, ht:HT, hi:HI, fr:FR, ...(R12D ? {de:DE, ja:JA} : {}), ...(R14ON ? {id:ID} : {}), ...(R15ON ? {it:IT} : {}), ...(R16ON ? {pl:PL} : {})};
 for (const lg of Object.keys(TR)) TR[lg].story = STORY_T[lg];
 for (const lg of Object.keys(TR)) Object.assign(TR[lg], SHOP_TR[lg]); // r9a
@@ -10759,44 +10865,6 @@ if (R12E) for (const lg of Object.keys(TR)) Object.assign(TR[lg], R12E_TR[lg]); 
 if (R13BON) for (const lg of Object.keys(TR)) Object.assign(TR[lg], R13B_TR[lg]); // r13b
 if (R16ON) for (const lg of Object.keys(TR)) Object.assign(TR[lg], R16_TR[lg]); // r16
 if (R17ON) for (const lg of Object.keys(TR)) Object.assign(TR[lg], R17_TR[lg]); // r17
-// ---- A sender proven to be a US government address ----
-// An app that can read the mail service's own sender checks passes {gov: true} as the third argument of SC.check when
-// they prove the From address is a .gov one. Text alone never sets it: anyone can type a .gov address.
-let PROVENGOV = false;
-const GOVHOST = /^(?:[a-z0-9-]+\.)+gov$/;
-// A link a proven .gov sender may use: a .gov site, or GovDelivery (the mailing service many agencies use) when the
-// address inside the tracking link is a .gov or GovDelivery one too. Without a proven sender GovDelivery gets no trust.
-function govLinkOk(l){
- if(!PROVENGOV||l.at)return false;
- if(GOVHOST.test(l.h))return true;
- if(l.r!=='govdelivery.com')return false;
- const d=govDest(l);
- return d===null||!!d&&d.i===0&&!d.at&&(GOVHOST.test(d.h)||/^(?:[a-z0-9-]+\.)*govdelivery\.com$/.test(d.h));
-}
-// The address inside a tracking link, plain or coded: null when there is none, undefined when it can't be read.
-function govDest(l){
- const m=/https?(?::|%3a).*$/i.exec(l.s.replace(/^https?:\/\//i,''));if(!m)return null;
- let u=m[0];
- if(!/^https?:\/\//i.test(u)){try{u=decodeURIComponent(u.split('/')[0]);}catch(e){return undefined;}}
- return links(u)[0];
-}
-// "This email was sent to ...": the address there is the reader's, not the sender's (blanked, same length).
-const SENTTO = /\b((?:e-?mail|message) (?:was|has been) sent to:?\s+<?)([a-z0-9._%+-]+@(?:[a-z0-9-]+\.)+[a-z]{2,})/gi;
-function checkMail(text,lang,mail){
- PROVENGOV=!!(mail&&mail.gov===true);
- text=String(text==null?'':text).replace(SENTTO,(m,a,b)=>a+' '.repeat(b.length));
- try{
-  // approved GovDelivery links are cut to the site they lead to (padded to the same length), so that the readings of a
-  // cleaned-up copy of the text can't split the address inside them and see half a link
-  if(PROVENGOV){
-   for(const l of links(text).reverse())if(l.r==='govdelivery.com'&&govLinkOk(l)){
-    const d=govDest(l),to='https://'+(d?d.h:l.h)+'/';
-    if(to.length<=l.s.length)text=text.slice(0,l.i)+to.padEnd(l.s.length)+text.slice(l.e);
-   }
-  }
-  return check(text,lang);
- }finally{PROVENGOV=false;}
-}
 function check(text,lang){
  // Phones type curly quotes (’ “ ”) and no-break spaces; match them like plain ones. Same length, so highlights still line up.
  const NQ=t=>t.replace(/[\u2018\u2019\u201B\u02BC\u2032]/g,"'").replace(/[\u201C\u201D\u201E\u2033]/g,'"').replace(/[\u00A0\u202F]/g,' ');
@@ -10854,12 +10922,11 @@ function check(text,lang){
   if(!bl&&!IPV4.test(l.h)&&!NUMHOST.test(l.h)){const sh=shopLook(l.h,l.r,l.tld);if(sh){const a={b:sh[0],r:l.r},o=SHOP_EN.shopname(a);add('shopname',3,o.t,o.y,sp,a);}}
   // r12a: a shop-like site on a cheap ending, in a message about a sale (not a known brand: that is shopname)
   if(R12A&&!bl&&TLDS.includes(l.tld)&&!IPV4.test(l.h)&&!NUMHOST.test(l.h)&&!shopLook(l.h,l.r,l.tld)&&r12shopSite(l,text,ft))add('shopsite',2,R12_EN.shopsite.t,R12_EN.shopsite.y,sp);
-  const gok=govLinkOk(l);
-  if(asks&&!gok&&!SHORT.includes(l.r)&&!has('lookalike')&&!has('fakename')){
-   const mb=brandsInText.find(b=>!b[3].includes(l.r)&&!(GOVHOST.test(l.h)&&/\.gov$/.test(b[3][0]))); // one agency's email may link to another's .gov site
+  if(asks&&!SHORT.includes(l.r)&&!has('lookalike')&&!has('fakename')){
+   const mb=brandsInText.find(b=>!b[3].includes(l.r));
    if(mb&&!brandsInText.some(b=>b[3].includes(l.r)))add('mismatch',3,'It says it’s from '+mb[0]+', but the link goes somewhere else','The message names '+mb[0]+' but the link goes to '+l.r+', not '+mb[3][0]+'.',sp,{b:mb[0],r:l.r,real:mb[3][0]});
   }
-  if(asks&&gov&&!gok&&!/\.gov$/.test(l.h))add('govlink',3,'It says it’s from a government agency, but the link isn’t a .gov site','US government websites end in .gov. This one goes to '+l.r+'.',sp,{r:l.r});
+  if(asks&&gov&&!/\.gov$/.test(l.h))add('govlink',3,'It says it’s from a government agency, but the link isn’t a .gov site','US government websites end in .gov. This one goes to '+l.r+'.',sp,{r:l.r});
  }
  SCRIPTRE.lastIndex=0;{let m;while((m=SCRIPTRE.exec(text)))add('script',3,LK_EN.script.t,LK_EN.script.y,[[m.index,m.index+m[0].length]]);}
  const FREE=['gmail.com','yahoo.com','hotmail.com','outlook.com','aol.com','icloud.com','proton.me','protonmail.com','mail.com','gmx.com','live.com','msn.com','ymail.com','zoho.com','yandex.com'];
@@ -10992,8 +11059,8 @@ function check(text,lang){
  if(R50ON)r50Signs({text,L,fired,add,ft,xon,lang});
  // r51: a free product for the shipping, a rental claim with collections, a QR to receive, a call then a wire, a card again
  if(R51ON)r51Signs({text,L,fired,add,ft,xon,lang});
- // everyday asks from a proven .gov sender whose links all go to the government: not warning signs
- if(PROVENGOV&&L.length&&L.every(govLinkOk))for(const f of fired)if(['verify','urgent','click','call'].includes(f.id))f.w=0;
+ // r52: a vehicle through a fake escrow, an allowance with a fee, a licence fee at a link, a calm QR made quiet
+ if(R52ON)r52Signs({text,L,fired,add,ft,xon,lang});
  const sig=fired.filter(f=>f.w>0||f.note).sort((a,b)=>b.w-a.w);
  const score=sig.reduce((a,f)=>a+f.w,0);
  const max=sig.length?sig[0].w:0;
@@ -11015,5 +11082,5 @@ const R12DX = R12D ? {DE, JA} : {}; // r12d: the German and Japanese sign texts 
 const R14X = R14ON ? {ID} : {}; // r14: the Indonesian sign texts are exported only with R14 on
 const R15X = R15ON ? {IT} : {}; // r15: the Italian sign texts are exported only with R15 on
 const R16X = R16ON ? {PL} : {}; // r16: the Polish sign texts are exported only with R16 on
-return {check:checkMail,phone,place,headers,link,story,ES,VI,ZH,TL,KO,PT,RU,AR,HT,HI,FR,...R12DX,...R14X,...R15X,...R16X};
+return {check,phone,place,headers,link,story,ES,VI,ZH,TL,KO,PT,RU,AR,HT,HI,FR,...R12DX,...R14X,...R15X,...R16X};
 })();

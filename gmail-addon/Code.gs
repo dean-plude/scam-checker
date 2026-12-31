@@ -60,35 +60,6 @@ function linksFromHtml_(html) {
   }
   return out;
 }
-// The top part of the original email, one entry per header, in order. Folded lines are joined.
-function headers_(raw) {
-  var top = String(raw || '').split(/\r?\n\r?\n/)[0].replace(/\r?\n[ \t]+/g, ' ');
-  return top.split(/\r?\n/).map(function (l) { var i = l.indexOf(':'); return { n: l.slice(0, i).toLowerCase(), v: l.slice(i + 1).trim() }; });
-}
-function header_(hs, name) { for (var i = 0; i < hs.length; i++) if (hs[i].n === name) return hs[i].v; return ''; }
-function address_(v) { var m = /<([^<>\s]+@[^<>\s]+)>\s*$/.exec(v || '') || /^\s*([^<>\s"]+@[^<>\s"]+)\s*$/.exec(v || ''); return m ? m[1].toLowerCase() : ''; }
-// The From domain, only when Gmail's own check (DMARC) proved it. Gmail writes its result above anything the sender put
-// in, so only the first one is read. Quoted text and comments can hold the sender's words and are dropped.
-function provenDomain_(hs, from) {
-  var v = header_(hs, 'authentication-results').replace(/"(?:[^"\\]|\\.)*"/g, '').replace(/\([^()]*\)/g, ' ');
-  if (/["()]/.test(v)) return '';
-  var parts = v.split(';').map(function (x) { return x.trim(); });
-  if (parts[0] !== 'mx.google.com') return '';
-  var d = parts.filter(function (x) { return /^dmarc\s*=/i.test(x); });
-  var m = d.length === 1 && /^dmarc=pass\s+header\.from=([a-z0-9.-]+)$/i.exec(d[0]);
-  var dom = address_(from).split('@')[1] || '';
-  return m && m[1].toLowerCase() === dom ? dom : '';
-}
-// Gmail ignores dots and anything after a + in its own addresses.
-function mailbox_(a) {
-  var p = String(a).toLowerCase().split('@'), g = /^(gmail|googlemail)\.com$/.test(p[1]);
-  return p[0].replace(/\+.*$/, '').replace(g ? /\./g : /$^/, '') + '@' + p[1];
-}
-// The reader's own address ("This email was sent to ...") says nothing about the sender, so the body is read without it.
-function withoutReader_(s, me) {
-  if (!me) return s || '';
-  return String(s || '').replace(/[a-z0-9._%+-]+@(?:[a-z0-9-]+\.)+[a-z]{2,}/gi, function (a) { return mailbox_(a) === mailbox_(me) ? 'your address' : a; });
-}
 function textForCheck_(from, subject, plain, html) {
   var links = linksFromHtml_(html);
   var t = 'From: ' + (from || '') + '\nSubject: ' + (subject || '') + '\n\n' + (plain || '');
@@ -117,20 +88,16 @@ function buildCard_(r, lang) {
   return card.build();
 }
 function esc_(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
-function checkMessage_(from, subject, plain, html, lang, raw) {
-  var hs = headers_(raw), me = address_(header_(hs, 'delivered-to'));
-  var text = textForCheck_(from, withoutReader_(subject, me), withoutReader_(plain, me), html);
-  var mail = { gov: /\.gov$/.test(provenDomain_(hs, from)) };
+function checkMessage_(from, subject, plain, html, lang) {
+  var text = textForCheck_(from, subject, plain, html);
   var r;
-  try { r = SC.check(text, lang, mail); } catch (e) { r = SC.check(text); }
+  try { r = SC.check(text, lang); } catch (e) { r = SC.check(text); }
   return r;
 }
 function onGmailMessage(e) {
   var lang = lang_();
   GmailApp.setCurrentMessageAccessToken(e.gmail.accessToken);
   var msg = GmailApp.getMessageById(e.gmail.messageId);
-  var raw = '';
-  try { raw = msg.getRawContent(); } catch (err) {} // without it nothing about the sender is taken as proven
-  var r = checkMessage_(msg.getFrom(), msg.getSubject(), msg.getPlainBody(), msg.getBody(), lang, raw);
+  var r = checkMessage_(msg.getFrom(), msg.getSubject(), msg.getPlainBody(), msg.getBody(), lang);
   return [buildCard_(r, lang)];
 }
