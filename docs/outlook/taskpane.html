@@ -3051,6 +3051,11 @@ const R54ON = R53ON && R54;
 // warning. r55 builds on r54: with R54 off r55 is off too.
 const R55 = true;
 const R55ON = R54ON && R55;
+// r56: red-team batch 44 by idea: a safe-account scam known by the shape of its story (the reader's money moved into an
+// account the writer names or opens, with a protection reason or a deadline), whatever the account is called; cash or
+// gold handed to an officer or a courier for testing, evidence or safekeeping. r56 builds on r55: with R55 off r56 is off too.
+const R56 = true;
+const R56ON = R55ON && R56;
 // r12e: fixes for the red team's second batch. Everything r12e adds to the engine is behind the line above (set to false,
 // the engine is exactly engine.pre-r12e.js: same-r12e.js shows it). With it on: four new signs, with their texts in all 14
 // languages (gamescam: free Robux, V-Bucks, Nitro or skins, "I reported your account by mistake", trades that need your
@@ -11237,6 +11242,106 @@ function r55Signs(c) {
 }
 function r55first(k, ...rs) { for (const r of rs) { const m = r.exec(k); if (m) return m; } return null; }
 // ---- end r55 ----
+// ---- r56: red-team batch 44 by idea (behind R56) ----
+// r56: no new sign and no new page text. Everything here runs only with R56 on ("const R56ON = R55ON && R56;"); with it off
+// check() does not call r56Signs. What r56Signs does, after r55Signs:
+//  - the shape of a safe-account scam, whatever the account is called: the reader is asked to move, transfer, wire, send,
+//    put or deposit their own money, savings, funds, balance or deposits into an account, wallet, vault or ledger that is
+//    not theirs (one the writer names, gives, opens or sets up), or told that their money must go or sit in one, and the
+//    message gives a protection reason (hacked, compromised, fraud, at risk, quarantine, audit, investigation, frozen,
+//    safe, protected, insured, secure) or a deadline (today, tonight, within hours, before a review ends, or lose it):
+//    the safe-account sign, weighted 4 (the strongest warning). Never in the same sentence as a "never", "don't" or
+//    "claiming to be" warning; never for a move into the reader's or the writer's own account ("your", "my"), an escrow,
+//    an investment or an advert (portfolio, bond fund, rate, APY), a savings feature the reader sets up in the app
+//    (pots, spaces, buckets, "whenever you like", "any time"), a deposit-insurance explanation (per depositor, up to a
+//    limit) or an account migration the bank does itself ("no action needed", "stays the same");
+//  - cash, gold or a sealed envelope, box or bag of cash handed to a police officer, agent, courier or colleague, or left
+//    out to be collected, for testing, evidence, safekeeping or verification: the safe-account sign, weighted 4. Never in
+//    a police or bank warning, for an armored-car pickup or a night deposit of a business, or for a parcel ordered or
+//    returned;
+//  - made calmer: the wire sign when it only saw a courier picking up a parcel the reader is returning or ordered, with
+//    no cash, money, card or gold in the message and no other sign.
+// English, Spanish, Portuguese, French, German, Italian, Polish, Russian, Chinese, Japanese, Korean, Vietnamese, Tagalog,
+// Indonesian, Hindi, Arabic, Haitian Creole and a few words of Swedish, Norwegian, Danish, Finnish and Turkish.
+// The non-English words are machine-written and NOT reviewed by native speakers.
+const R56X = {
+ // (a) the reader asked to move their money into an account that isn't theirs (English)
+ mv: r53w(String.raw`(?<!\b(?:we|i|we'll|i'll|we will|i will|we're|we are|i'm|i am|i've|we've|will be|has been|have been|been|already|never|not|don't|do not|to be|you can|you may|can)\s)(?:move|transfer|wire|send|put|deposit|shift|place|park|relocate|sweep|route|lodge)\b[^.!?\n]{0,60}?\b(?:to|into|onto|in|inside)\b(?: (?!your\b|my\b|his\b|her\b|our joint\b|our shared\b|their\b)[\w',.-]+){0,5}? (?:accounts?|acct|wallets?|vaults?|ledgers?|lockers?|facility)\b`),
+ // ... or told that it must go, be moved or sit in one
+ pv: r53w(String.raw`(?:money|funds|savings|deposits|balance|pension|retirement|cash|it|they)\b(?: [\w',.-]+){0,3}? (?:must|has to|have to|needs? to|should|will have to|are required to|is required to|are to|is to)(?: (?:now|first|immediately|temporarily|all))? (?:go|be moved|be transferred|be sent|be placed|be parked|be held|be kept|sit|stay|be deposited|be wired|be put)\b[^.!?\n]{0,30}?\b(?:to|into|in|inside|onto)\b(?: (?!your\b|my\b)[\w',.-]+){0,5}? (?:accounts?|acct|wallets?|vaults?|ledgers?|facility)\b|(?:if|unless|once|when) (?:they'?re|they are|it'?s|it is|you) (?:moved|transferred|move|transfer) (?:them |it )?(?:to|into)(?: (?!your\b|my\b)[\w',.-]+){0,5}? (?:accounts?|wallets?|vaults?)\b`),
+ // ... or told to put it "there", in an account the writer opened or set up
+ dt: r53w(String.raw`(?:deposit|put|transfer|move|send|wire|place)\b (?:it|them|everything|the money|the funds|your money|your funds|your savings|all of it)(?: [\w'-]+){0,3}? (?:there|into it|in it|to it|in there)`),
+ op: r53w(String.raw`(?:accounts?|wallets?|vaults?)\b[^.!?\n]{0,40}\b(?:opened|set up|created|prepared|made|arranged)\b[^.!?\n]{0,20}\b(?:for you|in your name)|(?:opened|set up|created|prepared|made|arranged) (?:a|an|the)(?: [\w'-]+){0,3}? (?:accounts?|wallets?|vaults?)`),
+ // ... in the engine's other languages and a few Nordic and Turkish words: a move verb, then an account in one sentence
+ mx: r53w(String.raw`(?<!\b(?:we|i|we'll|i'll|we will|i will|we're|we are|i'm|i am|i've|we've|will be|has been|have been|already|never|not|don't|do not|you can|you may|can|once|after)\s)(?:transfier\w*|transferir\w*|mueva\w*|mover\w*|pase|pasar|deposite|depositar|envie|enviar|traspase|ponga|poner|gire|girar|transfira\w*|mova|passe|coloque|transfer\w*|virez|virer|vire|deplacez|deplacer|mettez|mettre|deposez|deposer|versez|verser|envoyez|uberweis\w*|verschieb\w*|umbuch\w*|buchen sie|bringen sie|transferier\w*|zahlen sie|sposti|spostare|sposta|trasferisc\w*|trasferir\w*|versi|versare|metta|mettere|bonifichi|przelej\w*|przelac|przenies\w*|wplac\w*|chuyen|nap|pindahkan|kirim\w*|setor\w*|alihkan|ilipat|i-?transfer|ilagay|ideposito|transfere|voye|mete|depoze|flytta|flytt|overfor|overfore|overforer|overfoer|overfr|sett inn|satt in|siirra|siirtakaa|aktar\w*|yatir\w*|gonder\w*)\b[^.!?\n]{0,80}?\b(?<!\b(?:mi|mis|mio|mia|mon|ma|mes|mein\w*|moje\w*|moj\w*|minha|meu|mitt|min|mina|benim|saya|ko|ku|su|sua|seu|votre|vos|ihr\w*|suo|sua|tua|tuo|twoj\w*|swoj\w*|your|my|anda|mo|iyong|ou)\s)(?:cuenta|conta|compte|\w*konto\w*|conto|rachun\w*|tai khoan|rekening|akun|account|kont|\w*tili\w*|hesab\w*|carteira|billetera|portefeuille|portafoglio|portfel)\b|\b(?:\w*konto\w*|hesab\w*|\w*tili\w*)\b[^.!?\n]{0,25}?\b(?:uberweisen|umbuchen|transferieren|einzahlen|aktar\w*|yatir\w*|gonder\w*|transfer\w*|siirra\w*)`,
+  String.raw`(?:переведите|перевести|переведи|перечислите|отправьте|положите|внесите)[^.!?\n]{0,80}?сч[её]т|(?:转到|转入|转移到|汇入|存入|转至|转进)[^。！？\n]{0,20}?(?:账户|帐户|账号)|口座(?:へ|に)[^。！？\n]{0,20}?(?:移して|移動|振り込|振込|送金|預け)|계좌로[^.!?\n]{0,20}?(?:옮기|이체|송금|입금)|(?:खाते|खाता)[^।.!?\n]{0,30}?(?:ट्रांसफर करें|ट्रांसफर कर दें|डालें|डाल दें|जमा करें|जमा कर दें|भेजें|भेज दें)|(?:حو\u0651?ل|انقل|أودع|اودع|ارسل|أرسل)[^.!?\n]{0,60}?حساب`),
+ // the reader's own money as what is moved (English): your savings, all your funds, everything, or it and them for those
+ ob: r53w(String.raw`(?:your|all|all of your|all your|entire|whole|remaining|the rest of your|every|each)(?: [\w',.-]+){0,2}? (?:money|funds|savings|balance|deposits|pension|retirement|cash|assets|holdings|crypto|bitcoin|salary|nest egg|super|401\(?k\)?)|everything|it all|all of it`),
+ pr: r53w(String.raw`it|them|they|they'?re`),
+ // a first-person possessive in the sentence of a non-English move: the writer's own accounts
+ fp: r53w(String.raw`mi|mis|minha|meu|meus|minhas|mon|ma|mes|mein\w*|mio|mia|miei|moje\w*|moj\w*|mojego|mitt|min|mina|mine|benim|my|ko|ku|saya|cua toi|cua minh|mwen`, String.raw`我的|私の|自分の|내 |제 |मेरे|मेरा|मेरी|حسابي|моего|мой|мою|моей`),
+ // the reader's money, in the message
+ my: r53w(String.raw`money|funds|savings|balance|deposits|pension|retirement|cash|assets|holdings|crypto|bitcoin|nest egg|everything|saldo|ahorros?|economias|poupanca|reservas|fondos|fonds|dinero|dinheiro|argent|epargne|economies|geld|guthaben|erspart\w*|soldi|denaro|risparmi|srodki|pieniadze|oszczednosc\w*|tien|tien tiet kiem|dana|tabungan|uang|pera|ipon|lajan|pengar|penger|penge|sparpeng\w*|sparepeng\w*|rahat|varat|paranizi|param\w*|birikim\w*|todo|tout|toute|tutto|tutti|wszystk\w*|alles|gesamtes|semua|toan bo|lahat`, String.raw`деньг|средств|сбережен|存款|资金|钱|預金|貯金|お金|全額|예금|전액|돈|पैसे|रकम|बचत|أموال|اموال|مال|رصيد`),
+ // a protection reason or a deadline, in the message
+ rs: r53w(String.raw`hack\w*|compromis\w*|breach\w*|fraud\w*|antifraude|antifrode|suspicious|unauthori[sz]ed|intruder\w*|attacker\w*|criminal\w*|thie\w*|stolen|identity theft|malware|virus\w*|at[ -]risk|in danger|exposed|investigat\w*|audit\w*|quarantin\w*|frozen|freez\w*|unfreez\w*|locked|seized|forfeit\w*|counterfeit|laundering|leak\w*|regulator\w*|clon\w*|drain\w*|safe|safer|safety|protect\w*|insured|covered|secur\w*|shield\w*|tonight|today|right now|immediately|at once|asap|urgent\w*|within \d+|\d+ ?(?:hours?|hrs?|days?)|(?:before|by) (?:noon|midnight|tomorrow|friday|monday|tuesday|wednesday|thursday|saturday|sunday|\d|the end|end of|close of)|otherwise|\d ?(?:pm|am)|o'?clock|midnight|before (?:they|the (?:hackers?|criminals?|scammers?|thieves|attackers?))|clear (?:it|them|you) out|empty (?:it|them|your)|hoy|esta noche|medianoche|antes de|horas|ahora|inmediatamente|de lo contrario|investigacion|hackead\w*|comprometid\w*|clonad\w*|hoje|ate as|agora|invas\w*|bloquead\w*|senao|seguranca|seguridad|aujourd'hui|ce soir|minuit|avant|heures|sinon|pirat\w*|securite|heute|innerhalb|stunden|sofort|gehackt|kompromittiert|sicherheit\w*|oggi|stasera|entro|ore|altrimenti|violat\w*|indagin\w*|sicurezza|dzis|dzisiaj|godzin\w*|zhakowan\w*|zagrozon\w*|bezpieczenstw\w*|hom nay|ngay|tan cong|xam nhap|an ninh|gio|hari ini|segera|sebelum|jam|dibobol|diretas|keamanan|ngayon|na-hack|jodi a|pirate|sekirite|i dag|idag|i kvall|i kveld|i aften|kapat|hackad\w*|hacket|fore klockan|klockan|sakerhet\w*|sikkerhet\w*|tanaan|turva\w*|bugun|tehlike\w*|hacklen\w*|guvenlik|yoksa`, String.raw`сегодня|до вечера|час|взлом|скомпрометир|безопасн|今天|今日|本日|小时|时内|黑客|入侵|盗|不正|セキュリティ|오늘|해킹|보안|위험|आज|हैक|सुरक्षा|اليوم|اختراق|أمن|امن`),
+ // a protection reason alone (no deadline), for a move written in another language
+ rz: r53w(String.raw`hack\w*|compromis\w*|breach\w*|fraud\w*|antifraude|antifrode|unauthori[sz]ed|criminal\w*|stolen|malware|virus\w*|at risk|exposed|investigat\w*|audit\w*|quarantin\w*|frozen|seized|counterfeit|laundering|clon\w*|safe|protect\w*|insured|secur\w*|investigacion|hackead\w*|comprometid\w*|clonad\w*|fraude|bloquead\w*|invadid\w*|invas\w*|seguranca|seguridad|segur[oa]|protegid[oa]|blindad[oa]|pirat\w*|securite|securis\w*|protege\w*|menace\w*|gehackt|kompromittiert|sicherheit\w*|gefahr|sicher\w*|geschutzt\w*|violat\w*|indagin\w*|sicurezza|sicuro|protett\w*|zhakowan\w*|zagrozon\w*|bezpieczenstw\w*|bezpieczn\w*|przejet\w*|tan cong|xam nhap|an ninh|an toan|bi hack|dibobol|diretas|keamanan|aman|na-hack|ligtas|pirate|sekirite|kapat|hackad\w*|hacket|hakkeroi\w*|sakerhet\w*|sikkerhet\w*|turva\w*|tehlike\w*|hacklen\w*|guvenlik|guvenli|koruma|skydd\w*|beskytt\w*|reserv\w*`, String.raw`взлом|скомпрометир|безопасн|мошенн|黑客|入侵|盗|安全|不正|セキュリティ|犯罪|해킹|보안|위험|사기|हैक|सुरक्षा|धोखा|اختراق|أمن|امن|احتيال`),
+ // the same sentence: a savings feature, an investment, an advert, an insurance explanation, an escrow
+ fx: r53w(String.raw`(?:cuenta|conta|compte|conto) (?:corriente|corrente|courant|de ahorros?|poupanca|d'epargne|deposito)|girokonto|tagesgeld\w*|sparkonto|rachun\w* (?:biezac\w*|oszczednosc\w*)|checking|current account|savings account|joint account|family account|household account|kids? account|junior|child'?s account|hardware wallet|cold (?:storage|wallet)|self-?custody|wallet you control|your own wallet|seed phrase|plan|scheme|sipp|annuity|rollover|roll it over|fund|in your own name|hr portal|payroll|security deposit|rent deposit|damage deposit|in the app|in your app|from the app|in the application|whenever you (?:like|want|wish)|any ?time|you can|you may|if you(?:'d| would) like|tap|settings|round-?ups?|your goal|savings goal|set (?:one|it) up|create (?:a|your)|pots?|spaces?|buckets?|jars?|apy|interest rate|\d+(?:[.,]\d+)? ?%|earn\w*|bonus|promo\w*|portfolio|bonds?|equit\w*|stocks?|etfs?|rebalanc\w*|allocation|cds?|certificate of deposit|isa|ira|401\(?k|brokerage|escrow|adviser|advisor|fdic|per depositor|ownership categor\w*|deposit insurance|up to \d+|aplicacion|appli|aplicativo|aplikac\w*|aplikasi|cuando quieras|quand vous voulez|wann immer|jederzeit|quando vuoi|quando quiser|kiedy chcesz|kapan saja|kahit kailan|nar du vill|nar du vil|istediginiz zaman|aer|inflation|lock in|fixed (?:saver|rate|term)|saver`, String.raw`\d+(?:[.,]\d+)? ?%|いつでも|随时|언제든|जब चाहें|متى شئت`),
+ // the message: an account migration the bank does itself
+ mg: r53w(String.raw`no action (?:is )?(?:needed|required)|nothing (?:for you )?to do|(?:don'?t|do not) (?:need|have) to do anything|we'?ll do (?:it|this) for you|(?:stays?|remains?|will stay|will remain) (?:exactly )?(?:the same|where it is)|automatically|(?:or|otherwise) we'?ll (?:transfer|move|send|close)|(?:we'?ll|we will) (?:transfer|move) it for you|(?:product|account|saver) is closing|(?:is|are) closing on|automatically|no tiene que hacer nada|no necesita hacer nada|nao precisa|rien a faire|aucune (?:demarche|action)|nichts tun|nessuna azione|nic nie musisz|tidak perlu|hindi kailangan|pa bezwen|trenger ikke|behover inte|no cambia|reste le meme|bleibt gleich`, String.raw`必要はありません|不需要|필요 없|बदलेगा नहीं|لن يتغير|لا يلزم`),
+ // another, a different or a second account: only when the writer gives it
+ an: r53w(String.raw`another|a different|a second|other|otra|outra|un autre|une autre|ein anderes|einem anderen|un altro|inne|innego|ibang|lain|khac`),
+ gv: r53w(String.raw`below|attached|listed|provided|following|(?:i|we) (?:will |'ll )?(?:send|give|text|email|read|provide)|we(?:'ve| have)? (?:opened|set up|created|prepared|made)|in your name|details|account (?:number|no|name)|routing|sort code|iban|reference|\d{4}|abajo|que le (?:indicamos|daremos|enviaremos)|a su nombre|em seu nome|que criamos|ci-dessous|ouvert a votre nom|eingerichtet|nennen|indicato|a suo nome|podamy|zalozylismy`),
+ // (b) an officer, an agent, a courier or a colleague
+ ac: r53w(String.raw`police\w*|officer\w*|detective|sergeant|constable|agent|investigator\w*|inspector|courier|driver|messenger|colleague|runner|support|technician|federal|government|marshal|deputy|sheriff|policia|mensajero|agente|inspector|policier|coursier|brigade|gendarme\w*|polizei|kriminalpolizei|bote\w*|kolleg\w*|beamte\w*|carabinieri|maresciallo|incaricato|collega|corriere|delegado|motoboy|policja\w*|komisarz|funkcjonariusz\w*|kurier\w*|politi\w*|betjent|poliisi\w*|polis|pulis|polisye|kurir|polisi`, String.raw`полиц|следовател|курьер|警察|捜査員|係の者|民警|公安|警官|同事|경찰|수사관|पुलिस|شرطة|الشرطة`),
+ // cash, gold, notes, jewellery
+ ca: r53w(String.raw`cash|notes|bills|banknotes|gold|bullion|coins|jewel\w*|valuables|efectivo|especes|liquide|billets|bargeld|goldschmuck|gold\w*|scheine|contanti|oro|banconote|especie|dinheiro vivo|ouro|gotowk\w*|kontant\w*|kateis\w*|nakit|tunai|kach|biljetter|sedler|setel\w*`, String.raw`наличн|现金|現金|현금|नकद|نقد|金塊`),
+ // handed over, or left out to be collected
+ ho: r53w(String.raw`hand (?:it|them|the [\w'-]+|[\w'-]+ )?(?:over )?to|hand (?:it|them) over|give (?:it|them|(?:the|your|all|this|that|these|those) [\w'-]+(?: [\w'-]+)?) to|pass (?:it|them) to|deliver (?:it|them) to|leave (?:it|them|the [\w'-]+) (?:on|at|in|behind|under|outside|by|inside)|(?:courier|driver|officer|agent|colleague|someone|messenger|detective|runner|he|she)\b[^.!?\n]{0,40}?\b(?:collect\w*|pick(?:s|ing)? (?:it |them )?up|come (?:by|to your)|comes to your|retrieve)|(?:put|place|pack|seal)\b[^.!?\n]{0,40}?\b(?:in|inside|into) (?:a|an|the)(?: [\w'-]+){0,2}? (?:envelope|box|bag|parcel|package|carton|shoebox)|entregue\w*|entregar\w*|deje\w*|remett\w*|remettez|donnez|deposez[^.!?\n]{0,30}devant|laissez|ubergeb\w*|hinterleg\w*|consegn\w*|lasci|entregue|deixe|przekaz\w*|oddaj\w*|zostaw\w*|iabot|ibigay|serahkan|titipkan|giao|ban giao|giv|aflever\w*|anna|luovuta|lamna|teslim\w*`, String.raw`передайте|отдайте|оставьте|передать|交给|交予|放在|上门|渡して|渡す|置いて|受け取り|預けて|전달|건네|맡기|सौंप|سل\u0651?م`),
+ // for testing, evidence, safekeeping, verification
+ pt: r53w(String.raw`test\w*|evidence|safe ?keeping|verif\w*|serial numbers?|check (?:the )?(?:serial|bills|notes)|protection|protect\w*|analy\w*|forensic|keep (?:it|them) safe|audit\w*|investigat\w*|counterfeit|forged|fake notes|prueba|analizar\w*|verificacion|custodia|resguardo|expertise|controle|preuve|securite|uberprufung|sicherstellung|seriennummer\w*|beweis\w*|prufung|verifica|indagini|al sicuro|prova|perizia|pericia|verificacao|weryfikac\w*|sprawdzeni\w*|dowod\w*|zabezpiecz\w*|kontroll\w*|tarkista\w*|bukti|pemeriksaan|ebidensya|kiem tra|bang chung`, String.raw`证据|核查|核实|保管|检验|証拠|確認|鑑定|증거|확인|보관|검사|проверк|доказательств|जांच|सबूत|فحص|دليل`),
+ // a warning, a business's armored pickup or night deposit, an ordered or returned parcel
+ hw: r53w(String.raw`scam alert|fraud alert|beware|warning|armou?red|your (?:store|shop|restaurant|business)|deposit bags?|night deposit|barcode|receipt|your order|you ordered|tracking|track it|you sold|sold us|buy your gold|sell your gold|gold buyer|valuation|apprais\w*|before we pay you|we'?ll pay you|payout|takings|bake sale|donations?|treasurer|out for delivery|return label|print the label|you'?re returning|ramassage des fonds|transporteur de fonds|werttransport`)
+};
+function r56Signs(c) {
+ const {text, fired, L} = c, X = R56X, Y = R55X, k = r26f(r28u(text)).replace(/ł/g, 'l').replace(/(?<=\d)\.(?=\d)/g, ','), t = r => r.test(k);
+ const g = (id, w, at) => {
+  const z = [{id, spans: [at]}]; r14Neg(z, text, c.ft, c.xon, c.lang); if (!z.length) return false;
+  const a = fired.find(x => x.id === id);
+  if (a) { if (a.w < w) a.w = w; a.spans.push(at); } else { const o = RULES.find(x => x.id === id); c.add(id, w, o.t, o.y, [at]); }
+  return true;
+ };
+ const at = m => [m.index, m.index + (m[0].length > 40 ? (m[0].match(/^[\p{L}\p{N}'-]+/u) || m)[0].length : m[0].length)];
+ const sent = i => { let a = i, b = i; while (a > 0 && !/[.!?\n。！？]/.test(k[a - 1])) a--; while (b < k.length && !/[.!?\n。！？]/.test(k[b])) b++; return k.slice(a, b); };
+ const all = re => { const g2 = new RegExp(re.source, 'g'), o = []; let m; while ((m = g2.exec(k))) { o.push(m); if (!m[0].length) g2.lastIndex++; } return o; };
+ const warn = t(Y.nw) && t(Y.nv);
+ const sa = () => fired.some(f => f.id === 'safeacct' && f.w >= 4);
+ // (a) the shape of a safe-account scam: the reader's money into an account that isn't theirs, with a reason or a deadline
+ if (!sa() && t(X.my) && t(X.rs) && !warn && !t(X.mg)) {
+  const cand = [...all(X.mv), ...all(X.pv), ...all(X.mx)];
+  if (t(X.op)) cand.push(...all(X.dt));
+  for (const m of cand) {
+   const s = sent(m.index);
+   if (Y.wg.test(s) || X.fx.test(s)) continue;
+   if (X.mx.test(m[0]) && !X.mv.test(s) && X.fp.test(s)) continue;
+   if (X.an.test(m[0]) && !t(X.gv)) continue;
+   if (X.mx.test(m[0]) && !X.mv.test(s) && !X.pv.test(s) && !t(X.rz)) continue;
+   if (!X.mx.test(m[0]) && !X.ob.test(s) && !(X.pr.test(m[0]) && t(X.ob))) continue;
+   if (g('safeacct', 4, at(m))) break;
+  }
+ }
+ // (b) cash, gold or a sealed package of cash handed to an officer, an agent or a courier, or left out to be collected
+ if (!sa() && t(X.ac) && t(X.ca) && t(X.pt) && !warn && !t(X.hw)) {
+  for (const m of all(X.ho)) { const s = sent(m.index); if (Y.wg.test(s)) continue; if (g('safeacct', 4, at(m))) break; }
+ }
+ // calmer: the wire sign that only saw a courier picking up a parcel the reader returns or ordered
+ {
+  const wi = fired.find(f => f.id === 'wire');
+  if (wi && wi.w > 0 && wi.spans.every(([a, b]) => /courier|pick|collect/.test(k.slice(a, b))) && !t(X.ca) && !/\b(?:money|funds|card|cards|pin|check|cheque|payment)\b/.test(k) && /\b(?:return\w*|your order|ordered|parcel|package|label|laptop|delivery|recycl\w*|trade.?in|device|old phone|(?:envelope|box|bag) we sent)\b/.test(k) && fired.every(f => f === wi || f.w === 0) && !L.length) wi.w = 0;
+ }
+}
+// ---- end r56 ----
 const TR = {es:ES, vi:VI, zh:ZH, tl:TL, ko:KO, pt:PT, ru:RU, ar:AR, ht:HT, hi:HI, fr:FR, ...(R12D ? {de:DE, ja:JA} : {}), ...(R14ON ? {id:ID} : {}), ...(R15ON ? {it:IT} : {}), ...(R16ON ? {pl:PL} : {})};
 for (const lg of Object.keys(TR)) TR[lg].story = STORY_T[lg];
 for (const lg of Object.keys(TR)) Object.assign(TR[lg], SHOP_TR[lg]); // r9a
@@ -11490,6 +11595,8 @@ function check(text,lang){
  if(R54ON)r54Signs({text,L,fired,add,ft,xon,lang});
  // r55: savings moved to a safe account, a timeshare buyer with a fee first, the surname opener with a follow-up ask
  if(R55ON)r55Signs({text,L,fired,add,ft,xon,lang});
+ // r56: the shape of a safe-account scam under any account name, cash or gold handed to an officer or a courier
+ if(R56ON)r56Signs({text,L,fired,add,ft,xon,lang});
  // everyday asks from a proven .gov sender whose links all go to the government: not warning signs
  if(PROVENGOV&&L.length&&L.every(govLinkOk))for(const f of fired)if(['verify','urgent','click','call'].includes(f.id))f.w=0;
  const sig=fired.filter(f=>f.w>0||f.note).sort((a,b)=>b.w-a.w);
