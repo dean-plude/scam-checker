@@ -2579,6 +2579,10 @@ const R61ON = R60ON && R61;
 // stuck and asking for money (the new sign stuck), and the job-fee rule in every language. r62 builds on r61.
 const R62 = true;
 const R62ON = R61ON && R62;
+// r63: a friend's split of a cost they already paid is calm; a lost parcel with compensation through a chat app or a
+// card, and a crypto mentor with a small deposit, in every language. r63 builds on r62.
+const R63 = true;
+const R63ON = R62ON && R63;
 // r12e: fixes for the red team's second batch. Everything r12e adds to the engine is behind the line above (set to false,
 // the engine is exactly engine.pre-r12e.js: same-r12e.js shows it). With it on: four new signs, with their texts in all 14
 // languages (gamescam: free Robux, V-Bucks, Nitro or skins, "I reported your account by mistake", trades that need your
@@ -8839,6 +8843,88 @@ function r62Run(c) {
  }
 }
 // ---- end r62 ----
+// ---- r63: a friend's split of a cost they already paid, a lost parcel with compensation through a chat app or a card, a crypto mentor with a deposit, in every language (behind R63) ----
+// r63: no new sign and no new page text: the signs p2p, sellerpay, onlypay, delivery, app, secret and invest are reused.
+// Everything here runs only with R63 on ("const R63ON = R62ON && R63;"); with it off check() does not call r63Run. After
+// every other rule (r62Run included):
+//  (a) a friend splitting tickets, a dinner, a trip, a rental or a group present that the writer already bought or paid,
+//      asking for "your share" (yours is, each, per person, a head ...), by a payment app or not: the payment-app sign is
+//      kept as a small caution (weight 1) and the ticket-seller and only-this-way signs are dropped, so the message is
+//      calm. Only when nothing else stands out: no hurry, no friends-and-family, no stranger or seller ("friend of",
+//      "saw your post", "selling"), no "pay first" or "before I send them", no new or changed account, no link, no gift
+//      card, wire or crypto, no overpayment;
+//  (b1) a courier or shop that says the parcel or order was lost or damaged, offers compensation or a refund (often double
+//      or triple), and wants you to add a chat contact (WhatsApp, WeChat, QQ, LINE, Telegram, Zalo, KakaoTalk, Viber) or
+//      give your card details: the package sign (3), with the chat-app sign raised to 2 or the private-information sign
+//      (3). Not in a message that talks about scams, and a card ask in a "we will never ask" sentence does not count;
+//  (b2) "I made a lot with crypto or trading, my mentor, coach or teacher can help you, deposit (top up, put in, fund) a
+//      small amount": the investment sign (3). English relied on joined phrases ("crypto trading", "investment mentor");
+//      here the topic, the helper, the gain and the deposit ask may stand anywhere in the message, in all 17 languages.
+//      Not in a message that talks about scams, and not when the deposit ask is negated.
+// The non-English words are machine-written and NOT reviewed by native speakers.
+const R63X = {
+ // (a) the writer already bought, paid, booked or covered it
+ pd: /\b(?:(?:i|we)(?:'ve| have)? (?:just |already |finally )?(?:bought|paid(?! you)|purchased|booked|got|grabbed|covered|picked up|ordered|reserved|fronted|put (?:it|them|everything|the \w+) on my card)|(?:is|are|was|were) (?:all )?(?:booked and )?(?:paid|on my card|covered|booked and paid)|on my card|paid for (?:all|everyone|the|both|us)|got (?:everyone'?s|all our|us)|(?:ya )?(?:compre|pague|reserve|adelante)|(?:lo|la|los|las) pague|pagu?e yo|lo pague yo|ya tengo (?:las|los) (?:entradas|billetes|boletos)|(?:le )?compramos|comprei|paguei|reservei|ja paguei|adiantei|fizemos uma vaquinha|j'ai (?:pris|paye|achete|reserve|avance|regle|commande)|(?:est|sont) (?:achetee?s?|payee?s?|reservee?s?|reglee?s?)|je l'ai achete|on s'est cotise\w*|(?:ich|wir) (?:hab(?:e|'s)?|haben) [^.!?\n]{0,40}(?:gekauft|bezahlt|gebucht|besorgt|ausgelegt|zusammengelegt)|ich hab'?s (?:schon )?(?:besorgt|bezahlt|gekauft)|(?:ist|sind) (?:schon )?(?:gekauft|bezahlt|gebucht(?: und bezahlt)?)|ho (?:gia )?(?:preso|pagato|comprato|prenotato|anticipato)|(?:l'ho|li ho|le ho) (?:gia )?(?:pres[oiea]|pagat[oiea]|comprat[oiea])|pagato io|abbiamo fatto una colletta|kupil(?:am|em)|zaplacil(?:am|em)|oplacil(?:am|em)|zarezerwowal(?:am|em)|(?:juz )?oplacon[ya]|kupion[ya]|zrzucilismy sie|(?:udah|sudah|sdh) (?:aku |ku )?(?:beli|bayar|belikan|belikan|pesan|booking)|aku (?:yang )?(?:bayar|beli|belikan|talangin|talangi)|bayar lunas|nabili ko|binili ko|binayaran ko|bayad ko na|ako na (?:ang )?(?:nagbayad|bumili)|ako (?:ang )?(?:nagbayad|bumili)|nagbayad na ako|ako bumili|bayad na|mwen (?:deja |te )?(?:achte|peye|rezeve)|(?:mua|tra|thanh toan|dat)(?: \S+){0,3} (?:roi|xong)|da (?:mua|tra|thanh toan|dat)|tra truoc)\b|(?:купил[аи]?|оплатил[аи]?|заплатил[аи]?|заказал[аи]?|забронировал[аи]?|скинулись)(?![а-яё])|我(?:已经|先|刚刚?|都)?(?:买|付|订|垫付|垫|刷|交|帮大家买|帮大家订)|已经(?:买|订|付|帮)|帮大家(?:买|订)|先垫|내가 (?:먼저 |다 )?(?:샀|냈|결제|예매|예약)|결제 (?:끝|완료|했)|먼저 (?:냈|결제|샀)|다 같이 사기로|買って|払って|立て替え|支払い(?:も)?済|予約して|まとめて買|出し合|買っておき|払っておい|اشتريت|دفعت|حجزت|اشترينا|جمعنا|سددت|(?:मैंने|मैने)[^।.!?\n]{0,40}(?:ले लिए|ले लिया|कर दिया|दे दिया|खरीद लिया|बुक कर लिए|बुक कर लिया|बुक किए)|सबने मिलकर/,
+ // (a) your share
+ sh: /\b(?:your (?:share|half|part|portion|cut|ticket|seat|bit)|yours (?:is|was|comes to|came to)|each|apiece|a head|per (?:person|head|couple)|split (?:it|the|this|\w+ ways)|everyone owes|chip in|you owe (?:me )?\$?\d+|(?:tu|su) (?:parte|mitad|entrada|cuota)|la tuya|el tuyo|cada (?:uno|una|quien)|por (?:persona|cabeza)|entre (?:todos|cuatro|tres|dos|cinco|seis|\d+)|tocamos a|te toca|sale a \d+|(?:a )?sua parte|o seu (?:ficou|deu|e|sai)|cada um|pra cada|para cada|por pessoa|dividindo|vaquinha|parte de cada|ta part|votre part|la tienne|le tien|chacun|par personne|par tete|tu me dois|cotise\w*|dein(?:en)? anteil|deins|pro (?:person|kopf)|jede[rn]? (?:gibt|zahlt|\d+)|du schuldest mir|il tuo|la tua (?:quota|parte)|tua quota|a testa|a persona|ciascuno|tu mi devi|colletta|twoj(?:a)? (?:czesc|bilet)|twoj kosztowal|na glowe|od osoby|kazdy|oddaj mi|oddasz mi|punyamu|bagianmu|bagian kamu|masing-masing|per orang|dibagi|patungan|share mo|yung sa'?yo|bawat isa|kada isa|hati-hati tayo|ambagan|pa w(?: la)? se|pati pa w|chak moun|phan cua (?:ban|cau|em|anh|chi|minh)|phan cau|moi (?:nguoi|dua)|chia \d+ nguoi|chia deu)\b|твой (?:стоит|билет)|твоя (?:доля|часть)|с каждого|с тебя|на каждого|делим|你(?:那张|那份|的那份|的份)|每人|每个人|平摊|人均|네 (?:몫|거)|1인당|인당|한 사람당|나누면|一人|1人あたり|割って|حصتك|نصيبك|على كل (?:واحد|شخص)|نصيب كل|عليك \d|तुम्हारा हिस्सा|तुम्हारे \d|हर एक|हर किसी|हर व्यक्ति|शेयर/,
+ // (a) a hurry (after the calm words are taken out)
+ cw: /\b(?:no (?:rush|hurry|pressure)|not urgent|whenever|sin prisa|no corre prisa|sem pressa|rien ne presse|pas (?:de )?presse|keine eile|nessuna fretta|con calma|bez pospiechu|nggak buru-buru|tidak buru-buru|pa gen (?:okenn )?prese|khong voi)\b|без спешки|не спеши|не торопись|不急|不着急|急がない|急がなくて|천천히|ما في عجلة|لا عجلة|आराम से/g,
+ ur: /\b(?:urgent\w*|asap|right (?:now|away)|immediately|today|tonight|within (?:the |an |one |\d+ )?(?:hour|minutes?|hrs?)|now|hurry|quick(?:ly)?|before (?:it'?s|they'?re) gone|deadline|last chance|hoy(?: mismo)?|ya mismo|urgente|ahora|agora|hoje|imediatamente|immediatement|aujourd'hui|maintenant|vite|sofort|dringend|heute|jetzt|subito|oggi|adesso|pilnie|natychmiast|dzisiaj|dzis|teraz|segera|sekarang|hari ini|ngayon na|agad|kounye a|jodi a|ngay|gap)\b|马上|立刻|尽快|赶紧|今天之内|今天|급히|지금 바로|오늘|今すぐ|至急|今日中|срочно|сейчас|сегодня|فوراً|فورا|عاجل|الآن|اليوم|तुरंत|अभी|आज/,
+ // (a) a stranger or a seller
+ sg: /\b(?:friend of (?:a friend|\w+)|(?:saw|seen) your (?:post|ad|listing|comment)|your (?:post|ad|listing)|marketplace|craigslist|listing|selling|for sale|i have \d+ (?:tickets|tix|seats)|got your number|gave me your number|vendo|se venden?|a la venta|vendendo|a venda|je vends|a vendre|verkaufe|zu verkaufen|vendo|in vendita|sprzedam|na sprzedaz|dijual|jual|binebenta|nagbebenta|m ap vann|ban ve)\b|продаю|продам|в продаже|出售|转让|卖票|판매|양도|팝니다|譲ります|販売|أبيع|للبيع|बेच रहा|बेच रही|बिक्री/,
+ // (a) the reader pays first, or before the seller sends
+ ff: /\b(?:(?:send|pay|zelle|venmo|transfer)\b[^.!?\n]{0,30}\bfirst|before i (?:send|transfer|release|email|mail|give|hand)|after (?:you pay|payment)|once (?:you(?:'ve)? paid|payment|i receive)|primero|antes de (?:enviar|mandar|pasar)(?:te|las|los)?|antes de (?:mandar|enviar)|primeiro|d'abord|avant (?:de (?:vous |t')?(?:envoyer|transferer)|que je)|zuerst|vorab|vorher|prima (?:di|che)|in anticipo|najpierw|z gory|sebelum (?:aku|saya) kirim|bago ko)\b/,
+ // (a) a new or changed account
+ ac: /\b(?:new (?:account|number|zelle|venmo|cash ?app|paypal|phone)|different account|changed my|old (?:one|account)|(?:is|was|got) closed|nueva cuenta|otra cuenta|nova conta|outra conta|nouveau compte|autre compte|neues konto|anderes konto|nuovo conto|altro conto|nowe konto|inne konto|rekening baru|bagong account|nouvo kont|tai khoan moi)\b|нов(?:ый|ую|ой) (?:сч[её]т|номер|карт)|друг(?:ой|ую) (?:сч[её]т|карт)|新账户|新账号|换了账号|새 계좌|새 번호|新しい口座|حساب جديد|नया खाता|नया नंबर/,
+ // (b1) a parcel lost or damaged
+ lo: /\b(?:package|parcel|shipment|order|item|delivery|box|goods)\b[^.!?\n]{0,60}\b(?:lost|missing|misplaced|damaged|destroyed|got lost|never arrived|could not be (?:found|located))\b|\b(?:lost|missing|damaged|misplaced) (?:package|parcel|shipment|order|item|delivery)\b|\b(?:paquete|envio|pedido|encomienda|mercancia|articulo)\b[^.!?\n]{0,60}\b(?:perdid[oa]|se perdio|extraviad[oa]|se extravio|danad[oa]|rot[oa]|desaparecid[oa])\b|\b(?:encomenda|pacote|pedido|objeto|remessa|mercadoria|produto)\b[^.!?\n]{0,60}\b(?:perdid[oa]|se perdeu|extraviad[oa]|danificad[oa]|sumiu|desaparec\w*)\b|\b(?:colis|paquet|envoi|commande|article)\b[^.!?\n]{0,60}\b(?:perdue?s?|egaree?s?|endommagee?s?|abimee?s?|disparue?s?|introuvables?)\b|\b(?:paket|sendung|bestellung|lieferung|ware)\b[^.!?\n]{0,60}\b(?:verloren|verschwunden|beschadigt|nicht auffindbar|abhanden)\w*|\b(?:pacco|spedizione|ordine|collo|raccomandata|merce)\b[^.!?\n]{0,60}\b(?:pers[oa]|smarrit[oa]|danneggiat[oa]|rott[oa]|scompars[oa])\b|\b(?:paczk\w*|przesylk\w*|zamowieni\w*)\b[^.!?\n]{0,60}\b(?:zagin\w*|zgubion\w*|uszkodzon\w*|zniszczon\w*|przepadl\w*)|\b(?:paket|kiriman|pesanan|barang)\b[^.!?\n]{0,60}\b(?:hilang|rusak|tidak ditemukan)\b|\b(?:package|parcel|padala|order|item|kahon)\b[^.!?\n]{0,60}\b(?:nawala|nasira|nawawala|hindi mahanap)\b|\b(?:nawala|nasira)\b[^.!?\n]{0,40}\b(?:package|parcel|padala|order)\b|\b(?:pake|komand|koli)\b[^.!?\n]{0,40}\b(?:pedi|kraze|domaje)\b|\bpedi\b[^.!?\n]{0,30}\b(?:pake|koli)\b|\b(?:buu kien|buu pham|goi hang|don hang|kien hang|hang hoa)\b[^.!?\n]{0,60}\b(?:that lac|bi mat|hu hong|bi hong|that thoat)\b|(?:посылк|отправлени|заказ|груз|товар|бандерол)[а-яё]*[^.!?\n]{0,60}(?:утерян|потерян|утрачен|поврежд|пропал|не найден)|(?:包裹|快递|快件|货物|订单|商品|邮件)[^。！？\n]{0,30}(?:丢失|遗失|丢了|弄丢|破损|损坏|丢件|找不到)|(?:택배|소포|물품|상품|물건|배송|화물|주문)[^.!?\n]{0,30}(?:분실|파손|유실|잃어버)|(?:荷物|小包|配送|商品|お届け物)[^。！？\n]{0,30}(?:紛失|破損|行方不明|見つからな|なくな)|(?:شحنتك|طردك|الطرد|الشحنة|طلبك|طرد|شحنة|طلب)[^.!?\n،]{0,60}(?:فقد|فُقد|ضاع|ضائع|تلف|تالف|مفقود)|(?:فقدان|ضياع|تلف|فقدت|فُقدت|ضاعت|تلفت) (?:طردك|شحنتك|الطرد|الشحنة|طلبك)|(?:पार्सल|पैकेज|ऑर्डर|शिपमेंट|सामान|parcel|package|order)[^।.!?\n]{0,50}(?:खो गया|खो गई|गुम|गायब|खराब|टूट|क्षतिग्रस्त)/,
+ // (b1) compensation or a refund, often a multiple
+ cp: /\b(?:compensat\w*|refund\w*|reimburs\w*|double|twice|triple|(?:two|three|2|3) times|[23] ?x|indemnif\w*|payout|compensacion|compensar\w*|indemniz\w*|reembols\w*|el doble|del doble|el triple|del triple|tres veces|dos veces|compensacao|em dobro|o dobro|o triplo|duas vezes|compensation|rembours\w*|dedommag\w*|deux fois|trois fois|entschadig\w*|erstatt\w*|ruckerstatt\w*|doppelt\w*|dreifach\w*|kompensation|risarc\w*|rimbors\w*|indennizz\w*|compensazione|doppio|triplo|due volte|tre volte|odszkodowani\w*|rekompensat\w*|zwrocimy|podwojn\w*|potrojn\w*|dwukrotn\w*|trzykrotn\w*|ganti rugi|kompensasi|mengganti|pengembalian dana|kali lipat|babayaran|kompensasyon|ibabalik|maibalik|doble|tatlong beses|dalawang beses|konpansasyon|ranbouse|ranbousman|peye w|de fwa|twa fwa|dedomaje|boi thuong|den bu|hoan tien|hoan lai|gap doi|gap ba|gap \d+)\b|компенс|возмещ|вернём|вернем|двойн|тройн|赔偿|赔付|理赔|补偿|退款|双倍|三倍|两倍|\d倍|보상|배상|환불|두 배|세 배|\d배|補償|賠償|返金|[二三]倍|تعويض|نعوضك|سنعوضك|بتعويضك|استرداد|مضاعف|ضعف|أضعاف|मुआवज़ा|मुआवजा|रिफंड|गुना/,
+ // (b1) a chat app (LINE is read from the original text, in capitals)
+ ca: /\b(?:whats ?app|wechat|weixin|telegram|zalo|kakao ?talk|kakao|viber|signal|qq|line id|line@)\b|微信|ライン|라인|카카오톡|카톡|ватсап|вотсап|телеграм|واتساب|واتس اب|تيليجرام|تلغرام|تليجرام|व्हाट्सएप|व्हाट्सऐप|टेलीग्राम/,
+ // (b1) card details
+ cd: /\b(?:card (?:number|details|info\w*)|(?:debit|credit|bank) card|cvv|cvc|expiry|expiration|numero de (?:su |tu )?tarjeta|fecha de caducidad|caducidad|numero do (?:seu )?cartao|validade do cartao|numero de (?:votre |ta )?carte|date d'expiration|cryptogramme|kartennummer|kreditkarte|ablaufdatum|prufnummer|numero (?:della )?carta|carta di credito|numer karty|data waznosci|nomor kartu|kartu kredit|kartu debit|kedaluwarsa|masa berlaku|nimewo kat|dat ekspirasyon|so the|the ngan hang|ngay het han)\b|номер карты|срок (?:её |ее )?действия|银行卡号|卡号|有效期|安全码|카드번호|카드 번호|유효기간|カード番号|有効期限|セキュリティコード|رقم بطاقتك|رقم البطاقة|تاريخ انتهائها|تاريخ الانتهاء|कार्ड नंबर|एक्सपायरी|सीवीवी/,
+ // (b2) crypto or trading
+ tp: /\b(?:crypto\w*|bitcoin\w*|btc|usdt|ethereum|coins?|forex|trading|binary options|cripto\w*|criptomonedas|criptomoedas|kryptowa\w*|krypto\w*|kripto\w*|tien ao|tien dien tu|bitcoini\w*)\b|крипт|биткоин|биткойн|трейдинг|форекс|数字货币|虚拟币|加密货币|炒币|比特币|币圈|带单|外汇|코인|비트코인|가상화폐|암호화폐|트레이딩|仮想通貨|暗号資産|ビットコイン|العملات الرقمية|البيتكوين|بيتكوين|تداول|الكريبتو|العملات المشفرة|فوركس|क्रिप्टो|बिटकॉइन|ट्रेडिंग|फॉरेक्स/,
+ // (b2) a mentor, coach, teacher or adviser
+ hp: /\b(?:mentor\w*|coach\w*|teacher|tutor|advis[oe]r|expert|analyst|account manager|sifu|asesor|maestro|profesor|experto|consultor\w*|professor|especialista|conseiller|expert|berater\w*|lehrer\w*|experte|mentore|consulente|insegnante|esperto|doradc\w*|nauczyciel\w*|guru\w*|pembimbing\w*|guro|met mwen|konseye|pwofese|thay|co van|chuyen gia)\b|наставник|ментор|коуч|учител|эксперт|аналитик|老师|导师|带单|师傅|专家|分析师|멘토|선생님|코치|전문가|리딩방|先生|メンター|コーチ|師匠|مرشدي|مرشد|مدرب|مدربي|خبير|معلم|أستاذ|मेंटर|कोच|गुरु|सलाहकार|एक्सपर्ट/,
+ // (b2) the writer made money
+ gn: /\b(?:made|earned|won|profits?|gains?|doubled|tripled|turned my|paid off|changed my life|fortune|killing|doing (?:really |so )?well|gane|ganar|ganando|ganado|ganancias|duplique|tripl\w*|recupere el|ganhei|ganhar|ganhando|lucr\w*|dobrei|gagne|gains|doubl\w*|change ma vie|verdient|verdien\w*|gewinn\w*|verdoppelt|verdreifacht|verandert|guadagnat\w*|guadagno|profitt\w*|raddoppiat\w*|zarobi\w*|zysk\w*|podwoil\w*|potroil\w*|untung|cuan|keuntungan|kumita|kinita|nakaipon|tubo|fe \d[\d,.]*|fe (?:anpil |bon )?lajan|benefis|kiem duoc|loi|lai|thu nhap)\b|заработ|зарабатыва|доход|прибыл|赚|收益|盈利|翻倍|翻了|벌었|수익|벌어|稼|儲|利益|ربحت|أرباح|أرباحاً|حققت|تضاعف|कमाए|कमाया|मुनाफ|गुना/,
+ // (b2) deposit, top up, put in, fund, start with
+ dp: /\b(?:deposit\w*|top ?up|fund (?:your|the|it)|put in|start (?:with|from)|invest (?:just |only )?\$?\d+|only need(?:s)? \$?\d+|depositar|deposito|meter \d+|ingresar|empezar con|aportar|comecar com|deposer|verser|mise de depart|einzahl\w*|zahlst\w* [^.!?\n]{0,25}\bein|uberweis\w*|einsatz|versare|depositare|ricaric\w*|wplac\w*|doladuj|setor|modal awal|mag-?deposit\w*|magdeposito|mag-?invest|maglagay|depoze|mete \d+|nap|bo vao)\b|внест|внеси|внесите|пополн|вложи|депозит|充值|入金|存入|打款|입금|충전|넣으면|투자금|入金|أودع|أودِع|إيداع|تودع|ايداع|जमा|डिपॉज़िट|डिपॉजिट/,
+};
+function r63Run(c) {
+ const {text, L, fired} = c, X = R63X, k = rgK(text).replace(/đ/g, 'd').replace(/[\u064B-\u0652]/g, ''), ats = re => rgAll(re, k);
+ const g = rgAdd(c, [R11_EN, R12C_EN]), has = (id, w) => fired.some(f => f.id === id && f.w >= (w || 1));
+ const talk = R61X.tk.test(k);
+ // (a) a friend's split of a cost they already paid
+ { const P = ['p2p', 'sellerpay', 'onlypay'], ok = ['p2p', 'sellerpay', 'onlypay', 'app', 'generic', 'charity', 'boss'];
+  const on = fired.filter(f => f.w > 0);
+  if (on.some(f => P.includes(f.id)) && on.every(f => ok.includes(f.id)) && X.pd.test(k) && X.sh.test(k) && !L.length
+   && !X.ur.test(k.replace(X.cw, ' ')) && !R62X.fp.test(k) && !X.sg.test(k) && !X.ff.test(k) && !X.ac.test(k) && !talk
+   && !/\bgift ?cards?|\bwire\b|\bbitcoin|\bcrypto/.test(k)) {
+   for (const f of on) if (f.id === 'p2p') f.w = Math.min(f.w, 1); else if (f.id !== 'app' && f.id !== 'generic') f.w = 0;
+  }
+ }
+ // (b1) a lost parcel with compensation through a chat app or a card
+ if (!talk && X.lo.test(k) && X.cp.test(k)) {
+  const chat = (X.ca.test(k) || /\bLINE\b/.test(text)) && (/@[\w.-]{3,}|\bid\b|\d[\d\s-]{4,}\d|\b[a-z]+[._][a-z\d._]{2,}|\b[a-z]{2,}\d{2,}\b/i.test(text));
+  const card = ats(X.cd).find(m => { const [a, b] = r62Sent(k, m.index), s = k.slice(a, b); return !R62X.ng.test(s) && !/\b(?:never|not|don'?t|won'?t)\b/.test(s); });
+  if (chat || card) {
+   const lo = ats(X.lo)[0];
+   if (g('delivery', 3, rgAt40(lo))) {
+    if (chat) { const m = ats(X.ca)[0]; const a = fired.find(f => f.id === 'app'); if (a) { if (a.w < 2) a.w = 2; } else if (m) g('app', 2, rgAt(m)); }
+    if (card) g('secret', 3, rgAt(card));
+   }
+  }
+ }
+ // (b2) a crypto mentor who wants a small deposit
+ if (!talk && !has('invest', 3) && X.tp.test(k) && X.hp.test(k) && X.gn.test(k)) {
+  const m = ats(X.dp).find(m => { const [a, b] = r62Sent(k, m.index), s = k.slice(a, m.index); return !R62X.ng.test(s) && !/\b(?:never|not|don'?t|won'?t)\b/.test(s); });
+  if (m) { const h = ats(X.hp)[0]; g('invest', 3, rgAt(h)); }
+ }
+}
+// ---- end r63 ----
 const TR = {es:ES, vi:VI, zh:ZH, tl:TL, ko:KO, pt:PT, ru:RU, ar:AR, ht:HT, hi:HI, fr:FR, ...(R12D ? {de:DE, ja:JA} : {}), ...(R14ON ? {id:ID} : {}), ...(R15ON ? {it:IT} : {}), ...(R16ON ? {pl:PL} : {})};
 for (const lg of Object.keys(TR)) TR[lg].story = STORY_T[lg];
 for (const lg of Object.keys(TR)) Object.assign(TR[lg], SHOP_TR[lg]); // r9a
@@ -12550,6 +12636,8 @@ function check(text,lang){
  if(R61ON)r61Run({text,L,fired,add,ft,xon,lang});
  // r62: notices at odd links, tickets paid off the platform, a neighbour stuck and asking for money, job fees in every language
  if(R62ON)r62Run({text,L,fired,add,ft,xon,lang});
+ // r63: a friend's split made calm, lost-parcel compensation through a chat app or a card, a crypto mentor's deposit
+ if(R63ON)r63Run({text,L,fired,add,ft,xon,lang});
  // everyday asks from a proven .gov sender whose links all go to the government: not warning signs
  if(PROVENGOV&&L.length&&L.every(govLinkOk))for(const f of fired)if(['verify','urgent','click','call'].includes(f.id))f.w=0;
  const sig=fired.filter(f=>f.w>0||f.note).sort((a,b)=>b.w-a.w);
