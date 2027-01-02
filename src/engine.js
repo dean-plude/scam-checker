@@ -808,6 +808,7 @@ function links(text){
  while((m=LINK.exec(text))){
   let s=m[0],i=m.index;
   if(i>0&&text[i-1]==='@')continue;
+  if(text[i+s.length]==='_'&&!/[\/:]/.test(s))continue; // a name in styling code left in an email (table.gd_box), not a website
   s=s.replace(/[.,!?;:]+$/,'');
   let h=s.replace(/^https?:\/\//i,'').split(/[\/?#]/)[0].toLowerCase();
   let at=false;if(h.includes('@')){at=true;h=h.split('@').pop();}
@@ -9065,7 +9066,7 @@ const R34X = {
  px: /\b(?:mom|dad|grandma|grandpa|uncle|aunt|cousins?|abuel[ao]|ti[ao]|thanks? (?:you )?for|gracias por|merci pour|danke fur|obrigad\w* (?:por|pelo)|grazie (?:per|del)|already (?:sent|paid)|split)\b/,
  pb: /\b(?:back to you|square up|repay|will repay|pay you back|te (?:lo |los |la |las )?(?:devuelvo|pago|doy)|devolvo|rembourse|te (?:les |le |la )?rends|restituisco|zuruck|wieder|rido|babayaran|ganti|oddam|tra lai|remet)\b/,
  // a device report; a call to a number
- dv: /\b(?:computers?|pc|laptop|device|router|windows|mac|icloud|cloud|backup|mailbox|antivirus|(?:su|tu|seu|votre|ihr) (?:equipo|appareil|gerat|aparelho)|ordenador|computadora|ordinateur|ordi|rechners?|gerat|computador|komputer|may tinh|odinate)\b/,
+ dv: /\b(?:computers?|pc|laptop|device|router|windows|mac|icloud|(?:your|my|the) cloud|cloud (?:storage|account|drive|backup|server)|backup|mailbox|antivirus|(?:su|tu|seu|votre|ihr) (?:equipo|appareil|gerat|aparelho)|ordenador|computadora|ordinateur|ordi|rechners?|gerat|computador|komputer|may tinh|odinate)\b/,
  pr: /\b(?:error|crash\w*|virus|malware|infect\w*|problem|issue|failure|failed|fault|fallo|falla|falha|plantage|absturz\w*|guasto|awari\w*|gagal|malveillant|schadsoftware|suspicious activity|actividad sospechosa|atividade suspeita|activite suspecte|attivita sospett\w*|hack\w*|breach|fehler\w*|virus\w*|problema|erreur|errore|blad\w*|bledu|loi|viris|ere)\b/,
  rp: /\w*meldung|\w*bericht|\b(?:report\w*|logs?|erhalten|recebemos|recibido|codes?|sent (?:us|to us|to our)|detect\w*|flagged|informe|rapport|bericht\w*|meldung|relatorio|segnalazione|raport|laporan|bao cao|rapo|envio|envoye|gesendet|inviato|wyslal|enviou|gui)\b/,
  cl: /\b(?:call|phone|ring|dial|contact|llam\w*|appel\w*|ruf\w*|anruf\w*|ligu\w*|chiam\w*|zadzwon\w*|hubungi|goi|tawag\w*|rele)\b/
@@ -9076,6 +9077,11 @@ function r34Ref(w, k) {
  return (X.rf.test(w) || X.cf.test(w) && X.tr.test(k)) && !X.se.test(k) && !R32X.bk.test(k);
 }
 // the signs (no new sign); all of them step aside in a message that warns about a scam
+// The device and its problem belong together: words from unrelated parts of a long email (a footer, say) don't count.
+function nearWords(k, as, bs) {
+ const at = rs => rs.flatMap(r => [...k.matchAll(new RegExp(r.source, r.flags.replace(/[gy]/g, '') + 'g'))].map(m => m.index)), B = at(bs);
+ return at(as).some(a => B.some(b => Math.abs(a - b) <= 300));
+}
 function r34Signs(c) {
  const {text, L} = c, X = R34X, Z = R32X, V = R33X, W = R30X, u = r30Up(c), k = r26f(r28u(text)).replace(/ł/g, 'l'), t = r => r.test(k), g = (id, r) => { const m = r.exec(k) || {index: 0, 0: 1}, z = [{id, spans: [[m.index, m.index + m[0].length]]}]; r14Neg(z, text, c.ft, c.xon, c.lang); if (!z.length) return 0; const a = c.fired.find(f => f.id === id), o = R17_EN[id]; if (o && !a) c.add(id, 3, o.t, o.y, [[m.index, m.index + m[0].length]]); else u(id, m.index, m[0].length); return 1; };
  if (!L.length && (t(W.sw) && t(W.wn) || t(R22X.scam) && t(R22X.warn))) return;
@@ -9095,7 +9101,7 @@ function r34Signs(c) {
  // a small favour from a loose acquaintance
  if (t(X.cm) && (t(X.fv) || t(V.ma)) && t(V.mo) && (t(X.st) || t(X.pb) || t(Z.pb)) && !t(X.px)) g('boss', X.cm);
  // a call back about a device
- if (t(X.dv) && t(X.pr) && t(X.rp) && t(X.cl) && /\d[\d ().-]{5,}\d/.test(k)) g('tech', X.pr);
+ if (nearWords(k, [X.dv], [X.pr]) && t(X.rp) && t(X.cl) && /\d[\d ().-]{5,}\d/.test(k)) g('tech', X.pr);
 }
 // ---- end r34 ----
 // ---- r36: red-team batch 24 by idea (behind R36) ----
@@ -9183,7 +9189,7 @@ function r36Signs(c) {
   if ((f || (Z.rq.test(s) || V.pa.test(s)) && (Z.me.test(s) || V.tm.test(s))) && z(X.em) && (z(X.se) || z(R.se) || z(/reset|magic|confirm/)) && (z(Z.bk) || z(X.ac)) && (f || z(Z.tx) || z(V.rr)) && !z(Z.mm) && g('secret', X.em)) break;
  }
  // a call back about a device, in more words
- if (!has('tech') && (t(X.dv) || t(R.dv)) && (t(X.pr) || t(R.pr)) && (t(X.rp) || t(R.rp)) && (t(X.cl) || t(R.cl)) && /\d[\d ().-]{5,}\d/.test(k)) g('tech', t(X.pr) ? X.pr : R.pr);
+ if (!has('tech') && nearWords(k, [X.dv, R.dv], [X.pr, R.pr]) && (t(X.rp) || t(R.rp)) && (t(X.cl) || t(R.cl)) && /\d[\d ().-]{5,}\d/.test(k)) g('tech', t(X.pr) ? X.pr : R.pr);
  // savings as gold, cash or valuables handed to someone at the door
  if (t(R.va) && cl(R.hd) && t(R.ag) && (t(R.bx) || t(R.sf)) && !t(R.kn)) g(t(R.sf) ? 'safeacct' : 'wire', R.hd);
  // a small ask by payment app of a neighbour or a loose acquaintance
@@ -10865,6 +10871,44 @@ if (R12E) for (const lg of Object.keys(TR)) Object.assign(TR[lg], R12E_TR[lg]); 
 if (R13BON) for (const lg of Object.keys(TR)) Object.assign(TR[lg], R13B_TR[lg]); // r13b
 if (R16ON) for (const lg of Object.keys(TR)) Object.assign(TR[lg], R16_TR[lg]); // r16
 if (R17ON) for (const lg of Object.keys(TR)) Object.assign(TR[lg], R17_TR[lg]); // r17
+// ---- A sender proven to be a US government address ----
+// An app that can read the mail service's own sender checks passes {gov: true} as the third argument of SC.check when
+// they prove the From address is a .gov one. Text alone never sets it: anyone can type a .gov address.
+let PROVENGOV = false;
+const GOVHOST = /^(?:[a-z0-9-]+\.)+gov$/;
+// A link a proven .gov sender may use: a .gov site, or GovDelivery (the mailing service many agencies use) when the
+// address inside the tracking link is a .gov or GovDelivery one too. Without a proven sender GovDelivery gets no trust.
+function govLinkOk(l){
+ if(!PROVENGOV||l.at)return false;
+ if(GOVHOST.test(l.h))return true;
+ if(l.r!=='govdelivery.com')return false;
+ const d=govDest(l);
+ return d===null||!!d&&d.i===0&&!d.at&&(GOVHOST.test(d.h)||/^(?:[a-z0-9-]+\.)*govdelivery\.com$/.test(d.h));
+}
+// The address inside a tracking link, plain or coded: null when there is none, undefined when it can't be read.
+function govDest(l){
+ const m=/https?(?::|%3a).*$/i.exec(l.s.replace(/^https?:\/\//i,''));if(!m)return null;
+ let u=m[0];
+ if(!/^https?:\/\//i.test(u)){try{u=decodeURIComponent(u.split('/')[0]);}catch(e){return undefined;}}
+ return links(u)[0];
+}
+// "This email was sent to ...": the address there is the reader's, not the sender's (blanked, same length).
+const SENTTO = /\b((?:e-?mail|message) (?:was|has been) sent to:?\s+<?)([a-z0-9._%+-]+@(?:[a-z0-9-]+\.)+[a-z]{2,})/gi;
+function checkMail(text,lang,mail){
+ PROVENGOV=!!(mail&&mail.gov===true);
+ text=String(text==null?'':text).replace(SENTTO,(m,a,b)=>a+' '.repeat(b.length));
+ try{
+  // approved GovDelivery links are cut to the site they lead to (padded to the same length), so that the readings of a
+  // cleaned-up copy of the text can't split the address inside them and see half a link
+  if(PROVENGOV){
+   for(const l of links(text).reverse())if(l.r==='govdelivery.com'&&govLinkOk(l)){
+    const d=govDest(l),to='https://'+(d?d.h:l.h)+'/';
+    if(to.length<=l.s.length)text=text.slice(0,l.i)+to.padEnd(l.s.length)+text.slice(l.e);
+   }
+  }
+  return check(text,lang);
+ }finally{PROVENGOV=false;}
+}
 function check(text,lang){
  // Phones type curly quotes (’ “ ”) and no-break spaces; match them like plain ones. Same length, so highlights still line up.
  const NQ=t=>t.replace(/[\u2018\u2019\u201B\u02BC\u2032]/g,"'").replace(/[\u201C\u201D\u201E\u2033]/g,'"').replace(/[\u00A0\u202F]/g,' ');
@@ -10922,11 +10966,12 @@ function check(text,lang){
   if(!bl&&!IPV4.test(l.h)&&!NUMHOST.test(l.h)){const sh=shopLook(l.h,l.r,l.tld);if(sh){const a={b:sh[0],r:l.r},o=SHOP_EN.shopname(a);add('shopname',3,o.t,o.y,sp,a);}}
   // r12a: a shop-like site on a cheap ending, in a message about a sale (not a known brand: that is shopname)
   if(R12A&&!bl&&TLDS.includes(l.tld)&&!IPV4.test(l.h)&&!NUMHOST.test(l.h)&&!shopLook(l.h,l.r,l.tld)&&r12shopSite(l,text,ft))add('shopsite',2,R12_EN.shopsite.t,R12_EN.shopsite.y,sp);
-  if(asks&&!SHORT.includes(l.r)&&!has('lookalike')&&!has('fakename')){
-   const mb=brandsInText.find(b=>!b[3].includes(l.r));
+  const gok=govLinkOk(l);
+  if(asks&&!gok&&!SHORT.includes(l.r)&&!has('lookalike')&&!has('fakename')){
+   const mb=brandsInText.find(b=>!b[3].includes(l.r)&&!(GOVHOST.test(l.h)&&/\.gov$/.test(b[3][0]))); // one agency's email may link to another's .gov site
    if(mb&&!brandsInText.some(b=>b[3].includes(l.r)))add('mismatch',3,'It says it’s from '+mb[0]+', but the link goes somewhere else','The message names '+mb[0]+' but the link goes to '+l.r+', not '+mb[3][0]+'.',sp,{b:mb[0],r:l.r,real:mb[3][0]});
   }
-  if(asks&&gov&&!/\.gov$/.test(l.h))add('govlink',3,'It says it’s from a government agency, but the link isn’t a .gov site','US government websites end in .gov. This one goes to '+l.r+'.',sp,{r:l.r});
+  if(asks&&gov&&!gok&&!/\.gov$/.test(l.h))add('govlink',3,'It says it’s from a government agency, but the link isn’t a .gov site','US government websites end in .gov. This one goes to '+l.r+'.',sp,{r:l.r});
  }
  SCRIPTRE.lastIndex=0;{let m;while((m=SCRIPTRE.exec(text)))add('script',3,LK_EN.script.t,LK_EN.script.y,[[m.index,m.index+m[0].length]]);}
  const FREE=['gmail.com','yahoo.com','hotmail.com','outlook.com','aol.com','icloud.com','proton.me','protonmail.com','mail.com','gmx.com','live.com','msn.com','ymail.com','zoho.com','yandex.com'];
@@ -11061,6 +11106,8 @@ function check(text,lang){
  if(R51ON)r51Signs({text,L,fired,add,ft,xon,lang});
  // r52: a vehicle through a fake escrow, an allowance with a fee, a licence fee at a link, a calm QR made quiet
  if(R52ON)r52Signs({text,L,fired,add,ft,xon,lang});
+ // everyday asks from a proven .gov sender whose links all go to the government: not warning signs
+ if(PROVENGOV&&L.length&&L.every(govLinkOk))for(const f of fired)if(['verify','urgent','click','call'].includes(f.id))f.w=0;
  const sig=fired.filter(f=>f.w>0||f.note).sort((a,b)=>b.w-a.w);
  const score=sig.reduce((a,f)=>a+f.w,0);
  const max=sig.length?sig[0].w:0;
@@ -11082,6 +11129,6 @@ const R12DX = R12D ? {DE, JA} : {}; // r12d: the German and Japanese sign texts 
 const R14X = R14ON ? {ID} : {}; // r14: the Indonesian sign texts are exported only with R14 on
 const R15X = R15ON ? {IT} : {}; // r15: the Italian sign texts are exported only with R15 on
 const R16X = R16ON ? {PL} : {}; // r16: the Polish sign texts are exported only with R16 on
-return {check,phone,place,headers,link,story,ES,VI,ZH,TL,KO,PT,RU,AR,HT,HI,FR,...R12DX,...R14X,...R15X,...R16X};
+return {check:checkMail,phone,place,headers,link,story,ES,VI,ZH,TL,KO,PT,RU,AR,HT,HI,FR,...R12DX,...R14X,...R15X,...R16X};
 })();
 if(typeof module!=='undefined')module.exports=SC;
