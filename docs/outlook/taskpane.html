@@ -2594,6 +2594,10 @@ const R59ON = R58ON && R59;
 // and no way to act is calmed. r60 builds on r59: with R59 off r60 is off too.
 const R60 = true;
 const R60ON = R59ON && R60;
+// r61: call-to-cancel orders and renewals, tax refunds at a non-government link, rent to an app or a new account, romance
+// money held at customs; a new number with no ask is a mild caution; training reimbursed later is calm. r61 builds on r60.
+const R61 = true;
+const R61ON = R60ON && R61;
 // r12e: fixes for the red team's second batch. Everything r12e adds to the engine is behind the line above (set to false,
 // the engine is exactly engine.pre-r12e.js: same-r12e.js shows it). With it on: four new signs, with their texts in all 14
 // languages (gamescam: free Robux, V-Bucks, Nitro or skins, "I reported your account by mistake", trades that need your
@@ -8558,6 +8562,140 @@ function r60Run(c) {
  if (act) for (const m of ats(X.rc)) { if (!near(m.index, X.rf, 200)) continue; if (!live(m.index, false) && !X.rr.test(k)) continue; ask = true; g('recovery', 3, rgAt(m), 1); g('fee', 3, rgAt(m), 1); break; }
 }
 // ---- end r60 ----
+// ---- r61: call-to-cancel orders and renewals, tax refunds at a non-government link, rent to an app or a new account, romance money held at customs, a calm new number, reimbursed training (behind R61) ----
+// r61: no new sign and no new page text (the signs invoice, taxref, p2p, bankchange, romance, newnum and fee are reused).
+// Everything here runs only with R61 on ("const R61ON = R60ON && R61;"); with it off check() does not call r61Run. After every
+// other rule (r60Run included):
+//  (a1) an order, purchase, charge, invoice or renewal with an amount, and a number to call (or a reply asked for) next to
+//       "if this wasn't you" / "didn't order", or next to "cancel" / "refund" / "dispute" with a deadline in hours or "today"
+//       (invoice, 3);
+//  (a2) a tax refund or rebate to claim, verify or enter card details for, at a link that is not a government site (taxref, 3);
+//  (a3) a landlord, building office or property manager asking for rent to a payment app or a new / personal account,
+//       not "as usual" and not an app inside the usual portal (p2p 3, bankchange 3);
+//  (a4) a sweetheart's money, gold, parcel or inheritance held at customs or abroad, an amount, and an ask or a promise to
+//       repay (romance, 3);
+//  (b1) a new-number message with no other sign, no link, no number and no money, code, help or app words: newnum 1
+//       (a mild caution), family 0;
+//  (b2) a fee for training or a course that the employer reimburses later, with no way to pay anyone named: fee 0;
+//  (c)  a tax refund notice with no link but the government's, no number and no ask, that says the money was paid: taxref 0.
+// Each of (a1)-(a4) needs its ask live (round 60's test: not negated, not told about someone else, not quoted); in a message
+// that talks about scams (scam, fake, beware, round 59's "never", "alert", "pretend" ...) it also needs a way to act (a
+// number, an address, a handle or a link that is not the company's or the government's). A number after "order", "#",
+// "tracking" or a letter, or of more than 12 digits, is not a number to call.
+// The non-English words are machine-written and NOT reviewed by native speakers.
+const R61X = {
+ // an order, invoice, reference or tracking number comes next
+ rf: /(?:[#№]|\bn[°º.o]|\b(?:no|nr|nro)\.|\b(?:id|ref\w*|order\w*|pedido|commande|bestell\w*|ordine|zamowieni\w*|pesanan|don hang|invoice|inv|factura|facture|rechnung|fattura|faktur\w*|tracking|suivi|seguimiento|sendung\w*|rastreio|tracciamento|przesylki|resi|van don|recu|receipt|compra|achat|acquisto|swivi|komand)\b(?: (?:number|numero|nummer|nomor|no|nr|de (?:commande|suivi|pedido)))?)\W{0,4}$|(?:đon hang|van đon|订单|运单|单号|注文番号|追跡番号|주문번호|송장|заказ|трек-номер|رقم الطلب|طلبك رقم|طلب رقم|التتبع|ऑर्डर|ट्रैकिंग नंबर)\W{0,4}$/,
+ // talk about scams
+ tk: /\b(?:scam\w*|phish\w*|fake|bogus|impost[oe]r\w*|beware|watch out|be careful|heads up|warn\w*|estafa\w*|timo|arnaque\w*|escroc\w*|betrug\w*|betruger\w*|truff\w*|golpe\w*|golpista\w*|oszust\w*|penipu\w*|lua đao|lua dao|manloloko|eskwo\w*)\b|мошен|诈骗|骗子|사기|詐欺|احتيال|धोखा|ठग/,
+ // an amount of money
+ am: /(?:[$€£¥₹₱₩₽₫]|r\$|\brp\.?|\brs\.?)\s?\d|\d(?:[\d.,]*\d)?\s?(?:€|₽|₫|đ|(?:zl|eur|euros?|usd|cad|aud|mxn|dollars?|dolares|dolar|dola|reais|pesos?|juta|ribu|trieu|nghin|ngan|lakh|rupees?)\b|руб|долл|ريال|درهم|دولار|元|块|円|万|원)|\b\d{1,3}(?:[,. ]\d{3})+(?:[,.]\d{1,2})?\b|\b\d+[.,]\d\d\b/,
+ // an order, purchase, charge, invoice or renewal
+ ch: /\b(?:orders?|ordered|purchases?|purchased|bought|payments?|invoices?|inv|charged?|billed|debited|deducted|renew\w*|auto-?renew\w*|subscriptions?|membership|licen[cs]e|transactions?|pedido|compra|factura|cargo|cargad[oa]s?|cobrad[oa]s?|suscripcion|membresia|renov\w*|commande|achat|facture|preleve\w*|debite\w*|paiement|abonnement|licence|renouvel\w*|bestellung|bestellt|kauf|rechnung|abgebucht|belastet|abo\w*|mitgliedschaft|verlanger\w*|erneuert|fatura|cobranca|debitad[oa]|assinatura|plano|ordine|acquisto|fattura|addebit\w*|rinnov\w*|licenza|zamowieni\w*|zakup\w*|faktur\w*|obciazen\w*|subskrypcj\w*|odnowion\w*|platnosc\w*|pesanan|pembelian|tagihan|langganan|diperpanjang|pembayaran|don hang|hoa don|gia han|goi dang ky|thanh toan|binili|na-?renew|komand|abonman|renouvle|achte|peman)\b|(?<![a-z])(?:đon hang|hoa đon|goi đang ky)|заказ|покупк|списан|подписк|продлен|оплат|订购|订单|下单|购买|发货|扣款|续费|订阅|会员|账单|注文|購入|請求|自動更新|更新されま|引き落とし|決済|주문|결제|구독|갱신|청구|طلب|شراء|فاتورة|اشتراك|تجديد|خصم|ऑर्डर|खरीद|सदस्यता|रिन्यू|भुगतान/,
+ // "if this wasn't you", "didn't order", "don't recognise"
+ nu: /\b(?:if (?:this|it|that) (?:was ?n'?t|was not|is not|is ?n'?t) you|(?:not|was ?n'?t|was not) you\b|if you did ?n'?t|if you did not|if you do ?n'?t (?:recogni|know)|if you do not (?:recogni|know)|did ?n'?t (?:order|authori\w*|place|make|purchase|buy|request)|did not (?:order|authori\w*|place|make|purchase|buy|request)|not (?:authori[sz]ed|made|placed|ordered) by you|(?:don'?t|do not) recogni[sz]e|unauthori[sz]ed|si (?:usted )?no (?:realizo|reconoce|hizo|autorizo|compro|solicito)|no fue usted|si vous n'(?:etes pas|avez pas)|si ce n'est pas vous|reconnaissez pas|nicht von ihnen|nicht (?:selbst )?bestellt|falls sie (?:dies |das )?nicht|nicht veranlasst|se nao foi voce|se voce nao (?:fez|reconhece|realizou|autorizou)|se non (?:hai|ha) effettuato|se non sei stat[oa] tu|se non riconosci|jesli to nie (?:ty|pan|pani)|jezeli to nie (?:ty|pan|pani)|jesli nie (?:skladal\w*|zamawial\w*|rozpoznajesz)|jika anda tidak (?:memesan|melakukan|mengenali|merasa)|bukan anda|neu khong phai (?:quy khach|ban)|neu (?:quy khach|ban) khong|kung hindi (?:kayo|ikaw|ka) ang|si se pa ou)\b|如非本人|非本人|不是您本人|不是本人|心当たりのない|ご本人でない|身に覚えのない|본인이 (?:주문|결제|구매)하지|если (?:это )?не вы|если вы не (?:делали|совершали|оформляли)|إذا لم تقم|إذا لم يكن|आपने नहीं किया|यदि आपने नहीं/,
+ // cancel, refund, dispute
+ cx: /\b(?:to cancel|cancel (?:this|the|your|it|now|and|or)|cancellations?|refunds?|refunded|to dispute|dispute (?:this|the|it)|to stop (?:the|this|it)|stop (?:the|this) (?:shipment|order|renewal|payment|charge)|to reverse|reverse the charge|cancelar\w*|anular\w*|reembols\w*|disputar|annul\w*|rembours\w*|contester|stornier\w*|storno|kundig\w*|ruckerstattung|erstattung|ruckbuchung|widerspruch|cancelamento|estorno|contestar|annullar\w*|annullament\w*|rimbors\w*|disdir\w*|anulowa\w*|zwrot\w*|reklamacj\w*|membatalkan|pembatalan|pengembalian dana|refund|huy|hoan tien|hoan lai|ikansela|kanselahin|ma-?cancel|ma-?refund|anile|ranbousman)\b|(?<![a-z])đe huy|отмен|возврат|вернуть деньги|取消|退款|申诉|退订|キャンセル|解約|返金|払い戻し|취소|환불|إلغاء|للإلغاء|استرداد|استرجاع|रद्द|रिफंड|पैसे वापस/,
+ // a deadline in hours, or today
+ tm: /\b(?:within (?:the next )?\d+ ?(?:hours?|hrs?|h|minutes?|mins?)|in (?:the next )?\d+ ?(?:hours?|hrs?)|before \d{1,2}(?::\d\d)? ?(?:am|pm|p\.m|a\.m)|today|tonight|right away|immediately|asap|urgent\w*|(?:en las proximas|en|dentro de) \d+ horas|hoy|de inmediato|dans les \d+ (?:heures|h)|aujourd'hui|immediatement|innerhalb von \d+ stunden|heute|sofort|em ate \d+ horas|em \d+ horas|hoje|imediatamente|entro (?:oggi|\d+ ore|le \d+)|oggi|subito|w ciagu \d+ godzin|dzis\w*|natychmiast|dalam \d+ jam|hari ini|segera|trong (?:vong )?\d+ gio|sa loob ng \d+ oras|ngayon|agad|nan \d+ edtan|jodi a|kounye a)\b|\d+\s?(?:小时|時間|시간)|今天|今日|立即|马上|至急|즉시|오늘|в течение \d+ (?:час|мин)|сегодня|срочно|немедленно|خلال \d+ ساع|اليوم|فورا|\d+ घंटे|आज|तुरंत/,
+ // a reply asked for
+ rp: /\b(?:reply|respond|text back|responda|responde|repondez|antworten sie|rispondi|odpowiedz|balas|tra loi|mag-reply|reponn)\b\W{0,3}(?:(?:with|to|a|à|auf|a esta|a este|na|ke) )?(?:(?:this|esta|este|cette|ce|diese[rn]?|questo|questa|ten|pesan ini|tin nhan nay) (?:message|text|sms|mensaje|mensagem|message|nachricht|messaggio|wiadomosc)|yes|no|stop|cancel|refund|y|n|sim|si|oui|ja|tak|ya|co|oo|wi|\d)\b|回复|返信|답장|ответьте|رد على/,
+ // tax refund or rebate
+ tx: /\b(?:tax (?:refund|rebate|credit)s?|(?:irs|hmrc|cra|ato|revenue|stimulus|inflation relief|government|gov) (?:\w+ )?(?:refund|rebate|payment|credit)s?|rebate|refund of|devolucion|saldo a favor|agencia tributaria|hacienda|rembours\w* d'impot|trop-percu|impots|dgfip|steuer\w*|finanzamt|bzst|restituicao|receita federal|imposto de renda|rimborso (?:fiscale|irpef|iva)|agenzia delle entrate|agenziaentrate|irpef|zwrot podatku|urzad skarbowy|pengembalian pajak|djp|pajak|hoan thue|cuc thue|tax refund|bir|ranbousman taks|sevis taks)\b|налог|фнс|退税|税务局|還付金|国税庁|税務署|환급금|국세청|세금 환급|الضرائب|مبلغ مسترد|ضريب|टैक्स रिफंड|आयकर/,
+ // claim, verify, submit, enter card details
+ tc: /\b(?:claim\w*|verify|confirm|submit|enter|complete|accept|fill|register|apply|update|receive (?:it|your|the)|get paid|card (?:details|number|info)|bank (?:card|details)|solicit\w*|verifique|verifica|confirm\w*|reclam\w*|remplir|remplissez|formulaire|bestatig\w*|fordern|beantragen|kartendaten|resgat\w*|preencha|inserisci|conferma|compila|odbierz|wypelni\w*|klaim|daftar|isi|xac nhan|nhan tien|i-claim|reklame|kat)\b|(?<![a-z])(?:điền|đang ky)|оформ|подтверд|введите|领取|填写|办理|登録|申請|手続き|신청|입력|أدخل|استلام|भरें|दावा/,
+ // a landlord, building office or property manager
+ lo: /\b(?:landlord|landlady|leasing (?:office|team)|building (?:office|management|manager|admin\w*)|property (?:manager|management|office)|management (?:office|company|team)|front office|rental office|apartment office|superintendent|resident services|(?:resident|rent|tenant) portal|casero|arrendador|administracion|administrador\w*|inmobiliaria|propietari[oa]|dueno del piso|gestionnaire|agence|syndic|bailleur|gerance|regie|vermieter\w*|hausverwaltung|verwaltung|hausmeister|sindico|imobiliaria|locador|administradora|amministrator\w*|amministrazione|condominio|proprietario|wlasciciel\w*|zarzadc\w*|administracj\w*|wspolnot\w*|pemilik (?:kos|rumah|apartemen|kontrakan)|pengelola|pengurus|ibu kos|bapak kos|chu nha|quan ly toa nha|ban quan ly|may-?ari|admin ng building|met kay|biwo bilding|administrasyon)\b|управляющ|арендодател|хозяин|домоуправ|物业|房东|管理处|管理公司|管理会社|大家|管理人|관리사무소|집주인|관리실|임대인|إدارة العقار|إدارة المبنى|المالك|صاحب العقار|مكان मालिक|मकान मालिक|बिल्डिंग मैनेजर|सोसाइटी/,
+ // rent
+ rn: /\b(?:rent|rental payments?|alquiler|renta|loyer|miete|aluguel|condominio|affitto|canone|rata condominiale|czynsz\w*|sewa|tien nha|tien thue|upa|lwaye)\b|аренд|квартплат|房租|租金|物业费|家賃|월세|관리비|إيجار|किराया/,
+ // a new, changed, frozen or personal account
+ na: /\b(?:new (?:bank )?(?:account|details|iban|card)|(?:changed|changing|switched|switching) (?:our |my |its |the )?(?:bank|banks|account|iban)|bank change|(?:usual|old|previous|current) (?:bank )?account (?:is |was |has been )?(?:frozen|closed|blocked|suspended|locked|under review)|account (?:is |was )?(?:frozen|closed|blocked)|personal account|nueva cuenta|cuenta nueva|cambie de banco|cambio de (?:banco|cuenta)|nouveau compte|changement de (?:banque|compte)|change de banque|neues konto|neue bankverbindung|konto (?:ist )?gesperrt|altes konto|nova conta|conta nova|mudamos de (?:conta|banco)|nuovo conto|iban e cambiato|cambiato (?:iban|conto|banca)|nowe konto|nowy numer konta|zmienil\w* (?:konto|bank)|(?:konto|rachunek) (?:jest )?zablokowan\w*|rekening baru|diblokir|ganti rekening|tai khoan moi|bi khoa|doi tai khoan|bagong account|nouvo kont)\b|(?<![a-z])đoi tai khoan|новы[иий] сч|на карту|сменил\w* сч|新账户|新账号|个人账户|个人账号|私人账户|振込口座が変更|新しい口座|口座が変わ|개인 계좌|새 계좌|계좌 변경|الحساب الجديد|تغيير الحساب|حساب جديد|تم تغيير الحساب|नया खाता/,
+ // a payment app, or "my payment app"
+ ap: /\b(?:zelle|venmo|cash ?app|paypal|apple pay|google pay|bizum|pix|gcash|maya|momo|zalopay|upi|blik\w*|western union|moneygram|gift ?cards?|bitcoin|crypto\w*|(?:my|our) (?:payment |pay )?(?:app|handle)|wechat|alipay|paypay|satispay|lydia)\b|微信|支付宝|페이|\$[a-z][\w-]{2,}|@[a-z][\w.-]{2,}/,
+ // an ask to pay, send or transfer
+ rq: /\b(?:please|kindly|pay|send|transfer|wire|deposit|venmo me|zelle me|should go to|goes to|is now paid to|(?:be )?paid to|envie|envia|pague|paga|transfier\w*|deposit\w*|haga|va a|ingres\w*|envoy\w*|virer|virez|payer|payez|reglez|regler|merci de|uberweis\w*|zahlen|bitte|faca o pagamento|transfira|mande|deposite|pagar|paghi|pagare|bonifica|bonific\w*|versare|invia|prosze|przelac|przelej|wyslac|zaplac\w*|wplac\w*|bayar|kirim|mohon|tolong|chuyen|gui|vui long|paki-?\w+|i-?send|bayaran|magbayad|ipadala|voye|peye|tanpri)\b|перевед|оплат|отправ|перечисл|转到|转给|转账|转入|缴|汇款|请|振込|振り込|お支払|送金|보내|송금|입금|납부|تحويل|ادفع|دفع|ارسل|يرجى|भेज|जमा|ट्रांसफर/,
+ // as usual, nothing changes, the same portal
+ us: /\b(?:as (?:always|usual|before)|the same (?:portal|account|way|app)|same portal|nothing changes|(?:stay|stays|remain|remains) (?:exactly )?the same|(?:do not|don'?t|never) (?:send|pay|transfer)|como siempre|como de costumbre|comme d'habitude|comme toujours|wie gewohnt|wie immer|como sempre|de sempre|come sempre|come di consueto|jak zwykle|na dotychczasowe|seperti biasa|nhu thuong le|gaya ng dati|menm jan ak toujou)\b|照常|继续通过|通常どおり|いつも通り|기존과 동일|как обычно|كالمعتاد|हमेशा की तरह/,
+ // an app inside the usual portal
+ ip: /\b(?:in|inside|within|through|via|on) (?:the |our |your )?(?:resident|tenant|rent|usual)? ?portal\b|\bportal (?:now )?accepts\b/,
+ // a sweetheart
+ lv: /\b(?:my love|love of my life|my darling|darling|sweetheart|sweetie|honey|my heart|baby|babe|i love you|i'?ve fallen for you|you mean the world|my queen|my king|mi amor|carino|querid[oa]|mi vida|te amo|mon amour|mon cœur|mon coeur|cheri\w*|ma belle|je t'aime|mein schatz|schatz|liebling|meine liebe|ich liebe dich|meu amor|minha vida|amore mio|tesoro|amore|ti amo|kochanie|skarbie|kocham cie|sayang\w*|cintaku|kasihku|em yeu|anh yeu|mahal ko|mahal|sinta|cheri|doudou|renmen w)\b|любим|дорог(?:ои|ая)|милы[иий]|милая|солнышко|亲爱的|宝贝|老婆|老公|我爱你|愛しい|ダーリン|愛してる|자기야|여보|사랑해|내 사랑|حبيبتي|حبيبي|عزيزتي|जानू|मेरी जान|(?<![\u0900-\u097F])जान(?![\u0900-\u097F])|डार्लिंग/,
+ // held at customs or abroad
+ hd: /\b(?:customs|clearance|held|holding|stuck|frozen|blocked|release\w*|gold|diamonds?|inheritance|shipment|consignment|aduana|retien\w*|retenid\w*|bloquead\w*|liberar\w*|herencia|oro|douane|bloque\w*|retenu\w*|dedouan\w*|liberer|heritage|zoll|freigabe|festgehalten|steckt|hangt|goldpaket|erbe|alfandega|retid\w*|pres[oa]|heranca|ouro|dogana|bloccat\w*|trattiene|sbloccar\w*|eredita|clo|zatrzyma\w*|utknal\w*|spadek|zlot\w*|zwolni\w*|bea cukai|tertahan|ditahan|emas\w*|warisan|menebus\w*|pelepasan|hai quan|thong quan|vang|thua ke|naipit|naka-hold|ma-release|mailabas|ginto|mana|ladwan|kenbe|lage|eritaj)\b|таможн|задерж|заблокир|наследств|золот|海关|扣住|扣押|清关|放行|黄金|遗产|税関|止められ|金塊|遺産|通関|세관|통관|잡혀|유산|الجمارك|تحتجز|محتجز|الإفراج|الذهب|ميراث|कस्टम|रुका|छुड़ा|सोने|विरासत/,
+ // something of value held: gold, an inheritance, funds, savings, a transfer
+ vl: /\b(?:gold|diamonds?|inheritance|funds|savings|transfer|payment|consignment|bars|jewel\w*|oro|herencia|fondos|ahorros|heritage|economies|fonds|gold\w*|erbe|ersparnis\w*|ouro|heranca|economias|eredita|risparmi|zlot\w*|spadek|oszczednosci|emas\w*|warisan|tabungan|vang|thua ke|tiet kiem|ginto|mana|ipon|lo|eritaj)\b|золот|наследств|сбережен|黄金|遗产|积蓄|金塊|遺産|금이|유산|الذهب|ميراث|مدخرات|सोने|विरासत|बचत/,
+ // an ask, a need, or a promise to pay back
+ nd: /\b(?:need|needs|send|lend|wire|transfer|help me|cover|pay|can you|could you|please|advance|they want|to release|pay (?:you|it) back|repay|return (?:it|every|the)|give it back|necesito|enviar|envia|presta\w*|ayuda\w*|pagar|pague|devuelvo|devolvere|besoin|envoyer|preter|avancer|aider|payer|il faut|peux-tu|pourrais-tu|rembourserai|rends|brauche|leihen|schicken|uberweis\w*|helfen|kostet|kannst du|zuruck\w*|preciso|emprestar|mandar|ajuda\w*|pode|devolvo|servono|serve|prestar\w*|mandare|inviare|aiut\w*|puoi|restituir\w*|potrzebuj\w*|pozycz\w*|wyslij|przelej|pomoz\w*|oddam|butuh|perlu|kirim|pinjam|tolong|bantu|kembalikan|mengembalikan\w*|can|giup|chuyen|gui|muon|tra lai|hoan lai|kailangan|pahiram|padalhan|tulungan|babayaran|bezwen|prete|ede|remet)\b|нужн|одолж|перевед|пришли|помоги|заплат|верну|需要|帮|垫|借|还你|必要|送って|貸して|振り込|返します|필요|보내|빌려|도와|갚을|أحتاج|ارسل|أرسل|ساعد|سأعيد|चाहिए|भेज|मदद|उधार|लौटा/,
+ // a new number, in the 17 languages
+ nn: /\b(?:new (?:phone |cell |mobile )?(?:number|#|cell|phone)|changed (?:my )?(?:number|phone)|switched (?:phones|numbers|carriers)|got a new phone|this is my new|my number changed|number (?:is )?the one to use|(?:numero|telefono|movil|celular|cel) nuevo|nuevo (?:numero|telefono|movil|celular)|cambie de (?:numero|telefono|movil)|nouveau (?:numero|portable|telephone)|change de numero|neue (?:nummer|handynummer|telefonnummer)|nummer geandert|(?:numero|celular|telefone) novo|novo (?:numero|celular)|troquei de (?:numero|celular)|nuovo numero|numero nuovo|cambiato numero|nowy numer|zmienil\w* numer|nomor baru|nomorku baru|ganti nomor|so moi|doi so|bagong (?:number|numero)|nagpalit (?:ako )?ng number|nouvo nimewo)\b|(?<![a-z])(?:so đien thoai moi|đoi so)|новы[иий] номер|сменил\w* номер|新号码|新号|换号码|换号|新手机号|新的号码|新しい番号|番号が変わ|번호 바꿨|새 번호|번호 변경|새로운 번호|رقمي الجديد|رقم جديد|غيرت رقمي|नया नंबर|नंबर बदल/,
+ // money, a code, help or an app: an ask in a new-number message
+ mw: /\b(?:money|cash|pay|paid|send|sent|transfer|wire|lend|loan|borrow|owe|bill|invoice|rent|code|pin|password|verify|card|bank|account|gift|help|favou?r|urgent\w*|emergency|asap|problem|trouble|stuck|accident|hospital|police|whats ?app|telegram|signal|dinero|plata|pago|transfer\w*|deposit\w*|prest\w*|envia\w*|mand(?:a|e)me|codigo|tarjeta|banco|cuenta|ayuda|favor|urgente|problema|nequi|yape|argent|payer|paie|virement|envoie|pret\w*|carte|banque|compte|aide|service|souci|probleme|geld|zahl\w*|bezahl\w*|uberweis\w*|schick\w*|leih\w*|karte|konto|hilfe|gefallen|dringend|rechnung|dinheiro|emprest\w*|manda|cartao|conta|boleto|soldi|pagare|bonifico|ricarica|codice|carta|banca|conto|aiuto|favore|pieniad\w*|zaplac\w*|przelew\w*|pozycz\w*|wyslij|kod|karta|pomoc|przysluga|pilne|uang|duit|bayar|tf|pinjam|kirim|kode|kartu|rekening|tolong|bantu|darurat|masalah|pulsa|tien|chuyen|muon|gui|ngan hang|tai khoan|gap|khan cap|pera|bayad|padala|hiram|utang|bangko|tulong|pabor|load|lajan|peye|voye|prete|kat|kont|pwoblem|ijan)\b|деньг|перевед|скин|займ|одолж|перевод|код|карт|банк|сч[её]т|помог|помощ|срочн|проблем|钱|转|借|付|汇|验证码|卡|银行|账户|帮|急|麻烦|问题|お金|振り込|振込|貸|送金|払|コード|カード|銀行|口座|助け|急|困|돈|보내|송금|빌려|입금|코드|인증|카드|은행|계좌|도와|급|문제|فلوس|مال|حول|تحويل|ارسل|سلف|رمز|كود|بطاقة|بنك|حساب|ساعد|مساعدة|ضروري|مشكلة|عاجل|पैसे|पैसा|भेज|ट्रांसफर|उधार|कोड|ओटीपी|कार्ड|बैंक|खाता|मदद|जरूरी|समस्या|परेशानी|[$€£¥₹₱₩₽₫]|\d{3}/,
+ // reimbursed later (by the employer)
+ rb: /\b(?:reimburs\w*|pay(?:s|ing)? (?:it |me |you |them )?back|paid back|refund(?:s|ed)? (?:it|them|the cost)|cover(?:s)? the cost (?:later|after)|reembols\w*|devuelve|devolvera|rembours\w*|erstatt\w*|zuruckgezahlt|ressarc\w*|devolve|rimbors\w*|restituisc\w*|zwroc\w*|zwraca\w*|diganti\w*|penggantian|hoan lai|hoan tra|ibabalik|ranbouse)\b|возмест|компенсир|报销|精算|払い戻|환급|돌려|정산|يسترد|تعويض|रिइम्बर्स/,
+ // someone to pay, named in the message (a vendor, our partner, a person)
+ pv: /\b(?:vendor|supplier|(?:our|approved|partner|designated|preferred) (?:store|shop|vendor|supplier|partner|provider)|from us|to us|to me|to (?:our|my) (?:agent|manager|coordinator|recruiter|colleague)|wire (?:it|the)|bank transfer)\b/,
+ // a deadline for the payment (a day, tomorrow, the end of the week)
+ dl: /\b(?:by|before|until|no later than) (?:monday|tuesday|wednesday|thursday|friday|saturday|sunday|tomorrow|tonight|today|the end of (?:the )?(?:day|week)|\d)|\b(?:antes del?|hasta el) (?:lunes|martes|miercoles|jueves|viernes|sabado|domingo|manana)|\bavant (?:lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche|demain|le \d)|\bbis (?:montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag|morgen)|\bate (?:segunda|terca|quarta|quinta|sexta|sabado|domingo|amanha)|\bentro (?:lunedi|martedi|mercoledi|giovedi|venerdi|sabato|domenica|domani)|\bdo (?:poniedzialku|wtorku|srody|czwartku|piatku|soboty|niedzieli|jutra)|\bsebelum (?:senin|selasa|rabu|kamis|jumat|sabtu|minggu|besok)|\btruoc (?:thu|chu nhat)|\bbago (?:mag-?)?(?:lunes|martes|miyerkules|huwebes|biyernes|sabado|linggo|bukas)|\banvan (?:lendi|madi|mekredi|jedi|vandredi|samdi|dimanch|demen)|\b(?:before|prior to) (?:you |your )?(?:start\w*|first)|\bavant (?:votre|le|la) (?:date|debut|premier|premiere|prise)|\bantes de (?:empezar|comenzar|su primer|tu primer)|\bvor (?:ihrem|dem) (?:start|ersten|arbeitsbeginn)|\bantes de (?:comecar|iniciar)|\bprima (?:di iniziare|del primo)|\bprzed (?:rozpoczeciem|pierwszym)|\bsebelum (?:mulai|bekerja)/,
+ // please (an ask to pay)
+ pl: /\b(?:please|kindly|merci de|veuillez|bitte|por favor|per favore|prosze|mohon|silakan|vui long|paki|tanpri|pakisuyo)\b|请|ください|주세요|пожалуиста|يرجى|कृपया/,
+ // a way to send the money (a transfer, a payment app, "send it")
+ sw: /\b(?:transfer\w*|wire|bank transfer|send (?:it|the|us|me|payment)|complete (?:the )?payment|make (?:the |a )?payment|pay (?:us|to us|the company|our)|transferencia|bonifico|virement|uberweis\w*|przelew\w*|przelac|ke rekening|chuyen khoan|chuyen tien|voye|depo|deposit\w*|i-?send|envie\w*|envoy\w*|mande|wyslij|kirim)\b/,
+ // training, a course, a certification, an exam
+ tr: /\b(?:training|course|class|classes|certification|certificate|exam|program|programme|tuition|licen[cs]e|school|cdl|cpr|osha|curso|formacion|carnet|formation|permis|caces|schulung|kurs|lehrgang|schein|fuhrerschein|treinamento|nr-?\d+|corso|patentino|haccp|szkoleni\w*|kurs\w*|pelatihan|kursus|k3|khoa hoc|đao tao|dao tao)\b|курс|обучени|培训|课程|研修|講習|교육|강의|تدريب|دورة|प्रशिक्षण|कोर्स/,
+ // the refund is paid: deposited, sent, credited
+ dn: /\b(?:deposited|has been (?:sent|paid|issued|credited|deposited|transferred)|was (?:sent|paid|issued|credited|deposited|approved)|(?:is|are) on (?:its|the) way|came in|posted to|abonad[oa]|versee?|verse|uberwiesen|liberad[oa]|accreditat[oa]|przelan\w*|ditransfer|telah (?:dikirim|ditransfer)|naibalik|depoze|em conta|en su cuenta)\b|(?<![a-z])đa đuoc chuyen|перечислен|到账|振り込まれ|입금되었|إيداع|जमा हो गया/,
+};
+// where the phone numbers are (as r59num reads them)
+// (not an order, invoice, reference or tracking number: one after those words or a letter, or one of more than 12 digits
+// without a +)
+function r61Ph(text) { const o = [], re = /\+?\d[\d\s().\/-]{5,}\d/g, k = rgK(text); let m; while ((m = re.exec(text))) { const d = m[0].replace(/\D/g, ''); if (d.length >= 7 && !/^\d{1,3}(?:[,.]\d{3})+(?:[,.]\d\d)?$/.test(m[0].trim()) && !(d.length > 12 && m[0][0] !== '+') && !/[\p{L}\d]$/u.test(text.slice(0, m.index)) && !R61X.rf.test(k.slice(Math.max(0, m.index - 28), m.index))) o.push([m.index, m.index + m[0].length]); } return o; }
+function r61Gov(l) { return /(?:^|\.)(?:gov|gouv|gob|go|govt|gc|gub)(?:\.[a-z]{2})?$|(?:^|\.)(?:canada\.ca|service-public\.fr)$/.test(l.h); }
+function r61Run(c) {
+ const {text, L, fired} = c, X = R61X, k = rgK(text), g = rgAdd(c, [R12C_EN]), ats = re => rgAll(re, k);
+ const has = id => fired.some(f => f.id === id && f.w > 0), ph = r61Ph(text), near = (i, d) => ph.some(([a, b]) => b > i - d && a < i + d);
+ const own = l => r61Gov(l) || BRANDS.some(b => b[3].includes(l.r)), mail = /\b[a-z0-9._%+-]+@(?:[a-z0-9-]+\.)+[a-z]{2,}\b/i.test(text);
+ // quoted words; a message that talks about scams (these words, or round 59's "never", "alert", "pretend" ...) needs a live
+ // ask (round 60's test: not negated, not told about someone else) and a way to act
+ const Q = []; { const re = /["“«„「『]|(?<=^|[\s:(])[‘']/g; let m; while ((m = re.exec(k))) { let j = m.index + 1; while (j < k.length && !/["”»“」』’']/.test(k[j])) j++; if (j < k.length && j - m.index > 8) { Q.push([m.index, j]); re.lastIndex = j + 1; } } }
+ const act = ph.length || mail || /(?:^|\s)[$@][a-z]/.test(k) || L.some(l => !own(l)), talk = X.tk.test(k) || R59X.tg.test(k) || R59X.tg.test(r59low(text));
+ const ok = i => r60Live(k, i, false, Q) && (!talk || act);
+ // (a1) an order, charge or renewal to call about
+ if (X.ch.test(k) && X.am.test(k)) {
+  let hit = null;
+  for (const m of ats(X.nu)) if (near(m.index, 170)) { hit = m; break; }
+  // a cancel or refund with a number or a reply in its own sentence, and a deadline
+  if (!hit && X.tm.test(k)) for (const m of ats(X.cx)) { let a = m.index, b = a; while (a > 0 && !/[.!?\n。！？]/.test(k[a - 1])) a--; while (b < k.length && !/[.!?\n。！？]/.test(k[b])) b++;
+   if (ph.some(([x, y]) => x >= a && y <= b + 1) || X.rp.test(k.slice(a, b))) { hit = m; break; } }
+  const p = hit && ph.find(([a, b]) => b > hit.index - 170 && a < hit.index + 170);
+  if (hit && ok(p ? p[0] : hit.index)) g('invoice', 3, rgAt(hit));
+ }
+ // (a2) a tax refund to claim at a link that is not the government's
+ if (X.tx.test(k) && L.some(l => !own(l)) && X.tc.test(k)) { const m = X.tc.exec(k); if (ok(m.index)) g('taxref', 3, rgAt(X.tx.exec(k))); }
+ // (a3) rent to a payment app or a new or personal account
+ if (X.lo.test(k) && X.rn.test(k) && X.rq.test(k) && !X.us.test(k)) {
+  let a = X.ap.exec(k), n = X.na.exec(k); if (a && !ok(a.index)) a = null; if (n && !ok(n.index)) n = null;
+  if (n) g('bankchange', 3, rgAt(n));
+  if (a && (n || !X.ip.test(k) || /\b(?:down|offline|not working|having issues|error)\b/.test(k))) g('p2p', 3, rgAt(a));
+ }
+ // (a4) a sweetheart's money held at customs or abroad
+ if (X.lv.test(k) && X.hd.test(k) && X.vl.test(k) && (X.am.test(k) || /\d{2,}/.test(k)) && X.nd.test(k)) { const m = X.hd.exec(k); if (ok(m.index)) g('romance', 3, rgAt(m)); }
+ // (b1) a new number with no ask
+ const nn = fired.find(f => f.id === 'newnum' && f.w > 1);
+ if (nn && !L.length && !mail && !ph.length && fired.every(f => f.w <= 0 || ['newnum', 'family', 'generic', 'stranger'].includes(f.id))) {
+  const k2 = k.replace(/\b\d{1,2}(?:[:.]\d\d)?\s?(?:am|pm|h|uhr)?\b/g, ' ');
+  if (X.nn.test(k) && !/[?？؟]/.test(text) && !X.mw.test(k2) && !X.ap.test(k2)) for (const f of fired) { if (f.id === 'newnum') f.w = 1; else if (f.id === 'family') f.w = 0; }
+ }
+ // (b2) training paid now and reimbursed later, with no one named to pay
+ if (has('fee') && X.rb.test(k) && !L.some(l => !own(l)) && !ph.length && !mail && !X.pv.test(k) && !X.ap.test(k) && !X.sw.test(k) && !X.dl.test(k) && !X.tm.test(k) && !/\$[a-z]/.test(k)) {
+  // the training words in the fee's own sentence or the reimbursement's, and no "please" in the fee's sentence
+  const sn = i => { let a = i, b = i; while (a > 0 && !/[.!?\n。！？:]/.test(k[a - 1])) a--; while (b < k.length && !/[.!?\n。！？]/.test(k[b])) b++; return k.slice(a, b); };
+  const fs = fired.find(f => f.id === 'fee').spans.map(([a]) => sn(a)), rs = ats(X.rb).map(m => sn(m.index));
+  if ([...fs, ...rs].some(x => X.tr.test(x)) && !fs.some(x => X.pl.test(x))) for (const f of fired) if (f.id === 'fee') f.w = 0;
+ }
+ // (c) a tax refund that was paid, with no link but the government's and no ask
+ if (has('taxref') && L.every(own) && !ph.length && !mail && X.dn.test(k) && !X.tc.test(k)) for (const f of fired) if (f.id === 'taxref') f.w = 0;
+}
+// ---- end r61 ----
 const TR = {es:ES, vi:VI, zh:ZH, tl:TL, ko:KO, pt:PT, ru:RU, ar:AR, ht:HT, hi:HI, fr:FR, ...(R12D ? {de:DE, ja:JA} : {}), ...(R14ON ? {id:ID} : {}), ...(R15ON ? {it:IT} : {}), ...(R16ON ? {pl:PL} : {})};
 for (const lg of Object.keys(TR)) TR[lg].story = STORY_T[lg];
 for (const lg of Object.keys(TR)) Object.assign(TR[lg], SHOP_TR[lg]); // r9a
@@ -12265,6 +12403,8 @@ function check(text,lang){
  if(R59ON)r59Calm({text,L,fired,ft,xon,lang});
  // r60: asks inside a warning or a story (cash, job fees, approvals, card fees, paid recovery), and the calmer for the rest
  if(R60ON)r60Run({text,L,fired,add,ft,xon,lang});
+ // r61: orders and renewals to call about, tax refund links, rent to an app, money held at customs; a calm new number
+ if(R61ON)r61Run({text,L,fired,add,ft,xon,lang});
  // everyday asks from a proven .gov sender whose links all go to the government: not warning signs
  if(PROVENGOV&&L.length&&L.every(govLinkOk))for(const f of fired)if(['verify','urgent','click','call'].includes(f.id))f.w=0;
  const sig=fired.filter(f=>f.w>0||f.note).sort((a,b)=>b.w-a.w);
