@@ -3036,6 +3036,11 @@ const R51ON = R50ON && R51;
 // r52 builds on r51: with R51 off (or R50, ... R13) r52 is off too.
 const R52 = true;
 const R52ON = R51ON && R52;
+// r53: red-team batch 41 by idea: a stranger moving a dead client's millions to the reader for a share; pre-IPO shares
+// with guaranteed returns; a free flight, cruise or phone for a small fee; a renewal to cancel by giving the card's
+// digits, expiry or code; a storage-full alert with photos to be deleted. r53 builds on r52: with R52 off r53 is off too.
+const R53 = true;
+const R53ON = R52ON && R53;
 // r12e: fixes for the red team's second batch. Everything r12e adds to the engine is behind the line above (set to false,
 // the engine is exactly engine.pre-r12e.js: same-r12e.js shows it). With it on: four new signs, with their texts in all 14
 // languages (gamescam: free Robux, V-Bucks, Nitro or skins, "I reported your account by mistake", trades that need your
@@ -10883,6 +10888,122 @@ function r52Signs(c) {
  if (q && q.w === 1 && !q.note && !c.L.length && !fired.some(f => f !== q && (f.w > 0 || f.note)) && t(X.qh) && !X.qs.test(k.replace(/\bwi-?fi (?:password|passcode|network|code)\b/g, ' '))) q.w = 0;
 }
 // ---- end r52 ----
+// ---- r53: red-team batch 41 by idea (behind R53) ----
+// r53: no new sign and no new page text. Everything here runs only with R53 on ("const R53ON = R52ON && R53;"); with it off
+// check() does not call r53Signs. What r53Signs does, after r52Signs (all of it steps aside in a message that warns about
+// scams):
+//  - a stranger who says they are a banker, a bank officer, an auditor, a lawyer, an executor or a notary, with millions
+//    left by a dead or "late" client, or in a dormant or unclaimed account with no heirs, moved to the reader for a share
+//    (a percentage or a split) and kept secret, or for the reader's details or a fee (the prize sign, weighted 3: the
+//    "inheritance" from a stranger is the bait of an advance-fee scam). Never with the reader's own late relative, a
+//    branch to visit, an appointment, a probate court, an ID to bring or a news report (prosecutors, charged with);
+//  - pre-IPO, private-placement, insider or "before it lists" shares with guaranteed or risk-free returns and money sent,
+//    a minimum, a link or an agent (the invest sign, weighted 3). Never with "not guaranteed", "no guarantee", "risky";
+//  - a free, gifted or complimentary flight, cruise, trip or phone that needs a booking, shipping, port or other small fee
+//    paid to claim, book or release it (the fee sign, weighted 3). Never with a store, a trade-in, a new line or plan;
+//  - a renewal or a charge with a way to cancel or stop it by reply or call that asks for the card number, its last
+//    digits, the expiry date, the security code or a one-time code (the secret sign, weighted 3);
+//  - storage full or over its quota, with photos or files said to be deleted or lost, a deadline and an upgrade, a payment
+//    or a link (the threat sign, weighted 3). Never with "may be deleted" after two years (a real provider's policy),
+//    nor when every link goes to the provider's own site;
+//  - the prize sign set to nothing (weight 0) on a loyalty redemption already made (points or miles redeemed, a reward
+//    flight confirmed) when it is the only sign, with no link, no phone number and nothing to claim, pay, verify or tap.
+// English, Spanish, Portuguese, French, German, Italian, Polish, Russian, Chinese, Japanese, Korean, Vietnamese, Tagalog,
+// Indonesian, Hindi, Arabic, Haitian Creole and a few words of Swedish, Norwegian, Danish, Finnish and Turkish.
+// The non-English words are machine-written and NOT reviewed by native speakers.
+// a pattern from words folded like the text (no accents), Latin words as whole words, other scripts as they are
+const r53w = (lat, raw) => new RegExp(((lat ? '\\b(?:' + lat + ')\\b' : '') + (lat && raw ? '|' : '') + (raw || '')).normalize('NFD').replace(/[\u0300-\u036f]/g, '').normalize('NFC'));
+const R53X = {
+ // (a) a banker, an auditor, a lawyer, an executor
+ ro: r53w(String.raw`banker|bank (?:officer|manager|director|auditor|official|executive|staff)|(?:senior |chief |external |internal )?auditor|attorney|lawyer|barrister|solicitor|executor|executrix|notary|accountant|(?:operations|branch|account|accounts|credit|remittance|audit) (?:manager|officer|director|head)|financial (?:officer|controller)|abogad[oa]|banquer[oa]|auditor[a]?|notari[oa]|albacea|gerente (?:de operaciones|del banco|de (?:la )?sucursal|de operacoes)|funcionari[oa] (?:del|de un|de la|do|de um) banco|director[a]? de (?:operaciones|banco|la sucursal)|advogad[oa]|banqueir[oa]|tabeli[ao]|testamenteir[oa]|avocat[e]?|banquier|auditeur|notaire|maitre|executeur testamentaire|directeur (?:des operations|de (?:banque|l'agence))|fonctionnaire de (?:la )?banque|anwalt|anwaltin|rechtsanwalt\w*|bankangestellte\w*|bankdirektor\w*|wirtschaftsprufer\w*|notar|testamentsvollstrecker\w*|nachlassverwalter\w*|avvocat[oa]|banchier[ea]|revisore|notaio|esecutore testamentario|funzionari[oa] di banca|direttore (?:di banca|della filiale)|prawnik\w*|adwokat\w*|bankier\w*|audytor\w*|notariusz\w*|wykonawca testamentu|pracownik\w* banku|dyrektor\w* banku|luật sư|nhân viên ngân hàng|kiểm toán viên|giám đốc ngân hàng|abugado|bangkero|empleyado ng bangko|pengacara|notaris|pegawai bank|manajer bank|pelaksana wasiat|avoka|bankye|odite|anplwaye bank|avukat\w*|bankaci|denetci|noter|banka (?:muduru|yetkilisi|calisani)|advokat\w*|bankir|revisor|asianajaja|tilintarkastaja`, String.raw`юрист|адвокат|банкир|аудитор|нотариус|душеприказчик|сотрудник банка|менеджер банка|директор банка|银行(?:经理|审计|主管|官员|职员|高管)|审计员|审计师|律师|遗嘱执行人|会计师|弁護士|銀行員|監査役|監査人|遺言執行者|会計士|銀行の(?:担当者|支店長)|변호사|은행원|감사관|회계사|은행 (?:직원|지점장|관계자)|वकील|बैंक (?:अधिकारी|मैनेजर|प्रबंधक)|ऑडिटर|लेखा परीक्षक|محام|مصرفي|مدقق|موظف (?:في )?(?:ال)?بنك|مدير (?:ال)?بنك|منفذ الوصية`),
+ // a dead or "late" client, no heirs, a dormant or unclaimed account
+ dd: r53w(String.raw`the late(?! (?:fees?|payments?|charges?|night|afternoon|evening|morning|show|notice))|late (?:client|customer|depositor|investor|mr|mrs|ms|dr|owner|businessman|engineer|contractor)|deceased|died|passed away|death of|(?:no|without any|without) (?:known |living )?(?:heirs?|next of kin|beneficiar\w*|relatives?|family)|dormant|unclaimed|abandoned (?:account|funds|deposit)|inactive account|(?:has|have) not been claimed|difunt[oa]|fallecid[oa]|murio|fallecio|sin herederos|sin reclamar|no reclamad[oa]s?|cuenta (?:inactiva|durmiente|abandonada)|falecid[oa]|faleceu|morreu|sem herdeiros|nao reclamad[oa]s?|conta (?:inativa|dormente|adormecida|abandonada)|defunt\w*|decede\w*|feu (?:m|mme|monsieur|madame)|sans (?:heritiers?|ayants? droit)|non reclame\w*|compte (?:dormant|inactif)|en desherence|verstorben\w*|verstarb|gestorben|ohne erben|keine erben|nicht beansprucht\w*|ruhend\w*|nachrichtenlos\w*|herrenlos\w*|decedut[oa]|mort[oa]|scompars[oa]|senza eredi|non reclamat\w*|conto (?:dormiente|inattivo)|dormiente|zmarl\w*|niezyjac\w*|bez spadkobiercow|nieodebran\w*|uspion\w*|qua đời|đã mất|không có người thừa kế|tài khoản (?:ngủ đông|không hoạt động|bị bỏ quên)|namatay|yumao|pumanaw|walang (?:tagapagmana|kamag-anak)|almarhum|meninggal|wafat|tanpa ahli waris|tidak ada ahli waris|rekening (?:tidak aktif|dorman|pasif)|mouri|defen|san eritye|pa gen eritye|kont (?:domi|inaktif)|vefat\w*|varissiz|varisi (?:yok|olmayan)|hareketsiz hesap|sahipsiz|avliden|avdod|ingen arvingar|ingen arvinger|kuollut`, String.raw`умер|скончал|покойн|наследник|невостребован|бесхозн|спящ|неактивн|已故|去世|过世|逝世|身故|无人继承|无继承人|没有继承人|休眠账户|休眠帐户|无人认领|未认领|无人领取|故人|亡くな|死去|他界|相続人|休眠口座|고인|사망|세상을 떠|상속인이 없|상속자가 없|휴면 ?계좌|स्वर्गीय|दिवंगत|मृत|निधन|वारिस|निष्क्रिय खाता|लावारिस|متوفى|المرحوم|توفي|ورثة|حساب خامل|حساب راكد`),
+ // millions
+ mm: r53w(String.raw`millions?|mln|mio|millon(?:es)?|milhao|milhoes|millionen|milion[ei]|milion\w*|trieu|milyon|juta|miliar|miljon\w*|miljoon\w*|[$£€]\s?\d+(?:,\d+)? ?m|\d{1,3}(?:[,. ]\d{3}){2,}`, String.raw`млн|миллион|万|亿|億|억|करोड|लाख|मिलियन|مليون|ملايين`),
+ // a share for the reader: a percentage or a split
+ sh: /\b\d{1,2} ?(?:%|per ?cent\b|percent\b|por ?ciento\b|pour ?cent\b|prozent\b|per ?cento\b|procent\w*|persen\b|phan tram\b)|%\d{1,2}\b|\b[1-9]\d ?\/ ?[1-9]\d\b|\bfifty[- ]fifty\b|\d{1,2} ?(?:процент|パーセント|퍼센트|प्रतिशत)|\d成/,
+ // secrecy, the reader's details or a fee
+ sd: r53w(String.raw`confidential\w*|secret\w*|between us|discre\w*|private (?:e-?mail|line|number)|(?:send|provide|forward|reply with|give me)[^.!?\n]{0,40}\b(?:details|name|phone|number|address|account|occupation|age|information|info)|bank (?:details|information|account)|fee|fees|confidencial|secreto|reservad[oa]|discrecion|datos bancarios|numero de cuenta|(?:envie|envieme|mande|proporcione)[^.!?\n]{0,40}\b(?:nombre|datos|telefono|direccion|cuenta)|tarifa|honorarios|sigilo\w*|segredo|dados bancarios|(?:envie|mande|informe)[^.!?\n]{0,40}\b(?:nome|dados|telefone|endereco|conta)|taxa|confidenti\w*|discret\w*|coordonnees bancaires|(?:envoyez|envoyer|transmettez|communiquez)[^.!?\n]{0,40}\b(?:nom|coordonnees|telephone|adresse|compte)|frais|vertraulich\w*|geheim\w*|diskret\w*|bankdaten|bankverbindung|kontodaten|(?:senden|schicken|nennen)[^.!?\n]{0,40}\b(?:namen|daten|telefon|adresse|konto)|gebuhr\w*|riservat\w*|confidenzial\w*|segret\w*|riservatezza|coordinate bancarie|dati bancari|(?:invii|inviami|mandi|fornisca)[^.!?\n]{0,40}\b(?:nome|dati|telefono|indirizzo|conto)|poufn\w*|tajemnic\w*|dane bankowe|numer konta|bí mật|bảo mật|kín đáo|thông tin ngân hàng|số tài khoản|kumpidensyal|lihim|sikreto|bank details|rahasia|kerahasiaan|data bank|nama lengkap|konfidansyel|sekre|enfomasyon bank|kont bank|gizli\w*|banka bilgi\w*|hesap bilgi\w*|konfidentiel\w*|hemlig\w*|fortrolig\w*|luottamuksellin\w*|bankuppgifter|bankoplysninger`, String.raw`конфиденциальн|секрет|тайн|реквизит|номер счета|保密|机密|秘密|银行账户|银行帐户|账户信息|手续费|内密|口座情報|銀行口座|手数料|비밀|기밀|계좌 ?정보|계좌번호|수수료|गोपनीय|गुप्त|बैंक (?:विवरण|खाता|डिटेल)|शुल्क|سري|كتمان|بيانات|الحساب البنكي|رسوم`),
+ // the reader's own late relative, a branch, an appointment, a probate court, an ID to bring
+ dh: r53w(String.raw`your (?:late )?(?:aunt|uncle|mother|father|mom|dad|grand\w+|brother|sister|husband|wife|cousin|son|daughter|parents?)|(?:visit|come to|stop by) (?:any|a|the|your|one of our) (?:branch|office)|in person|appointment|probate|photo id|bring (?:your |a )?(?:photo )?(?:id|identification)|(?:su|tu) (?:difunt[oa] )?(?:tia|tio|madre|padre|abuel[oa])|sucursal|cita|(?:votre|ton) (?:defunt )?(?:oncle|tante|mere|pere|grand-\w+)|rendez-vous|agence|(?:ihr|ihre|ihres|dein|deine) (?:verstorbene\w* )?(?:onkel|tante|mutter|vater|gro\w+)|termin|filiale|agencia|prosecutors?|charged with|(?:was|were) (?:arrested|sentenced|convicted|charged)|pleaded|police said|according to|court (?:documents|records)|investigators`),
+ // (b) pre-IPO, a private placement, insider shares, before it lists
+ ip: r53w(String.raw`pre-?ipo|private placement|insider (?:allocation|shares?|stock|price|round|access)|(?:shares?|stocks?|allocation)\b[^.!?\n]{0,60}\bbefore (?:it|the company|they|its) (?:goes public|go public|lists|list|listing|ipo|debut)|before (?:the|its) (?:ipo|listing|debut)|pre-?salida a bolsa|antes de (?:su |la )?(?:salida a bolsa|cotizar|oferta publica)|colocacion privada|antes (?:da|de sua) (?:abertura de capital|listagem|estreia na bolsa|oferta publica)|colocacao privada|avant (?:l'|son |leur )?(?:introduction en bourse|cotation|entree en bourse)|placement prive|vorborslich\w*|vor dem borsengang|privatplatzierung|prima (?:della|dell') (?:quotazione|ipo)|collocamento privato|przed debiutem|przed wejsciem na gielde|emisja prywatna|trước (?:khi )?(?:niêm yết|ipo)|tiền ipo|pra-?ipo|sebelum (?:ipo|melantai|tercatat)|bago (?:mag-ipo|ang ipo)|halka arz oncesi|halka arzdan once|listautumista edeltav\w*|ennen listautumista|fore borsnoteringen|for borsnoteringen`, String.raw`до ipo|до выхода на биржу|до размещения|закрытое размещение|上市前|原始股|内部配售|内部认购|ipo前|上場前|未公開株|상장 ?전|비상장 ?주식|आईपीओ से पहले|ipo से पहले|قبل الطرح|قبل الاكتتاب`),
+ // guaranteed or risk-free returns
+ gu: r53w(String.raw`guarantee\w*|risk[- ]free|no risk|zero risk|(?:can'?t|cannot|won'?t) lose|sure profit|assured (?:returns?|profits?)|garantizad\w*|sin riesgo|cero riesgo|garantid\w*|sem risco|risco zero|garanti\w*|sans (?:aucun )?risque|risikofrei|ohne risiko|garantit\w*|senza rischio|rischio zero|gwarant\w*|bez ryzyka|zerowym ryzykiem|zero ryzyka|đảm bảo|cam kết lợi nhuận|không rủi ro|dijamin|tanpa risiko|pasti untung|garantisado|walang (?:panganib|risk)|san risk|garantili|risksiz|taattu|ilman riskia|garanterad|riskfri|garantert|risikofri|garanteret`, String.raw`гарантир|без риска|нулевой риск|保证|保本|稳赚|零风险|无风险|保証|ノーリスク|リスクなし|보장|무위험|리스크 ?없|गारंटी|बिना जोखिम|जोखिम मुक्त|مضمون|بدون مخاطر|دون مخاطرة|ضمان`),
+ // money sent, a minimum, a link, an agent or a number to message
+ ia: r53w(String.raw`send|deposit\w*|transfer\w*|wire|pay|invest|minimum|min|entry|buy (?:in|through|via)|secure your|reserve|link|agent|assistant|broker|whatsapp|telegram|wallet|slots?|reply|get you (?:in|some)|deposito|deposite|transfier\w*|invierta|enlace|asesor|agente|cupos?|plazas|minimo|transfira|invista|consultor|vagas|versez|virement|investissez|lien|conseiller|places|uberweis\w*|einzahl\w*|zahlen sie|berater\w*|vermittler\w*|platze|mindest\w*|versa|bonifico|investi|consulente|posti|wplac\w*|przelew|doradc\w*|agent\w*|miejsc\w*|chuyển khoản|nạp tiền|tư vấn|suất|setor|agen|slot|yatir\w*|gonder|danisman|maksa|linkin|neuvoja\w*`, String.raw`переведите|перевод|внесите|ссылк|консультант|агент|мест|转账|汇款|付款|认购|链接|顾问|名额|振込|送金|入金|リンク|担当者|입금|송금|링크|담당자|भेजें|जमा|लिंक|एजेंट|حول|ادفع|إيداع|ايداع|رابط|وكيل|مستشار`),
+ // a fair notice: not guaranteed, risky
+ ih: r53w(String.raw`(?:not|never|n'?t) (?:be )?guaranteed|no guarantee|without (?:a |any )?guarantee|(?:are|is) (?:risky|volatile)|may lose|could lose|risk of loss|past performance|no esta garantizad\w*|sin garantia|nao (?:e )?garantid\w*|non garanti\w*|nicht garantiert|keine garantie|non (?:e )?garantit\w*|analysts?|according to|(?:sec|regulators?) (?:charged|warn\w*|said)`),
+ // (c) free, gifted, complimentary
+ gf: r53w(String.raw`gifted|free|complimentary|won|winner|regalad[oa]|regalo|gratis|gratuit[oa]?s?|gratuite?s?|offert\w*|kostenlos\w*|geschenk\w*|omaggio|de presente|darmow\w*|w prezencie|miễn phí|tặng|libre|libreng|ucretsiz|hediye|ilmainen|gratuito`, String.raw`бесплатн|в подарок|免费|赠送|無料|プレゼント|무료|공짜|मुफ्त|मुफ़्त|फ्री|مجاني|مجانا|هدية`),
+ // a flight, a cruise, a trip, a phone
+ gi: r53w(String.raw`flights?|(?:plane|air|flight|round-?trip|airline|return) tickets?|trip|cruise|vacation|holiday|getaway|phone|iphone|samsung|galaxy|smartphone|cellphone|tablet|ipad|laptop|airpods|vuelos?|boletos?|billetes?|pasajes?|viajes?|crucero|vacaciones|telefono|celular|movil|passagens?|voo|viagem|cruzeiro|ferias|vol|billets?|voyage|croisiere|sejour|telephone|portable|flug|reise|kreuzfahrt|urlaub|handy|volo|biglietti?|viaggio|crociera|vacanza|cellulare|bilet lotniczy|bilety lotnicze|przelot|podroz|rejs|wakacje|telefon|smartfon|vé máy bay|chuyến bay|du lịch|du thuyền|điện thoại|tiket pesawat|penerbangan|liburan|kapal pesiar|ponsel|eroplano|biyahe|telepono|vwayaj|avyon|bato|ucak|seyahat|flyreise|flyresa|flybillett?|flyrejse|rejse|krydstogt|lento|matka|risteily|puhelin`, String.raw`перелет|билет|авиабилет|путешеств|круиз|телефон|смартфон|机票|航班|旅行|邮轮|手机|航空券|クルーズ|スマホ|携帯|항공권|여행|크루즈|휴대폰|스마트폰|टिकट|फ्लाइट|यात्रा|क्रूज|मोबाइल|تذكرة|تذاكر|رحلة|طيران|هاتف|جوال`),
+ // a small fee to claim, book or release it
+ gp: r53w(String.raw`(?:booking|reservation|processing|handling|shipping|postage|delivery|release|claim|activation|port|admin\w*|service|registration|confirmation|small|only) (?:fee|charge|tax|cost)|fees?|shipping|postage|port tax|tarifa|cuota|gastos|tasa|taxa|frete|frais|gebuhr\w*|versandgebuhr|porto|spese|commission\w*|oplat\w*|phí|biaya|ongkir|ongkos kirim|bayad|fre|ucret\w*|\w*gebyr|\w*avgift|\w*maksu`, String.raw`сбор|комисси|доставк|手续费|运费|费用|手数料|送料|수수료|배송비|शुल्क|फीस|चार्ज|رسوم|الشحن`),
+ // a payment asked for
+ gq: r53w(String.raw`pay\w*|cover|card|confirm (?:with|by)|settle|checkout|claim|pague|paga|pagar|pagando|tarjeta|cartao|reglez|payez|carte|zahlen|karte|paghi|pagare|carta|zaplac\w*|karta|karty|kartu|thanh toán|qua thẻ|bằng thẻ|bayar|magbayad|peye|kat|ode\w*|betal\w*|kort|kortilla`, String.raw`оплат|карт|支付|付款|刷卡|支払|カード|결제|카드|भुगतान|कार्ड|ادفع|دفع|بطاقة`),
+ // a store, a trade-in, a new line or a plan
+ gh: r53w(String.raw`in store|in-store|at (?:the|our|any) store|trade-?in|new line|with (?:a |your |any )?(?:new )?(?:plan|contract|line)|when you switch|eligible|terms apply|economy plus|upgrade (?:has been |was )?applied|points|miles|award`),
+ // (d) a renewal or a charge
+ rn: r53w(String.raw`renew\w*|auto-?renew\w*|renewal|subscription|membership|charged|billed|deducted|renov\w*|suscripcion|assinatura|cobrad[oa]|cobranca|debitad[oa]|renouvel\w*|abonnement|preleve\w*|verlanger\w*|abo|abbuchung|rinnov\w*|abbonamento|addebitat\w*|odnowion\w*|odnowi\w*|subskrypcj\w*|abonament\w*|gia hạn|trừ tiền|diperpanjang|perpanjang\w*|langganan|ditagih|singil|renouvle|abonman|yenilen\w*|abonelik\w*|fornyet|fornyad|tilaus|uusittu`, String.raw`продлен|подписк|списан|续费|续订|自动续|扣费|订阅|更新|サブスク|갱신|구독|청구|नवीनीकरण|रिन्यू|सदस्यता|सब्सक्रिप्शन|تجديد|اشتراك|خصم`),
+ // a way to cancel or stop it
+ cx: r53w(String.raw`cancel\w*|stop (?:the |this )?charge|refund\w*|dispute|not you|(?:didn'?t|did not) authori[sz]e|wasn'?t you|anular|anulacion|reembols\w*|no lo autoriz\w*|estorn\w*|annul\w*|resili\w*|rembours\w*|kundig\w*|storn\w*|widerruf\w*|erstatt\w*|disdett\w*|rimbors\w*|disdire|anulow\w*|anulac\w*|rezygn\w*|zwrot\w*|hủy|hoàn tiền|membatalkan|batal\w*|pengembalian|kanselahin|anile|ranbouse|iptal\w*|iade|annuller\w*|avbryt\w*|peruuta\w*|opsig\w*|avsluta`, String.raw`отмен|возврат|取消|退款|退订|解約|キャンセル|返金|취소|해지|환불|रद्द|कैंसिल|रिफंड|إلغاء|الغاء|استرداد`),
+ // an ask for the card's number, last digits, expiry, security code or a one-time code
+ cd: r53w(String.raw`(?:reply|respond|text|send|provide|give|confirm|share|tell|read|enter|verify|call|with)\b[^.!?\n]{0,60}\b(?:card ?number|card'?s? (?:number|last|expir\w*|\d-digit)|(?:last|final) (?:4|four|\d) digits|\d{1,2} digits|expir\w*|expiry|exp\.? date|cvv2?|cvc|security code|\d-digit code|code on the back|one-time code|otp|verification code|pin)|(?:card ?number|security code|cvv|cvc|expir\w*)\b[^.!?\n]{0,40}\b(?:ready|handy)|(?:responda|envie|proporcione|llame|indique|mande|informe|ligue|repondez|envoyez|communiquez|appelez|indiquez|antworten|senden|schicken|nennen|rufen|geben|rispondi|rispondete|invia|inviaci|comunica|chiama|fornisci|odpisz|odpowiedz|wyslij|podaj|zadzwon|trả lời|gửi|cung cấp|gọi|balas|kirim|berikan|hubungi|i-reply|ipadala|ibigay|tumawag|voye|reponn|rele|gonder|yanitla|bildir|svar|send|skicka|oplys|vastaa|soita|con|with|z|mit|avec|com|dengan|ng|ak)\b[^.!?\n]{0,60}\b(?:digitos|tarjeta|caducidad|vencimiento|cvv|codigo de seguridad|cartao|validade|codigo de seguranca|numero de (?:votre |la )?carte|date d'expiration|cryptogramme|code de securite|kartennummer|ablaufdatum|prufnummer|sicherheitscode|numero della carta|scadenza|codice (?:di sicurezza|cvv)|numer\w* karty|data waznosci|kod\w* cvv|số thẻ|ngày hết hạn|mã bảo mật|nomor kartu|tanggal kedaluwarsa|kadaluarsa|numero ng card|nimewo kat|dat ekspirasyon|kart numara\w*|son kullanma|kortnummer|udlobsdato|utlopsdatum|utlopsdato|kortin numero|voimassaolo\w*)|(?:tenga a mano|tenha em maos)[^.!?\n]{0,60}\b(?:tarjeta|cartao|codigo)`, String.raw`(?:номер карты|срок действия|cvv|cvc)[^.!?\n]{0,60}(?:пришлите|отправьте|сообщите|назовите)|(?:пришлите|отправьте|ответьте|сообщите|назовите|позвоните)[^.!?\n]{0,60}(?:номер карты|срок действия|cvv|cvc)|(?:卡号|有效期|安全码|验证码|カード番号|有効期限|セキュリティコード|카드 ?번호|유효기간|보안 ?코드|कार्ड नंबर|رقم بطاقت|تاريخ الانتهاء)[^。！？\n]{0,60}(?:回复|发送|提供|告知|返信|送信|お知らせ|ご連絡|회신|답장|보내|알려|भेजें|बताएं|أرسل|ارسل)|(?:回复|发送|提供|告知|返信|送信|회신|답장|보내|भेजें|बताएं|أرسل|ارسل|اتصل)[^。！？\n]{0,60}(?:卡号|有效期|安全码|验证码|カード番号|有効期限|セキュリティコード|카드 ?번호|유효기간|cvv|कार्ड नंबर|رقم بطاقت|تاريخ الانتهاء)`),
+ // a renewal handled in the app's own settings
+ rh: r53w(String.raw`settings|ajustes|configuracoes|configuraciones|reglages|parametres|einstellungen|impostazioni|ustawieni\w*|cài đặt|pengaturan|ayarlar|installningar|innstillinger|indstillinger|asetukset`, String.raw`настройк|设置|設定|설정|सेटिंग|الإعدادات`),
+ // (e) storage, the cloud, a quota
+ st: r53w(String.raw`storage|cloud|icloud|quota|(?:google |one|icloud )drive|almacenamiento|nube|espacio|armazenamento|nuvem|espaco|stockage|espace|nuage|speicher\w*|cloud-speicher|archiviazione|spazio|pamiec\w*|chmur\w*|bộ nhớ|lưu trữ|đám mây|dung lượng|penyimpanan|kapasitas|estokaj|espas|depolama|bulut|lagring\w*|lagringsutrymme|lagringsplass|tallennustila|pilvi\w*`, String.raw`хранилищ|облак|памят|存储|储存|云盘|容量|空间|ストレージ|クラウド|저장 ?공간|클라우드|용량|स्टोरेज|भंडारण|क्लाउड|التخزين|مساحة|السحابة`),
+ // full, over the quota
+ fu: r53w(String.raw`full|out of (?:storage|space)|exceeded|over (?:the |your )?(?:quota|limit)|reached (?:its|the|your) (?:limit|quota|maximum)|no (?:more )?space|lleno|llena|agotado|excedido|sin espacio|cheio|cheia|esgotad[oa]|excedid[oa]|sem espaco|plein|pleine|sature\w*|depasse\w*|voll|uberschritten|erschopft|pieno|esaurito|superato|pelna|pelny|przekroczon\w*|đã đầy|bị đầy|vượt|penuh|habis|melebihi|puno|plen|doldu|dolu|asildi|fullt|taynna|tayttynyt`, String.raw`заполнен|переполнен|исчерпан|нет места|已满|满了|用完|超出|いっぱい|上限|空き容量がありません|가득|초과|भर गया|फुल|ممتلئ|امتلأ|نفدت`),
+ // photos or files deleted or lost
+ dl: r53w(String.raw`(?:will|would|are going to|is going to|are about to|are set to|to be|get|be) (?:\w+ ){0,2}?(?:deleted|erased|removed|lost|wiped|purged)|will (?:\w+ )?lose|permanently (?:deleted|removed|erased|lost)|deletion|removal|se (?:borraran|eliminaran|perderan|borran|eliminan|pierden)|seran (?:borrad|eliminad)\w*|seran (?:apagad|excluid|perdid)\w*|serao (?:apagad|excluid|perdid)\w*|seront (?:supprime|efface|perdu)\w*|serez (?:supprime|perdu)\w*|werden (?:\w+ ){0,3}?(?:geloscht|verloren)|verranno (?:eliminat|cancellat|pers)\w*|andranno pers\w*|zostana (?:usuniete|skasowane|utracone)|stracisz|sẽ bị xóa|bị xóa|sẽ mất|akan (?:dihapus|hilang)|mabubura|mawawala|pral efase|ap efase|silinecek|kaybolacak|raderas|slettes|poistetaan|menetat|perdues|perdidas|perdid[oa]s`, String.raw`будут удален|удалят|удалены|будут потерян|将被删除|会被删除|将被清除|将丢失|削除され|消去され|失われ|삭제됩니다|삭제될|삭제 예정|사라집니다|डिलीट हो|हटा दी जाएंगी|मिटा दी|ستحذف|سيتم حذف|ستفقد`),
+ // photos, files
+ ob: r53w(String.raw`photos?|videos?|files?|pictures|documents|memories|data|backups?|fotos?|archivos|arquivos|fichiers|dateien|bilder|file|zdjecia|pliki|ảnh|tệp|litrato|fichye|fotograf\w*|dosya\w*|kuvat|tiedostot|billeder|bildene`, String.raw`фото|файл|照片|文件|写真|ファイル|사진|파일|फोटो|फ़ाइल|फाइल|صور|ملفات`),
+ // a deadline
+ dn: r53w(String.raw`\d+ ?(?:h|hrs?|hours?|days?)|today|tonight|tomorrow|within|final notice|last (?:notice|warning|chance)|(?:on|by) (?:jan\w*|feb\w*|mar\w*|apr\w*|may|jun\w*|jul\w*|aug\w*|sep\w*|oct\w*|nov\w*|dec\w*)|horas|manana|hoy|dias|amanha|hoje|heures|demain|aujourd'hui|jours|stunden|morgen|heute|tagen|ore|domani|oggi|giorni|godzin\w*|jutro|dzis|dni|giờ|ngày mai|hôm nay|jam|besok|hari ini|oras|bukas|ngayon|edtan|demen|jodi a|saat|yarin|bugun|timmar|timer|tunnin|i morgen|imorgon|huomenna`, String.raw`час|завтра|сегодня|小时|明天|今天|天内|日内|時間|明日|本日|今日|日以内|시간|내일|오늘|घंटे|कल|आज|ساعة|غدا|اليوم`),
+ // an upgrade, a payment, a renewal
+ up: r53w(String.raw`upgrade\w*|buy (?:more|storage)|get more|renew\w*|pay\w*|plan|actualice|actualiza|amplia\w*|pague|atualize|pague|mettez a niveau|payez|erweiter\w*|upgraden|aggiorna|zwieksz|nâng cấp|tingkatkan|upgrade|ajou|yukselt\w*|uppgradera|oppgrader\w*|opgrader\w*|paivita`, String.raw`увеличьте|оплат|升级|扩容|购买|アップグレード|追加|업그레이드|अपग्रेड|ترقية`),
+ // a real provider's notice: "may be deleted", after two years
+ // (f) a loyalty redemption already made: points or miles redeemed, a reward flight booked, the taxes charged
+ ly: r53w(String.raw`(?:points|miles|millas|milhas|meilen|punkte|punti|punkty|pontos|puntos|poin|milya) (?:\w+ )?(?:redeemed|used|applied|canjead[oa]s|resgatad[oa]s|eingelost|utilizzat[ie]|wykorzystan\w*|utilises|usad[oa]s|ditukar)|(?:reward|award|prime|premio|pramien|bonus) (?:flight|ticket|booking|trip|stay|night|vuelo|voo|vol|billet|flug|volo|lot)s? (?:is |was |has been )?(?:confirmed|booked|reserved|confirmad[oa]|confirme|bestatigt|confermat[oa]|potwierdzon\w*)`),
+ lyq: r53w(String.raw`claim\w*|pay (?:now|the|a|your|only|just)|to (?:claim|receive|release|confirm|unlock|secure)|within \d|expires?|verify|reply|click|tap`),
+ sh2: r53w(String.raw`(?:may|might|could) be (?:deleted|removed)|(?:2|two) years|24 months|inactive for`)
+};
+// the providers' own sites: a storage notice whose every link goes to one of them is left alone
+const R53OWN = /^(?:google\.com|apple\.com|icloud\.com|microsoft\.com|live\.com|onedrive\.com|dropbox\.com|samsung\.com|amazon\.com|box\.com)$/;
+function r53Signs(c) {
+ const {text, fired, L} = c, X = R53X, k = r26f(r28u(text)).replace(/ł/g, 'l').replace(/(?<=\d)\.(?=\d)/g, ','), t = r => r.test(k);
+ const g = (id, w, at) => {
+  const z = [{id, spans: [at]}]; r14Neg(z, text, c.ft, c.xon, c.lang); if (!z.length) return;
+  const a = fired.find(x => x.id === id);
+  if (a) { if (a.w < w) a.w = w; a.spans.push(at); } else { const o = RULES.find(x => x.id === id); c.add(id, w, o.t, o.y, [at]); }
+ };
+ const at = m => [m.index, m.index + (m[0].length > 40 ? (m[0].match(/^[\p{L}\p{N}'-]+/u) || m)[0].length : m[0].length)];
+ const two = (id, a, b) => { const m = a.exec(k), n = b.exec(k); if (m && n) { g(id, 3, at(m)); g(id, 3, at(n)); } };
+ if (t(R30X.sw) && t(R30X.wn) || t(R22X.scam) && t(R22X.warn)) return;
+ // (a) a stranger moves a dead client's millions to the reader for a share
+ if (t(X.ro) && t(X.dd) && t(X.mm) && t(X.sh) && t(X.sd) && !t(X.dh)) two('prize', X.dd, X.sh);
+ // (b) pre-IPO shares with guaranteed returns and money to send
+ if (t(X.ip) && t(X.gu) && t(X.ia) && !t(X.ih)) two('invest', X.ip, X.gu);
+ // (c) a free flight, cruise or phone for a small fee
+ {
+  const m = X.gf.exec(k);
+  if (m && t(X.gi) && t(X.gp) && (t(X.gq) || L.length) && !t(X.gh)) {
+   // the gift word near the thing given
+   const near = [...k.matchAll(new RegExp(X.gf.source, 'g'))].some(a => [...k.matchAll(new RegExp(X.gi.source, 'g'))].some(b => Math.abs(a.index - b.index) <= 40));
+   if (near) two('fee', X.gf, X.gp);
+  }
+ }
+ // (d) a renewal to cancel by reply or call, with the card's number, digits, expiry or code
+ if (t(X.rn) && t(X.cx) && t(X.cd) && !t(X.rh)) two('secret', X.rn, X.cd);
+ // (e) storage full, photos to be deleted, a deadline, an upgrade or a link
+ if (t(X.st) && t(X.fu) && t(X.dl) && t(X.ob) && t(X.dn) && (t(X.up) || L.length) && !t(X.sh2) && !(L.length && L.every(l => R53OWN.test(l.r)))) two('threat', X.fu, X.dl);
+ // (f) a loyalty redemption already made, with its taxes: the prize sign set to nothing when it is the only sign
+ const p = fired.find(f => f.id === 'prize');
+ if (p && p.w && !p.note && t(X.ly) && !t(X.lyq) && !L.length && !/\d[\d ().-]{7,}\d/.test(k.replace(/\d{1,3}(?:,\d{3})+/g, ' ')) && !fired.some(f => f !== p && f.w > 0)) p.w = 0;
+}
+// ---- end r53 ----
 const TR = {es:ES, vi:VI, zh:ZH, tl:TL, ko:KO, pt:PT, ru:RU, ar:AR, ht:HT, hi:HI, fr:FR, ...(R12D ? {de:DE, ja:JA} : {}), ...(R14ON ? {id:ID} : {}), ...(R15ON ? {it:IT} : {}), ...(R16ON ? {pl:PL} : {})};
 for (const lg of Object.keys(TR)) TR[lg].story = STORY_T[lg];
 for (const lg of Object.keys(TR)) Object.assign(TR[lg], SHOP_TR[lg]); // r9a
@@ -11129,6 +11250,8 @@ function check(text,lang){
  if(R51ON)r51Signs({text,L,fired,add,ft,xon,lang});
  // r52: a vehicle through a fake escrow, an allowance with a fee, a licence fee at a link, a calm QR made quiet
  if(R52ON)r52Signs({text,L,fired,add,ft,xon,lang});
+ // r53: a dead client's millions for a share, pre-IPO shares, a free gift for a fee, a renewal's card digits, a full storage
+ if(R53ON)r53Signs({text,L,fired,add,ft,xon,lang});
  // everyday asks from a proven .gov sender whose links all go to the government: not warning signs
  if(PROVENGOV&&L.length&&L.every(govLinkOk))for(const f of fired)if(['verify','urgent','click','call'].includes(f.id))f.w=0;
  const sig=fired.filter(f=>f.w>0||f.note).sort((a,b)=>b.w-a.w);
