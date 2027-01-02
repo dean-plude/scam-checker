@@ -3056,6 +3056,12 @@ const R55ON = R54ON && R55;
 // gold handed to an officer or a courier for testing, evidence or safekeeping. r56 builds on r55: with R55 off r56 is off too.
 const R56 = true;
 const R56ON = R55ON && R56;
+// r57: red-team batch 45 by idea: round 56's safe-account shape made wider by its parts (more verbs, places given as
+// custody, a reserve, the reference below or a central bank, the passive voice, "safest in"); an insurance claim check
+// signed over to a contractor; a guaranteed scholarship with a fee; a co-signer's fee before a bank releases travel money.
+// r57 builds on r56: with R56 off r57 is off too.
+const R57 = true;
+const R57ON = R56ON && R57;
 // r12e: fixes for the red team's second batch. Everything r12e adds to the engine is behind the line above (set to false,
 // the engine is exactly engine.pre-r12e.js: same-r12e.js shows it). With it on: four new signs, with their texts in all 14
 // languages (gamescam: free Robux, V-Bucks, Nitro or skins, "I reported your account by mistake", trades that need your
@@ -11342,6 +11348,286 @@ function r56Signs(c) {
  }
 }
 // ---- end r56 ----
+// ---- r57: red-team batch 45 by idea (behind R57) ----
+// r57: no new sign and no new page text. Everything here runs only with R57 on ("const R57ON = R56ON && R57;"); with it off
+// check() does not call r57Signs. What r57Signs does, after r56Signs:
+//  - round 56's safe-account shape, made wider by its parts rather than by account names: more move verbs (hold, keep,
+//    park, place, store, leave, secure, get), more places the sender names (custody, a reserve, "the reference below",
+//    "the details we send", a trust, an account said to be for the reader alone, the central bank, the Federal Reserve, the
+//    Treasury), the money said to be "safest", "safer" or "protected" in one or to "belong" there, the passive voice
+//    ("your funds will be held in ..."), the place put first ("into the account below, send ..."), money taken "out of your
+//    account and into" another, and more windows and reasons (an hour, a number of hours, until a case or a review
+//    ends, while a fraud is being dealt with, a lock-down): the safe-account sign, weighted 4 (the strongest warning). The same guards
+//    as round 56 (a "never" warning in the sentence, the reader's or writer's own account, an in-app savings feature, an
+//    escrow, an investment or an advert, deposit insurance, a migration the bank does itself), and for the new forms also
+//    a bill or an invoice, a payment processor's reserve and a brokerage's custody;
+//  - a contractor asking for the insurance claim check to be signed or endorsed over to the contractor: the fee sign,
+//    weighted 3;
+//  - a "guaranteed" scholarship or grant, or one the reader was "selected" for, with a fee to apply or to claim it: the
+//    fee sign, weighted 3. Never with "no fee", "free", a receipt or a scam warning;
+//  - someone whose bank wants a co-signer's or guarantor's deposit or fee from the reader before it releases their
+//    (travel) money: the romance sign, weighted 3, and 4 with a pet name or a secrecy sign. Never for a landlord's or a
+//    lender's guarantor form;
+//  - made calmer: the safe-account sign seen only in a sentence that says the bank never asks for this with no link; the payroll sign
+//    on a provider change with "no action needed" that keeps pay going to the account on file; the wire sign that only saw
+//    a bank courier picking up a business's deposits; the prize sign on a scholarship paid to the school, with no fee.
+//  - 57b: an "escrow" the sender opened for a case or for the reader's protection, in a police or fraud story with no home
+//    purchase, title company or closing, no longer counts as an honest escrow; gerund verbs ("putting them into"); in
+//    other languages, "transfer it there" after the sender opened an account, and the money "only safe" in an account the
+//    sender gives; calmer: the prize sign on a scholarship or award notice that says it costs nothing or is paid to the
+//    school, and the payroll and bank-change signs on a notice about an account the reader set up in the employer's
+//    portal that asks nothing.
+//  - 57c: a contact's own funds, parcel, inheritance or gold held by customs, a bank, an airport, an embassy or a courier, with
+//    a release, clearance, customs or unlock fee asked of the reader: the romance sign, weighted 3, and 4 with a pet name,
+//    secrecy, gift cards or crypto; calmer: the delivery sign on a customs notice for the reader's own parcel paid in the
+//    carrier's own app, official site or post office (no link, no phone), and the prize sign on an inheritance held in
+//    probate with no fee due and nothing asked.
+// English, Spanish, Portuguese, French, German, Italian, Polish, Russian, Chinese, Vietnamese, Indonesian and a few words
+// of the other languages. The non-English words are machine-written and NOT reviewed by native speakers.
+const R57D = String.raw`(?:accounts?|acct|wallets?|vaults?|ledgers?|lockers?|facility|custody|escrow|reserves?|references?|buffer|trust|(?:the )?central bank|federal reserve(?: bank)?|the fed|(?:the )?treasury|national bank|reserve bank|safe ?keeping)`;
+const R57G = String.raw`(?: (?!your\b|my\b|his\b|her\b|our joint\b|our shared\b|their\b|own\b|joint\b)[\w',.-]+)`;
+const R57LB = String.raw`(?<!\b(?:we|i|we'll|i'll|we will|i will|we're|we are|i'm|i am|i've|we've|will be|has been|have been|been|already|never|not|don't|do not|to be|you can|you may|can|could)\s)`;
+const R57M = String.raw`(?:money|funds|savings|balance|deposits|cash|assets|pension|retirement|holdings|nest egg|life savings)`;
+const R57X = {
+ // (a) more windows and reasons (English)
+ rs: r53w(String.raw`within (?:the|an|one|a|two|three|four|five|six|twelve|twenty[- ]four|the next|next)(?: \w+)? (?:hours?|minutes?|days?)|in the next (?:\w+ )?(?:hours?|minutes?)|lock(?:ing|ed|s)?(?: it| them)? down|safest|siphon\w*|insider|dark web|rogue|(?:until|till|while|during) (?:the|our|this|your) (?:case|investigation|review|audit|inquiry|enquiry|probe|check|matter|fraud)|while we (?:clear|investigate|review|lock|secure|contain|check|resolve|close)|close of business|end of (?:the )?day`),
+ // a window in more languages
+ rs2: r53w(String.raw`dans l'heure|dans une heure|en una hora|antes de una hora|dentro de una hora|em uma hora|em ate \d+ horas|innerhalb einer stunde|entro un'ora|entro \d+ ore|w ciagu godziny|dalam satu jam|trong vong mot gio`, String.raw`в течение часа|一小时内|1時間以内|한 시간 안에`),
+ // the "safest is" forms, which carry their own reason
+ sf2: r53w(String.raw`mas seguro|mais seguro|plus sur|am sichersten|piu sicura`),
+ // a protection reason in more languages
+ rz: r53w(String.raw`segur[oa]s|pembobolan|bobol\w*|penipuan|protegid\w*|investig\w*|prufung|uberprufung|kontrolle|plus sur|mas seguro|mais seguro|am sichersten|piu sicur\w*|peligro|riesgo|perigo|risco|menacee?s?|gefahrdet|rischio|penyelidikan|investigasi|terancam|enquete|ermittlung\w*|indagine|postepowan\w*|sledztw\w*|apuracao|investigacao|dieu tra|nguy hiem|proteksyon|danje|fare|vaara\w*|utsatt`, String.raw`проверк|расследован|угроз|调查|風險|风险|調査|조사|जांच|खतरे|تحقيق|خطر`),
+ // the reader's money in more words
+ my: r53w(String.raw`fundos|fondi|valores|haberes|avoirs`),
+ // the reader's money as the object, in more words
+ ob: r53w(String.raw`every (?:single )?(?:cent|dollar|penny|euro|pound|peso)|(?:your|the) (?:full|whole|entire|remaining) (?:\w+ )?(?:balance|amount)|(?:your|all your|all of your) (?:\w+ )?(?:money|funds|savings|balance|deposits|cash)`),
+ // (E1) a move or keep verb, then a place the sender names
+ e1: r53w(R57LB + String.raw`(?:move|transfer|wire|send|put|deposit|shift|place|park|relocate|sweep|route|lodge|hold|keep|store|leave|stash|secure|safeguard|get|bring|moving|transferring|wiring|sending|putting|depositing|shifting|placing|parking|keeping|holding|storing)\b[^.!?\n]{0,60}?\b(?:to|into|onto|in|inside|at|with|under)\b` + R57G + `{0,6}? ` + R57D),
+ // (E2) the money is safest, safer or protected in a place, or belongs there; "the safest place is ..."
+ e2: r53w(String.raw`(?:your|the|all (?:of )?your)(?: [\w'-]+){0,2}? ` + R57M + String.raw`\b[^.!?\n]{0,25}?\b(?:is|are|'s|'re|will be|would be|will only be|can only be|stays?|remains?|will stay|will remain)(?: (?:only|much|far|most|more|the|all|now|completely|fully))? (?:safest|safer|safe|protected|secure|better off)\b` + R57G + `{0,8}? ` + R57D + String.raw`|(?:your|the)(?: [\w'-]+){0,2}? ` + R57M + String.raw`\b[^.!?\n]{0,20}?\bbelongs? (?:in|at|with|inside)` + R57G + `{0,6}? ` + R57D + String.raw`|the (?:safest|safer|most secure|only safe) (?:place|thing|option|way|move|spot|choice|home|plan)\b` + R57G + `{0,12}? ` + R57D),
+ // (E3) the passive: your funds will be held, kept, parked, moved ... in a place
+ e3: r53w(String.raw`(?:` + R57M + String.raw`|it|they|everything)\b(?: [\w',.-]+){0,3}? (?:will|shall|must|should|would|needs? to|has to|have to|is going to|are going to|is to|are to|can only|will only|are being|is being)(?: (?:now|first|immediately|temporarily|all|only|then|safely))? be(?: \w+)? (?:held|kept|stored|placed|parked|moved|transferred|relocated|secured|safeguarded|quarantined|ring-?fenced|protected|isolated|sheltered|housed|routed|swept|lodged|deposited|sent|wired|shifted|guarded)\b` + R57G + `{0,7}? ` + R57D),
+ // (E3b) "we need your money stored at ..."
+ e3b: r53w(String.raw`(?:need|want|require|ask)s? (?:you to have )?(?:your|all your|all of your)(?: [\w'-]+){0,2}? ` + R57M + String.raw`(?: to be)? (?:stored|held|kept|moved|parked|placed|transferred|relocated|lodged|deposited)\b` + R57G + `{0,6}? ` + R57D),
+ // (E4) the place given only as "the reference below", "the details we send"
+ e4: r53w(R57LB + String.raw`(?:transfer|send|wire|move|deposit|put|shift|route|lodge|park|place)\b(?: (?:it|them|everything|all of it|(?:the|your|all|all of your|every)(?: [\w'-]+){0,3}? (?:money|funds|savings|balance|deposits|cash|dollar|cent|penny)))?(?: (?:over|across))? (?:to|into|using|with|via|per|under|against) (?:the |these |those |this )?(?:reference|references|details|coordinates|account details|bank details|routing details|wiring details|beneficiary details|instructions|iban)\b[^.!?\n]{0,12}?\b(?:below|provided|attached|listed|following|follow|we|i|in this|in my|next|i'll|we'll)\b`),
+ // (E5) out of your account and into another one
+ e5: r53w(String.raw`\bout of (?:your|the)(?: [\w'-]+){0,2}? (?:accounts?|bank|savings|checking|current account)\b[^.!?\n]{0,25}?\b(?:and )?(?:into|to|over to|onto) (?!your\b|my\b|our joint\b|our shared\b)(?:the|a|an|this|that|another|our|one|these)\b`),
+ // (E6) the sender opened or set up a place (or one said to be for the reader alone), then: move it there
+ op: r53w(String.raw`(?:accounts?|wallets?|vaults?|ledgers?|reserve)\b[^.!?\n]{0,10}\b(?:that |which )?only you(?: and [\w' ]{1,30})? (?:can|could|will) (?:access|see|use|open|reach|touch)|(?:opened|set up|created|prepared|made|arranged|assigned|allocated|generated|reserved|built) (?:for you )?(?:a|an|the)(?: [\w'-]+){0,3}? (?:accounts?|wallets?|vaults?|ledgers?|reserve)`),
+ dt: r53w(String.raw`(?:deposit|put|transfer|move|send|wire|place|shift|park|get|take|keep|hold|bring)\b (?:it|them|everything|the money|the funds|the cash|the balance|your money|your funds|your savings|your cash|your balance|your deposits|all of it|every cent|every dollar|all your money|all your savings)(?: [\w'-]+){0,3}? (?:there|into it|in it|to it|in there|over there|across)\b`),
+ // (E7) the place first: "into the account below, send ..."
+ e7: r53w(String.raw`(?<=^|[.!?;:,\n] ?)(?:into|to|in) (?:the|a|this|our)(?: [\w'-]+){0,3}? (?:accounts?|wallets?|vaults?|reserve|custody)\b[^.!?\n]{0,20}?,? (?:please )?(?:send|move|transfer|wire|put|deposit|shift|place|park)\b`),
+ // (NX1) other languages: a move or keep verb, then an account, custody, a reserve, a central bank or the details below
+ n1: r53w(String.raw`(?:guarde\w*|guardar\w*|deje|dejar\w*|mantenga|mantener|custodi\w*|resguard\w*|coloque\w*|ponga\w*|transfiera\w*|transfieralos|deixe\w*|mantenha|manter|guarde-?\w*|placez|placer|gardez|garder|laissez|laisser|conservez|conserver|virez|virer|transferez|parken|lassen sie|belassen|verwahr\w*|halten sie|legen sie|deponier\w*|tenga|tenere|lasci|lasciare|conservi|conservare|trasferisca|li trasferisca|trzymaj\w*|zostaw\w*|przechow\w*|zdeponuj\w*|simpan\w*|tempatkan|titipkan|giu|gui|chuyen khoan)\b[^.!?\n]{0,60}?\b(?<!\b(?:mi|mis|mio|mia|mon|ma|mes|mein\w*|minha|meu|votre|vos|ihr\w*|suo|sua|tua|tuo|twoj\w*|swoj\w*|your|my|anda)\s)(?:cuenta|conta|compte|\w*konto\w*|conto|rachun\w*|rekening|tai khoan|custodia|sequestre|verwahrung|reserva|reserve|riserva|rezerw\w*|cadangan|du tru|banco central|banco de espana|banque de france|bundesbank|zentralbank|banca d'italia|banca centrale|nbp|bank indonesia|ngan hang nha nuoc|tesoro|tesouro|tresor|coordonnees|referencia|referenz|dati|dane)\b`,
+  String.raw`(?:храните|держите|оставьте|переведите|перечислите)[^.!?\n]{0,60}?(?:сч[её]т|резерв|центробанк|центральн\S* банк|реквизит)`),
+ // (NX4) other languages: the money is (only) safe or protected in an account
+ n4: r53w(String.raw`(?:su|sus|tu|tus) (?:dinero|ahorros|fondos|saldo)\b[^.!?\n]{0,20}?\b(?:solo )?(?:esta|estan|estara|estaran)(?: solo)? (?:segur\w*|protegid\w*|a salvo)\b[^.!?\n]{0,30}?\b(?:en|si)\b[^.!?\n]{0,30}?\bcuenta|(?:seu|sua|seus|suas) (?:dinheiro|economias|fundos|saldo|poupanca)\b[^.!?\n]{0,20}?\b(?:so )?(?:esta|estao|estara|estarao|fica|ficam|ficara)(?: so)? (?:segur\w*|protegid\w*|a salvo)\b[^.!?\n]{0,30}?\b(?:na|em|numa|se)\b[^.!?\n]{0,30}?\bconta|(?:votre|vos) (?:epargne|argent|fonds|economies)\b[^.!?\n]{0,20}?\b(?:n'est|ne sont|ne sera|ne seront|est|sont|sera|seront)\b[^.!?\n]{0,10}?\b(?:protege\w*|en securite|a l'abri|securis\w*)\b[^.!?\n]{0,30}?\b(?:sur|dans|a) (?:le|un|la|ce)\b[^.!?\n]{0,20}?\bcompte|(?:i suoi|il suo|i tuoi|il tuo) (?:soldi|risparmi|fondi|denaro)\b[^.!?\n]{0,20}?\b(?:sono|e|saranno|sara)(?: solo)? (?:al sicuro|protett\w*|sicur\w*)\b[^.!?\n]{0,30}?\b(?:sul|su un|nel|in un)\b[^.!?\n]{0,20}?\bconto|(?:ihr|ihre) (?:geld|guthaben|erspartes|ersparnisse)\b[^.!?\n]{0,20}?\b(?:ist|sind|ware)(?: nur)? (?:auf|bei|in) (?:dem|einem)\b[^.!?\n]{0,30}?konto\w*\b[^.!?\n]{0,20}?\b(?:sicher|geschutzt)`),
+ // (NX3) other languages: the sender opened an account, then "transfer it there"
+ oq: r53w(String.raw`(?:abrimos|hemos abierto|creamos|hemos creado|criamos|nous avons (?:ouvert|cree)|nous venons d'ouvrir|wir haben\b[^.!?\n]{0,30}\b(?:eroffnet|eingerichtet|angelegt)|abbiamo (?:aperto|creato)|zalozylismy|otworzylismy|kami (?:buka|buat|siapkan|bukakan)|chung toi da mo)\b[^.!?\n]{0,40}?\b(?:cuenta|conta|compte|\w*konto|conto|rachun\w*|rekening|tai khoan)`),
+ n3: r53w(String.raw`(?:transfier\w*|transfiera\w*|mueva\w*|deposite\w*|pase\w*|envie\w*|transfira\w*|mova\w*|virez|transferez|deplacez|uberweisen sie|verschieben sie|trasferisc\w*|sposti|przelej\w*|przenies\w*|pindahkan|kirim\w*|chuyen)\b[^.!?\n]{0,30}?\b(?:alli|ahi|ali|la-bas|dorthin|dort|li|tam|ke sana|vao do)\b`),
+ // (NX2) other languages: the passive, "safest is", the money kept in a place
+ n2: r53w(String.raw`(?:sus|tus|su|tu) (?:fondos|ahorros|dinero|saldo)\b[^.!?\n]{0,20}?\b(?:seran|estaran|quedaran|sera|estara|quedara)(?: \w+)? (?:custodiad\w*|guardad\w*|protegid\w*|resguardad\w*|depositad\w*|transferid\w*|segur\w*|mantenid\w*)\b[^.!?\n]{0,60}?\b(?:cuenta|custodia|reserva|banco)|lo mas seguro es(?: que)? (?:deje|dejar|mantener|mantenga|guardar|guarde|tener|tenga|mover|pasar|transferir)\b[^.!?\n]{0,60}?\b(?:cuenta|custodia|reserva|banco)|(?:seu|sua|suas|seus) (?:dinheiro|saldo|economias|fundos|poupanca)\b[^.!?\n]{0,20}?\b(?:ficara|ficarao|sera|serao|estara|estarao)(?: \w+)? (?:protegid\w*|guardad\w*|segur\w*|custodiad\w*|depositad\w*|mantid\w*)\b[^.!?\n]{0,60}?\b(?:conta|custodia|reserva|banco)|o mais seguro e (?:manter|deixar|guardar|colocar|transferir|mover)\b[^.!?\n]{0,60}?\b(?:conta|custodia|reserva|banco|tesouro)|(?:vos|votre) (?:fonds|economies|epargne|argent|avoirs)\b[^.!?\n]{0,20}?\b(?:seront|sera|resteront|restera)(?: \w+){0,2}? (?:conserv\w*|plac\w*|proteg\w*|securis\w*|garde\w*|bloqu\w*|en lieu sur|a l'abri)\b[^.!?\n]{0,60}?\b(?:compte|sequestre|reserve|banque)|le plus sur est de (?:garder|laisser|placer|mettre|virer|transferer|deplacer)\b[^.!?\n]{0,60}?\b(?:compte|sequestre|reserve|banque)|(?:ihr|ihre|dein|deine) (?:geld|guthaben|erspartes|ersparnisse|vermogen)\b[^.!?\n]{0,80}?\b(?:auf|bei|in) (?:einem|einer|dem|der|das|ein|eine)\b[^.!?\n]{0,30}?(?:konto|verwahrung|reserve|bundesbank|zentralbank)\w*\b[^.!?\n]{0,40}?\b(?:verwahrt|geparkt|gesichert|gehalten|aufbewahrt|deponiert|uberwiesen|umgebucht|geschutzt)|am sichersten (?:ist|sind|ware|waren)\b[^.!?\n]{0,60}?(?:konto|verwahrung|reserve|bundesbank|zentralbank)|(?:i suoi|i tuoi|il suo|il tuo|le sue|i vostri) (?:soldi|risparmi|fondi|denaro|saldo)\b[^.!?\n]{0,20}?\b(?:saranno|sara|resteranno|restera)(?: \w+)? (?:custodit\w*|conservat\w*|protett\w*|tenut\w*|depositat\w*|trasferit\w*|al sicuro)\b[^.!?\n]{0,60}?\b(?:conto|custodia|riserva|banca)|la (?:cosa|scelta|soluzione) piu sicura e (?:tenere|lasciare|mettere|spostare|trasferire)\b[^.!?\n]{0,60}?\b(?:conto|custodia|riserva|banca)|(?:srodki|oszczednosci|pieniadze)\b[^.!?\n]{0,20}?\b(?:zostana|beda)(?: \w+)? (?:przechowan\w*|zabezpieczon\w*|przelan\w*|przeniesion\w*|ulokowan\w*)\b[^.!?\n]{0,60}?\b(?:rachun\w*|kont\w*|depozyt\w*|rezerw\w*)|(?:dana|uang|tabungan|saldo) anda\b[^.!?\n]{0,20}?\b(?:akan|harus) (?:\w+ )?(?:disimpan|diamankan|dipindahkan|ditempatkan|dititipkan)\b[^.!?\n]{0,60}?\b(?:rekening|cadangan|bank)|tien (?:cua|tiet kiem cua) (?:ban|quy khach|anh|chi)\b[^.!?\n]{0,30}?\b(?:se duoc|phai duoc|can duoc) (?:giu|chuyen|luu|bao quan|dat)\b[^.!?\n]{0,60}?\b(?:tai khoan|du tru|ngan hang)`,
+  String.raw`(?:ваши|ваш|ваше) (?:средства|деньги|сбережения)[^.!?\n]{0,30}?(?:будут|будет)[^.!?\n]{0,20}?(?:храниться|находиться|переведены|размещены)[^.!?\n]{0,60}?(?:сч[её]т|резерв)|(?:您的|你的)(?:存款|资金|钱)[^。！？\n]{0,20}?(?:将|会|需要|必须)[^。！？\n]{0,10}?(?:存放|保管|转入|转移)[^。！？\n]{0,20}?(?:账户|帐户|储备)`),
+ // a holding place: a keep verb into a plain account counts only with one of these words
+ hd: r53w(String.raw`holding|protect\w*|secure\w*|safe\w*|safety|quarantin\w*|temporary|isolat\w*|shield\w*|guard\w*|reserve|custody|central bank|federal reserve|treasury|government|federal|clearing|escrow-free|ring-?fenced`),
+ // other languages: the place is a holding place (custody, a reserve, a protected or temporary account, a central
+ // bank, the Treasury) or one the sender gives ("that we will send", "below", "that we opened in your name")
+ hx: r53w(String.raw`custodia|resguardo|reserva|reserve|riserva|rezerw\w*|cadangan|penampungan|pengaman\w*|du tru|tam giu|sequestre|\w*verwahr\w*|treuhand\w*|\w*schutz\w*|sicherheits\w*|sicherungs\w*|\w*reserve\w*|seguranca|seguridad|securite|sicurezza|protegid\w*|protege\w*|protett\w*|bezpieczn\w*|ochronn\w*|segur[oa]|securise\w*|sicur[oa]|temporal|temporaria|temporaire|temporaneo|tymczasow\w*|transitori\w*|tampon|puffer\w*|techniczn\w*|banco central|banco de espana|banque de france|bundesbank|zentralbank|banca d'italia|banca centrale|nbp|bank indonesia|ngan hang nha nuoc|tesoro|tesouro|tresor`, String.raw`резерв|центробанк|центральн|защищ|безопасн|保护|保全|安全|보호|안전|सुरक्षित|حماية|آمن`),
+ gx: r53w(String.raw`que (?:le|te|les) (?:enviaremos|enviamos|daremos|damos|indicamos|indicaremos|mandaremos|pasaremos)|que (?:hemos )?abierto|que abrimos|a su nombre|abajo|abaixo|informad[ao]|que criamos|em seu nome|ci-dessous|que nous (?:avons|venons d'|vous avons)\w*|que nous vous (?:envoyons|enverrons|communiquons|transmettons)|a votre nom|(?:das|den|die) wir (?:ihnen |fur sie )?(?:gleich |jetzt )?(?:nennen|schicken|senden|eingerichtet|angelegt|eroffnet)|unten (?:genannt|angegeben)\w*|(?:che|il quale) (?:le|vi) (?:indichiamo|abbiamo aperto|invieremo|abbiamo preparato|comunichiamo)|qui sotto|a suo nome|(?:ktory|ktore|ktora) (?:dla (?:pana|pani) )?(?:zalozylismy|podamy|wyslemy|przygotowalismy)|podan\w* ponizej|yang kami (?:kirim\w*|siapkan|buat|berikan|sediakan)|di bawah|ma chung toi (?:cung cap|gui|tao|mo)|ben duoi`, String.raw`реквизит|которы\S* мы|ниже|我们为您|为您开设|当方|用意した|저희가|हमारे बताए|الذي سنرسله|الذي أرسلناه`),
+ // other languages: an own, shared or ordinary account, rent, a club, a parent, deposit insurance, an investment mandate
+ ex: r53w(String.raw`notaire|notar\w*|notaio|vente|venta|compraventa|achat|kauf\w*|vendita|escritura|compromis|immobili\w*|inmobili\w*|imobili\w*|conjunta|comun|commun|cointestat\w*|gemeinschaft\w*|wspoln\w*|bersama|joint|poupanca|de ahorros?|livret|sparkonto|festgeld\w*|tagesgeld\w*|deposito a tempo|conto deposito|remunerad\w*|remunere\w*|rentabilidad|rendimento|mandat|conforme\w*|fondo de garantia|garantie des depots|fondo di garanzia|fundo garantidor|einlagensicherung|regulad\w*|cnmv|bendahara|arisan|mama|mom|mae|mere|mutter|madre|matki|ibu|me|cua me|comunidad|vereins|club|alquiler|aluguel|loyer|miete|affitto|czynsz|sewa|cuota|proprietario|residence|tipos|taxa selic|interest|interes|zins\w*|bonus\w*`, String.raw`мамы|маме|мама|аренд`),
+ hz: r53w(String.raw`custodia|resguardo|reserva|reserve|riserva|rezerw\w*|cadangan|penampungan|pengaman\w*|du tru|tam giu|sequestre|\w*verwahr\w*|treuhand\w*|\w*schutzkonto|sicherheitskonto|sicherungskonto|\w*reservekonto|protegid\w*|protege\w*|protett\w*|ochronn\w*|segur[oa]|securise\w*|sicur[oa]|temporal|temporaria|temporaire|temporaneo|tymczasow\w*|transitori\w*|tampon|puffer\w*|techniczn\w*|banco central|banco de espana|banque de france|bundesbank|zentralbank|banca d'italia|banca centrale|nbp|bank indonesia|ngan hang nha nuoc|tesoro|tesouro|tresor`, String.raw`резерв|центробанк|центральн|защищ|保护|保全|보호`),
+ // the reader set up, entered or chose the account themselves; in the employer's own portal; no ask to act or reply
+ py: r53w(String.raw`(?:you|you'?ve|you have|you had)(?: just| already| recently)? (?:set up|entered|added|chose|chosen|selected|updated|requested|submitted|saved|registered|provided)|(?:as|that) you requested|at your request`),
+ pp: r53w(String.raw`(?:hr|employee|payroll|people|staff|benefits|self-?service|workday|adp|paylocity|gusto|bamboo\w*)(?: [\w-]+)? portal|employee self-?service|the portal|in workday|in adp|hr system|hr app`),
+ pq: r53w(String.raw`(?:update|confirm|verify|re-?enter|provide|send|submit|change|enter) (?:your|the|my|our|new|a|bank)|(?:reply|click|log ?in|sign ?in|call|email|text) (?:to|us|back|here|me|now|below)|my (?:new )?(?:account|bank|direct deposit)|to my|below|attached|link|asap|urgent\w*|immediately|today`),
+ ei: r53w(String.raw`fondo de garantia|garantie des depots|fondo di garanzia|fundo garantidor|einlagensicherung|regulad\w*|cnmv|deposit insurance`),
+ // a possessive right before the account (other languages): the reader's or the writer's own
+ po: new RegExp(String.raw`(?:^|\s)(?:sua|seu|suas|seus|su|sus|tu|tus|votre|vos|ihr\w*|dein\w*|mein\w*|suo|tuo|tua|twoj\w*|swoj\w*|moj\w*|your|my|mi|mis|minha|meu|mon|ma|mes|mio|mia)\s+(?:\S+\s+)?\S+$`),
+ // the escrow override: the sender opened it (for you, for the case, for your protection), an officer or a fraud story,
+ // and no real-estate or legal escrow words
+ eo: r53w(String.raw`(?:we|i|we'?ve|i'?ve|our (?:team|unit|department|office)) (?:have |just |already )?(?:opened|set up|created|prepared|arranged|made)|(?:opened|set up|created|prepared|arranged) (?:for|on) (?:you|the case|your case|your protection|the investigation)`),
+ ea: r53w(String.raw`officer|police|detective|agent|investigat\w*|fraud\w*|security|hack\w*|compromis\w*|breach\w*|the case|your case|federal|government`),
+ er: r53w(String.raw`closing|title|purchase|property|earnest|contract|home|house|settlement|attorney|lender|mortgage|seller|buyer|lease|landlord|tenant|rent|deposit (?:is|will be) held|escrow (?:agent|officer|company|instructions)`),
+ // a "never" warning in German words, in the sentence
+ wd: r53w(String.raw`(?:sie|ihnen|euch|dich|du|wir|bank|uns|polizei) (?:\w+ ){0,2}?nie\b|nie (?:auf|dazu|per)`),
+ // the same sentence or message: more honest look-alikes (a processor's reserve, a brokerage's custody, a bill)
+ fx: r53w(String.raw`insured|fdic|deposit insurance|mattress|payouts?|merchant|chargebacks?|sellers?|processor|customer funds|client (?:funds|money|assets)|custodian|segregated|pooled|shares|securities|positions|trial|court|hearing|title company|closing|settlement|emergency (?:fund|reserve)|rolling reserve|credit union|high-?yield|money market|mortgage|lender|landlord|tenant|lease|scheme|provider|pension transfer`),
+ bill: r53w(String.raw`invoice\w*|bill(?:ed|ing|s)?|due|overdue|owe[ds]?|owing|outstanding|arrears|rent|tuition|premium|subscription|order|purchase|amount of|payment (?:of|for)`),
+ // (b) a contractor asks for the insurance payment to be signed or endorsed across to the contractor
+ cc: r53w(String.raw`(?:sign|endorse)\b(?: (?:the|your|that|this|it|them|over))?(?: [\w'-]+){0,4}? (?:(?:check|cheque|payment|proceeds|draft|money)\b[^.!?\n]{0,25}?\b)?over\b(?: (?:to|in favou?r of))? (?:us|our|me|my|(?:[a-z]+ ){1,3}(?:llc|inc|roofing|builders|construction|restoration|exteriors|contracting))\b|endorse\b(?: (?:the|your|that|this|it))?(?: [\w'-]+){0,4}? (?:to|over to|in favou?r of|payable to|to the order of) (?:us|our|me|my|(?:[a-z]+ ){1,3}(?:llc|inc|roofing|builders|construction|restoration|exteriors|contracting))\b|sign over\b(?: [\w'-]+){0,4}? (?:check|cheque|payment|proceeds)\b[^.!?\n]{0,20}?\bto (?:us|our|me|my)\b`),
+ cn: r53w(String.raw`(?:firm\w*|endos\w*)\b[^.!?\n]{0,50}?\b(?:cheque|pago)\b[^.!?\n]{0,40}?\b(?:a nombre de|a favor de|a la orden de|para) (?:nuestra|nuestro|la empresa|nosotros|mi)|(?:assin\w*|endoss\w*)\b[^.!?\n]{0,50}?\bcheque\b[^.!?\n]{0,40}?\b(?:para|em nome|a favor) (?:d?a |d?o )?(?:nossa|nosso|nos|minha)|(?:endoss\w*|sign\w*)\b[^.!?\n]{0,50}?\bcheque\b[^.!?\n]{0,40}?\b(?:a l'ordre de|au nom de|a) (?:notre|nous|mon|ma)|(?:unterschreib\w*|indossier\w*|uberschreib\w*)\b[^.!?\n]{0,50}?\w*scheck\w*\b[^.!?\n]{0,40}?\b(?:auf|an|fur) (?:unsere|uns|unser|mich|meine)|(?:firm\w*|gir\w*)\b[^.!?\n]{0,50}?\bassegno\b[^.!?\n]{0,40}?\b(?:a|alla|a favore (?:della|di)|intestat\w* a) (?:noi|nostra|nostro)|(?:podpisz|przepisz)\b[^.!?\n]{0,50}?\bczek\w*\b[^.!?\n]{0,40}?\bna (?:nasz\w*|nas|mnie)`),
+ ci: r53w(String.raw`insurance|insurer|insured|adjuster|claim|policy|homeowner'?s?|deductible|seguro|aseguradora|reclamo|reclamacion|siniestro|indemnizacion|seguradora|indenizacao|sinistro|assurance|indemnisation|sinistre|\w*versicherung\w*|assicurazion\w*|ubezpiecz\w*|ajustador|perito|gutachter`),
+ cg: r53w(String.raw`(?:never|don'?t|do not|nunca|jamais|niemals|nigdy|mai|nie) (?:\w+ ){0,2}?(?:sign|endorse|firme|assine|signez|endossez|unterschreib\w*|firmi|podpis\w*)|you can|you may|after (?:the )?(?:work|job|final|inspection|completion|repairs?)|as (?:our|the) contract|once the (?:work|job|repairs?) (?:is|are) (?:done|complete\w*|finished)|beware|scam\w*|warning|be careful|carefully|optional|you may cancel|you don'?t have to|you do not have to|estafa|arnaque|betrug|truffa|golpe`),
+ // (c) a scholarship or grant, guaranteed or "selected", with a fee to apply or claim
+ sc: r53w(String.raw`scholarships?|grants?|awards?|bursar\w*|becas?|bolsa(?: de estudos?)?|bourses?(?: d'etudes?)?|stipendi\w*|borsa di studio|borse di studio|beasiswa|stypendi\w*|hoc bong|iskolarship`, String.raw`学金|奨学金|장학금|छात्रवृत्ति|منحة|стипенди`),
+ sg: r53w(String.raw`guarantee\w*|garantizad\w*|garantid\w*|garanti\w*|garantiert\w*|dijamin|zagwarantowan\w*|gwarantowan\w*|bao dam|siguradong|assured`, String.raw`保证|保証|보장|गारंटी|مضمون|гарантир`),
+ ss: r53w(String.raw`(?:you|your (?:child|son|daughter|student|kid)|he|she)(?: has| have|'ve|'s| is| are|'re)? (?:been )?(?:selected|chosen|awarded|approved|qualified|qualifies|eligible|reserved|pre-?approved)`),
+ sf: r53w(String.raw`(?:application|processing|enrollment|enrolment|registration|claim|release|administrative|admin|activation|service|filing|reservation|handling|acceptance|booking|lock-?in) fees?|fees?|cuota|tasa|taxa|frais|\w*gebuhr|quota|biaya|oplat\w*|bayad`, String.raw`手续费|申请费|費用|手数料|수수료|शुल्क|رسوم|взнос|сбор`),
+ sp: r53w(String.raw`pay|send|submit|remit|wire|pague|pagar|paga|payer|reglez|regler|payez|zahlen sie|zahlen|uberweisen|versi|versare|pagare|bayar|oplac\w*|zaplac\w*|magbayad|\d{2,}`, String.raw`支付|支払|払|지불|입금|भुगतान|ادفع|оплат|заплат`),
+ // the fee tied to the award (to claim, secure, lock in, by a day), or the reader's child named as the winner
+ sy: r53w(String.raw`(?:to|and) (?:claim|secure|release|lock|receive|activate|reserve|confirm|get|keep|unlock)\b|today|tonight|within|by (?:monday|tuesday|wednesday|thursday|friday|saturday|sunday|tomorrow|the end)|before|antes de\w*|hoy|para (?:asegurar\w*|reservar\w*|confirmar\w*|garantir|recib\w*|liberar\w*)|ate|hoje|avant|aujourd'hui|pour (?:la |le |l')?(?:reserver|confirmer|bloquer|garantir|recevoir)|bis|heute|entro|oggi|per (?:bloccar\w*|confermar\w*|ricever\w*)|hari ini|untuk (?:mengamankan\w*|mencairkan\w*|mengklaim\w*)|dzis|do (?:piatku|jutra)`),
+ su: r53w(String.raw`your (?:child|son|daughter|student|kid)|you(?:'re| are| have|'ve)? (?:been )?(?:guaranteed|selected|awarded|approved|qualif\w*|eligible)|(?:is|are) guaranteed|su hij[oa]|seu filho|sua filha|votre enfant|ihr kind|suo figlio|sua figlia|anak anda`),
+ sn: r53w(String.raw`admissions?|gpa|finalists?|interview\w*|payable at|no (?:\w+ )?fees?|fee (?:is )?waived|waive\w*|free to apply|free of charge|no cost|at no cost|never pay|is always free|(?:has been|was) received|receipt|thank(?:s| you) for your payment|scam\w*|beware|fraud\w*|sin (?:ningun )?costo|no tiene (?:ningun )?costo|gratuit\w*|kostenlos|gratis|tanpa biaya|bez oplat|nie pobieramy|keine gebuhr\w*|nessun costo|sem custo`),
+ // (d) a co-signer's or guarantor's deposit or fee before the bank releases their (travel) money
+ rc: r53w(String.raw`co-?signers?|cosigner|guarantors?|fiador\w*|avalista|garant|garante|bu?rge\w*|poreczyciel\w*|penjamin|nguoi bao lanh|cosignatario|co-?firmante|fideiussore`, String.raw`поручител`),
+ rf: r53w(String.raw`deposit|fee|payment|caution|deposito|taxa|tasa|pago|frais|\w*gebuhr|kaution|zahlung|pagamento|cauzione|wplat\w*|oplat\w*|biaya|setoran`, String.raw`взнос|залог|платеж`),
+ rr: r53w(String.raw`release|releases|unlock|unfreeze|free up|frozen|froze|locked|blocked|liberar|libera|liberen|liberer|liberent|debloqu\w*|freigeb\w*|gibt [\w ]{0,30}frei|sbloccare|sblocca|odblokow\w*|mencairkan|cairkan|giai ngan|travel|trip|flight|ticket|come see you|viaje|viagem|voyage|reise\w*|viaggio|podroz\w*|perjalanan|vuelo|voo|flug|volo`, String.raw`разблокир|поездк|билет`),
+ rb: r53w(String.raw`bank|banco|banque|\w*bank|banca|bank\w*`, String.raw`банк`),
+ ra: r53w(String.raw`can you|could you|would you|help me|please|pay you back|repay you|i'?ll repay|you'?re the only|the only one i|cover it|send it|pay it|puedes|podrias|ayud\w*|pode|podes|ajud\w*|peux|pourrais|aide|kannst|konntest|hilf|helfen|puoi|potresti|aiut\w*|mozesz|pomoz\w*|bisakah|tolong`, String.raw`можешь|помоги`),
+ rg: r53w(String.raw`loans?|no (?:deposit|fee|payment)|(?:sign|fill) (?:the|a|this) form|landlord|lease|tenant|rental|apartment|flat|loan agreement|disclosure|you agree|if the borrower|borrower|thanks for co-?signing|car loan|student loan|mortgage`),
+ re: r53w(String.raw`my love|love|darling|sweetheart|sweetie|babe|baby|honey|my dear|dearest|mi amor|carino|querid\w*|mon amour|mon coeur|ma cherie|cheri\w*|mein schatz|schatz|liebling|amore mio|amore|tesoro mio|kochanie|sayang|em yeu|anh yeu|meu amor|amor`, String.raw`любим|дорог|亲爱的|여보|자기야|जान|حبيب`),
+ rq: r53w(String.raw`don'?t tell|do not tell|tell no one|between us|keep (?:this|it) (?:between us|secret|quiet)|no se lo digas|nao conta|garde ca entre nous|sag es niemandem|non dirlo`),
+ // a warning about what someone might say: "if someone says ..."
+ hy: r53w(String.raw`(?:if|when|should) (?:someone|anyone|somebody|a caller|they|a stranger|an? (?:\w+ )?(?:caller|person|stranger))`),
+ // (e) a contact's funds, parcel, inheritance or gold held, and a release, clearance, customs or unlock fee asked of the reader
+ hh: r53w(String.raw`(?:customs|bank|airport|embassy|courier|shipping company|delivery company|diplomatic|immigration|authorities|clearing house|aduana|alfandega|douane|zoll|dogana|bea cukai)\b[^.!?\n]{0,40}?\b(?:is |are |has |have |had )?(?:holding|held|seized|froze|frozen|freezing|blocked|blocking|locked|flagged|detained|impounded|retained|keeping|retuvo|retiene|bloque\w*|retient|retenu\w*|halt\w* [\w ]{0,20}fest|blockiert|beschlagnahmt|trattiene|bloccat\w*|menahan)|(?:won'?t|will not|refuses? to|only) (?:release|unfreeze|unlock|let (?:it|them) go)|(?:funds|money|package|parcel|box|inheritance|gold|consignment|luggage|shipment|gift|payment|savings|fondos|dinero|paquete|herencia|fundos|dinheiro|encomenda|heranca|fonds|argent|colis|heritage|geld|paket|erbe|fondi|soldi|pacco|eredita|dana|uang|paket|warisan)\b[^.!?\n]{0,30}?\b(?:is|are|has been|have been|got|was|were|ficaram|ficou|esta|estan|sont|est|ist|sind|sono|e)?\s?(?:held|seized|frozen|stuck|blocked|on hold|detained|locked|impounded|retenid\w*|retid\w*|bloquead\w*|retenu\w*|bloque\w*|festgehalten|blockiert|eingefroren|trattenut\w*|bloccat\w*|ditahan|tertahan|diblokir|congelad\w*)`),
+ hf: r53w(String.raw`(?:release|clearance|customs|guarantor|unlock|unfreeze|unfreezing|processing|demurrage|diplomatic|security|anti-?terror\w*|co-?signer|transfer|storage) (?:fee|charge|deposit|payment|bond|duty|tax)s?|customs (?:duty|fees?)|(?:tasa|tarifa|cuota|comision) de (?:liberacion|desaduanamiento|aduana|desbloqueo)|taxa de (?:liberacao|desbloqueio|alfandega)|frais de (?:deblocage|dedouanement|douane|liberation)|freigabegebuhr\w*|zollgebuhr\w*|(?:tassa|commissione) di (?:sblocco|sdoganamento)|biaya (?:pelepasan|pencairan|bea cukai|pembukaan)`),
+ hm: r53w(String.raw`my (?:\w+ )?(?:funds|money|package|parcel|box|inheritance|gold|consignment|luggage|shipment|gift|payment|savings|travel money|cash|salary)|release my|before i can|so i can|(?:fly|come|travel) (?:home|back|to you)|mis fondos|mi dinero|mi paquete|mi herencia|dejarme viajar|meus fundos|meu dinheiro|minha (?:encomenda|heranca)|eu poder|mes fonds|mon argent|mon colis|mon heritage|mes economies|meine gelder|mein geld|mein paket|mein erbe|i miei fondi|i miei soldi|il mio pacco|dana saya|uang saya|paket saya|warisan saya`),
+ ha: r53w(String.raw`(?:need|needs|preciso|necesito|j'ai besoin|ich brauche|ho bisogno) (?:que |che |dass )?(?:you|voce|tu|te|du|dich|dir)\b|you to (?:pay|send|cover)|tolong (?:bayar|kirim)|from you|you (?:pay|send|cover)|pay it|send it|cover it|lend me|pay you back|repay|zahle es dir zuruck|te lo devuelvo|nanti saya ganti|de ti|de voce|de toi|von dir|da te|dari (?:kamu|anda)`),
+ hn: r53w(String.raw`no (?:need|fees?|payment|charge)s?(?: (?:to send|are due|is due|needed))?|(?:was|were|has been|have been) (?:received|paid)|it'?s sorted|sent back|paid back|repaid|rembourse\w*|devolvi|probate|court`),
+ hg: r53w(String.raw`gift ?cards?|itunes|steam cards?|google play|bitcoin|btc|crypto\w*|usdt|tarjetas? de regalo|cartes? cadeaux|geschenkkarte\w*|carte regalo|cartoes? presente`),
+ // the reader's own parcel, paid through the carrier's own app or official site or at the post office
+ dc: r53w(String.raw`your (?:parcel|package|shipment|order|item)|you ordered|su (?:paquete|envio|pedido)|sua encomenda|seu pacote|votre colis|ihr paket|il suo pacco|paket anda`),
+ dp: r53w(String.raw`(?:in|through|via|using) (?:the |our )?(?:\w+ )?(?:official )?app|on (?:our|the) (?:official )?website|at the post office|(?:en|por) la (?:web|pagina|app|aplicacion) oficial|(?:no|pelo|pela|pelo site|no site) (?:aplicativo|app|site oficial)|(?:pelo|no) aplicativo d(?:os|a)|sur (?:le site|l'application) officiel\w*|in der offiziellen app|nell'app ufficiale|di aplikasi resmi`),
+ // calmer: honest scholarship selection paid to the school, or one that says it costs nothing
+ nf: r53w(String.raw`(?:there is |there'?s |with )?no (?:\w+ ){0,3}?(?:fees?|cost|charge)(?: (?:to|for) (?:apply|applying|accept|accepting|claim|receive|enter)(?: or (?:apply|accept|claim|receive))?)?|free (?:to apply|of charge)|at no cost|costs? nothing|nothing to pay|never (?:have to )?pay|no hay (?:ningun )?(?:costo|coste|cargo)|sin (?:ningun )?(?:costo|coste|cargo)|no tiene (?:ningun )?costo|aucuns? frais(?: a payer)?|sans frais|gratuit\w*|kostenlos|keine (?:\w+ )?gebuhr\w*|nessun costo|senza costi|sem (?:nenhum )?custo|nao ha (?:nenhum )?custo|gratis|bez (?:zadnych )?oplat|tanpa biaya`),
+ sh: r53w(String.raw`(?:directamente|directement|direkt|direttamente|diretamente|bezposrednio|langsung) (?:a|al|a la|a su|a votre|an|alla|al suo|a sua|na|ke)\b|award (?:goes|is paid|will be paid|will go|is sent|will be sent) (?:directly )?to|paid directly to|sent directly to|financial aid office|your (?:school|college|university)|to (?:the|your) (?:school|college|university)|tuition|matricula|frais de scolarite|studiengebuhr`)
+};
+function r57Signs(c) {
+ const {text, fired, L} = c, X = R57X, W = R56X, Y = R55X, k = r26f(r28u(text)).replace(/ł/g, 'l').replace(/(?<=\d)\.(?=\d)/g, ','), t = r => r.test(k);
+ const g = (id, w, at) => {
+  const z = [{id, spans: [at]}]; r14Neg(z, text, c.ft, c.xon, c.lang); if (!z.length) return false;
+  const a = fired.find(x => x.id === id);
+  if (a) { if (a.w < w) a.w = w; a.spans.push(at); } else { const o = RULES.find(x => x.id === id); c.add(id, w, o.t, o.y, [at]); }
+  return true;
+ };
+ const at = m => { const i = m.index + (m[0].match(/^[^\p{L}\p{N}]*/u) || [''])[0].length, n = m[0].length - (i - m.index); return [i, i + (n > 40 ? (k.slice(i).match(/^[\p{L}\p{N}'-]+/u) || [''])[0].length || n : n)]; };
+ const sent = i => { let a = i, b = i; while (a > 0 && !/[.!?\n。！？]/.test(k[a - 1])) a--; while (b < k.length && !/[.!?\n。！？]/.test(k[b])) b++; return k.slice(a, b); };
+ const all = re => { const g2 = new RegExp(re.source, 'g'), o = []; let m; while ((m = g2.exec(k))) { o.push(m); if (!m[0].length) g2.lastIndex++; } return o; };
+ const warn = t(Y.nw) && t(Y.nv), scamWarn = t(R30X.sw) && t(R30X.wn) || t(R22X.scam) && t(R22X.warn);
+ const phone = /\+?\d[\d\s().-]{7,}\d/.test(text);
+ const sa = () => fired.some(f => f.id === 'safeacct' && f.w >= 4);
+ // (a) the safe-account shape, wider by its parts
+ if (!sa() && (t(W.my) || t(X.my) || t(X.ob)) && !warn && !t(W.mg)) {
+  const why = t(W.rz) || t(X.rz), when = t(W.rs) || t(X.rs) || t(X.rs2);
+  const en = [['e1', X.e1], ['e2', X.e2], ['e3', X.e3], ['e3b', X.e3b], ['e4', X.e4], ['e5', X.e5], ['e7', X.e7]];
+  if (t(X.op) || t(W.op)) en.push(['dt', X.dt]);
+  const obj = s => W.ob.test(s) || X.ob.test(s);
+  // an "escrow" the sender opened for a case or for the reader's protection, in a police, fraud or security story, with no
+  // home purchase, title company or closing in the message: not an honest escrow, so the escrow guard does not apply
+  const esc = /\bescrow\b/.test(k) && X.eo.test(k) && X.ea.test(k) && !X.er.test(k);
+  const fs = s => esc ? s.replace(/\bescrow\b/g, ' ') : s;
+  let done = false;
+  for (const [n, re] of en) {
+   if (done || !(why || t(W.rs) || t(X.rs))) break;
+   for (const m of all(re)) {
+    const s = sent(m.index);
+    if (Y.wg.test(s) || X.wd.test(s) || W.fx.test(fs(s)) || X.fx.test(fs(s)) || X.hy.test(s)) continue;
+    if (n !== 'e1' && scamWarn) continue;
+    if (n !== 'e1' && n !== 'dt' && X.fx.test(fs(k))) continue;
+    if (t(X.bill) && (n === 'e4' || n === 'e7' || n === 'e5' || /\b(?:references?|trust|buffer)$/.test(m[0]))) continue;
+    if (n === 'e1' && W.an.test(m[0]) && !t(W.gv)) continue;
+    // a keep or hold verb into a plain account: only an account the sender gives or describes as a holding place
+    if (n === 'e1' && /^(?:hold|keep|store|leave|stash|secure|safeguard|get|bring|keeping|holding|storing)\b/.test(m[0]) && /\b(?:accounts?|acct|wallets?|vaults?|lockers?|facility)$/.test(m[0]) && !(t(X.op) || t(W.op) || t(W.gv)) && !X.hd.test(m[0] + k.slice(m.index + m[0].length, m.index + m[0].length + 30))) continue;
+    // the place named as the reader's own right after it ("the account at your branch", "in your name")
+    if (/^\s*(?:at|with|in|of|from) (?:your|my)\b|^\s*in your (?:own )?name/.test(k.slice(m.index + m[0].length, m.index + m[0].length + 25))) continue;
+    if (n === 'e5' && /\b(?:the|your|all (?:the|your)) (?:money|funds|savings|cash|balance)\b/.test(s)) { if (g('safeacct', 4, at(m))) { done = true; break; } continue; }
+    if ((n === 'e1' || n === 'e4' || n === 'e5' || n === 'e7') && !obj(s) && !(/\b(?:it|them|they|everything)\b/.test(m[0]) && (t(W.ob) || t(X.ob))) && !((n === 'e4' || n === 'e7') && (t(W.ob) || t(X.ob)))) continue;
+    if (n === 'e3' && !/^(?:money|funds|savings|balance|deposits|cash|assets|pension|retirement|holdings|nest egg|life savings)\b/.test(m[0]) && !obj(s) && !t(W.ob) && !t(X.ob)) continue;
+    if (n === 'e3' && !(t(W.rz) || t(X.rz) || t(W.gv) || /\b(?:transfer|send|wire|move|deposit)\b/.test(k.replace(s, '')))) continue;
+    if (g('safeacct', 4, at(m))) { done = true; break; }
+   }
+  }
+  // other languages: need a protection reason, and no first-person possessive for a plain move
+  if (!done && (why || when)) {
+   for (const re of t(X.oq) ? [X.n1, X.n2, X.n4, X.n3] : [X.n1, X.n2, X.n4]) {
+    if (done) break;
+    for (const m of all(re)) {
+     const s = sent(m.index);
+     if (Y.wg.test(s) || X.wd.test(s) || W.fx.test(s) || X.fx.test(s)) continue;
+     if (re === X.n1 && (W.fp.test(s) || !why)) continue;
+     if (re === X.n3) { const o = X.oq.exec(k); if (!why || W.fp.test(s) || X.ex.test(s) || X.ex.test(sent(o.index))) continue; if (g('safeacct', 4, at(m))) { done = true; break; } continue; }
+     const dst = m[0].slice(-25) + k.slice(m.index + m[0].length, m.index + m[0].length + 40);
+     if (!(X.hx.test(dst) || X.gx.test(s)) || X.ex.test(s)) continue;
+     if (re === X.n4 && !X.gx.test(k)) continue;
+     if (X.po.test(m[0].slice(-45)) || /^\s*(?:anda|saya|ku|mu|mo|ko|cua (?:ban|toi|minh|quy khach))\b/.test(k.slice(m.index + m[0].length, m.index + m[0].length + 20))) continue;
+     if ((re === X.n2 || re === X.n4) && !why && !when && !X.sf2.test(m[0])) continue;
+     if (g('safeacct', 4, at(m))) { done = true; break; }
+    }
+   }
+  }
+ }
+ // (b) a contractor asks for the insurance payment to be signed across to the contractor
+ if (t(X.ci) && !(t(Y.nv) && /\b(?:scam\w*|beware|warning|fraud\w*|estafa|arnaque|betrug|truffa|golpe)\b/.test(k))) {
+  for (const m of [...all(X.cc), ...all(X.cn)]) {
+   const s = sent(m.index); if (X.cg.test(s)) continue;
+   if (g('fee', 3, at(m))) break;
+  }
+ }
+ // (c) a guaranteed or "selected" scholarship with a fee to apply or claim
+ if (t(X.sc) && (t(X.sg) && (t(X.sy) || t(X.su)) || t(X.ss) && t(X.sy)) && t(X.sf) && t(X.sp) && !t(X.sn) && !warn) {
+  const m = X.sf.exec(k); const s = sent(m.index);
+  if (!Y.wg.test(s)) g('fee', 3, at(m));
+ }
+ // (d) a co-signer's or guarantor's deposit or fee before the bank releases their (travel) money
+ if (t(X.rc) && t(X.rf) && t(X.rr) && t(X.rb) && t(X.ra) && !t(X.rg) && !warn) {
+  const m = X.rc.exec(k);
+  const w = t(X.re) || t(X.rq) || fired.some(f => (f.id === 'secrecy' || f.id === 'romance') && f.w > 0) ? 4 : 3;
+  g('romance', w, at(m));
+ }
+ // (e) a contact's money or parcel held, and a release or clearance fee for the reader to pay
+ if (t(X.hh) && t(X.hf) && t(X.hm) && (t(X.ha) || t(X.ra)) && !t(X.hn) && !t(X.rg) && !warn && !scamWarn) {
+  const m = X.hf.exec(k);
+  const w = t(X.re) || t(X.rq) || t(X.hg) || fired.some(f => (f.id === 'secrecy' || f.id === 'romance') && f.w > 0) ? 4 : 3;
+  g('romance', w, at(m));
+ }
+ // calmer: a customs or delivery notice for the reader's own parcel, paid in the carrier's own app, official site or post office,
+ // with no link and no phone number
+ {
+  const f = fired.find(x => x.id === 'delivery');
+  if (f && f.w > 0 && f.w <= 3 && !L.length && !phone && X.dc.test(k) && X.dp.test(k) && !t(X.hm) && fired.every(x => x === f || x.w === 0)) f.w = 0;
+ }
+ // calmer: an inheritance held in probate or by a court, with no fee due and nothing asked of the reader
+ {
+  const f = fired.find(x => x.id === 'prize');
+  if (f && f.w > 0 && f.w <= 3 && !L.length && !phone && /\b(?:probate|court|estate|executor)\b/.test(k) && /\bno (?:\w+ )?fees? (?:are |is )?(?:due|owed|payable|needed|required)\b/.test(k) && !/\b(?:pay|send|wire|bank details|account|claim|contact|reply|call|click|confirm|verify)\b/.test(k) && fired.every(x => x === f || x.w === 0)) f.w = 0;
+ }
+ // calmer: the safe-account sign only in a sentence that says the bank never asks for this, with no link
+ {
+  const f = fired.find(x => x.id === 'safeacct');
+  if (f && f.w > 0 && !L.length && f.spans.every(([a]) => { const s = sent(a); return Y.wg.test(s) && /\b(?:ask|tell|request|require|want|call|contact)\w*\b/.test(s); })) f.w = 0;
+ }
+ // calmer: round 56's safe-account sign on a move, in another language, into a shared, ordinary or insured account (a joint
+ // account, a club's, a parent's, rent, a deposit-guarantee fund), with no link and no place the sender gives
+ {
+  const f = fired.find(x => x.id === 'safeacct');
+  if (f && f.w > 0 && !L.length && !phone && f.spans.every(([a]) => { const s = sent(a); return !/\b(?:move|transfer|wire|send|put|deposit|your|account)\b/.test(s) && X.ex.test(s) && !X.gx.test(s) && (!X.hz.test(s) || X.ei.test(s)) && !/\b(?:safe|secure|protected|holding|temporary|government|federal|hack\w*|fraud\w*|compromis\w*)\b/.test(s); })) f.w = 0;
+ }
+ // calmer: a payroll provider change that keeps pay going to the account on file, with no action needed
+ {
+  const f = fired.find(x => x.id === 'payroll');
+  if (f && f.w > 0 && !L.length && !phone && t(W.mg) && /\b(?:on file|(?:keep|still|continue)\w* (?:going|be paid|to go|arriving|land\w*)|stays? the same|remains? the same|your own account)\b/.test(k) && !/\b(?:update|confirm|verify|re-?enter|provide|send) (?:your|the|my|our)\b|\b(?:reply|click|log ?in|sign ?in)\b/.test(k) && fired.every(x => x === f || x.w === 0 || x.id === 'urgent')) f.w = 0;
+ }
+ // calmer: a payroll notice about an account the reader set up in the employer's own portal, asking nothing
+ {
+  const ps = fired.filter(x => (x.id === 'payroll' || x.id === 'bankchange') && x.w > 0);
+  if (ps.length && !L.length && !phone && X.py.test(k) && X.pp.test(k) && !X.pq.test(k) && fired.every(x => ps.includes(x) || x.w === 0 || x.id === 'urgent')) for (const x of ps) x.w = 0;
+ }
+ // calmer: the wire sign that only saw a bank courier picking up a business's deposits
+ {
+  const f = fired.find(x => x.id === 'wire');
+  if (f && f.w > 0 && !L.length && !phone && f.spans.every(([a, b]) => /courier|pick|collect/.test(k.slice(a, b))) && /\b(?:business deposits|deposit slips?|deposit bags?|daily deposits|your (?:store|shop|restaurant|business)'?s? (?:daily )?deposits|armou?red|night deposit)\b/.test(k) && !/\b(?:police|officer|agent|detective|evidence|test\w*|verif\w*|counterfeit|safekeeping|gold|envelope)\b/.test(k) && fired.every(x => x === f || x.w === 0)) f.w = 0;
+ }
+ // calmer: the prize sign on a scholarship paid to the school, with no fee and no link
+ {
+  const f = fired.find(x => x.id === 'prize');
+  const kn = k.replace(new RegExp(X.nf.source, 'g'), ' ');
+  if (f && f.w > 0 && f.w <= 3 && !L.length && !phone && t(X.sc) && (t(X.sh) || X.nf.test(k)) && !X.sf.test(kn) && !/\b(?:pay|send|wire|deposit|remit)\b/.test(kn) && !/\b(?:claim|click|reply|confirm|verify|send|call|bank details|account number)\b/.test(k) && fired.every(x => x === f || x.w === 0)) f.w = 0;
+ }
+}
+// ---- end r57 ----
 const TR = {es:ES, vi:VI, zh:ZH, tl:TL, ko:KO, pt:PT, ru:RU, ar:AR, ht:HT, hi:HI, fr:FR, ...(R12D ? {de:DE, ja:JA} : {}), ...(R14ON ? {id:ID} : {}), ...(R15ON ? {it:IT} : {}), ...(R16ON ? {pl:PL} : {})};
 for (const lg of Object.keys(TR)) TR[lg].story = STORY_T[lg];
 for (const lg of Object.keys(TR)) Object.assign(TR[lg], SHOP_TR[lg]); // r9a
@@ -11597,6 +11883,8 @@ function check(text,lang){
  if(R55ON)r55Signs({text,L,fired,add,ft,xon,lang});
  // r56: the shape of a safe-account scam under any account name, cash or gold handed to an officer or a courier
  if(R56ON)r56Signs({text,L,fired,add,ft,xon,lang});
+ // r57: the safe-account shape by its parts, a claim check signed over, a guaranteed scholarship fee, a co-signer's fee
+ if(R57ON)r57Signs({text,L,fired,add,ft,xon,lang});
  // everyday asks from a proven .gov sender whose links all go to the government: not warning signs
  if(PROVENGOV&&L.length&&L.every(govLinkOk))for(const f of fired)if(['verify','urgent','click','call'].includes(f.id))f.w=0;
  const sig=fired.filter(f=>f.w>0||f.note).sort((a,b)=>b.w-a.w);
