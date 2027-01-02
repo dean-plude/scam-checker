@@ -3046,6 +3046,11 @@ const R53ON = R52ON && R53;
 // a renewal to cancel by replying a word or an agent's call. r54 builds on r53: with R53 off r54 is off too.
 const R54 = true;
 const R54ON = R53ON && R54;
+// r55: red-team batch 43 by idea: savings moved to a safe, protected, holding or Federal Reserve account; a timeshare
+// buyer found with a closing or title fee first; the surname opener with secrecy, a share or a fee made the strongest
+// warning. r55 builds on r54: with R54 off r55 is off too.
+const R55 = true;
+const R55ON = R54ON && R55;
 // r12e: fixes for the red team's second batch. Everything r12e adds to the engine is behind the line above (set to false,
 // the engine is exactly engine.pre-r12e.js: same-r12e.js shows it). With it on: four new signs, with their texts in all 14
 // languages (gamescam: free Robux, V-Bucks, Nitro or skins, "I reported your account by mistake", trades that need your
@@ -11118,6 +11123,120 @@ function r54Signs(c) {
  if ((t(Y.rn) || t(X.rn)) && (t(Y.cx) || t(X.cy)) && big && (t(X.rk) || t(X.rka) && (t(X.cy) || t(X.cz))) && !t(Y.rh) && !t(X.rq)) two('notmine', 3, first(Y.rn, X.rn), first(X.rk, X.rka));
 }
 // ---- end r54 ----
+// ---- r55: red-team batch 43 by idea (behind R55) ----
+// r55: no new sign and no new page text. Everything here runs only with R55 on ("const R55ON = R54ON && R55;"); with it off
+// check() does not call r55Signs. What r55Signs does, after r54Signs:
+//  - money, savings or a balance to move, transfer, wire or withdraw to a safe, secure, protected, holding, temporary,
+//    government, federal, Treasury or Federal Reserve account (the safe-account sign, weighted 4), with or without a
+//    hacking story; savings turned into cash or gold for a courier, agent or officer to collect or keep (the same sign)
+//    when a government, a bank's security or fraud team or a hacked device is named. Never in the same sentence as a
+//    "never", "will not ever", "does not", "claiming to be" warning, nor for a move into the writer's own account, an
+//    escrow account, an insured or high-yield account, or an advert with a rate;
+//  - a timeshare, vacation ownership or resort week with a buyer found and a closing, title, transfer or escrow fee to
+//    pay first (the fee sign, weighted 3). Never with maintenance fees, annual dues or an assessment, nor "no fees";
+//  - round 54's late client who shares the reader's surname, with secrecy, a share of millions or a court, legal or
+//    release fee: the prize sign weighted 4 (the strongest warning); the opener alone stays a mild caution;
+//  - made calmer: the safe-account sign in a news item or warning about callers "claiming to be" a bank (with "never" or
+//    "scam" and no link or number); the fee sign on a timeshare or resort maintenance bill paid in the owner's portal;
+//    the threat sign on a card alert about a payment blocked or a card paused, that sends the reader to the bank's own
+//    app or member site, with no link, no phone number and no other sign (weighted 1, a mild caution).
+// English, Spanish, Portuguese, French, German, Italian, Polish, Russian, Chinese, Japanese, Korean, Vietnamese, Tagalog,
+// Indonesian, Hindi, Arabic, Haitian Creole and a few words of Swedish, Norwegian, Danish, Finnish and Turkish.
+// The non-English words are machine-written and NOT reviewed by native speakers.
+const R55X = {
+ // (a) a move of money to a safe destination, in one sentence
+ mv: r53w(String.raw`(?:move|moving|transfer|transferring|wire|wiring|withdraw|withdrawing|put|send|deposit|shift|relocate|place|park|convert)\b[^.!?\n]{0,70}?\b(?:to|into|onto|in|with)\b(?: (?:a|an|the|his|her|their|this|that|one|special|separate))?(?: [\w'-]+){0,3}? (?:(?:safe|safer|secure|secured|protected|protective|holding|temporary|government|governmental|federal|treasury|safekeeping|quarantine\w*)(?: [\w'-]+){0,3}?|security|protection) (?:accounts?|acct|wallets?|vaults?)|(?:transfier\w*|transferir\w*|transfiera\w*|mueva\w*|mover\w*|pase|pasar|retire|deposite|ponga|envie|traspase|transfira\w*|mova|passe|coloque|vire\w*|transfer\w*|deplac\w*|mett\w*|depos\w*|verse\w*|uberweis\w*|verschieb\w*|buch\w*|bring\w*|sposta\w*|sposti|trasferisc\w*|trasferir\w*|versa|versi|metta|przelej\w*|przelac|przenies\w*|wplac\w*|flytta|flytt|overfor|overfore|overfoer|sett inn|satt in|siirra|siirta\w*|aktar\w*|yatir\w*)\b[^.!?\n]{0,70}?\b(?:cuenta (?:\w+ ){0,2}?(?:segura|protegida|de (?:la )?reserva federal|del banco central|del gobierno|federal|de seguridad|de resguardo|temporal|de custodia)|conta (?:\w+ ){0,2}?(?:segura|protegida|de seguranca|do banco central|do governo|federal|temporaria|de protecao)|compte (?:\w+ ){0,2}?(?:securise|protege|de protection|de securite|temporaire|de la banque de france|de la reserve federale|du tresor)|(?:sicher|geschutzt|schutz|sicherheits|treuhand|bundesbank)\w* ?konto|conto (?:\w+ ){0,2}?(?:sicuro|protetto|di sicurezza|temporaneo|di appoggio|della banca centrale)|(?:bezpieczn|chronion|tymczasow|techniczn|ochronn)\w* (?:konto|konta|rachun\w*)|(?:sakra|sikre|sikker|beskytt\w*|skydd\w*|trygg\w*|turva)\w* ?(?:konto\w*|tili\w*)|turvatili\w*|guvenli hesab\w*)`),
+ // a Federal Reserve or government "account" for a person (always false)
+ fr: r53w(String.raw`federal reserve (?:[\w'-]+ ){0,2}?(?:accounts?|wallet)|(?:reserva federal|banco central|reserve federale|banque de france) (?:\w+ ){0,2}?(?:cuenta|conta|compte)`),
+ // the destination is the writer's own, an escrow, an insured or high-yield product, or an advert
+ own: r53w(String.raw`(?:to|into|onto|in) (?:my|our|my own|our own|mi|nuestra|minha|nossa|mon|notre|mein\w*|unser\w*|mio|nostro|moje|nasze) |escrow|fdic|insured|high-yield|high yield|money market|\bcds?\b|certificate of deposit|\bira\b|401\(?k|529|brokerage|treasury ?direct|credit union|navy federal|penfed|federal savings|\bfsb\b|to your (?:[\w'-]+ ){0,2}?secur|\bapy\b|interest rate|earn \d`),
+ // savings or all of the reader's money, or a hacking or fraud story
+ sv: r53w(String.raw`savings|life savings|nest egg|retirement|(?:your|all|entire|whole) (?:\w+ )?(?:money|funds|balance|cash|deposits)|everything|ahorros|(?:su|tu|todo (?:su|tu)) dinero|economias|poupanca|seu dinheiro|epargne|economies|votre argent|erspart\w*|ersparnis\w*|ihr (?:geld|guthaben|vermogen)|risparmi|(?:i suoi|i tuoi) soldi|oszczednosc\w*|(?:swoje|twoje) (?:pieniadze|srodki)|sparpeng\w*|sparepeng\w*|opsparing\w*|saasto\w*|birikim\w*|paranizi`),
+ hk: r53w(String.raw`hack\w*|compromis\w*|breach\w*|fraud\w*|scam\w*|criminal\w*|thie\w*|stolen|identity|malware|virus\w*|at risk|in danger|exposed|investigat\w*|comprometid\w*|vulnerad\w*|peligro|invadid\w*|perigo|pirat\w*|danger|gehackt|kompromittiert|gefahrdet|violat\w*|pericolo|zhakow\w*|przejet\w*|oszu\w*|hacket|hackad\w*|hakkeroi\w*|hacklen\w*|diretas|dibobol`, String.raw`взлом|мошенн|黑客|盗用|ハッキング|해킹|हैक|اختراق`),
+ // a warning in the same sentence
+ wg: r53w(String.raw`never|will not ever|won'?t ever|no (?:\w+ ){0,3}(?:will|would|should) ever|does not|do not hold|don'?t hold|claim(?:s|ing)? to be|pos(?:e|es|ing) as|pretend\w*|impersonat\w*|nunca|jamas|jamais|niemals|nie (?:\w+ )?(?:prosi|bedzie)|nigdy|mai|aldri|aldrig|koskaan|asla|pa janm|tidak pernah|hindi kailanman|khong bao gio`, String.raw`никогда|绝不|决不|絶対に|決して|절대|कभी नहीं|أبدا|ابدا|لن`),
+ // cash or gold for a courier, an agent or an officer to collect or keep
+ gd: r53w(String.raw`(?:buy|purchase|convert\w*|turn\w*)(?: [\w'-]+){0,4}? (?:(?:in)?to |in )?gold|gold (?:bars|coins|bullion)|withdraw\w*(?: [\w'-]+){0,5}? (?:as |in )?cash|(?:compre|comprar) (?:\w+ )?oro|lingotes?|retire (?:\w+ ){0,4}?(?:en )?efectivo|(?:compre|comprar) ouro|saque (?:\w+ ){0,4}?(?:em )?dinheiro|achetez (?:de l')?or|retirez (?:\w+ ){0,4}?(?:en )?(?:especes|liquide)|goldbarren|heben sie (?:\w+ ){0,4}?bargeld|comprate oro|prelevate (?:\w+ ){0,4}?contanti`),
+ ck: r53w(String.raw`(?:courier|agent|officer|driver|messenger|representative|investigator|someone)(?: [\w'-]+){0,4}? (?:will|shall|'ll|is going to) (?:[\w'-]+ ){0,2}?(?:collect|pick|come|retrieve|hold|store|keep)|safe ?keeping|(?:store|keep|hold)\w* (?:[\w'-]+ ){0,2}?(?:safely|securely|for safekeeping|in a vault)|keep (?:it|them) (?:safe|secure)|(?:entregue\w*|entreguelo)|custodi\w*|resguard\w*|(?:agente|mensajero|funcionario) (?:\w+ ){0,4}?(?:pasara|recogera|ira|vendra)|(?:coursier|agent) (?:\w+ ){0,4}?(?:passera|viendra|recuperera)|(?:bote|kurier|beamte\w*) (?:\w+ ){0,4}?(?:abholen|holt)`),
+ au: r53w(String.raw`federal|government|ftc|fbi|treasury|reserve|bank (?:security|fraud)|(?:fraud|security) (?:officer|department|dept|unit|team|agent)|hack\w*|compromis\w*|breach\w*|identity (?:theft|was used|stolen)|gobierno|agente|governo|gouvernement|regierung|polizei|polic\w*`),
+ // a news item or a warning about such callers
+ nw: r53w(String.raw`claim(?:s|ing)? to be|pos(?:e|es|ing) as|pretending to be|impersonat\w*|haciendose pasar|se faisant passer|se passant pour|sich als (?:\w+ ){0,3}ausgeben|fingendosi`),
+ nv: r53w(String.raw`never|scam\w*|fraudster\w*|nunca|estafa\w*|jamais|arnaque\w*|niemals|betrug\w*|mai|truffa\w*`),
+ // (b) a timeshare, vacation ownership, a resort week
+ ts: r53w(String.raw`time ?-?shares?|vacation (?:ownership|club|interval)|(?:resort|vacation|timeshare) (?:weeks?|points|membership)|interval ownership|tiempo compartido|multipropiedad|multipropriedade|timeshare|multipropriete|teilzeitwohnrecht\w*|ferienwohnrecht\w*|timesharing|multiproprieta|udzia\w* w timeshare|so huu ky nghi|kepemilikan (?:waktu|liburan)|tan pataje`, String.raw`分时度假|分時度假|タイムシェア|타임셰어|टाइमशेयर|таймшер|تايم شير|الملكية المشتركة`),
+ // a buyer found, a sale
+ by: r53w(String.raw`buyers?|purchasers?|investors?|offers? of|has sold|sold|resale|an offer|comprador\w*|compradora|acheteur\w*|kaufer\w*|acquirente|kupca|kupiec|nabenta|buyer|venta|venda|vente|verkauf|vendita|nguoi mua|pembeli|acht[eè]`, String.raw`买家|買家|买主|買い手|購入者|구매자|खरीदार|покупател|مشتر`),
+ // a closing, title, transfer or escrow fee, taxes
+ cf: r53w(String.raw`closing (?:costs?|fees?)|title (?:fees?|transfer|search|costs?|insurance)|transfer (?:fees?|tax(?:es)?)|escrow (?:fees?|deposit|costs?)|resale (?:closing )?(?:costs?|fees?)|(?:recording|notary|deed|stamp) (?:fees?|costs?)|fees?|gastos de (?:cierre|escritura|notaria|registro)|honorarios de titulo|taxa de transferencia|custas de escritura|custas|frais (?:de (?:cloture|notaire|sequestre|dossier|transfert))|abschlusskosten|umschreibungsgebuhr|(?:notar|ubertragungs)\w*kosten|spese di (?:chiusura|trasferimento|rogito)|costi notarili|oplat\w* za przeniesienie|closing fee|escrow fee|phi (?:chuyen nhuong|dong|giao dich)|biaya (?:penutupan|balik nama|notaris|transfer)|fre (?:transfe|notè|note)`, String.raw`过户费|結算|结算费|托管|手数料|費用|수수료|비용|शुल्क|رسوم|сбор|комисси`),
+ // an amount of three digits or more, or a thousands word
+ am: r53w(String.raw`\d{1,3}(?:[,. ]\d{3})+|\d{3,}|\d+ ?(?:k|mil|mila|tys\w*|mille)`, String.raw`\d+ ?(?:万|千)|[$£€]\s?\d`),
+ // secrecy, a split, in more words
+ sq: r53w(String.raw`confidential\w*|secret\w*|discre\w*|between (?:us|you and me|the two of us)|tell no one|say nothing|keep (?:this|it) (?:quiet|private|to yourself)|(?:split|divide|share)\b[^.!?\n]{0,30}\b(?:equally|evenly|50 ?\/ ?50|fifty|half|with you)|repartir\w*|nos repartiremos|partag\w*|teilen|dividir\w*|dividiremos|dividi\w*|bagi|dzielimy|podzielimy|confidencial\w*|reservad[oa]|sigilo\w*|segredo|vertraulich\w*|geheim\w*|riservat\w*|rahasia\w*|poufn\w*`),
+ // pay it first
+ pf: r53w(String.raw`(?:just|only|simply|first|upfront|up front|in advance|before|beforehand|prior to|due (?:today|now|upfront)|so (?:that )?(?:the sale|we|escrow|closing)|to (?:release|close|finali[sz]e|complete|proceed)|as soon as you pay|settle|cover|wired?|pay|send)|primero|por adelantado|antes|primeiro|d'abord|avant|vorab|zuerst|prima|najpierw|muna|bago|truoc|terlebih dahulu|dulu|anvan`, String.raw`请先|先支付|先付|先に|まず|먼저|पहले|сначала|предварительно|أولا|اولا|مقدما`),
+ // a maintenance bill, dues, an assessment, an owner's portal, no fees
+ tb: r53w(String.raw`maintenance|annual (?:fee|dues)|dues|assessment|owner (?:portal|account|services)|owners? portal|cuota (?:anual )?de mantenimiento|portal de propietarios|charges annuelles|espace proprietaire|verwaltungsgebuhr|official exit|no fees|without fees`),
+ // (c) a court, legal or release fee in more words, secrecy in more words
+ cz: r53w(String.raw`tasa (?:judicial|legal)|taxa (?:judicial|juridica)|frais (?:judiciaires|juridiques)|gerichtsgebuhr\w*|tassa (?:giudiziaria|legale)|spesa legale|biaya (?:pengadilan|hukum)|oplat\w* (?:sadow\w*|prawn\w*)|filing fee|court fee|release fee|sigilo|rahasia\w*|riservatezza|massima riservatezza|vertraulich\w*|strictement confidentiel`),
+ sn2: r53w(String.raw`mit (?:ihrem|deinem) (?:nach|familien)namen|(?:que )?(?:tiene|comparte) su (?:mismo )?apellido|(?:tem|com) o (?:seu )?(?:mesmo )?sobrenome|(?:qui )?porte votre nom|nome de familia|nama keluarga yang sama|nama belakang yang sama|bearing your (?:sur|last |family )name|with your (?:same )?(?:sur|last |family )name`),
+ // a late or departed client, in more words
+ dd2: r53w(String.raw`departed|almarhum|mendiang|meninggal`),
+ cl2: r53w(String.raw`klien|kliennya`),
+ // (d) a card payment blocked or a card paused, checked in the bank's own app or member site
+ cb: r53w(String.raw`(?:card|payment|transaction|zahlung|karte|tarjeta|pago|carte|paiement|carta|pagamento|cartao|karta|platnosc)\w*`, String.raw`カード|卡|카드|карт`),
+ ap: r53w(String.raw`in (?:the|your|our) (?:\w+ )?app|(?:in|via|through) (?:the |your )?(?:mobile )?(?:banking )?app|in der app|in ihrer app|en (?:la|su) (?:aplicacion|app)|dans (?:votre|l') ?(?:application|appli|app)|nell'app|no (?:app|aplicativo)|w aplikacji|member (?:site|portal)|online banking`, String.raw`アプリ|会員サイト|会员|手机银行|앱에서|앱으로|приложени`)
+};
+function r55Signs(c) {
+ const {text, fired, L} = c, X = R55X, Y = R53X, Z = R54X, k = r26f(r28u(text)).replace(/ł/g, 'l').replace(/(?<=\d)\.(?=\d)/g, ','), t = r => r.test(k);
+ const g = (id, w, at) => {
+  const z = [{id, spans: [at]}]; r14Neg(z, text, c.ft, c.xon, c.lang); if (!z.length) return false;
+  const a = fired.find(x => x.id === id);
+  if (a) { if (a.w < w) a.w = w; a.spans.push(at); } else { const o = RULES.find(x => x.id === id); c.add(id, w, o.t, o.y, [at]); }
+  return true;
+ };
+ const at = m => [m.index, m.index + (m[0].length > 40 ? (m[0].match(/^[\p{L}\p{N}'-]+/u) || m)[0].length : m[0].length)];
+ const phone = /\+?\d[\d\s().-]{7,}\d/.test(text);
+ // the sentence of k around an index
+ const sent = i => { let a = i, b = i; while (a > 0 && !/[.!?\n]/.test(k[a - 1])) a--; while (b < k.length && !/[.!?\n]/.test(k[b])) b++; return k.slice(a, b); };
+ const scamWarn = t(R30X.sw) && t(R30X.wn) || t(R22X.scam) && t(R22X.warn);
+ // (a) money moved to a safe, protected, holding, government or Federal Reserve account
+ if ((t(X.sv) || t(X.hk)) && !(t(X.nw) && t(X.nv))) {
+  for (const re of [X.mv, X.fr]) {
+   const m = re.exec(k); if (!m) continue; const s = sent(m.index);
+   if (X.wg.test(s) || X.own.test(m[0]) || X.own.test(s) && /\b(?:apy|interest rate|earn \d|fdic|insured|high.yield)\b/.test(s)) continue;
+   if (re === X.fr && !/\b(?:move|moving|transfer\w*|wire|withdraw\w*|put|send|deposit|shift|transfier\w*|mueva|mover|pase|transfira|mova|vire\w*|transfer\w*|deplac\w*)\b/.test(s)) continue;
+   if (g('safeacct', 4, at(m))) break;
+  }
+  // savings turned into cash or gold for an agent, a courier or an officer to collect or keep
+  if (!fired.some(f => f.id === 'safeacct' && f.w >= 4) && t(X.gd) && t(X.ck) && t(X.au) && !scamWarn) { const m = X.gd.exec(k); if (!X.wg.test(sent(m.index))) g('safeacct', 4, at(m)); }
+ }
+ // (b) a timeshare with a buyer found and a closing, title, transfer or escrow fee to pay first
+ if (t(X.ts) && t(X.by) && t(X.cf) && t(X.pf) && t(X.am) && !t(X.tb) && !t(Z.fn) && !scamWarn) {
+  const m = X.ts.exec(k), n = X.cf.exec(k); g('fee', 3, at(m)); g('fee', 3, at(n));
+ }
+ // (c) round 54's late client who shares the reader's surname, with secrecy, a share or a fee: the strongest warning
+ if ((t(Z.sn) || t(X.sn2)) && (t(Y.dd) || t(Z.dy) || t(X.dd2)) && (t(Y.ro) || t(Z.cl) || t(X.cl2)) && !t(Z.dh) && !t(Z.fn) && !scamWarn) {
+  const m = r55first(k, Z.sn, X.sn2), n = r55first(k, X.sq, Y.sh, Z.sx, X.cz, Z.fz);
+  if (m && n) { g('prize', 4, at(m)); g('prize', 4, at(n)); }
+ }
+ // (d) calmer: the safe-account sign in a news item or warning about callers "claiming to be" a bank
+ {
+  const sa = fired.find(f => f.id === 'safeacct');
+  if (sa && t(X.nw) && t(X.nv) && !L.length && !phone) sa.w = 0;
+ }
+ // a timeshare or resort maintenance bill paid in the owner's portal: not a fee to fear
+ {
+  const fe = fired.find(f => f.id === 'fee');
+  if (fe && fe.w <= 3 && /\b(?:maintenance fee|annual dues|special assessment)\b/.test(k) && /\b(?:owner (?:portal|account|services)|owners? portal)\b/.test(k) && !L.length && !t(X.by) && fired.every(f => f === fe || f.w === 0)) fe.w = 0;
+ }
+ // a card alert about a blocked payment or a paused card, checked in the bank's own app or member site
+ {
+  const th = fired.find(f => f.id === 'threat');
+  if (th && th.w === 3 && !L.length && !phone && t(X.cb) && t(X.ap) && fired.every(f => f === th || f.w === 0)) th.w = 1;
+ }
+}
+function r55first(k, ...rs) { for (const r of rs) { const m = r.exec(k); if (m) return m; } return null; }
+// ---- end r55 ----
 const TR = {es:ES, vi:VI, zh:ZH, tl:TL, ko:KO, pt:PT, ru:RU, ar:AR, ht:HT, hi:HI, fr:FR, ...(R12D ? {de:DE, ja:JA} : {}), ...(R14ON ? {id:ID} : {}), ...(R15ON ? {it:IT} : {}), ...(R16ON ? {pl:PL} : {})};
 for (const lg of Object.keys(TR)) TR[lg].story = STORY_T[lg];
 for (const lg of Object.keys(TR)) Object.assign(TR[lg], SHOP_TR[lg]); // r9a
@@ -11369,6 +11488,8 @@ function check(text,lang){
  // r54: a dormant account's beneficiary for a fee, a late client with the reader's surname, a survey voucher for a fee,
  // photos that stop backing up, a renewal to cancel by a reply word or a call
  if(R54ON)r54Signs({text,L,fired,add,ft,xon,lang});
+ // r55: savings moved to a safe account, a timeshare buyer with a fee first, the surname opener with a follow-up ask
+ if(R55ON)r55Signs({text,L,fired,add,ft,xon,lang});
  // everyday asks from a proven .gov sender whose links all go to the government: not warning signs
  if(PROVENGOV&&L.length&&L.every(govLinkOk))for(const f of fired)if(['verify','urgent','click','call'].includes(f.id))f.w=0;
  const sig=fired.filter(f=>f.w>0||f.note).sort((a,b)=>b.w-a.w);
