@@ -2598,6 +2598,10 @@ const R60ON = R59ON && R60;
 // money held at customs; a new number with no ask is a mild caution; training reimbursed later is calm. r61 builds on r60.
 const R61 = true;
 const R61ON = R60ON && R61;
+// r62: a notice that wants a sign-in at an odd link, tickets paid in a way that can't be undone, a neighbour or coworker
+// stuck and asking for money (the new sign stuck), and the job-fee rule in every language. r62 builds on r61.
+const R62 = true;
+const R62ON = R61ON && R62;
 // r12e: fixes for the red team's second batch. Everything r12e adds to the engine is behind the line above (set to false,
 // the engine is exactly engine.pre-r12e.js: same-r12e.js shows it). With it on: four new signs, with their texts in all 14
 // languages (gamescam: free Robux, V-Bucks, Nitro or skins, "I reported your account by mistake", trades that need your
@@ -8696,6 +8700,168 @@ function r61Run(c) {
  if (has('taxref') && L.every(own) && !ph.length && !mail && X.dn.test(k) && !X.tc.test(k)) for (const f of fired) if (f.id === 'taxref') f.w = 0;
 }
 // ---- end r61 ----
+// ---- r62: a notice that wants a sign-in or a claim at an odd link, tickets paid in a way that can't be undone, a neighbour, friend or coworker stuck and asking for money, the job-fee rule in every language (behind R62) ----
+// r62: one new sign (stuck: its text in all 17 languages below); the signs verify, sellerpay and fee are reused.
+// Everything here runs only with R62 on ("const R62ON = R61ON && R62;"); with it off check() does not call r62Run and the
+// new sign's texts are not added. After every other rule (r61Run included):
+//  (a1) a lab, records, pharmacy, insurance, school, tax, benefits or parcel notice that asks you to sign in, view, claim or
+//       download through a link that is not the organisation's own: an odd ending, a look-alike name with hyphens and portal
+//       words, or a long random name (verify, 3). The company's or the government's own link stays calm;
+//  (a2) tickets from a seller, with a price, to be paid by "friends and family", a gift card, a wire or outside the site
+//       (sellerpay, 3); a friend's "pay me back whenever", an app's own transfer and a free ticket stay calm;
+//  (a3) a neighbour, friend or coworker (or a new number) who is locked out, stranded or without a wallet and asks for an
+//       amount by a payment app, a gift card or a transfer (stuck, 3: a middle warning whose advice is to call them on the
+//       number you already have). When this alone would make the message the strongest warning, the other signs are
+//       trimmed so it stays a middle one (a message that was already the strongest stays so);
+//  (b)  a job or gig in any of the 16 other languages that asks you, in its own voice, to pay for training, a kit, a uniform,
+//       a medical or background check, a deposit or a registration before it starts (fee, 3). Not when the sentence is a pay
+//       rate or a salary, when the cost is free, paid or paid back by the employer, when the ask is negated (huwag, não,
+//       nunca, 不, 않 ...), or told about someone else (relatos, cobrando, pedían, 冒充 ...); in a message that talks about
+//       scams (a warning) it also needs a way to pay (an account, an app, a link, a number).
+// The non-English words are machine-written and NOT reviewed by native speakers.
+const R62_EN = {
+ stuck: {t:'Someone you know is suddenly stuck and asks for money', y:'Scammers text as a neighbor, friend or coworker who is locked out, stranded or lost a wallet, often from a new number, and ask for a quick payment by app or gift card. Before you send anything, call them on the number you already have.'}
+};
+if (R62ON) Object.assign(ES, {stuck: {t:'Alguien conocido de repente está en apuros y le pide dinero', y:'Los estafadores escriben como un vecino, amigo o compañero de trabajo que se quedó fuera de casa, está varado o perdió la cartera, muchas veces desde un número nuevo, y piden un pago rápido por una aplicación o con tarjetas de regalo. Antes de mandar nada, llame a esa persona al número que usted ya tiene.'}});
+if (R62ON) Object.assign(VI, {stuck: {t:'Một người quen bỗng gặp chuyện và xin tiền', y:'Kẻ gian nhắn tin giả làm hàng xóm, bạn bè hay đồng nghiệp bị khóa ngoài cửa, bị kẹt lại hoặc mất ví, thường từ một số mới, rồi xin chuyển tiền nhanh qua ứng dụng hoặc thẻ quà tặng. Trước khi gửi gì, hãy gọi cho người đó qua số quý vị đã có.'}});
+if (R62ON) Object.assign(ZH, {stuck: {t:'认识的人突然遇到麻烦，向您要钱', y:'骗子会冒充邻居、朋友或同事，说自己被锁在门外、困在路上或丢了钱包，常常用新号码发来，要您马上用App或礼品卡转一点钱。寄任何东西之前，请先打您已有的号码向本人确认。'}});
+if (R62ON) Object.assign(TL, {stuck: {t:'Biglang nagipit ang isang kakilala at humihingi ng pera', y:'Nagpapanggap ang mga scammer na kapitbahay, kaibigan o katrabaho na naka-lock sa labas, na-stranded o nawalan ng wallet, kadalasan mula sa bagong numero, at humihingi ng mabilis na bayad sa app o gift card. Bago magpadala ng kahit ano, tawagan sila sa numerong mayroon na kayo.'}});
+if (R62ON) Object.assign(KO, {stuck: {t:'아는 사람이 갑자기 곤란하다며 돈을 부탁합니다', y:'사기꾼은 이웃, 친구, 직장 동료인 척하며 문이 잠겨 못 들어간다거나, 밖에서 발이 묶였다거나, 지갑을 잃어버렸다고 합니다. 새 번호로 연락해 앱이나 기프트카드로 급히 돈을 보내 달라고 하는 경우가 많습니다. 무엇이든 보내기 전에, 원래 알고 있는 번호로 본인에게 전화해 확인하세요.'}});
+if (R62ON) Object.assign(PT, {stuck: {t:'Alguém que você conhece de repente está em apuros e pede dinheiro', y:'Golpistas se passam por vizinho, amigo ou colega de trabalho que ficou trancado para fora, ficou sem como voltar ou perdeu a carteira, muitas vezes de um número novo, e pedem um pagamento rápido por aplicativo, Pix ou cartão-presente. Antes de mandar qualquer coisa, ligue para a pessoa no número que você já tem.'}});
+if (R62ON) Object.assign(RU, {stuck: {t:'Знакомый вдруг попал в беду и просит денег', y:'Мошенники пишут от имени соседа, друга или коллеги: захлопнулась дверь, застрял в дороге, потерял кошелёк. Часто пишут с нового номера и просят быстро перевести немного денег через приложение или подарочной картой. Прежде чем что-то отправлять, позвоните этому человеку по номеру, который у вас уже есть.'}});
+if (R62ON) Object.assign(AR, {stuck: {t:'شخص تعرفه وقع فجأة في ورطة ويطلب مالاً', y:'يتظاهر المحتالون بأنهم جار أو صديق أو زميل عمل أُغلق الباب عليه من الخارج أو تقطعت به السبل أو أضاع محفظته، وغالباً من رقم جديد، ويطلبون دفعة سريعة عبر تطبيق أو بطاقة هدايا. قبل أن ترسل أي شيء، اتصل بالشخص على الرقم الذي عندك من قبل.'}});
+if (R62ON) Object.assign(HT, {stuck: {t:'Yon moun ou konnen toudenkou nan pwoblèm epi li mande w lajan', y:'Eskwoke yo ekri tankou yon vwazen, yon zanmi oswa yon kòlèg ki fèmen deyò, ki bloke yon kote oswa ki pèdi bous li, souvan ak yon nouvo nimewo, epi yo mande w voye yon ti kòb vit pa aplikasyon oswa kat kado. Anvan ou voye anyen, rele moun nan sou nimewo ou te deja genyen an.'}});
+if (R62ON) Object.assign(HI, {stuck: {t:'कोई जान-पहचान वाला अचानक मुसीबत में है और पैसे मांग रहा है', y:'ठग पड़ोसी, दोस्त या सहकर्मी बनकर लिखते हैं कि वे घर के बाहर बंद हो गए, कहीं फँस गए या उनका बटुआ खो गया, अक्सर नए नंबर से, और ऐप या गिफ्ट कार्ड से जल्दी थोड़े पैसे भेजने को कहते हैं। कुछ भी भेजने से पहले, उस व्यक्ति को उसी नंबर पर फ़ोन करें जो आपके पास पहले से है।'}});
+if (R62ON) Object.assign(FR, {stuck: {t:'Une personne que vous connaissez est soudain coincée et demande de l’argent', y:'Les escrocs se font passer pour un voisin, un ami ou un collègue enfermé dehors, bloqué quelque part ou qui a perdu son portefeuille, souvent depuis un nouveau numéro, et demandent un petit paiement rapide par application ou carte cadeau. Avant d’envoyer quoi que ce soit, appelez la personne au numéro que vous avez déjà.'}});
+if (R62ON) Object.assign(DE, {stuck: {t:'Jemand, den Sie kennen, steckt plötzlich fest und bittet um Geld', y:'Betrüger schreiben als Nachbar, Freund oder Kollege, der sich ausgesperrt hat, irgendwo festsitzt oder sein Portemonnaie verloren hat, oft von einer neuen Nummer, und bitten um eine schnelle Zahlung per App oder Geschenkkarte. Bevor Sie etwas schicken, rufen Sie die Person unter der Nummer an, die Sie schon haben.'}});
+if (R62ON) Object.assign(JA, {stuck: {t:'知り合いが急に困っていると言ってお金を頼んできます', y:'詐欺師は、締め出された、出先で動けなくなった、財布をなくしたという隣人・友人・同僚になりすまし、新しい番号から、アプリやギフトカードで少額をすぐ送ってほしいと頼むことがよくあります。何かを送る前に、もともと知っている番号でご本人に電話して確かめてください。'}});
+if (R62ON) Object.assign(ID, {stuck: {t:'Orang yang Anda kenal tiba-tiba kesulitan dan minta uang', y:'Penipu mengaku sebagai tetangga, teman, atau rekan kerja yang terkunci di luar, terlantar, atau kehilangan dompet, sering dari nomor baru, lalu minta dikirimi sedikit uang lewat aplikasi atau kartu hadiah. Sebelum mengirim apa pun, telepon orang itu di nomor yang sudah Anda punya.'}});
+if (R62ON) Object.assign(IT, {stuck: {t:'Una persona che conosce è improvvisamente in difficoltà e le chiede soldi', y:'I truffatori scrivono fingendosi un vicino, un amico o un collega rimasto chiuso fuori, bloccato da qualche parte o senza portafoglio, spesso da un numero nuovo, e chiedono un piccolo pagamento veloce con un’app o una carta regalo. Prima di mandare qualsiasi cosa, chiami la persona al numero che ha già.'}});
+if (R62ON) Object.assign(PL, {stuck: {t:'Ktoś znajomy nagle ma kłopot i prosi o pieniądze', y:'Oszuści piszą jako sąsiad, znajomy lub kolega z pracy, który zatrzasnął drzwi, utknął gdzieś albo zgubił portfel, często z nowego numeru, i proszą o szybki przelew w aplikacji, BLIK-a lub kartę podarunkową. Zanim cokolwiek wyślesz, zadzwoń do tej osoby na numer, który już masz.'}});
+const R62X = {
+ // (a1) a notice: lab results, records, pharmacy, insurance, school, tax, benefits, parcel
+ nt: /\b(?:(?:lab|test|blood|imaging|screening) (?:results?|reports?)|results? (?:are|is) (?:ready|in|available|posted)|your results|imaging report|medical records?|records request|patient portal|health portal|prescriptions?|refills?|pharmacy|rx|insurance|claims?|explanation of benefits|eob|member (?:notice|id|portal|services)|coverage|medicaid|medicare|benefits?|snap|ebt|unemployment|report cards?|progress report|attendance|parent (?:portal|account)|grades|school|district|financial aid|award letter|tax (?:forms?|documents?|statements?)|1099(?:-\w+)?|w-?2|refund statement|parcel|package|delivery|shipment|resultados?|analisis|examen(?:es)?|receta|farmacia|seguro|reembolso|escuela|colegio|calificaciones|laboratorio|resultats?|analyses|ordonnance|pharmacie|assurance maladie|mutuelle|remboursement|attestation|ecole|bulletin|laborergebnisse|befund|rezept|apotheke|krankenkasse|leistungsbescheid|versicherung|schule|zeugnis|steuerbescheid|paket|exames?|laudos?|receita|convenio|plano de saude|boletim|referto|analisi|ricetta|rimborso|scuola|pagella|fascicolo|wyniki|recepta|apteka|ubezpieczeni\w*|szkola|swiadectwo|hasil lab|resep|apotek|asuransi|sekolah|rapor|ket qua|xet nghiem|bao hiem|don thuoc)\b/,
+ // (a1) sign in, view, claim, download
+ sa: /\b(?:sign(?:ing)? ?in|log ?in|login|logging in|view (?:them|it|securely|your|the)|view securely|access (?:your|it|them|the)|download|claim (?:it|your|now)|to claim|accept (?:it|your)|review (?:it|and|your)|read it|here\s*:|securely here|inicie sesion|inicia sesion|acceda|accede|acceso|consulte|descargue|reclame|connectez-vous|connexion|consulter|accedez|telechargez|melden sie sich|anmelden|einloggen|abrufen|einsehen|acesse|entre com|faca login|baixe|acceda|accedi|scarica|scaricarlo|consulta|zaloguj\w*|pobierz|masuk|lihat|unduh|đang nhap|dang nhap|mag-?log ?in)\b/,
+ // (a1) portal words in a link's name
+ pw: /results|portal|patient|claims?|member|refill|rx|benefit|records|secure|login|signin|verify|notice|account|parent|k12|docs|statement|renew|check|center|care|online|edu|finaid|tax|ebt|snap|lab|labo|referti|laudos|resultados|resultats|befund|leistungen|rembours|parcel|delivery|manage|care/,
+ // (a2) tickets, with a price, from a seller
+ tk: /\b(?:tickets?|tix|wristbands?|entradas?|boletos?|billets?|karten|ingressos?|biglietti|bilety|biletow|tiket)\b|\b(?:seats?|passes|places)\b(?=[^]*\b(?:game|match|show|concert|festival|tour|playoffs?|final|gig|event|theat(?:er|re)|stadium|arena|partido|concierto|spectacle|konzert|spiel|jogo|concerto|partita|koncert|mecz)\b)|\b(?:game|match|show|concert|festival|tour|playoffs?|final|gig|event|theat(?:er|re)|stadium|arena|partido|concierto|spectacle|konzert|spiel|jogo|concerto|partita|koncert|mecz)\b[^]*\b(?:seats?|passes|places)\b/,
+ sl: /\bi'?ll (?:transfer|send|text|email|mail|move|forward) (?:you )?(?:them|it|the (?:tickets|tix|pdfs?|barcodes?|qr codes?|seats))|\b(?:can )?only (?:take|accept)\b|\b\d+ total\b|\bfor the (?:two|three|four|\d) (?:tickets|tix|seats)\b|\b(?:selling|sell|for sale|i (?:have|got)|i'?ve got|got \d|have \d|still have|available|asking|each|apiece|a piece|per ticket|for both|for the pair|vendo|tengo|revends?|vends?|verkaufe|habe noch|tenho|sprzedam|jual)\b/,
+ // (a2) a way to pay that can't be undone: friends and family, a gift card, a wire, outside the site, a payment app as the seller's terms
+ fp: /\bfriends? (?:and|&) family\b|\bf ?& ?f\b|\bas (?:a )?(?:friends?|family)(?: payment)?\b|\bfriend payment\b|\bto friends\b|\bamigos y familia\b|\bcomo amigos?\b|\bentre (?:amis|proches)\b|\bfreunde (?:und|&) familie\b|\ban freunde\b|\bamici e familiari\b|\btra amici\b|\bgift ?cards?\b|\b(?:apple|amazon|google play|itunes|steam|visa) (?:gift )?cards?\b|\b(?:bank )?wire\b|\bwestern union\b|\bmoneygram\b|\b(?:outside|off) (?:of )?(?:the )?(?:app|site|platform|marketplace|website)\b|\bskip (?:the )?(?:fees?|checkout|marketplace)\b|\bavoid (?:the )?(?:[\w']+ )?fees\b|\bno fees?\b|\bnot goods (?:and|&) services\b|\bfuera de la (?:web|app|aplicacion|plataforma)\b|\bpor fuera\b|\bhors (?:de la )?plateforme\b|\baußerhalb\b|\bausserhalb\b|\bpor fora\b|\bfora (?:do site|da plataforma|do app)\b|\bfuori dal sito\b|\bpoza serwisem\b|\b(?:zelle|cash ?app|venmo)\b(?: (?:only|first|me first))|\b(?:zelle|cash ?app|venmo) me (?:the )?\$?\d|\b(?:send|pay)(?: me)? (?:the )?\$?\d+ (?:by|on|via|through|with) (?:zelle|cash ?app|venmo)\b|\bsolo bizum\b|\bpor bizum\b|\bfaz (?:um|o) pix\b|\bmanda (?:um|o) pix\b|\bpix direto\b|\bblik\w*\b/,
+ // (a2) a friend's own tickets: "I got us", "pay me back", "whenever", free
+ fr: /\b(?:i (?:bought|got) (?:us|our)|(?:bought|got) (?:us|our) (?:tickets|seats)|pay me back|whenever|no rush|when you (?:can|get a chance)|no charge|for free|free(?! to)|on the company)\b/,
+ // (a3) who: a neighbour, friend or coworker, or a new phone
+ wh: /^\W*(?:(?:hi|hey|hello|hiya|hola|salut|coucou|bonjour|hallo|oi|ola|ciao)\W+)?(?:it'?s|its|this is|soy|c'est|hier ist|e (?:o|a)|sou (?:o|a)|sono) [a-z]+\b|\b(?:neighbou?rs?|next door|upstairs|downstairs|across the (?:street|hall)|apartment \w+|apt \w+|unit \w+|\d+(?:st|nd|rd|th) floor|floor|from (?:work|the office|accounting|hr|church|choir|the gym|school|practice|soccer(?: practice)?|book club|the club|the team|the building|the next building|\d+\w?)|(?:co-?workers?|colleagues?)|new (?:phone|number|cell)|(?:friend|husband|wife|mom|sister|brother)'?s phone|using a friend'?s|borrowed phone|vecin[oa]s?|companer[oa] de (?:trabajo|la oficina)|de la oficina|del trabajo|de la iglesia|numero nuevo|nuevo numero|voisin\w*|collegue|du bureau|du dessus|d'en face|nouveau numero|nachbar\w*|von nebenan|kolleg\w*|aus dem buro|neue nummer|vizinh[oa]|do trabalho|colega|do escritorio|numero novo|vicin[oa]|collega|(?:del|al) (?:primo|secondo|terzo|quarto) piano|dell'ufficio|cambiato numero|numero nuovo)\b|\b[0-9]{1,3}[a-z]\b/,
+ // (a3) stuck: locked out, stranded, no wallet, card declined, car broke down
+ st: /\b(?:locked (?:myself )?out|lock(?:ed)? myself out|stranded|stuck (?:at|in|on|downtown|here|outside)|(?:lost|left|forgot) my (?:wallet|purse|bag|card|keys)|(?:wallet|purse|bag|card|phone) (?:was |got |has been )?(?:stolen|declined)|card (?:got |was )?declined|card (?:won'?t|doesn'?t|isn'?t) work\w*|card keeps getting declined|(?:car|truck) (?:broke down|won'?t start|died)|broke down|locksmith|tow (?:truck|guy|company)|in a (?:bit of a )?(?:jam|bind)|me quede (?:fuera|afuera|encerrad\w*)|perdi (?:la|mi) (?:cartera|billetera|bolsa)|me robaron|varad[oa]|tirad[oa]|cerrajero|enferme\w* dehors|a la porte|perdu mon (?:portefeuille|sac)|bloque\w*|coince\w*|serrurier|on m'a vole|ausgesperrt|schlusseldienst|portemonnaie|geldborse|brieftasche|festsitze|hange (?:\w+ ){1,3}fest|gestrandet|trancad[oa] (?:pra|para) fora|perdi (?:a|minha) carteira|roubaram|chaveiro|chius[oa] fuori|perso il portafoglio|fabbro|rimast[oa] a piedi)\b/,
+ // (a3) an ask for an amount by an app, a gift card or a transfer
+ ch: /\b(?:venmo|zelle|cash ?app|paypal|apple pay|google pay|gift ?cards?|(?:apple|google play|itunes|amazon|steam) (?:gift )?card|bizum|pix|blik|western union|moneygram|wire|transfer|virement|uberweis\w*|bonifico)\b/,
+ as: /\b(?:can|could|would) (?:you|u)\b|\bplease\b|\bpls\b|\bneed you to\b|\bme (?:haces|mandas|envias|puedes|prestas)\b|\bpuedes\b|\btu (?:peux|pourrais)\b|\bpeux-tu\b|\bpourrais-tu\b|\bkannst du\b|\bkonntest du\b|\bconsegue\b|\bpode(?:ria)?\b|\bme (?:manda|empresta)\b|\bmi (?:mandi|fai|presti)\b|\bpuoi\b|[?]/,
+ // (a3) not an ask: a payment already sent, a debt paid back, a friend asking to be paid back
+ pb: /\b(?:i owe you|sending it (?:on|by|via)|i (?:just )?sent you|just (?:sent|venmo'?d|zelle'?d|paid) you|venmo'?d you|(?:i )?left it in your|thanks for (?:lending|covering|the)|pay me back|paid you back|te (?:lo )?devolv\w* ya)\b/,
+ // (b) a job or gig
+ jb: /\b(?:antes de (?:empezar|comenzar)|para (?:empezar|comenzar)|antes de comecar|para comecar|avant de commencer|pour commencer|vor (?:arbeitsbeginn|dem start|beginn)|um zu starten|prima di iniziare|per iniziare|przed (?:rozpoczeciem|pierwszym dniem)|sebelum mulai|truoc khi (?:bat đau|bat dau|đi lam|di lam)|bago magsimula|anvan ou komanse|jobs?|plaza|ofertas? de (?:trabajo|empleo|emprego|lavoro|pracy)|trabajar|trabalhar|travailler|lavorare|trabajo|empleo|puesto|vacante|contratad[oa]|contratacion|seleccionad[oa]|entrevista|recursos humanos|reclutador\w*|teletrabajo|teleoperador\w*|repartidor|vaga|emprego|trabalho|contratacao|selecionad[oa]|aprovad[oa] para|recrutador\w*|home office|admissional|emploi|poste|recrut\w*|embauch\w*|candidature|entretien|teletravail|stelle|arbeit\w*|bewerbung|eingestellt|einsatz|homeoffice|lavoro|assunt[oa]|assunzione|selezionat[oa]|colloquio|prac\w*|stanowisk\w*|zatrudni\w*|przyjet\w*|rekrutac\w*|kerja|pekerjaan|lowongan|diterima|karyawan|pelamar|hrd|bekerja|seleksi|viec lam|tuyen|trung tuyen|nhan viec|nhan vien|đi lam|di lam|lam viec|trabaho|tanggap ka|hiring|aplikante|rider|encoder|caregiver|travay|anboche|djob|chwazi|aksepte)\b|入职前|上岗前|录用|入职|上岗|上班|招聘|面试|职位|岗位|工作|求职|员工|人事|채용|합격|출근|근무|입사|알바|아르바이트|면접|직원|취업|採用|内定|勤務|出勤|入社|求人|面接|バイト|スタッフ|仕事|応募|работ|ваканси|принят|трудоустр|должност|собеседовани|курьер|отдел кадров|وظيف|تعيين|التعيين|قبولك|توظيف|مندوب|नौकरी|जॉब|चयन|जॉइनिंग|भर्ती|वर्क फ्रॉम होम/,
+ // (b) what is paid for
+ ji: /\b(?:curso|formacion|capacitacion|kit|equipo|uniforme|material\w*|antecedentes|reconocimiento medico|examen medico|licencia|programa|inscripcion|matricula|deposito|fianza|treinamento|formacao|jaleco|exame admissional|exame|taxa|cadastro|inscricao|cracha|caucao|equipamento|licenca|formation|tenue|materiel|equipement|frais|dossier|logiciel|caution|visite medicale|badge|schulung|starterpaket|ausrustung|kaution|gebuhr|arbeitskleidung|gerat|lizenz|software|gesundheitszeugnis|corso|divisa|materiale|quota|visita medica|attrezzatura|cauzione|iscrizione|licenza|szkoleni\w*|zestaw\w*|kaucj\w*|oplat\w*|uniform\w*|badani\w*|sprzet\w*|rejestracj\w*|wpisow\w*|pelatihan|training|seragam|perlengkapan|biaya|administrasi|pendaftaran|jaminan|medical(?: check-?up)?|phi|đao tao|dao tao|đong phuc|dong phuc|tien coc|ho so|thiet bi|uniporme|visa|placement|processing fee|id|fomasyon|inifom|twous|egzamen medikal|fre|depo|enskripsyon)\b|培训|工装|服装费|押金|保证金|体检|背景调查|装备|设备|报名费|手续费|资料费|교육비|교육|장비|유니폼|보증금|등록비|가입비|수수료|대여료|研修|教材|制服|保証金|登録料|手数料|機材|обучени|комплект|форм[уаы]|залог|медосмотр|медкнижк|оборудовани|термосумк|взнос|رسوم|التدريب|تدريب|الزي|الفحص|التسجيل|عربون|معدات|फीस|फ़ीस|ट्रेनिंग|प्रशिक्षण|वर्दी|मेडिकल|रजिस्ट्रेशन|जमानत|किट/,
+ // (b) an ask to pay
+ pv: /\b(?:pagar|pague|paguen|abone|abonar|envie el pago|deposite|depositar|transfiera|transferir|haga (?:una|la) transferencia|compre|comprar|pagar|pague|deposite|transfir\w*|faca (?:a|um|o) (?:transferencia|pix|pagamento|deposito)|compre|quitar|payez|payer|reglez|regler|versez|verser|virement|achetez|acheter|zahlen|bezahlen|uberweisen|uberweisung|entrichten|pagare|paghi|paga(?:te)? (?=la|il|i|le|\d)|versare|versi|bonifico|ricarica|acquist\w*|wplac\w*|zaplac\w*|oplac\w*|przelew\w*|uiscic|bayar|membayar|transfer|setor|kirimkan|chuyen(?: khoan| tien)?|đong|nop|thanh toan|magbayad|bayaran|magpadala|ipadala|peye|depoze)\b|缴纳|交|支付|付|转账|汇款|打款|입금|결제|납부|내(?:셔야|야|세요|주세요|라)|송금|이체|振り込|振込|支払|払|入金|оплат|перевед|переве|внес|внест|заплат|ادفع|دفع|تحويل|سدد|تسديد|भेजें|भेजो|जमा कर|भुगतान/,
+ // (b) nothing to pay: free, paid or paid back by the employer
+ jn: /\b(?:gratis|gratuit[oa]s?|gratuite?s?|sin (?:costo|coste)|konpayi an peye|nou peye|pa bezwen peye|ou pa bezwen|lo paga la empresa|paga la empresa|a cargo de la empresa|reembols\w*|te devolvemos|pago pela empresa|paga (?:o|a) empresa|a empresa paga|reembolsa|nao precisa pagar|pris en charge|rembours\w*|fourni\w*|kostenlos|ubernimmt|ubernehmen|erstatt\w*|a carico|rimbors\w*|te la diamo|na koszt firmy|bezplatn\w*|darmow\w*|gratis|disediakan|ditanggung|mien phi|cong ty cap|cong ty phat|libre|ibibigay ng kompanya|gratis|pa peye anyen)\b|免费|公司提供|公司统一发放|무료|지급합니다|지급됩니다|無料|支給|貸与|бесплатн|выдаёт|выдает|مجاني|توفره الشركة|मुफ्त|निःशुल्क/,
+ // (b) the employer or "we" pay (the subject before the verb in its clause), or a first-person plural verb
+ py: /\b(?:la empresa|nosotros|(?:te|le|les|os) vamos a|a empresa|nos|nois|l'entreprise|l'employeur|nous|wir|die firma|das unternehmen|der arbeitgeber|l'azienda|noi|firma|pracodawca|perusahaan|kami|kantor|ang kompanya|kompanya|cong ty|konpayi an|nou)\b|公司|单位|회사|会社|当社|компани|работодател|мы |الشركة|كنا|कंपनी/,
+ pp: /\b(?:pagamos|pagaremos|payons|paierons|remboursons|zahlen wir|ubernehmen wir|paghiamo|pagheremo|placimy|zaplacimy|kami bayar|kami tanggung)\b|报销|公司承担|由公司|公司负责|회사에서 (?:전액 )?(?:부담|지원)|회사 부담|부담합니다|会社が負担|会社負担|負担します|компенсир|за сч[её]т компании/,
+ // (b) a pay rate or a salary (not an ask)
+ rt: /\b(?:la hora|por hora|\/hora|hora|horas|sueldo|salario|salario|salario|al mes|por mes|mensual\w*|por dia|salario|salário|por hora|de l'heure|par heure|par mois|salaire|brut|stundenlohn|pro stunde|verguetung|vergutung|gehalt|lohn|l'ora|all'ora|lord[oi]|stipendio|al mese|za godzine|wynagrodzenie|miesiecznie|brutto|per jam|per bulan|gaji|mot gio|moi gio|moi thang|luong|kada oras|kada araw|sahod|pa edtan|pa mwa|sale)\b|时薪|月薪|工资|시급|월급|연봉|時給|月給|給料|в час|в месяц|зарплат|الساعة|شهريا|شهرياً|راتب|الأجر|प्रति घंटा|महीना|वेतन/,
+ // (b) the reader is told not to
+ ng: /\b(?:no(?! (?:link|site|app|numero|nosso|banco|seu|sua|cartao|pix|pagamento|primeiro|proximo|dia|valor|total|prazo|ato|momento|endereco|whatsapp|celular)\b)|nunca|jamas|nadie|ni|nao|nem|ninguem|ne|pas|jamais|rien|aucun\w*|nicht|nie|niemals|kein\w*|nichts|non|mai|nessun\w*|nigdy|nic|tidak|jangan|bukan|tak|khong|chua|huwag|wag|hindi|janm|pa (?:janm|peye|voye|bay|fe|mande|dwe))\b|đừng|không|不|别|勿|从不|绝不|没有|않|안 |절대|말고|말라|마세요|ない|ません|決して|не |никогда|нельзя|لا |لن |ليس|أبدا|ابدا|नहीं|मत |कभी/,
+ // (b) told about someone else: reports, they asked, impostors, "if someone asks"
+ tl: /\b(?:relatos?|cobrando|cobram|pessoas usando|pedem|pediam|pediram|exigiam|queria que|queriam|piden|pedian|pidieron|exigian|le dijeron|queria que|querian|demandait|demandaient|exigeait|voulait|reclamait|sollte|verlangten|verlangen|wollten|chiedeva\w*|chiedono|voleva\w*|trzeba bylo|kazali|zadali|chcieli|pobieraj\w*|podszywaj\w*|disuruh|meminta|katanya|mengatasnamakan|đoi|doi|mao danh|gia danh|ke gian|lua|pinagbabayad|humihingi|nagsasabing|sinabihan|si (?:te|os|le|les) (?:piden|pide)|se (?:pedirem|pedir)|si on vous|wenn (?:jemand|man)|se (?:vi|ti) chied\w*|jesli ktos|jika (?:diminta|ada)|neu ai|kung may|mande moun|te mande|ont demande|a demande|hanno chiesto|ha chiesto|prosili|kazal\w*|hiningan|pinagbayad|yo te mande)\b|попросил|предложил|требовал|хотели|要她|叫她|要求她|要求他|달라고 했|求められ|طلب منه|طلب منها|कहा गया|让她|让他|要求求职者|向求职者|冒充|对方|如果|凡是|내라고|요구하는|사칭|라고 했|と言われ|名乗|требуют|просят|от имени|если|يطلبون|ينتحلون|طلبوا|إذا|मांग रहे|मांगे|अगर|जो नौकरी/,
+ // (b) the message talks about scams (a warning)
+ wt: /\b(?:cuidado|ojo|atencion|alerta|aviso|estafa\w*|fraude|golpe\w*|golpista\w*|attention|mefiez|mefie|can than|coi chung|arnaque\w*|escroc\w*|vorsicht|achtung|betrug\w*|betruger\w*|attenti|attenzione|truff\w*|uwaga|uwazaj\w*|oszust\w*|hati-hati|waspada|penipu\w*|canh giac|canh bao|lua đao|lua dao|ingat|paalala|babala|scam|manloloko|maloko|atansyon|eskwo\w*)\b|注意|提醒|小心|诈骗|骗|주의|조심|사기|気をつけ|詐欺|осторожно|внимание|внимательн|мошен|احذر|تنبيه|احتيال|محتال|सावधान|धोखा|ठग/,
+ // (b) a way to pay named in the message
+ wy: /\b(?:zelle|cash ?app|venmo|paypal|pix|bizum|blik|gcash|maya|upi|paytm|phonepe|moncash|natcash|western union|moneygram|postepay|dana|ovo|gopay|momo|cuenta|conta|compte|konto|rekening|tai khoan|so tai khoan|kont|link|enlace|lien|tarjeta de regalo|carte cadeau|gift ?card|cartao|carta)\b|支付宝|微信|账户|账号|계좌|口座|счёт|счет|карту|حساب|खाता|UPI/i,
+};
+// (b) the clause around i (split at , ; : and sentence ends)
+function r62Clause(k, i) { let a = i, b = i; while (a > 0 && !/[.!?\n。！？,;:，；：、—–]/.test(k[a - 1])) a--; while (b < k.length && !/[.!?\n。！？,;:，；：]/.test(k[b])) b++; return [a, b]; }
+function r62Sent(k, i) { let a = i, b = i; while (a > 0 && !/[.!?\n。！？]/.test(k[a - 1]) && !(k[a - 1] === '.' && /\d/.test(k[a - 2] || '') && /\d/.test(k[a] || ''))) a--; while (b < k.length && !(/[.!?\n。！？]/.test(k[b]) && !(k[b] === '.' && /\d/.test(k[b - 1] || '') && /\d/.test(k[b + 1] || '')))) b++; return [a, b]; }
+// (a1) a link that is odd: a cheap ending, a look-alike name (hyphens with portal words), or a long random name
+function r62Odd(l) {
+ if (TLDS.includes(l.tld)) return 2;
+ const lab = l.r.slice(0, l.r.length - l.tld.length - 1), parts = lab.split('.'), nm = parts[parts.length - 1] || '';
+ if ((nm.match(/-/g) || []).length >= 2 && R62X.pw.test(nm)) return 1;
+ if (/-/.test(nm) && R62X.pw.test(nm) && /^(?:co|cc|ws|su|info|net\.co|com\.co|biz|us|me|io|app|link|click)$/.test(l.tld)) return 1;
+ if (/-/.test(nm) && R62X.pw.test(nm) && /\.(?:co|cc|ws|su)$/.test(l.r)) return 1;
+ if (nm.split('-').some(w => w.length >= 8 && (w.match(/\d/g) || []).length >= 3 && /[a-z]/.test(w))) return 1;
+ return 0;
+}
+// an ask at i is the reader's: not quoted, not negated in its part, not told about someone else before it in its sentence
+function r62Live(k, i, Q) {
+ if (Q.some(([a, b]) => i > a && i < b)) return false;
+ const [s] = r62Sent(k, i), pre = k.slice(s, i); let c = 0, m; R60X.cb.lastIndex = 0; while ((m = R60X.cb.exec(pre))) c = m.index + m[0].length;
+ const part = pre.slice(c);
+ { const n = R62X.ng.exec(part + k.slice(i, i + 16)); if (n && n.index < part.length) return false; }
+ if (/\b(?:not|don'?t|do not|never|no one|nobody|won'?t|will not|didn'?t|did not|doesn'?t|does not|isn'?t|without)\b/.test(part)) return false;
+ const t = R60X.tl.exec(pre); if (t && !R60X.tn.test(pre.slice(t.index + t[0].length))) return false;
+ return true;
+}
+function r62Run(c) {
+ const {text, L, fired} = c, X = R62X, k = rgK(text).replace(/đ/g, 'd'), ats = re => rgAll(re, k);
+ const g = rgAdd(c, [R62_EN, R11_EN, R12C_EN]), has = (id, w) => fired.some(f => f.id === id && f.w >= (w || 1));
+ const own = l => govLinkOk(l) || r61Gov(l) || BRANDS.some(b => b[3].includes(l.r));
+ const Q = []; { const re = /["“«„「『]|(?<=^|[\s:(])[‘']/g; let m; while ((m = re.exec(k))) { let j = m.index + 1; while (j < k.length && !/["”»“」』’']/.test(k[j])) j++; if (j < k.length && j - m.index > 8) { Q.push([m.index, j]); re.lastIndex = j + 1; } } }
+ const live = i => r62Live(k, i, Q);
+ const score0 = fired.reduce((a, f) => a + (f.w > 0 ? f.w : 0), 0), max0 = fired.reduce((a, f) => Math.max(a, f.w), 0), lv3 = score0 >= 6 || max0 >= 4;
+ // (a1) a notice that wants a sign-in or a claim at an odd link
+ if (X.nt.test(k) && L.length) {
+  const bad = L.filter(l => !own(l) && r62Odd(l));
+  // with the organisation's own link there too, only an ask that points at the odd link
+  if (bad.length) {
+   const m = ats(X.sa).find(m => live(m.index) && (!L.some(l => own(l) || !r62Odd(l)) || (n => n && !own(n) && r62Odd(n) && n.i - m.index < 80)(L.filter(l => l.i >= m.index).sort((x, y) => x.i - y.i)[0])));
+   if (m) g('verify', 3, rgAt(m));
+  }
+ }
+ // (a2) tickets from a seller, paid in a way that can't be undone
+ if (X.tk.test(k) && X.sl.test(k) && /\d/.test(k) && !has('sellerpay', 3) && !has('onlypay', 3) && !X.fr.test(k)) {
+  const m = ats(X.fp).find(m => live(m.index) && !R60X.ng.test(k.slice(r62Clause(k, m.index)[0], m.index)));
+  if (m) g('sellerpay', 3, rgAt(m));
+ }
+ // (a3) a neighbour, friend or coworker stuck and asking for money
+ if (X.st.test(k) && (X.wh.test(k) || has('newnum')) && !X.pb.test(k)) {
+  const m = ats(X.ch).find(m => { const [a, b] = r62Sent(k, m.index), b2 = r62Sent(k, Math.min(k.length - 1, b + 1))[1]; const s = k.slice(a, b), s2 = k.slice(a, b2); return /\d/.test(s) && (X.as.test(s) || /\b(?:can|could) (?:you|u) help|\bhelp me\b|\bpode me ajudar|\bme ajuda|\bpuedes ayudar|\bme ayudas|\btu peux m'aider|\bkannst du (?:mir )?helfen|\bmi aiuti|\bpuoi aiutarmi/.test(s2) || /^\s*(?:venmo|zelle|cash ?app|paypal)\b/.test(k.slice(a, b))) && live(m.index); });
+  if (m) {
+   const st = ats(X.st)[0];
+   if (g('stuck', 3, rgAt(st))) {
+    const f = fired.find(x => x.id === 'stuck'); fired.splice(fired.indexOf(f), 1); fired.unshift(f);
+    // a middle warning: when this sign alone would make it the strongest, trim the others (weakest first)
+    if (!lv3) { const sc = () => fired.reduce((a, x) => a + (x.w > 0 ? x.w : 0), 0);
+     for (const floor of [1, 0]) for (const x of fired.filter(x => x !== f && x.w > 0).sort((a, b) => a.w - b.w)) while (sc() >= 6 && x.w > floor) x.w--;
+    }
+   }
+  }
+ }
+ // (b) a fee before a job starts, in any language (English is round 60's rule)
+ if (X.jb.test(k) && !has('fee', 3)) {
+  const talk = X.wt.test(k) || R61X.tk.test(k), way = X.wy.test(text) || /\b[A-Z]{2}\d{2}(?: ?[A-Z\d]{4}){3,}/.test(text) || L.some(l => !own(l)) || r61Ph(text).length > 0;
+  const kr = r59low(text), vi = [...rgAll(/(?<![\p{L}\p{N}])(?:đóng|nộp|chuyển khoản|chuyển tiền|chuyển|thanh toán)(?![\p{L}])/u, kr)];
+  for (const m of [...ats(X.pv), ...vi].sort((a, b) => a.index - b.index)) {
+   const [a, b] = r62Sent(k, m.index), s = k.slice(a, b), [ca, cb] = r62Clause(k, m.index), cl = k.slice(ca, cb);
+   // an English sentence is round 60's
+   if ((s.match(/\b(?:the|your|you|to|for|and|before|is|will|of|with|this|please|we|our)\b/g) || []).length >= 2) continue;
+   const sr = kr.slice(a, b);
+   if (!X.ji.test(s) && !/phí|đào tạo|đồng phục|tiền cọc|cọc|hồ sơ|thiết bị/.test(sr) || X.jn.test(s) || X.rt.test(s)) continue;
+   if (/không|đừng|chưa/.test(kr.slice(ca, cb))) continue;
+   if (!/\d/.test(s) && !X.wy.test(s) && !/\d/.test(k)) continue;
+   if (X.py.test(k.slice(ca, m.index)) || X.pp.test(s)) continue;
+   if (X.ng.test(cl) || X.tl.test(k.slice(a, m.index)) || X.tl.test(cl)) continue;
+   if (Q.some(([i, j]) => m.index > i && m.index < j)) continue;
+   if (talk && !way) continue;
+   if (g('fee', 3, rgAt(m))) break;
+  }
+ }
+}
+// ---- end r62 ----
 const TR = {es:ES, vi:VI, zh:ZH, tl:TL, ko:KO, pt:PT, ru:RU, ar:AR, ht:HT, hi:HI, fr:FR, ...(R12D ? {de:DE, ja:JA} : {}), ...(R14ON ? {id:ID} : {}), ...(R15ON ? {it:IT} : {}), ...(R16ON ? {pl:PL} : {})};
 for (const lg of Object.keys(TR)) TR[lg].story = STORY_T[lg];
 for (const lg of Object.keys(TR)) Object.assign(TR[lg], SHOP_TR[lg]); // r9a
@@ -12405,6 +12571,8 @@ function check(text,lang){
  if(R60ON)r60Run({text,L,fired,add,ft,xon,lang});
  // r61: orders and renewals to call about, tax refund links, rent to an app, money held at customs; a calm new number
  if(R61ON)r61Run({text,L,fired,add,ft,xon,lang});
+ // r62: notices at odd links, tickets paid off the platform, a neighbour stuck and asking for money, job fees in every language
+ if(R62ON)r62Run({text,L,fired,add,ft,xon,lang});
  // everyday asks from a proven .gov sender whose links all go to the government: not warning signs
  if(PROVENGOV&&L.length&&L.every(govLinkOk))for(const f of fired)if(['verify','urgent','click','call'].includes(f.id))f.w=0;
  const sig=fired.filter(f=>f.w>0||f.note).sort((a,b)=>b.w-a.w);

@@ -1,5 +1,5 @@
 // Is this a scam? phone app: the page text in es. Made by apps/build-apps.js from page.html; do not edit.
-SCLANG("es","46c689fe0b",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,UNREAD,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,V26,R35,XL,ES_HTML,ARI){
+SCLANG("es","ce641c76e7",function(EX,LEVELS,TIPS,GUIDE,UI,SHOPTIPS,HTML,PH,LK,MIMEN,UNREAD,CALL,SHOPLK,QUIZ,SELF,HLPT,VCT,SWW,SMPL,R12BT,R13GT,V26,R35,XL,ES_HTML,ARI){
 EX.es=[
  ['Mensaje de peaje',"Aviso de peaje: Su vehículo tiene un saldo de peaje pendiente de $6.99. Para evitar un recargo de $50, pague en las próximas 12 horas: https://peaje-txtag.top/pagar"],
  ['Mensaje de paquete',"USPS: Su paquete está retenido por una dirección incompleta. Actualice su dirección en las próximas 24 horas o será devuelto: https://usps-entrega.info/rastreo"],
@@ -206,7 +206,7 @@ V26.es='Más formas de protegerse';
 R35.es='Revisar otro mensaje';
 },
 // the engine's sign texts in this language
-function(AI,AN,AR,Cap,DE,DEN,ES,FR,FRN,HI,HIN,HN,HT,ID,IDN,IT,ITN,JA,JAN,KIN_TR,KN,KO,PL,PLN,PN,PT,R11_TR,R12C_TR,R12D,R12E_TR,R12_TR,R13B_TR,R14ON,R15ON,R16ON,R16_TR,R17_TR,RN,RU,SHOP_TR,ST,STORY_T,TL,TN,VI,VN,ZH,ZN,aN,deN,deP,nom,place){
+function(AI,AN,AR,Cap,DE,DEN,ES,FR,FRN,HI,HIN,HN,HT,ID,IDN,IT,ITN,JA,JAN,KIN_TR,KN,KO,PL,PLN,PN,PT,R11_TR,R12C_TR,R12D,R12E_TR,R12_TR,R13B_TR,R14ON,R15ON,R16ON,R16_TR,R17_TR,R62ON,RN,RU,SHOP_TR,ST,STORY_T,TL,TN,VI,VN,ZH,ZN,aN,deN,deP,nom,place){
 Object.assign(ES, {
  safeacct:{t:'Le pide mover su dinero a una cuenta “segura”',y:'Ningún banco, agencia ni policía de verdad le pide mover su dinero para protegerlo. Esto siempre es una estafa.'},
  ticket:{t:'Dice que usted debe una multa de tránsito o del DMV',y:'La FTC advierte que los mensajes sobre multas vencidas, cargos del DMV o suspensión de la licencia son estafas. Las cortes y el DMV no cobran con un enlace por mensaje de texto. Consulte con el DMV o la corte de su estado usando un número que usted ya conozca.'},
@@ -333,5 +333,6 @@ R13B_TR.es = {callback: {t:'Le pide llamar o responder por un problema que usted
 R16_TR.es = {phonecall: {t: 'Parece el guion de una llamada o un mensaje de voz de estafa', y: 'Las oficinas de gobierno, los bancos, las compañías de luz o gas y las empresas de tecnología no amenazan por teléfono con arrestarle ni cortarle el servicio, no le piden oprimir una tecla para evitar problemas ni leerles un código, y un nieto de verdad no le pide guardar en secreto el dinero de una fianza. Cuelgue (o no devuelva la llamada) y llame usted mismo al número de su tarjeta, su factura o el sitio web oficial de la oficina.'}};
 R17_TR.es = {approve: {t: 'Le pide que apruebe solicitudes de inicio de sesión', y: 'Toque Aprobar o Sí en un aviso de inicio de sesión solo cuando usted mismo esté entrando en ese momento. Quien le pide que apruebe avisos quiere entrar en su cuenta. Rechácelos y cambie su contraseña.'},
   sharebait: {t: 'Una historia triste o urgente le pide compartir o abrir un enlace', y: 'Las publicaciones falsas de niños desaparecidos, mascotas perdidas o desastres difunden enlaces a sitios de estafa. Consulte con la policía o las noticias locales antes de compartir o hacer clic.'}};
+if (R62ON) Object.assign(ES, {stuck: {t:'Alguien conocido de repente está en apuros y le pide dinero', y:'Los estafadores escriben como un vecino, amigo o compañero de trabajo que se quedó fuera de casa, está varado o perdió la cartera, muchas veces desde un número nuevo, y piden un pago rápido por una aplicación o con tarjetas de regalo. Antes de mandar nada, llame a esa persona al número que usted ya tiene.'}});
 },
 null);
