@@ -3041,6 +3041,11 @@ const R52ON = R51ON && R52;
 // digits, expiry or code; a storage-full alert with photos to be deleted. r53 builds on r52: with R52 off r53 is off too.
 const R53 = true;
 const R53ON = R52ON && R53;
+// r54: red-team batch 42 by idea: a dormant account left to the reader for a fee; a late client who shares the
+// reader's surname; a survey for a free voucher with taxes or shipping; photos that stop backing up, with an odd link;
+// a renewal to cancel by replying a word or an agent's call. r54 builds on r53: with R53 off r54 is off too.
+const R54 = true;
+const R54ON = R53ON && R54;
 // r12e: fixes for the red team's second batch. Everything r12e adds to the engine is behind the line above (set to false,
 // the engine is exactly engine.pre-r12e.js: same-r12e.js shows it). With it on: four new signs, with their texts in all 14
 // languages (gamescam: free Robux, V-Bucks, Nitro or skins, "I reported your account by mistake", trades that need your
@@ -11004,6 +11009,115 @@ function r53Signs(c) {
  if (p && p.w && !p.note && t(X.ly) && !t(X.lyq) && !L.length && !/\d[\d ().-]{7,}\d/.test(k.replace(/\d{1,3}(?:,\d{3})+/g, ' ')) && !fired.some(f => f !== p && f.w > 0)) p.w = 0;
 }
 // ---- end r53 ----
+// ---- r54: red-team batch 42 by idea (behind R54) ----
+// r54: no new sign and no new page text. Everything here runs only with R54 on ("const R54ON = R53ON && R54;"); with it off
+// check() does not call r54Signs. What r54Signs does, after r53Signs (all of it steps aside in a message that warns about
+// scams):
+//  - the reader named as the beneficiary, heir or next of kin of a dormant, unclaimed or dead person's account or estate
+//    worth millions, with a legal, processing, release or other fee to pay first (the fee sign, weighted 3). A banker,
+//    lawyer or executor in place of the word beneficiary counts too (round 53's dead-client rule, with a fee in place
+//    of a share). Never with the reader's own late relative, a branch to visit, an appointment, probate, an ID to bring,
+//    a news report, nor when it says there is no fee, nothing to pay or no cost;
+//  - a lawyer, banker or executor whose dead client "shares your surname": a mild caution only (the stranger sign,
+//    weighted 1), since there is no ask yet; with secrecy, a share or percentage, a fee or a request for the reader's
+//    details it is the prize sign, weighted 3 (as round 53). Never with the reader's own late relative, a news report or "no cost";
+//  - a survey, a few questions or feedback rewarded with a free voucher, ticket, gift card, flight or phone, with
+//    shipping, taxes or another small fee to pay (the fee sign, weighted 3). Never with points, miles, "no purchase
+//    necessary", "no cost", "free of charge" or "no fee";
+//  - photos or files that will stop backing up, syncing or being saved, with a link to a site that is not a storage
+//    provider's own and has an odd ending or a storage word in its name (the threat sign, weighted 3);
+//  - a renewal or a charge with an amount and a way to cancel it by replying a word (CANCEL, STOP, NO) or by waiting for
+//    an agent to call (the notmine sign, weighted 3). Never when it says to cancel in the settings, the app or the
+//    account, nor an opt-out footer for marketing texts (reply STOP).
+// English, Spanish, Portuguese, French, German, Italian, Polish, Russian, Chinese, Japanese, Korean, Vietnamese, Tagalog,
+// Indonesian, Hindi, Arabic, Haitian Creole and a few words of Swedish, Norwegian, Danish, Finnish and Turkish.
+// The non-English words are machine-written and NOT reviewed by native speakers.
+const R54X = {
+ // (a) the reader named beneficiary, heir or next of kin
+ bn: r53w(String.raw`beneficiar\w*|heirs?|next of kin|rightful (?:owner|claimant|recipient)|inheritance|beneficiari[oa]s?|herede(?:ro|ra)s?|pariente mas cercano|herencia|herdeir[oa]s?|heranca|parente mais proximo|beneficiaire\w*|heritier\w*|ayants? droit|heritage|begunstigte\w*|erbe|erbin|erbschaft|beneficiari[oe]?|erede|eredita|beneficjent\w*|spadkobierc\w*|spadek|spadku|nguoi thu huong|nguoi thua ke|thua ke|benepisyaryo|tagapagmana|ahli waris|penerima manfaat|warisan|benefisye|eritye|eritaj|lehtar\w*|varis\w*|miras\w*|formanstagare|arvinge\w*|arving\w*|edunsaaja\w*|perillinen|perija`, String.raw`наследник|бенефициар|наследств|受益人|继承人|遗产|受益者|受取人|相続人|遺産|수익자|상속인|유산|लाभार्थी|वारिस|उत्तराधिकारी|विरासत|المستفيد|مستفيد|وريث|الوريث|ميراث|تركة`),
+ // a dormant, unclaimed, forgotten or dead person's account or estate (round 53's list, and more)
+ dz: r53w(String.raw`(?:fixed|term) deposit|inactive accounts?|left unclaimed|esquecid[oa]|hareketsiz|vilande|lepaava\w*|uinuva\w*|hvilende|sovende`, String.raw`бездействующ|休眠|無人|未領取`),
+ // millions
+ mm: r53w(String.raw`\d+(?:,\d+)? ?(?:m|mn|bn)`),
+ // a fee
+ fz: r53w(String.raw`(?:legal|processing|release|clearance|documentation|administrative|admin|transfer|handling|filing|court|stamp|notary|notarial|probate|activation|registration|courier|small|one-time|modest) (?:fee|charge|cost|payment)s?|fees?|gastos|tasa|taxa|frais|\w*gebuhr\w*|spes[ae]|oplat\w*|phi|biaya|ucret\w*|\w*gebyr|\w*avgift|\w*maksu|honorari\w*|bayad|fre`, String.raw`сбор|комисси|手续费|费用|手数料|수수료|शुल्क|फीस|رسوم`),
+ // it says there is nothing to pay
+ fn: r53w(String.raw`(?:no|without|never|not|zero|free of) (?:\w+ ){0,3}?(?:fees?|charges?|costs?|payments?)|nothing (?:to pay|payable|to be paid)|never charge\w*|at no (?:cost|charge)|no cost|is free|are free|free of charge|sin (?:\w+ )?(?:coste|costo|cargo|pago|tasas?|gastos)|(?:no tiene|no hay|nada) que pagar|sem (?:custo|taxas?)|nao ha (?:\w+ )?custo|sans (?:aucun )?frais|aucun frais|keine (?:gebuhr\w*|kosten)|senza (?:costi|spese)|nessun costo|bez (?:oplat\w*|kosztow)|walang bayad|tanpa biaya|kostar (?:oss |dig |er )?ingenting|det koster ingenting|ingen avgift|kostnadsfri\w*|gebyrfri\w*|maksuton\w*`, String.raw`бесплатно|без комисси|免费|无需支付|無料|무료|निःशुल्क|مجانا|بدون رسوم`),
+ // (b) the dead client shares the reader's surname
+ sn: r53w(String.raw`(?:shares?|shared|sharing|bears?|bore|bearing|carries|carried|carrying|has|had|having|with|holds?|held) (?:the same |your |your same |an identical )(?:sur|last |family )name|(?:the )?same (?:sur|last |family )name|(?:sur|last |family )name (?:matches|is the same as|identical to|like) yours|comparte su apellido|(?:su|tu) mismo apellido|mismo apellido|compartilha (?:o )?seu sobrenome|mesmo sobrenome|(?:o )?seu sobrenome|mesmo apelido|meme nom de famille|porte votre nom|votre nom de famille|(?:ihren|deinen|denselben|den gleichen|gleichen|selben|den selben) (?:nach|familien)namen|tragt ihren namen|stesso cognome|suo (?:stesso )?cognome|(?:porta|portava|aveva) il suo cognome|(?:to samo|takie samo|pana|pani|twoje) nazwisk\w*|kapareho mo ng apelyido|parehong apelyido|nama (?:belakang|keluarga) yang sama|marga yang sama|cung ho (?:voi|nhu)|menm (?:siyati|non fanmi)|ayni soyad\w*|soyadinizi tasi\w*|samma efternamn|samme (?:etternavn|efternavn)|sama sukunimi`, String.raw`однофамил|(?:вашу|ту же|такую же|вашей) фамили|同姓|同じ(?:姓|名字|苗字)|같은 성|성이 같|성씨가 같|(?:आपका|आपके|वही|एक ही) (?:उपनाम|सरनेम)|(?:نفس|ذات) (?:اسم العائلة|اللقب|الكنية)`),
+ // a client, a customer, an estate
+ cl: r53w(String.raw`clients?|customers?|depositors?|estate|patrimonio|espolio|succession|nachlass\w*|mandant\w*|clientes?|klient\w*|kliyente|nasabah|khach hang|kliyan|muvekkil\w*|musteri\w*|dodsbo\w*|kuolinpesa\w*|represent\w*|banks?|bank's|law firm|relationship manager|probate`, String.raw`клиент|客户|顧客|依頼人|고객|의뢰인|ग्राहक|मुवक्किल|عميل|موكل`),
+ // dead, late, no family (more words than round 53's list)
+ dy: r53w(String.raw`yumaong|no (?:surviving |living )?(?:relatives|family|heirs?)|left no (?:will|family|heirs?|relatives)|senza (?:eredi|famiglia)|sin familia|sans famille|ohne (?:angehorige|familie)|sem familia|keine angehorigen|aucun parent|walang naiwang pamilya`),
+ // the reader's own late relative, a news report (round 53's list without a bare "probate")
+ dh: r53w(String.raw`your (?:late )?(?:aunt|uncle|mother|father|mom|dad|grand\w+|brother|sister|husband|wife|cousin|son|daughter|parents?)|in person|appointment|prosecutors?|charged with|(?:was|were) (?:arrested|sentenced|convicted|charged)|police said|according to|investigators|(?:su|tu) (?:difunt[oa] )?(?:tia|tio|madre|padre|abuel[oa])|(?:votre|ton) (?:defunt )?(?:oncle|tante|mere|pere|grand-\w+)|(?:ihr|ihre|ihres|dein|deine) (?:verstorbene\w* )?(?:onkel|tante|mutter|vater|gro\w+)`),
+ // secrecy, a share
+ sx: r53w(String.raw`between (?:the two of|you and) (?:us|me)|keep (?:this|it) (?:private|quiet|to yourself)|(?:treat|keep) this (?:as )?private|\bsplit\b[^.!?\n]{0,30}\b(?:inheritance|funds|money|estate|proceeds)`),
+ // (c) a survey, a few questions, feedback
+ sv: r53w(String.raw`surveys?|questionnaires?|(?:\d+|a few|few|quick|short|simple|three|four|five) (?:quick |short |simple |easy )?questions|feedback|your opinion|rate your|encuestas?|cuestionario|preguntas|pesquisas?|questionario|perguntas|sondages?|enquetes?|questions|umfragen?|fragebogen|fragen|sondaggi?o?|domande|ankiet\w*|ankiec\w*|pytan\w*|khao sat|sarbey|survei|kuesioner|sondaj|kesyon|anket\w*|enkat\w*|undersokning\w*|undersogelse\w*|undersokelse\w*|sporreundersokelse\w*|kysely\w*`, String.raw`опрос|анкет|调查|问卷|调研|アンケート|調査|설문|सर्वे|सर्वेक्षण|استبيان|استطلاع`),
+ // a voucher, a ticket, a gift card, a flight, a phone
+ gv: r53w(String.raw`vouchers?|\w+voucher|gift ?cards?|e-?gift|coupons?|certificates?|tickets?|flights?|cruise|trip|vacation|holiday|phone|iphone|smartphone|tablet|ipad|laptop|watch|airpods|vales?|cupon(?:es)?|bonos?|viajes?|vuelos?|crucero|pasajes?|boletos?|vouchers?|cupom|passagens?|viagem|voo|bons?|billets?|voyage|vol|croisiere|\w*gutschein\w*|flug\w*|reise\w*|buoni|buono|viaggio|volo|kupon\w*|bon|bons|bony|bonu|podroz\w*|phieu|ve may bay|chuyen bay|tiket|penerbangan|tiket pesawat|tikè|vwayaj|hediye ceki|bilet\w*|seyahat|\w*resa|rejse\w*|lahjakortti|matka\w*|lento\w*`, String.raw`ваучер|сертификат|купон|билет|代金券|优惠券|礼品卡|机票|券|クーポン|ギフト券|航空券|바우처|상품권|쿠폰|항공권|वाउचर|कूपन|फ्लाइट|टिकट|قسيمة|بطاقة هدية|تذكرة`),
+ // shipping, taxes, a fee
+ sf: r53w(String.raw`taxe?s?|duty|duties|tasas|impuestos?|taxas|impostos?|taxe\w*|steuer\w*|tass[ae]|podat\w*|thue|buwis|pajak|vergi\w*|skatt\w*|vero\w*`, String.raw`налог|税|세금|टैक्स|ضريبة|الضرائب`),
+ // a fair survey: points, miles, no purchase, no cost
+ sh: r53w(String.raw`points|miles|award|no purchase|(?:is|are|it's|its) (?:optional|voluntary)|free of charge|no (?:cost|charge|fee)|there'?s no cost|sin (?:ningun )?(?:coste|costo|cargo)|es gratuita|sans (?:aucun )?frais|nao ha (?:nenhum )?custo|keine kosten|senza costi|waived|puntos|pontos|punkte|punti|punkty|poin|millas|milhas|meilen`),
+ // (d) photos or files stop backing up, syncing or being saved
+ bs: r53w(String.raw`(?:stop|stops|stopped|stopping|cease\w*|quit) (?:backing up|syncing|being (?:backed up|saved|synced|stored)|saving|uploading)|(?:no longer|not) (?:be(?:ing)? )?(?:backed up|saved|synced|syncing|protected|stored)|won'?t be (?:saved|backed up|synced|stored)|(?:backups?|sync|syncing|backing up) (?:\w+ ){0,2}?(?:paused|stopped|stopping|off|disabled|suspended|failed|failure|ends?|ending|turns? off|will (?:stop|end|be turned off))|(?:backup|sync) (?:failure|failed|error)|dejaran de (?:respaldarse|guardarse|sincronizarse|copiarse)|ya no se (?:estan )?(?:guardando|respaldando|sincronizando|guardaran)|(?:copia de seguridad|respaldo|sincronizacion) (?:\w+ ){0,2}?(?:pausad|detenid|desactivad|suspendid|termina|finaliza|falla)\w*|(?:vao|vai|irao) parar de ser (?:salv|sincronizad|copiad)\w*|deixar(?:ao|a) de ser (?:salv|sincronizad)\w*|nao (?:serao|estao sendo) (?:salv|sincronizad)\w*|ne (?:seront|sont) plus (?:sauvegarde|synchronise|enregistre)\w*|(?:sauvegarde|synchronisation) (?:\w+ ){0,3}?(?:s'arrete\w*|interrompue|suspendue|desactivee|en pause|prend fin|echouee?)|nicht mehr (?:gesichert|synchronisiert)|(?:\w*sicherung|synchronisierung|backup) (?:\w+ ){0,3}?(?:endet|angehalten|pausiert|gestoppt|deaktiviert|fehlgeschlagen)|smetteranno di essere (?:salvat|sincronizzat)\w*|non (?:saranno|verranno) piu (?:salvat|sincronizzat)\w*|(?:backup|sincronizzazione) (?:\w+ ){0,3}?(?:si interrompe|interrotto|sospeso|in pausa|disattivat[oa])|przestan\w* byc (?:zapisywan|kopiowan)\w*|nie beda (?:juz )?(?:zapisywane|kopiowane)|(?:kopia zapasowa|synchronizacja) (?:\w+ ){0,2}?(?:wstrzyman|zatrzyman|wylaczon)\w*|(?:ngung|dung) sao luu|sao luu (?:\w+ ){0,2}?(?:tam dung|da dung|se dung|ngung)|hihinto ang pag-?backup|hindi na (?:mase-?save|maba-?backup)|(?:pencadangan|backup|sinkronisasi) (?:\w+ ){0,2}?(?:dihentikan|berhenti|dijeda)|tidak (?:lagi|akan) (?:dicadangkan|disimpan)|p ?ap sove anko|sispann sove|yedekleme (?:\w+ )?(?:durduruldu|duracak|durdu)|artik yedeklenmeyecek|slutter a sikkerhetskopieres|stopper med at blive sikkerhedskopieret|slutar (?:att )?sakerhetskopieras|varmuuskopiointi (?:\w+ )?(?:keskeytetty|paattyy|loppuu)`, String.raw`перестанут сохраняться|больше не (?:сохраня|синхронизир|копир)|резервное копирование (?:\S+ )?(?:остановлено|приостановлено|прекращ)|バックアップ(?:が|は)?(?:今夜|本日|今日)?(?:停止|終了|一時停止|できなくな)|同期(?:が|は)?停止|备份(?:已|将)?(?:暂停|停止|关闭|失败)|停止备份|不再备份|同步(?:已|将)?(?:暂停|停止)|백업(?:이|은)? ?(?:중단|중지|일시 중지|종료)|동기화(?:가|는)? ?(?:중단|중지)|बैकअप (?:बंद|रुक)|(?:سيتوقف|توقف) (?:النسخ الاحتياطي|نسخ|حفظ)|لن يتم (?:حفظ|نسخ)`),
+ // photos, files, the gallery
+ ph: r53w(String.raw`photos?|videos?|files?|pictures|memories|gallery|fotos?|foto\w*|archivos|imagenes|arquivos|fichiers|images|dateien|bilder\w*|galerie|galeria|galleria|zdjec\w*|pliki|anh|tep|litrato|fichye|dosya\w*|kuvat|tiedostot|billeder|bildene`, String.raw`фото|файл|照片|文件|相册|写真|ファイル|사진|파일|फोटो|फ़ाइल|फाइल|صور|ملفات`),
+ // (e) a reply word to cancel, or an agent who calls
+ rk: r53w(String.raw`(?:reply|text|respond|answer|type|send)(?: back)?(?: with)?(?: the word)? ['"“«]?(?:cancel|stop|no(?! later| more| longer)|refund|end|quit)\b|(?:responda|responde|conteste|contesta)(?: con)?(?: la palabra)? ['"“«]?(?:cancelar|no|stop|anular|baja)\b|(?:repondez|repondre)(?: par)? ['"“«]?(?:annuler|stop|non)\b|antworten sie(?: mit)? ['"“«]?(?:storno|stop|nein|kundigen)\b|antworte(?: mit)? ['"“«]?(?:storno|stop|nein)\b|(?:rispondi|risponda)(?: con)? ['"“«]?(?:annulla|stop|no)\b|odpowiedz ['"“«]?(?:anuluj|stop|nie)\b|(?:mag-?reply|i-?reply|sumagot)(?: ng)? ['"“«]?(?:cancel|stop|hindi)\b|(?:balas|ketik) ['"“«]?(?:batal|stop|tidak)\b|(?:tra loi|nhan tin|soan) ['"“«]?(?:huy|stop|khong)\b|reponn ['"“«]?(?:anile|stop|non)\b|(?:yanitla\w*|cevap\w*)[^.!?\n]{0,10}\b(?:iptal|dur|hayir)\b|vastaa ['"“«]?(?:peru|stop|ei)\b|svara ['"“«]?(?:avbryt|stopp|nej)\b|svar ['"“«]?(?:annuller|stop|nej|avbryt|nei)\b|responda ['"“«]?cancelar\b`, String.raw`ответьте (?:словом )?«?"?(?:отмена|стоп|нет)|「?キャンセル」?と返信|回复(?:“|")?(?:取消|退订|TD)|(?:취소|해지)(?:라고|를)? ?(?:회신|답장)|रद्द लिखकर|(?:رد|أرسل) (?:بكلمة )?(?:إلغاء|الغاء|لا)`),
+ rka: r53w(String.raw`(?:agent|agents|representative|rep|specialist|technician|advisor|adviser|team|operator|support|someone|associate|officer|expert|department|desk|staff|consultant) (?:\w+ ){0,4}?(?:will|shall|'ll|is going to|are going to) (?:\w+ ){0,2}?(?:call|ring|phone|contact) you|(?:will|we'll|we will|we shall) (?:\w+ )?call you(?: back)?|call you back|contact you by phone|(?:le|lo|la|les|te) (?:llamara|llamaremos|contactara)|vous (?:rappellera|rappellerons|appellera|contactera par telephone)|(?:vous|vous) contactera par telephone|contactera par telephone|ruft (?:sie|dich) (?:\w+ )?(?:an|zuruck)|(?:la|ti|vi) (?:richiamera|chiamera|contattera)|(?:do (?:ciebie|pana|pani) )?(?:zadzwoni|oddzwoni)\w*|tatawagan ka|(?:akan )?menelepon anda|se goi (?:lai )?cho|ap rele ou|sizi arayacak|soittaa sinulle|ringer (?:dig|deg) (?:op|opp)?|(?:ligara|ligaremos|entrara em contato) (?:para )?(?:voce|o senhor|a senhora)`, String.raw`перезвонит|позвонит вам|свяжется с вами по телефону|お電話(?:します|いたします|差し上げます)|折り返しお電話|给您回电|致电您|电话联系您|전화(?:를)? 드리|전화드리|आपको कॉल कर|سيتصل بك|يتصل بك`),
+ // a refund, a dispute, not the reader's charge
+ cz: r53w(String.raw`refund\w*|dispute\w*|not you|wasn'?t you|reembols\w*|estorn\w*|rembours\w*|erstatt\w*|rimbors\w*|zwrot\w*|hoan tien|pengembalian|iade|ranbouse`, String.raw`возврат|退款|返金|환불|रिफंड|استرداد`),
+ // the writer's own past: we paid, I got
+ we: r53w(String.raw`(?:we|i) (?:\w+ )?(?:paid|got|used|booked|redeemed|had to pay)|(?:nosotros )?pagamos|nous avons paye|wir haben (?:\w+ )?bezahlt|abbiamo pagato`),
+ // the charge was not the reader's (more than round 53's cancel words)
+ cy: r53w(String.raw`(?:didn'?t|did not|don'?t|do not) (?:order|make|buy|request|recognize|recognise|authori[sz]e)|not recogni[sz]ed|unauthori[sz]ed|revers\w*|no (?:la |lo )?reconoce|reconnaissez pas|(?:pas|pas vous) a l'origine|nicht von ihnen|nicht erkannt|non riconosc\w*|to nie ty|nie rozpoznaj\w*|hindi ikaw|bukan anda|pa ou|tunnista\w*|nao reconhec\w*`, String.raw`не вы|не узнаете|不是您|身に覚え|본인이 아니|आपने नहीं|لم تقم`),
+ // a renewal (more than round 53's words)
+ rn: r53w(String.raw`uusit\w*|\w*tilaus\w*|\w*abonnement\w*|\w*abo|yenile\w*|fornye\w*|fornyad\w*|fornyelse`),
+ // the reader addressed
+ yo: r53w(String.raw`you|your|yours|usted|su|sus|vous|votre|sie|ihr\w*|lei|suo|pan|pani|twoj\w*|voce|seu|sua|anda|ban|quy khach|ka|mo|iyong|ou|siz\w*|du|deg|dig|din|sina|sinun|teidan|\w+n[iu]z`, String.raw`вы|вас|ваш|您|你|あなた|お客様|귀하|고객님|당신|आप|أنت|لك|حضرتك`),
+ // an amount
+ am: /[$£€¥₱₹]\s?\d|\d[\d,. ]*\s?(?:€|\$|£|円|원|₫|руб|рубл|درهم|ريال|₱|₹|zl\b|usd\b|eur\b|euros?\b|gbp\b|dollars?\b|reais\b|pesos?\b|dirhams?\b|tl\b|kr\b|sek\b|nok\b|dkk\b|yen\b|won\b|dong\b|d\b)|\b\d+,\d\d\b|r\$\s?\d/,
+ // cancel it in the settings, the app, the account, or stop the texts
+ rq: r53w(String.raw`(?:sign|log) ?in|my account|your account|account page|in the app|app store|google play|membership counter|(?:opt out|unsubscribe|(?:these|future|further|marketing|promo\w*) (?:texts|messages|alerts|msgs))|msg (?:&|and) data|en (?:su|la) cuenta|dans votre compte|in ihrem konto|nel tuo account|w ustawieniach|na sua conta`)
+};
+function r54Signs(c) {
+ const {text, fired, L} = c, X = R54X, Y = R53X, k = r26f(r28u(text)).replace(/ł/g, 'l').replace(/(?<=\d)\.(?=\d)/g, ','), t = r => r.test(k);
+ const g = (id, w, at) => {
+  const z = [{id, spans: [at]}]; r14Neg(z, text, c.ft, c.xon, c.lang); if (!z.length) return;
+  const a = fired.find(x => x.id === id);
+  if (a) { if (a.w < w) a.w = w; a.spans.push(at); } else { const o = RULES.find(x => x.id === id); c.add(id, w, o.t, o.y, [at]); }
+ };
+ const at = m => [m.index, m.index + (m[0].length > 40 ? (m[0].match(/^[\p{L}\p{N}'-]+/u) || m)[0].length : m[0].length)];
+ const first = (...rs) => { for (const r of rs) { const m = r.exec(k); if (m) return m; } return null; };
+ const two = (id, w, m, n) => { if (m && n) { g(id, w, at(m)); g(id, w, at(n)); } };
+ if (t(R30X.sw) && t(R30X.wn) || t(R22X.scam) && t(R22X.warn)) return;
+ const dead = t(Y.dd) || t(X.dz) || t(X.dy);
+ // (a) a dormant account or an estate worth millions left to the reader as beneficiary, with a fee to pay first
+ if ((t(X.bn) || t(Y.ro)) && t(X.yo) && dead && (t(Y.mm) || t(X.mm)) && t(X.fz) && !t(Y.dh) && !t(X.fn)) two('fee', 3, first(X.bn, Y.ro), X.fz.exec(k));
+ // (b) a late client who shares the reader's surname: a mild caution; with secrecy, a share, a fee or details, a prize
+ else if (t(X.sn) && (t(Y.dd) || t(X.dy)) && (t(Y.ro) || t(X.cl)) && !t(X.dh) && !t(X.fn)) {
+  if (t(Y.sd) || t(Y.sh) || t(X.sx)) two('prize', 3, X.sn.exec(k), first(Y.sh, X.sx, Y.sd));
+  else { const m = X.sn.exec(k); if (m && !fired.some(f => f.id === 'stranger')) g('stranger', 1, at(m)); }
+ }
+ // (c) a survey rewarded with a free voucher, a ticket or a phone, with shipping, taxes or a fee
+ if (t(X.sv) && t(Y.gf) && t(X.gv) && (t(Y.gp) || t(X.sf) || t(X.fz)) && !t(X.sh) && !t(X.fn) && !t(Y.gh) && !t(X.we)) {
+  const a = [...k.matchAll(new RegExp(Y.gf.source, 'g'))], b = [...k.matchAll(new RegExp(X.gv.source, 'g'))];
+  if (a.some(x => b.some(y => Math.abs(x.index - y.index) <= 40))) two('fee', 3, Y.gf.exec(k), first(Y.gp, X.sf, X.fz));
+ }
+ // (d) photos to stop backing up, with a link that is not the provider's own (an odd ending or a storage word)
+ {
+  const odd = fired.some(f => f.id === 'tld');
+  if (t(X.bs) && t(X.ph) && L.some(l => !R53OWN.test(l.r) && (odd || /photo|foto|cloud|backup|sync|galler|vault|pix|bild|keep|safe|secur|sauve|salv|respald|storage/.test(l.r)))) two('threat', 3, X.bs.exec(k), X.ph.exec(k));
+ }
+ // (e) a renewal or a charge, with an amount, to cancel by replying a word or by an agent's call
+ // a big amount: 100 or more (in any currency)
+ const big = [...k.matchAll(/(?:r\$|[$£€¥₱₹])\s?(\d[\d,. ]*\d|\d)|(\d[\d,. ]*?)\s?(?:€|\$|£|円|원|₫|руб|درهم|ريال|₱|₹|zl\b|usd\b|eur\b|euros?\b|gbp\b|dollars?\b|reais\b|pesos?\b|dirhams?\b|tl\b|kr\b|sek\b|nok\b|dkk\b|yen\b|won\b|dong\b)|\b(\d+),\d\d\b/g)].some(m => parseInt((m[1] || m[2] || m[3]).trim().replace(/[, .](?=\d{3}(?:\D|$))/g, '').replace(/[,.].*$/, ''), 10) >= 100);
+ if ((t(Y.rn) || t(X.rn)) && (t(Y.cx) || t(X.cy)) && big && (t(X.rk) || t(X.rka) && (t(X.cy) || t(X.cz))) && !t(Y.rh) && !t(X.rq)) two('notmine', 3, first(Y.rn, X.rn), first(X.rk, X.rka));
+}
+// ---- end r54 ----
 const TR = {es:ES, vi:VI, zh:ZH, tl:TL, ko:KO, pt:PT, ru:RU, ar:AR, ht:HT, hi:HI, fr:FR, ...(R12D ? {de:DE, ja:JA} : {}), ...(R14ON ? {id:ID} : {}), ...(R15ON ? {it:IT} : {}), ...(R16ON ? {pl:PL} : {})};
 for (const lg of Object.keys(TR)) TR[lg].story = STORY_T[lg];
 for (const lg of Object.keys(TR)) Object.assign(TR[lg], SHOP_TR[lg]); // r9a
@@ -11252,6 +11366,9 @@ function check(text,lang){
  if(R52ON)r52Signs({text,L,fired,add,ft,xon,lang});
  // r53: a dead client's millions for a share, pre-IPO shares, a free gift for a fee, a renewal's card digits, a full storage
  if(R53ON)r53Signs({text,L,fired,add,ft,xon,lang});
+ // r54: a dormant account's beneficiary for a fee, a late client with the reader's surname, a survey voucher for a fee,
+ // photos that stop backing up, a renewal to cancel by a reply word or a call
+ if(R54ON)r54Signs({text,L,fired,add,ft,xon,lang});
  // everyday asks from a proven .gov sender whose links all go to the government: not warning signs
  if(PROVENGOV&&L.length&&L.every(govLinkOk))for(const f of fired)if(['verify','urgent','click','call'].includes(f.id))f.w=0;
  const sig=fired.filter(f=>f.w>0||f.note).sort((a,b)=>b.w-a.w);
