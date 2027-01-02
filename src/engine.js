@@ -3045,6 +3045,10 @@ const R57ON = R56ON && R57;
 // r58 builds on r57: with R57 off r58 is off too.
 const R58 = true;
 const R58ON = R57ON && R58;
+// r59: false alarms only: a message that talks about a scam (reports, retells, warns or teaches) and gives no way to act is
+// calmed; a receipt whose "contact us" points to the company's own app. r59 builds on r58: with R58 off r59 is off too.
+const R59 = true;
+const R59ON = R58ON && R59;
 // r12e: fixes for the red team's second batch. Everything r12e adds to the engine is behind the line above (set to false,
 // the engine is exactly engine.pre-r12e.js: same-r12e.js shows it). With it on: four new signs, with their texts in all 14
 // languages (gamescam: free Robux, V-Bucks, Nitro or skins, "I reported your account by mistake", trades that need your
@@ -11805,6 +11809,123 @@ function r58Signs(c) {
  }
 }
 // ---- end r58 ----
+// ---- r59: a message that talks about a scam is not one (behind R59) ----
+// r59: no new sign and no new page text. Everything here runs only with R59 on ("const R59ON = R58ON && R59;"); with it off
+// check() does not call r59Calm. What it does, after every other rule has run:
+//  - a message that reports, retells, warns or teaches about a scam ("almost fell for", "didn't send anything", "attackers
+//    may", "scammers will", "we will never ask", "never share", a training reminder) counts 0 when every highlight of every
+//    sign with weight, and every place where it asks the reader to move, send, pay, withdraw, buy, hand over, read out,
+//    approve, install or keep something secret, sits in a part of a sentence that is negated ("never", "didn't"), told about
+//    someone else ("scammers may", "the caller told her", "posing as"), supposed ("if anyone asks you to") or retold, with
+//    nothing in between that turns it into a request ("but", "so", "please", "this time", "you must"); and it gives no way to
+//    act: no link (but to the company's own or a .gov site), no email address, phone number, account number, IBAN, wallet
+//    address, payment handle or "reply with". Besides its own words it reads the "never" and "if someone asks" words of
+//    round 14 (r14Negated, r14Veto) in each language the message is in; quoted words count as told only after a word of
+//    telling, not in the sender's own voice, and only when the message also talks about the scam outside the quotes;
+//  - a receipt or notice whose "if you didn't make this payment, contact us" points to the company's own app or website, with
+//    no number and no link: the call sign counts 0.
+// The non-English words are machine-written and NOT reviewed by native speakers.
+const R59X = {
+ // where a part of a sentence ends
+ b: /[.!?\n;。！？；]/,
+ // a word that says the message is about scams (anywhere in it)
+ // a frame before a highlight: negated give-away, an institution's promise, a report about someone else, a retelling,
+ // a supposed third party, a lesson
+ f: /\b(?:never|not|(?:did|do|does|is|are|was|were|wo|ca|could|would|should|has|have|had)n'?t|no one|nobody|no (?:bank|company|agency|government|real|legitimate|legit|genuine|official|staff|employee|police|officer|court|charity|business)\w*)\b(?: [\w'-]+){0,4}? (?:ask|request|demand|require|call|text|email|contact|tell you|pressure|send|share|give|transfer|move|wire|pay|buy|withdraw|hand|read|disclose|reveal|click|tap|reply|respond|download|install|approve|accept|confirm|enter|type|provide|deposit|put|post|lie|collect|need|want|ever)\w*\b|\b(?:scammers?|fraudsters?|criminals?|crooks?|attackers?|hackers?|thieves|con ?(?:artists?|men)|impost[eo]rs?|swindlers?|tricksters?|gangs?|fakes?|the (?:fake|bogus|so-called) [\w-]+|fake [\w-]+|(?:posing|pretending|claiming) (?:to be |as )?|impersonat\w*|pretend(?:s|ed)? to be|claim(?:s|ed)? to be|say(?:s|ing)? (?:they'?re|he'?s|she'?s|they are|he is|she is|he was|she was|they were))\b|\b(?:almost|nearly) (?:fell|believed|lost|paid|sent|gave|got (?:tricked|scammed|fooled))|\bfell for\b|\b(?:was|were|got|been) (?:scammed|tricked|targeted|told|asked|instructed|pressured)\b|\b(?:he|she|they|the caller|the man|the woman|a man|a woman|someone|somebody|the guy|a guy|the voice|the person)(?: [\w'-]+){0,3}? (?:called|texted|emailed|said|told|asked|claimed|wanted|insisted|pretended|kept|tried|demanded|threatened|explained|promised|offered|urged|pressured|instructed)\b|\b(?:told|asked|wanted|pressured|urged|instructed|persuaded|convinced|tricked) (?:me|him|her|them|us|grandma|grandpa|granny|my [\w-]+|victims|people|residents|customers|members|seniors)\b|\bvictims (?:were|are|had|have|lost|reported|say|said|told)\b|\b(?:what|how) (?:they|he|she|the caller|scammers?) (?:said|say|asked|ask|do|did|work)\b|\banyone (?:who|that) (?:asks|calls|tells|wants|says|claims|texts)\b|\b(?:anyone|someone|calls?|texts?|messages?|emails?|people|callers?) (?:asking|telling|urging|pressuring|demanding|claiming|saying|wanting)\b|\bbe (?:wary|suspicious|careful|cautious) (?:of|about)\b|\b(?:watch|look) out for\b|\bbeware of\b|\bred flags?\b|\bwarning signs?\b|\bsigns? of (?:a )?(?:scam|fraud)|\bcommon (?:tricks?|tactics?|scams?|lines?)|\btactics?\b|\byou (?:may|might|could) be (?:asked|told|pressured|urged|contacted)\b|\bscenario\b|\bexamples?\b|\b(?:estafador\w*|delincuentes?|criminales?|timador\w*|ladron\w*|impostor\w*|golpistas?|criminosos?|bandidos?|fraudador\w*|falsos? [\w-]+|falsas? [\w-]+|se hac\w+ pasar|haciendose pasar|se (?:passam|passando|passava)|fing\w+|dicen ser|diciendo (?:que )?(?:eran|era|ser)|diziam ser|dizendo ser|(?:le|la|lo|me|nos) (?:llamaron|dijeron|pidieron)|(?:lhe|me|a|o) (?:pediram|disseram|ligaram)|pediram para|pidieron que|querian que|queriam que)\b|\b(?:casi|quase) ca\w+|\bestuvo a punto\b|\bpor poco\b|\bcualquier persona que\b|\bquien (?:le |lhe )?(?:pida|pe[cç]a)\b|\b(?:escrocs?|fraudeurs?|arnaqueurs?|pirates?|criminels?|faux [\w-]+|fausses? [\w-]+|se (?:font|faisant) passer|pretend\w*|lui a dit|lui ont dit|leur demandent|vous demandent|a failli|n'a rien)\b|\bquiconque\b|\b(?:betrug\w*|betrueger\w*|betruger\w*|kriminelle\w*|tater\w*|taeter\w*|falsche\w* [\w-]+|angebliche\w*|geben sich|gaben sich|gibt sich|wollten|verlangten|forderten|behaupte\w*|fast|beinahe|hereingefallen)\b|\b(?:truffator\w*|malviventi|criminali|falsi [\w-]+|finti [\w-]+|finto [\w-]+|finta [\w-]+|si spacci\w*|spacciandosi|fing\w+|diceva di essere|dicono di essere|voleva che|volevano che|stava (?:quasi )?per cascarci|quasi)\b|\bchiunque\b|\b(?:oszusci|oszustow|oszustami|przestepcy|falszyw\w*|podaj\w* sie|podajacych|udaw\w*|prawie|kazali|kazal)\b|\b(?:penipu|pelaku|oknum|mengaku|menyamar|berpura-pura|hampir|manloloko|scammers?|nagpapanggap|nagkukunwari|nagsasabing|nagsasabi na|sinasabi|muntik\w*|eskwo\w*|vole|magouy\w*|pran poz|pretann|fe kom si|fe komsi|te di l|te di li|preske)\b|kẻ gian|kẻ lừa đảo|đối tượng|giả danh|giả mạo|mạo danh|tự xưng|suýt|мошенник\w*|злоумышленник\w*|аферист\w*|преступник\w*|представ\w*|выдают себя|выдавая себя|уговарива\w*|требовал\w*|чуть не|едва не|骗子|诈骗分子|不法分子|犯罪分子|冒充|假冒|自称|谎称|差点|险些|詐欺師|犯人|詐欺グループ|名乗る|を名乗|装った|装い|なりすま|偽の|危うく|사기범|사기꾼|보이스피싱|사칭|할 뻔|धोखेबाज़|धोखेबाज|ठग|जालसाज|बनकर|बताकर|होने का दावा|नकली|फर्जी|फ़र्ज़ी|कहा कि|बाल-बाल|المحتال\S*|محتال\S*|النصاب\S*|يدعي|يدّعي|يدعون|ينتحل\S*|منتحل\S*|مزيف\S*|وهمي\S*|كاد|كادت/g,
+ // a supposed third party ("if anyone asks you to"): it covers the condition only, up to the next comma
+ fh: /\b(?:if|when|whenever|should) (?:someone|anyone|somebody|anybody|a caller|a stranger|people|a person|you (?:ever )?(?:get|receive|are (?:asked|told|contacted|pressured))|a (?:call|text|message|email)|such a|one of these|this happens)\b|अगर कोई|यदि कोई|ऐसा कॉल|ऐसे कॉल/g,
+ // a frame after a highlight (verb-final languages)
+ fp: /という|と言って|と言われ|と言う|ことはありません|ことはない|ことは決して|しません|ません|ずに|ませんでした|(?:으)?라는|라고|라며|다는|대요|래요|냐고|않습니다|않아요|않는|지 ?않|않고|안 ?보냈|नहीं|को कहा|कहा।|कहा$|कहते|के लिए कहा/,
+ // what turns a frame into a request (between the frame and the highlight)
+ v: /\b(?:but|however|though|yet|so|therefore|thus|hence|instead|that'?s why|this is why|which is why|for this reason|in this case|this time|this one|this is different|except|unless|otherwise|or else|please|kindly|pls|you must|need to|have to|we need|i need|needs? you|invece|en cambio|en revanche|dagegen|hingegen|natomiast|sebaliknya|còn chúng tôi|а мы|而我们|반면|जबकि|بينما|me to (?:tell|ask|get|let|call|text|contact) you|alors|du coup|basta|unlike|different from|(?:we|i)(?: \w+)? (?:ask|need|want|require|request|recommend|advise|suggest|urge|expect)|can you|could you|would you|will you|we'?re asking|we are asking|required|act now|do it now|go ahead|pero|sin embargo|asi que|por eso|por lo tanto|esta vez|en este caso|excepto|salvo|a menos que|de lo contrario|por favor|debe|tiene que|necesita\w*|le pedimos|mas|porem|entao|desta vez|senao|precisa\w*|pedimos|mais|cependant|toutefois|donc|c'est pourquoi|cette fois|sauf|sinon|a moins|veuillez|merci de|vous devez|il faut|aber|jedoch|doch|deshalb|daher|diesmal|ausser|sonst|bitte|mussen|muessen|ma|tuttavia|quindi|percio|questa volta|tranne|altrimenti|per favore|devi|deve|e necessario|ale|jednak|dlatego|wiec|tym razem|chyba ze|inaczej|prosze|musisz|nalezy|prosimy|namun|tetapi|tapi|jadi|maka|kali ini|kecuali|harap|mohon|segera|wajib|harus|ngunit|kaya|ngayon|maliban|kung hindi|paki\w*|dapat|kailangan|men|kidonk|fwa sa a|sof|tanpri|fok|dwe)\b|nhưng|tuy nhiên|vì vậy|do đó|lần này|trừ khi|nếu không|vui lòng|hãy|phải|cần|(?:^|\s)но\s|однако|поэтому|так что|на этот раз|кроме|иначе|пожалуйста|необходимо|нужно|срочно|должны|但是|但|不过|然而|所以|因此|这次|否则|请|需要|必须|立即|马上|しかし|ただし|ですが|でも|そのため|なので|今回|必ず|하지만|그러나|그래서|따라서|이번에는|다만|주세요|하세요|즉시|लेकिन|परंतु|किन्तु|इसलिए|अतः|इस बार|कृपया|ज़रूरी|لكن|ولكن|غير أن|لذا|لذلك|هذه المرة|يرجى|الرجاء|فورا|يجب/,
+ // a condition that makes a threat ("if you don't")
+ c: /\b(?:if (?:you )?(?:don'?t|do not|fail|not)|if not|unless|or else|otherwise|si no|a menos que|de lo contrario|se nao|senao|si vous ne|sinon|sonst|wenn sie (?:\S+ ){0,3}nicht|se non|altrimenti|jesli nie|jezeli nie|inaczej|jika tidak|kalau tidak|kung hindi|si ou pa)\b|nếu không|если не|иначе|否则|إذا لم|اذا لم|وإلا|अगर नहीं|वरना|नहीं तो/,
+ // the give-away asks, in words (each must sit in a frame too)
+ g: /\b(?:send|transfer|move|wire|withdraw|pay|deposit|buy|purchase|hand(?: over)?|give|read(?: out| back)?|share|confirm|verify|update|enter|type|provide|submit|approve|accept|install|download|scan|put|place|take out|cash out|leave|drop off|reply|respond)\b(?: [\w'$,-]+(?:\.\d+)?){0,5}? (?:money|funds|savings|balance|cash|\$ ?\d[\d,.]*|\d[\d,.]* ?(?:dollars|usd|euros?|eur|pounds?)|codes?|pins?|passcodes?|passwords?|otp|one-time|card|cards|account number|bank details|details|login|credentials|gift ?cards?|gold|jewel\w*|bitcoin|crypto\w*|usdt|transfers?|payments?|fees?|bail|deposits?|remote|anydesk|teamviewer|screen|login request|sign-?in|prompt|valuables|it all|everything|the rest|them|it|yours)\b|(?<=^|[.!?\n;:—–]\s{0,3}|,\s{0,3}|\b(?:so|then|and|now|just|please|today|simply)\s)(?:move|transfer|send|wire|withdraw|pay|deposit|buy|hand|give|read|approve|install|take out|cash out)\b(?! attention| this (?:to|on|with)| it on| us a call| them nothing| more\b| the (?:full |whole )?(?:article|story|guide|report|post))|\breply (?:with|back with|yes|y|1|to this (?:text|email|message) with)\b|\btext (?:back|us|me)\b|\bsend (?:us|me|him|her) (?:the|your|a|photos?|pictures?)\b|\b(?:read|tell|give) (?:it|them|him|her|the code|the number) (?:to|back to) (?:the|our|him|her)\b|\bkeep (?:it|this|that|the (?:cash|money))(?: [\w'-]+){0,2}? (?:secret|quiet|between us|confidential|private|to yourself|at home|safe at home)\b|\b(?:don'?t|do not|never|not to) (?:tell|inform|discuss|mention|talk to|speak to|let) (?:anyone|anybody|no one|your (?:bank|family|kids|children|husband|wife|son|daughter|parents)|the (?:bank|branch|staff|police|teller)|branch staff|bank staff|family|others|people|his parents|her parents)\b(?! (?:your )?(?:code|pin|password|passcode|otp|one-time))|chuyển(?: \S+){0,4}? (?:tiền|khoản)|rút(?: \S+){0,3}? tiền|đọc(?: \S+){0,3}? mã|cung cấp(?: \S+){0,3}? (?:mã|mật khẩu|otp)|giao(?: \S+){0,3}? (?:tiền|cho)|переведите|переведи|снимите|сними|передайте|передай|назовите|сообщите|продиктуйте|установите|转(?:到|入|给)|汇(?:到|入)|取出|交给|告诉(?:我们|我)?(?:验证码|密码)|提供(?:验证码|密码)|振り?込ん|振り?込み|引き出して|お渡し|渡して|教えて|이체하|송금하|보내|옮기|인출해|전달하|알려|भेज दें|भेजें|डाल दें|डालें|निकालकर|दे दें|बताएं|بتحويل|حوّل|حول|اسحب|سلم|أرسل|ارسل/g,
+ // the same words in a safe action (these places are not asks)
+ s: /\b(?:hang up|end the call|delete (?:it|the \w+)|block (?:the|them|it)|ignore (?:it|them)|report (?:it|this|them|the \w+)|(?:call|phone|ring|contact)(?: \w+){0,3}? (?:on|at|using|via|through|with) (?:the|a|your|our) (?:own |official |known |trusted )?(?:number|phone number|branch)\b(?: (?:on|printed on|listed on|from|in|of) (?:the back of )?(?:your|the|our) (?:card|statement|website|app|bill))?|(?:verify|check|confirm)(?: \w+){0,3}? (?:by calling|by phoning|by contacting|in person|directly with)\b|a number you (?:already )?(?:know|have|trust)|(?:in|through|via|using) (?:the|our|your) (?:official )?(?:app|website)|share (?:this|it)? ?with (?:anyone|your|friends|family|neighbou?rs|others|everyone)|stay (?:alert|safe|vigilant))\b(?: (?:immediately|right away|now|at once|straight away))?/g,
+ // a way to act: a handle, a wallet, an IBAN, a "reply with"
+ h: /(?<![\w$])\$[a-z][a-z0-9]{3,}\b|(?<![\w@.])@[a-z0-9_]{4,}\b|\b0x[a-f0-9]{30,}\b|\b(?:bc1|[13])[a-km-z1-9]{25,}\b|\b[a-z]{2}\d{2}(?: ?[a-z0-9]{4}){2,}/i,
+ // an imperative at the start of a part after a comma (an ask, not a list the frame governs)
+ sp: /[,،、，—–]|\s(?:and|then|y|e|et|und|i|dan|at|ak|và|и|та|और)\s|和|并|(?<=\s)(?=و\S)/,
+ im: /^\s*(?:(?:and|so|then|but|only|now|just|simply|also|y|et|und|e|i|dan|at)\s+)*(?:your\s+\w+|you|you'?re|you'?ll|you'?ve)\b(?! (?:may|might|could|will|would) be (?:asked|told|contacted|pressured|called))|^\s*(?:su|sus|tu|tus|votre|vos|ton|ta|tes|ihr|ihre|dein|deine|il tuo|la tua|i tuoi|seu|sua|seus|twoj\w*|wasz\w*|uang anda|dana anda|lajan ou|kont ou|ang pera mo|ang account mo)\s|^\s*(?:tiền của bạn|ваш\S*|您的|你的|あなたの|고객님|आपका|आपके|حسابك|أموالك)|(?:てください|て下さい|しなさい|주세요|하세요|십시오|하십시오|करें|कीजिए|कर दें|दे दें|भेज दें|भेजें|डाल दें)|^\s*(?:(?:please|just|now|then|so|kindly|immediately|today|quickly|simply|always|also|make sure to|be sure to|por favor|bitte|per favore|s'il vous plait|prosze|tolong|mohon|harap|segera|vui long|hay|paki|tanpri|ngay|alors|basta|solo|adesso|ora|subito|ahora|agora|jetzt|teraz|sekarang)\s+)*(?:send|transfer|move|wire|withdraw|pay|deposit|buy|purchase|hand|give|read|share|confirm|verify|update|enter|type|provide|submit|approve|accept|install|download|scan|put|place|take|cash|leave|drop|reply|respond|keep|tell|call|click|tap|open|log|sign|go|visit|dial)\b|^\s*(?:(?!(?:di|de|a|zu|para|per|pour|que|che|to|ng|na)\s)\S+\s+){0,2}?(?!(?:di|de|a|zu|para|per|pour|que|che|to)\s)(?:(?:transfier\w*|transfira\w*|transfere|mueva\w*|mova|envie\w*|envia|mande|manda|retire|retira|saque|pague|paga|deposite|compre|entregue|dicte|diga\w*|informe|responda|confirme|verifique|ingrese|instale|descargue|baixe|apruebe|aprove|faca|haga|llame|ligue|retirez|virez|transferez|envoyez|payez|achetez|remettez|donnez|communiquez|confirmez|validez|installez|appelez|\w+en sie|\w+n sie|trasferisci|sposta\w*|invia|preleva|compra|consegna|conferma|comunica|dicci|installa|chiama|przelej|wyplac|wplac|przekaz|zaplac|kup|podaj|potwierdz|zainstaluj|zadzwon|pindahkan|kirim|tarik|bayar|beli|serahkan|berikan|konfirmasi|verifikasi|hubungi|ilipat|ipadala|i-\w+|ibigay|magbayad|bumili|tumawag|voye|transfere|peye|achte|bay|rele)\b|(?:hãy |vui lòng )?(?:chuyển|rút|đọc|cung cấp|giao|gửi|gọi|bấm|nhấn)|(?:переведите|переведи|снимите|сними|передайте|передай|назовите|сообщите|продиктуйте|установите|позвоните|перейдите))|^\s*(?:请|立即|马上|赶快|尽快|转|汇|取|交|告诉|提供|点击|拨打)|^\s*و?(?:حوّل|حول|اسحب|سلم|أرسل|ارسل|اتصل)/,
+ // a word that governs a list ("asks you to X, Y or Z"), and an or/and that ends one
+ gv: /\b(?:ask|request|demand|require|tell|pressure|want|urge|instruct|persuade|convince|get|trick|push|pid|pede|pedi|solicit|exig|insist|chied|pretend|fordern|bitten|verlangen|auf|pros|kaz|namawia|zada|meminta|menyuruh|minta|pinapa|hihingin|ipapa)\w*\b|yêu cầu|bảo|đề nghị|просят|требуют|уговаривают|просили|требовали|要求|让|叫|को कहा|कहते|طلب|يطلب/,
+ ol: /\b(?:or|and|nor|o|y|ni|ou|e|nem|et|oder|und|noch|lub|i|ani|atau|dan|maupun|o kaya|at|oswa|ak|hoac|va)\b|hoặc|và|или|и|或|或者|和|및|또는|या|और|أو|و/,
+ // urgency right after an ask, in the same part of a sentence
+ pv: /^\W*(?:\S+\s+){0,2}?(?:instead|now|right now|right away|immediately|asap|at once)\b/,
+ // the message's own words about the scam, outside quotes
+ t2: /heads up|not from|(?:is|was)n'?t from|going (?:round|around)|pass it on|scam|fraud|phish|impost|fake|bogus|fell for|beware|be aware|watch out|warn|spot (?:it|them|a scam|the signs)|did ?n'?t|did not|never|hung up|estafa|fraude|arnaque|escroc|betrug|truff|golpe|oszust|penipu|tipu|lua dao|lừa đảo|manloloko|мошен|诈骗|骗|사기|詐欺|احتيال|محتال|धोखा|ठग|eskwo/,
+ // more words that say the message is about a scam (with t2, needed before anything is calmed)
+ tg: /(?:told|asked|urged) (?:people|residents|customers|members|seniors|recipients|victims)|(?:texts|calls|messages|emails|callers) (?:told|said|claimed|asked)|almost|nearly|pretend|posing|claim(?:ed|ing|s)? to be|impersonat|victim|alert|awareness|reminder|training|lesson|\btips?\b|criminal|attacker|crook|swindl|caller|gang|scheme|babala|paalala|mag-ingat|huwag|nunca|jamais|niemals|nigdy|tidak pernah|không bao giờ|hindi kailanman|никогда|绝不|决不|从不|절대|決して|أبدا|ابدا|कभी|pa janm|pap janm|\bmai\b|golpis|giả danh|mạo danh|nagpapanggap|представ|冒充|名乗|사칭|बनकर|ينتحل|pran poz|se faisant|pasar por|falsch|finto|falso|udaj|mengaku/,
+ // before a quote: it is someone's words being told ("they said: '...'")
+ q: /\b(?:words|said|says|say|saying|told|tell|asked|ask|claimed|claim|wrote|write|texted|messaged|like this|script|lines?|goes|heard|sounds like|examples?|dijeron|decian|dijo|disse|diziam|disseram|dit|disait|sagte|sagten|sagen|hiess|diceva|dicevano|detto|powiedzial\w*|mowil\w*|bilang|sabi|di)\b|nói|bảo|сказал\w*|говорил\w*|说|称|言われ|と言|라고|कहा|قال|قالوا/,
+ // a turn after the highlight ("and that is exactly what you need to do")
+ pt: /\b(?:you need to|you must|you have to|exactly what|that'?s what|do (?:it|that|this|the same) (?:now|today)|we need you|i need you)\b/,
+ // a request after the highlight, in verb-final languages
+ pr: /(?:이체|송금|입금|인출|전달|입력|설치|승인)하세요|보내(?:세요|주세요)|옮기세요|알려 ?주세요|눌러 ?주세요|(?:振り?込んで|引き出して|渡して|教えて|送って|入力して|インストールして|移して|預けて)(?:ください|下さい)|भेज दें|डाल दें|दे दें|भेजें|डालें|ट्रांसफर करें|निकाल लें/,
+ // "contact us through the app" in a receipt
+ ra: /\b(?:contact|call|reach|message|chat with|tell) us (?:through|in|via|using|from|on) (?:the|our|your) (?:[\w-]+ )?(?:app|website|account|online banking)\b/i
+};
+// a phone or account number: 7 digits or more in one run (spaces, dots, dashes and brackets between them allowed)
+function r59num(text) {
+ const re = /\+?\d[\d\s().\/-]{5,}\d/g; let m;
+ while ((m = re.exec(text))) { const d = m[0].replace(/\D/g, ''); if (d.length >= 7 && !/^\d{1,3}(?:[,.]\d{3})+(?:[,.]\d\d)?$/.test(m[0].trim())) return true; }
+ return false;
+}
+function r59low(s) { let o = ''; for (const ch of s) { const l = ch.toLowerCase(); o += l.length === ch.length ? l : ch; } return o; }
+function r59Calm(c) {
+ const {text, L, fired} = c, X = R59X;
+ // receipt: "if you didn't make this payment, contact us through the app"
+ const nm = fired.find(f => f.id === 'notmine' && f.w > 0), cl = fired.find(f => f.id === 'call' && f.w > 0);
+ const own = l => govLinkOk(l) || BRANDS.some(b => b[3].includes(l.r));
+ if (nm && cl && !r59num(text) && L.every(own) && X.ra.test(text)) cl.w = 0;
+ const sig = fired.filter(f => f.w > 0);
+ if (!sig.length) return;
+ const k = r59low(c.ft), kr = r59low(text);
+ if (![X.t2, X.tg].some(r => r.test(k) || r.test(kr))) return;
+ // a way to act
+ if (!L.every(own) || r59num(text) || X.h.test(text) || (text.match(/\b[a-z0-9._%+-]+@(?:[a-z0-9-]+\.)+[a-z]{2,}\b/gi) || []).some(e => { const d = e.split('@')[1].toLowerCase(), r = reg(d); return !/\.gov$/.test(d) && !BRANDS.some(b => b[3].includes(r)); })) return;
+ // safe actions are masked (same length)
+ const mask = s => s.replace(X.s, z => ' '.repeat(z.length));
+ const K = mask(k), KR = mask(kr);
+ const bstart = (s, a) => { let i = a; while (i > 0 && !X.b.test(s[i - 1])) i--; return i; };
+ const bend = (s, b) => { let j = b; while (j < s.length && !X.b.test(s[j])) j++; return j; };
+ // quoted words after a word of telling, in the same sentence or the one before
+ const Q = []; { const re = /['"“‘«„「『]/g; let m;
+  while ((m = re.exec(text))) { const i = m.index; if (i > 0 && !/[\s:(—–-]/.test(text[i - 1])) continue;
+   let j = i + 1; while (j < text.length && !(/['"”’»“」』]/.test(text[j]) && !/[\p{L}\p{N}]/u.test(text[j + 1] || '') && !/\s/.test(text[j - 1]))) j++;
+   if (j >= text.length || j - i < 12) continue;
+   let p = i; for (let n = 0; n < 2 && p > 0; n++) { p--; while (p > 0 && !X.b.test(text[p - 1])) p--; }
+   const before = k.slice(p, i) + ' ' + kr.slice(p, i); const af = k.slice(j + 1, bend(k, j + 1)), bf = k.slice(bstart(k, i), i); if (X.q.test(before) && !X.v.test(bf) && !/\b(?:we|i|our \w+|my \w+)(?: \w+)? (?:said|say|says|told|tell|wrote|write|texted|messaged|ask|asked)\b/.test(bf) && !X.v.test(af) && !/\b(?:do (?:it|that|this|the same|so)|exactly|follow|that'?s what)\b/.test(af)) Q.push([i, j]); re.lastIndex = j + 1; } }
+ // quoted words count only in a message that also talks about the scam in its own words (not a call's transcript)
+ if (Q.length) { let o = '', q = 0, p = 0; for (const [i, j] of Q) { o += k.slice(p, i) + ' '; q += j - i; p = j + 1; } o += k.slice(p);
+  if (q > 0.7 * text.length || !X.t2.test(o)) Q.length = 0; }
+ // the older rounds' "never" and "if someone asks" words in each language the message is in (r14)
+ const lgs = ['en'].concat(c.lang === 'es' || /\b(?:nunca|jamas|nadie)\b/.test(k) ? ['es'] : [], Object.keys(c.xon).filter(l => R14L[l]));
+ const neg14 = (a, b) => { for (const lg of lgs) { const r = r14Negated(lg, text, a, b); if (r === true) return a; if (r && !lgs.some(l2 => r14Veto(l2, r))) return a - r.gap.length; } return -1; };
+ const T2 = (re, i, j) => re.test(K.slice(i, j)) || re.test(KR.slice(i, j));
+ const framed0 = (a, b) => Q.some(([i, j]) => a >= i && b <= j + 1) || [K, KR].some(s => {
+  const cs = bstart(s, a), ce = bend(s, b), pre = s.slice(cs, a), post = T2(X.pv, b, ce) || T2(X.pr, b, ce), cond = T2(X.c, cs, a);
+  const pw = s.slice(cs, Math.min(b, a + 30)), last = re => { let e = -1, m; re.lastIndex = 0; while ((m = re.exec(pw))) { if (!m[0].length) { re.lastIndex++; continue; } if (m.index < pre.length) e = Math.min(pre.length, m.index + m[0].length); } return e; };
+  const eh = last(X.fh); if (eh >= 0 && !post && !cond && !T2(X.sp, cs + eh, a) && !T2(X.v, cs + eh, a)) return true;
+  const e0 = last(X.f), e14 = neg14(a, b), end = Math.max(e0 < 0 ? -1 : cs + e0, e14 < cs ? -1 : e14);
+  if (end >= 0 && !post && !cond && !T2(X.pt, b, ce)) { const g0 = end, gap = s.slice(g0, a), ps = [K, KR].flatMap(z => { const w = z.slice(g0, a + 40), o = [], G = new RegExp(X.sp.source, 'g'); let m; while ((m = G.exec(w))) { if (!m[0].length) G.lastIndex++; if (m.index <= a - g0 + 1) o.push(w.slice(m.index + m[0].length)); } return o; });
+   const imp = ps.some(p => /^\s*(?:just|only|simply|but|instead|except|rather|solo|seulement|nur|soltanto|apenas|tylko|hanya)\b|^\s*(?:chỉ|только|只|केवल|فقط)/.test(p)) || ps.some(p => X.im.test(p.replace(/['"“”‘’«»„「」]/g, ''))) && !(T2(X.gv, cs, a) && T2(X.ol, g0, ce));
+   const must = /\bmust\b/.test(gap) && !/\b(?:told|said|claimed|asked|informed|warned)\b[^]*\bmust\b/.test(gap);
+   if (!imp && !must && !T2(X.v, g0, a) && !/:\s*$|:\s+\S/.test(gap.replace(/:\s*['"‘“«「]/g, ' '))) return true; }
+  // verb-final languages: the negation or the quote comes after
+  const pt = s.slice(b, ce);
+  return X.fp.test(pt) && !X.v.test(pt.slice(0, pt.search(X.fp))) && !T2(X.pr, b, ce) && !cond;
+ });
+ // a highlight across sentences is read by its last part
+ const framed = (a, b) => b - a > 40 && framed1(Math.max(a, b - 25), b) || framed1(a, b), framed1 = (a, b) => { let i = b - 1; while (i > a && !X.b.test(text[i - 1])) i--; while (i < b - 1 && /\s/.test(text[i])) i++; return framed0(i, b); };
+ for (const f of sig) if (!f.spans.length || !f.spans.every(([a, b]) => framed(a, b))) return;
+ // every give-away ask in words sits in a frame too
+ for (const s of [K, KR]) { X.g.lastIndex = 0; let m; while ((m = X.g.exec(s))) { if (!m[0].length) { X.g.lastIndex++; continue; } if (!framed(m.index, m.index + m[0].length)) return; } }
+ for (const f of sig) f.w = 0;
+}
+// ---- end r59 ----
 const TR = {es:ES, vi:VI, zh:ZH, tl:TL, ko:KO, pt:PT, ru:RU, ar:AR, ht:HT, hi:HI, fr:FR, ...(R12D ? {de:DE, ja:JA} : {}), ...(R14ON ? {id:ID} : {}), ...(R15ON ? {it:IT} : {}), ...(R16ON ? {pl:PL} : {})};
 for (const lg of Object.keys(TR)) TR[lg].story = STORY_T[lg];
 for (const lg of Object.keys(TR)) Object.assign(TR[lg], SHOP_TR[lg]); // r9a
@@ -12064,6 +12185,8 @@ function check(text,lang){
  if(R57ON)r57Signs({text,L,fired,add,ft,xon,lang});
  // r58: the safe-account story by its idea, a fake refund team, a refund that needs the bank login, a crypto withdrawal tax
  if(R58ON)r58Signs({text,L,fired,add,ft,xon,lang});
+ // r59: a message that only talks about a scam, and a receipt whose contact is the company's own app
+ if(R59ON)r59Calm({text,L,fired,ft,xon,lang});
  // everyday asks from a proven .gov sender whose links all go to the government: not warning signs
  if(PROVENGOV&&L.length&&L.every(govLinkOk))for(const f of fired)if(['verify','urgent','click','call'].includes(f.id))f.w=0;
  const sig=fired.filter(f=>f.w>0||f.note).sort((a,b)=>b.w-a.w);
